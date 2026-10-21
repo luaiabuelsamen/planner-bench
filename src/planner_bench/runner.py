@@ -29,8 +29,8 @@ def run_workers(setup_path, names, out, setup, python=None, limit=0, quiet=False
         opts = dict(setup.planners.get(name) or {})
         py = python.get(name) or opts.pop("python", None) or sys.executable
         env = os.environ.copy()
-        env["PYTHONPATH"] = PKG_PARENT + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
         env.update({k: str(v) for k, v in (opts.pop("env", None) or {}).items()})
+        env["PYTHONPATH"] = PKG_PARENT + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
         cmd = [py, "-m", "planner_bench.worker", str(setup_path), name, str(out), "--options", json.dumps(opts)]
         if limit:
             cmd += ["--limit", str(limit)]
