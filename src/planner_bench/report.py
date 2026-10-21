@@ -63,8 +63,9 @@ def figure(res, path, rows=None):
     import matplotlib.pyplot as plt
     rows = rows or summarize(res)
     n = res["queries"]
-    fig, (a, b) = plt.subplots(1, 2, figsize=(10, 3.8), dpi=150, gridspec_kw={"width_ratios": [1.5, 1]})
-    extra = iter(EXTRA)
+    fig, (a, b) = plt.subplots(1, 2, figsize=(10, 4.1), dpi=150, gridspec_kw={"width_ratios": [1.5, 1]})
+    from matplotlib.lines import Line2D
+    extra = iter(EXTRA); handles = []
     for i, (name, p) in enumerate(res["planners"].items()):
         recs = p.get("records") or []; c = COLOR.get(name) or next(extra); lab = p.get("label") or name
         for key, t_key, style, suffix in (("solved_r2", "t_ready_r2_s", dict(lw=3, alpha=0.45), "after slow-down"),
@@ -72,19 +73,23 @@ def figure(res, path, rows=None):
             t = np.sort([r[t_key] for r in recs if r[key]])
             if len(t):
                 x = np.concatenate([t[:1], t, [res["budget_s"]]]); y = np.concatenate([[0], np.arange(1, len(t) + 1), [len(t)]]) / n * 100
-                a.step(x, y, where="post", color=c, label=f"{lab}, {suffix}", **style)
+                a.step(x, y, where="post", color=c, **style)
+        handles.append(Line2D([], [], color=c, lw=3, label=lab))
         te = [r["t_exec_r2_s"] for r in recs if r["solved_r2"]]
         if te:
             b.scatter(np.full(len(te), i) + np.linspace(-0.15, 0.15, len(te)), te, s=16, color=c, alpha=0.85)
             b.hlines(np.median(te), i - 0.25, i + 0.25, color=c, lw=2)
     a.set_xscale("log"); a.set_xlabel("time to an executable trajectory (s, log)"); a.set_ylabel("queries solved (%)")
     a.set_ylim(0, 102); a.axvline(res["budget_s"], color="#999", lw=0.8, ls=":")
-    a.text(res["budget_s"], 101, " budget", fontsize=7, color="#777", va="top", ha="right"); a.grid(alpha=0.25, which="both")
-    a.legend(fontsize=7, frameon=True, framealpha=0.9, edgecolor="none", loc="center right"); a.set_title("Solved vs. time (1 kHz gate)", fontsize=10)
+    a.text(res["budget_s"], 1, "budget ", fontsize=7, color="#777", va="bottom", ha="right"); a.grid(alpha=0.25, which="both")
+    handles = list({h.get_label(): h for h in handles}.values()) + [
+        Line2D([], [], color="#555", lw=3, alpha=0.45, label="after slow-down"), Line2D([], [], color="#555", lw=1.3, ls="--", label="as returned")]
+    fig.legend(handles=handles, loc="lower center", ncol=len(handles), fontsize=8, frameon=False)
+    a.set_title("Solved vs. time (1 kHz gate)", fontsize=10)
     names = [p.get("label") or k for k, p in res["planners"].items()]
     b.set_xticks(range(len(names)), names, fontsize=8); b.set_ylabel("execution time (s)")
     b.set_title("Execution time, solved queries", fontsize=10); b.grid(alpha=0.25, axis="y"); b.set_ylim(bottom=0)
-    fig.tight_layout(); fig.savefig(path); plt.close(fig)
+    fig.tight_layout(rect=(0, 0.07, 1, 1)); fig.savefig(path); plt.close(fig)
 
 
 def write(res, out):

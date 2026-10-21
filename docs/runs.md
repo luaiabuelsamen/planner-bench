@@ -4,7 +4,7 @@ Each run behind a figure or table in this repository, written down before it was
 
 ## R1: CPU run (2026-10-20), the v0.1.0 README figure
 
-`planner-bench demo --planners straight-line,vamp,pyroki` on a Jetson Orin NX 16 GB, everything on the CPU. Output: `docs/demo_results.json`.
+`planner-bench demo --planners straight-line,vamp,pyroki` on a Jetson Orin NX 16 GB, everything on the CPU. Output: `docs/results_cpu.json` (first committed as `docs/demo_results.json`).
 
 ## R2: GPU run (planned 2026-10-21)
 
@@ -25,3 +25,8 @@ Each run behind a figure or table in this repository, written down before it was
 - **Merging:** its worker output joins R2's other three planners' worker output. All four are gated together from the saved trajectories; gating is deterministic.
 - **Not rerun:** the other three planners.
 - **Context:** before R2, cuRobo (1 query) and PyRoki (2 queries) ran as smoke tests. So PyRoki's JAX compile cache was already warm for R2's warm-up. The warm-up is untimed, and every timed query in R1 also followed a warm-up.
+
+### R2 result (2026-10-21)
+
+- **Output:** `docs/results_gpu.json`, `docs/table_gpu.md` and `docs/figure_gpu.png`, which are now the README's figure and table.
+- **Change to the demo:** it now leaves PyRoki out on every machine, not only without a GPU. PyRoki took up to 35 s per query on the GPU, and the demo must run in under a minute.

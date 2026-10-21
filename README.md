@@ -2,15 +2,21 @@
 
 Compare VAMP, cuRobo and PyRoki on your own robot and scene. Every trajectory goes through the same 1 kHz gate, and you get one table and one figure.
 
-![Solved vs. time to an executable trajectory, and execution time, for a straight line, VAMP and PyRoki on a Panda](docs/demo_figure.png)
+![Solved vs. time to an executable trajectory, and execution time, for a straight line, VAMP, PyRoki and cuRobo on a Panda](docs/figure_gpu.png)
 
 | Planner | Solved as returned | Solved after slow-down | Time to trajectory (median) | Execution time (median) | Not solved, why |
 |---|---|---|---|---|---|
 | straight line | 1/6 | 1/6 | 5.1 ms | 1.33 s | collision (5) |
 | VAMP | 6/6 | 6/6 | 16.5 ms | 3.21 s | – |
-| PyRoki | 0/6 | 1/6 | 21.16 s | 4.53 s | no trajectory (5) |
+| PyRoki | 1/6 | 2/6 | 14.84 s | 5.89 s | no trajectory (3); collision (1) |
+| cuRobo | 5/6 | 5/6 | 209.6 ms | 2.17 s | no trajectory (1) |
 
-The run above is `planner-bench demo --planners straight-line,vamp,pyroki`: a Panda in six MotionBenchMaker scenes, run on a Jetson Orin NX 16 GB with everything on the CPU, PyRoki included. Its raw output is in `docs/demo_results.json`.
+The run above is the bundled example: a Panda in six MotionBenchMaker scenes, on a Jetson Orin NX 16 GB. VAMP and the straight line ran on the CPU, and PyRoki and cuRobo on the GPU (setup: `docs/jetson_gpu_setup.md`). Its raw output is in `docs/results_gpu.json`, and a run with everything on the CPU is in `docs/results_cpu.json`.
+
+In this run:
+- **Between-knot overshoot (PyRoki).** On `table_pick_1`, PyRoki's trajectory as returned reached 5.2 times the acceleration limit between its knots. It passed after a 2.28× slow-down.
+- **Between-knot collision (PyRoki).** On `box_1`, PyRoki's own check passed at the knots, but the spline between them went 0.9 mm into an obstacle.
+- **Failures.** cuRobo failed `cage_1` (trajectory optimisation, after 12.2 s). PyRoki returned nothing on three queries after 3 or 4 attempts each.
 
 ## One command
 
@@ -19,9 +25,13 @@ pip install -e ".[vamp]"      # add ,pyroki for PyRoki; cuRobo is installed sepa
 planner-bench demo
 ```
 
-The demo runs the bundled Panda example with every planner it can use, then writes `planner_bench_out/table.md`, `figure.png` and `results.json`. With VAMP it takes about 10 s on the Jetson's CPU.
+The demo runs the bundled Panda example with the planners it can use, then writes `planner_bench_out/table.md`, `figure.png` and `results.json`. With VAMP it takes about 10 s on the Jetson's CPU.
 
-The demo leaves out PyRoki and cuRobo when no GPU is available, because on a CPU they take tens of seconds per query. PyRoki took 21–75 s per query in the run above. To include them anyway, name them: `--planners straight-line,vamp,pyroki`.
+The demo leaves out:
+- **cuRobo, without a GPU.**
+- **PyRoki, on every machine.** It took up to 35 s per query on the Jetson's GPU and 21–76 s on its CPU, which would put the demo over a minute.
+
+To include them, name them: `--planners straight-line,vamp,pyroki,curobo`.
 
 ## What it is for
 
@@ -102,7 +112,7 @@ The VAMP adapter compares the module's spheres with the URDF's on random configu
 - **No pose goals and no IK.** Queries are joint-space start and goal configurations.
 - **No dynamics.** Joint torque limits, payload and tracking error are not checked. The gate checks kinematic limits only.
 - **One seed per planner** in this version, and medians over the queries you give it. With few queries, the medians are rough.
-- **The cuRobo adapter has not yet been run from planner-bench.** It follows the cuRobo v0.7 API that [vamp-bench](https://github.com/luaiabuelsamen/vamp-bench) ran on the same board, but planner-bench itself has not run it yet.
+- **Tested on one machine.** Every planner has run on a Jetson Orin NX: cuRobo v0.7.7 and PyRoki with JAX 0.6.2. Other GPUs and versions have not been tried.
 
 ## Where the method comes from
 

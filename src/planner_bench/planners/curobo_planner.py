@@ -6,7 +6,7 @@ ignored). Its acceleration and jerk limits are the shared ones; velocity comes f
 shared velocity limits. Obstacles: boxes and spheres as cuboids and spheres; cylinders as their bounding boxes
 (conservative). Output is interpolated at 1 ms (interpolation_dt 0.001).
 
-Status: written against the API vamp-bench ran (cuRobo v0.7.7, ebb7170); not yet run from planner-bench on a GPU.
+Tested with cuRobo v0.7.7 (ebb7170) on a Jetson Orin NX (docs/results_gpu.json).
 """
 import os
 import tempfile

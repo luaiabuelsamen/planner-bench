@@ -32,12 +32,19 @@ def _python_map(items):
 GPU_PROBE = {"pyroki": "import jax; print(jax.default_backend())", "curobo": "import torch; print('gpu' if torch.cuda.is_available() else 'cpu')"}
 
 
+# Left out of the demo even with a GPU, to keep it under a minute: on a Jetson Orin NX GPU, PyRoki took up to 35 s
+# per query (docs/results_gpu.json).
+SLOW = {"pyroki": "up to 35 s per query, even on a GPU (add it with --planners)"}
+
+
 def _demo_reason(name, python):
     """Why the demo leaves this planner out (None: include it). GPU planners are left out without a GPU, because
-    they take tens of seconds per query on a CPU (PyRoki on a Jetson Orin NX CPU: 20-75 s), not because they fail."""
+    they take tens of seconds per query on a CPU (PyRoki on a Jetson Orin NX CPU: 21-76 s per query), not because they fail."""
     py = python.get(name, sys.executable)
     if name not in NEEDS:
         return None
+    if name in SLOW:
+        return SLOW[name]
     if name not in python and importlib.util.find_spec(NEEDS[name]) is None:
         return "not installed"
     if name in GPU_PROBE:
