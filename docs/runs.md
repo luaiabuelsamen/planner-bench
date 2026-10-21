@@ -17,3 +17,11 @@ Each run behind a figure or table in this repository, written down before it was
 - **One run**, one seed, every query timed after one untimed warm-up, as in R1.
 - **A run that crashes** before writing results, for a reason outside the planner (out of memory, a driver error), is rerun once, and the crash is logged here. A planner that fails a query is a result, not a crash.
 - **README:** the figure and table become R2's, whatever they show. R1 stays in `docs/` as the CPU result.
+
+### R2 amendment 1 (2026-10-21, logged before applying)
+
+- **What happened:** in R2, VAMP did not run ("No module named 'vamp'"). The run's `planners:` section did not put the VAMP build on VAMP's path, a setup error rather than a planner failure.
+- **Change:** VAMP is rerun once, alone, with the VAMP build on its path and nothing else changed.
+- **Merging:** its worker output joins R2's other three planners' worker output. All four are gated together from the saved trajectories; gating is deterministic.
+- **Not rerun:** the other three planners.
+- **Context:** before R2, cuRobo (1 query) and PyRoki (2 queries) ran as smoke tests. So PyRoki's JAX compile cache was already warm for R2's warm-up. The warm-up is untimed, and every timed query in R1 also followed a warm-up.
