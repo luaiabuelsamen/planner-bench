@@ -25,6 +25,8 @@ pip install -e ".[vamp]"      # add ,pyroki for PyRoki; cuRobo is installed sepa
 planner-bench demo
 ```
 
+On an aarch64 machine such as a Jetson, `vamp-planner` has no wheel and compiles from source: a fresh `pip install -e ".[vamp,pyroki]"` took about 8 minutes on the Jetson Orin NX.
+
 The demo runs the bundled Panda example with the planners it can use, then writes `planner_bench_out/table.md`, `figure.png` and `results.json`. With VAMP it takes about 10 s on the Jetson's CPU.
 
 The demo leaves out:
