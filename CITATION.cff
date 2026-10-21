@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this tool, please cite it."
+title: "planner-bench: compare VAMP, cuRobo and PyRoki on your own robot and scene, behind one 1 kHz trajectory gate"
+type: software
+authors:
+  - family-names: Abuelsamen
+    given-names: Luai
+    affiliation: "Independent Researcher"
+version: 0.1.0
+date-released: 2026-10-20
+license: MIT
+keywords:
+  - motion planning
+  - benchmarking
+  - robotics
+  - trajectory optimization

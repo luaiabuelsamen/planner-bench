@@ -1,0 +1,95 @@
+"""A benchmark setup: one YAML file naming the robot, its limits, the scenes, the queries and the planners.
+
+    robot:
+      urdf: panda_spherized.urdf      # collision geometry as spheres (relative paths: relative to this file)
+      srdf: panda.srdf                # optional; <disable_collisions> pairs are not checked
+      joints: [...]                   # optional; planned joints in configuration order
+      end_effector: panda_hand        # optional
+    limits:                           # per joint, in configuration order (velocity defaults to the URDF's)
+      velocity: [...]
+      acceleration: [...]
+      jerk: [...]
+    budget_s: 30                      # a query counts as solved only if its trajectory is ready within this time
+    scenes:                           # boxes, spheres, cylinders (position, orientation_quat_xyzw, sizes)
+      shelf: {box: [...], sphere: [...], cylinder: [...]}
+    queries:
+      - {name: q0, scene: shelf, start: [...], goal: [...]}
+    planners:                         # which planners to run and their options (python: interpreter to run it in)
+      vamp: {module: panda}
+      pyroki: {}
+      curobo: {python: /path/to/curobo/venv/bin/python}
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+import yaml
+
+from .robot import Robot, load_robot
+from .scene import Scene
+
+
+@dataclass
+class Query:
+    name: str
+    start: np.ndarray
+    goal: np.ndarray
+    scene: Scene
+    scene_name: str
+
+
+@dataclass
+class Setup:
+    path: Path
+    robot: Robot
+    robot_cfg: dict
+    limits: dict
+    budget_s: float
+    queries: list
+    planners: dict = field(default_factory=dict)
+    raw: dict = field(default_factory=dict)
+
+    def resolve(self, p):
+        return (self.path.parent / p).resolve() if p else None
+
+
+def load_setup(path) -> Setup:
+    path = Path(path).resolve()
+    raw = yaml.safe_load(path.read_text())
+    rc = dict(raw["robot"])
+    for k in ("urdf", "srdf"):
+        if rc.get(k):
+            rc[k] = str((path.parent / rc[k]).resolve())
+    robot = load_robot(rc["urdf"], rc.get("srdf"), rc.get("joints"), rc.get("fixed_joint_values"))
+    L = raw.get("limits") or {}
+    n = robot.dof
+    lim = {}
+    for k in ("velocity", "acceleration", "jerk"):
+        v = L.get(k)
+        if v is None and k == "velocity":
+            v = robot.urdf_velocity
+        if v is None:
+            raise ValueError(f"{path}: limits.{k} is required (one value per joint, or one value for all)")
+        v = np.broadcast_to(np.asarray(v, float), (n,)).copy()
+        if not np.all(np.isfinite(v)) or np.any(v <= 0):
+            raise ValueError(f"{path}: limits.{k} must be positive and finite, got {v}")
+        lim[k] = v
+    scenes = {name: Scene.from_dict(d) for name, d in (raw.get("scenes") or {}).items()}
+    if "scene" in raw:
+        scenes["default"] = Scene.from_dict(raw["scene"])
+    queries = []
+    for i, q in enumerate(raw["queries"]):
+        sn = q.get("scene", "default" if "default" in scenes else None)
+        if isinstance(sn, dict):
+            sc, sn = Scene.from_dict(sn), f"inline{i}"
+        elif sn is None:
+            sc, sn = Scene(), "empty"
+        else:
+            sc = scenes[sn]
+        s, g = np.asarray(q["start"], float), np.asarray(q["goal"], float)
+        if len(s) != n or len(g) != n:
+            raise ValueError(f"{path}: query {i} has {len(s)}/{len(g)} values, robot has {n} planned joints {robot.dof_names}")
+        queries.append(Query(str(q.get("name", f"q{i}")), s, g, sc, sn))
+    return Setup(path, robot, rc, lim, float(raw.get("budget_s", 30.0)), queries, dict(raw.get("planners") or {}), raw)

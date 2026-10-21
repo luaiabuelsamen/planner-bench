@@ -1,0 +1,9 @@
+robot: {urdf: two_link.urdf, srdf: two_link.srdf}
+limits: {velocity: 2.0, acceleration: 10.0, jerk: 200.0}
+budget_s: 5
+scenes:
+  wall: {box: [{name: wall, position: [0.0, 1.5, 0.1], half_extents: [0.3, 0.05, 0.3]}]}
+queries:
+  - {name: free, start: [0.0, 0.0], goal: [-1.0, 0.5]}
+  - {name: through_wall, scene: wall, start: [0.0, 0.0], goal: [3.0, 0.0]}
+planners: {straight-line: {}}

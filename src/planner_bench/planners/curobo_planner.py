@@ -1,0 +1,98 @@
+"""cuRobo (NVlabs/curobo, v0.7 MotionGen API): GPU IK + graph seeds + trajectory optimisation, plan_single_js.
+
+Needs CUDA. Usually run in cuRobo's own environment (`python:` option). The robot config is generated from the
+shared spherized URDF: the same spheres, zero sphere buffer, and the shared self-collision pairs (everything else
+ignored). Its acceleration and jerk limits are the shared ones; velocity comes from the URDF copy, which carries the
+shared velocity limits. Obstacles: boxes and spheres as cuboids and spheres; cylinders as their bounding boxes
+(conservative). Output is interpolated at 1 ms (interpolation_dt 0.001).
+
+Status: written against the API vamp-bench ran (cuRobo v0.7.7, ebb7170); not yet run from planner-bench on a GPU.
+"""
+import os
+import tempfile
+import time
+
+import numpy as np
+
+from .pyroki_planner import shared_urdf_text
+from . import Planner
+
+
+def robot_cfg(setup, urdf_path):
+    rob = setup.robot
+    spheres = {}
+    for li, link in enumerate(rob.links):
+        idx = np.nonzero(rob.sphere_link == li)[0]
+        spheres[link] = [{"center": rob.sphere_center[i].tolist(), "radius": float(rob.sphere_radius[i])} for i in idx]
+    checked = {frozenset((rob.links[rob.sphere_link[a]], rob.links[rob.sphere_link[b]])) for a, b in rob.self_pairs}
+    ignore = {a: [b for b in rob.links if b != a and frozenset((a, b)) not in checked] for a in rob.links}
+    ee = setup.robot_cfg.get("end_effector") or rob.joints[-1].child
+    n = rob.dof
+    return {"kinematics": {
+        "urdf_path": urdf_path, "asset_root_path": os.path.dirname(urdf_path), "base_link": rob.root, "ee_link": ee,
+        "collision_link_names": list(rob.links), "collision_spheres": spheres, "collision_sphere_buffer": 0.0,
+        "self_collision_ignore": ignore, "self_collision_buffer": {k: 0.0 for k in rob.links},
+        "use_global_cumul": True, "mesh_link_names": [], "lock_joints": None, "extra_links": None,
+        "cspace": {"joint_names": list(rob.dof_names), "retract_config": (0.5 * (rob.lower + rob.upper)).tolist(),
+                   "null_space_weight": [1.0] * n, "cspace_distance_weight": [1.0] * n,
+                   "max_acceleration": setup.limits["acceleration"].tolist(), "max_jerk": setup.limits["jerk"].tolist(),
+                   "position_limit_clip": 0.0}}}
+
+
+def world_cfg(scene):
+    wxyz = lambda q: [float(q[3]), float(q[0]), float(q[1]), float(q[2])]
+    cub = {f"box{i}": {"dims": (2 * b.half_extents).tolist(), "pose": [*b.position.tolist(), *wxyz(b.quat_xyzw)]}
+           for i, b in enumerate(scene.boxes)}
+    for i, c in enumerate(scene.cylinders):
+        cub[f"cyl{i}"] = {"dims": [2 * c.radius, 2 * c.radius, c.length], "pose": [*c.position.tolist(), *wxyz(c.quat_xyzw)]}
+    sph = {f"sphere{i}": {"radius": float(s.radius), "position": s.position.tolist()} for i, s in enumerate(scene.spheres)}
+    if not cub and not sph:
+        cub["far"] = {"dims": [0.01] * 3, "pose": [100.0, 100.0, 100.0, 1.0, 0, 0, 0]}
+    return {"cuboid": cub, "sphere": sph}
+
+
+class CuRobo(Planner):
+    label = "cuRobo"
+
+    def __init__(self, setup, options):
+        super().__init__(setup, options)
+        import torch
+        from curobo.geom.sdf.world import CollisionCheckerType
+        from curobo.geom.types import WorldConfig
+        from curobo.types.robot import JointState
+        from curobo.wrap.reacher.motion_gen import MotionGen, MotionGenConfig, MotionGenPlanConfig
+        if not torch.cuda.is_available():
+            raise RuntimeError("cuRobo needs a CUDA GPU")
+        self.torch, self.JointState, self.WorldConfig = torch, JointState, WorldConfig
+        fd, self.urdf = tempfile.mkstemp(suffix=".urdf"); os.write(fd, shared_urdf_text(setup).encode()); os.close(fd)
+        n_obb = max(1, max(len(q.scene.boxes) + len(q.scene.cylinders) for q in setup.queries))
+        cfg = MotionGenConfig.load_from_robot_config(
+            robot_cfg(setup, self.urdf), WorldConfig.from_dict(world_cfg(setup.queries[0].scene)),
+            collision_checker_type=CollisionCheckerType.PRIMITIVE, collision_cache={"obb": n_obb, "sphere": 10},
+            use_cuda_graph=bool(self.options.get("use_cuda_graph", True)), interpolation_dt=0.001,
+            interpolation_steps=int(self.options.get("interpolation_steps", 20000)),
+            num_trajopt_seeds=int(self.options.get("num_trajopt_seeds", 12)), num_graph_seeds=int(self.options.get("num_graph_seeds", 12)))
+        self.mg = MotionGen(cfg); self.mg.warmup(enable_graph=True, warmup_js_trajopt=True)
+        self.pc = MotionGenPlanConfig(max_attempts=int(self.options.get("max_attempts", 20)), enable_graph_attempt=1,
+                                      enable_finetune_trajopt=True, timeout=setup.budget_s)
+
+    def version(self):
+        import curobo
+        return f"curobo {getattr(curobo, '__version__', '')} MotionGen.plan_single_js"
+
+    def plan(self, query):
+        torch = self.torch
+        self.mg.world_coll_checker.clear_cache()
+        self.mg.update_world(self.WorldConfig.from_dict(world_cfg(query.scene)))
+        dev = self.mg.tensor_args.to_device
+        st = self.JointState.from_position(dev([query.start.tolist()]), joint_names=self.setup.robot.dof_names)
+        gl = self.JointState.from_position(dev([query.goal.tolist()]), joint_names=self.setup.robot.dof_names)
+        res = self.mg.plan_single_js(st, gl, self.pc.clone()); torch.cuda.synchronize()
+        if not bool(res.success.item()):
+            return None, {"status": str(res.status)}
+        tr = res.get_interpolated_plan()
+        if abs(float(res.interpolation_dt) - 0.001) > 1e-9:
+            raise RuntimeError(f"cuRobo interpolation dt {res.interpolation_dt} != 0.001")
+        from ..traj import Trajectory
+        return Trajectory(tr.position.cpu().numpy().astype(float), tr.velocity.cpu().numpy().astype(float),
+                          tr.acceleration.cpu().numpy().astype(float)), {"status": "ok"}

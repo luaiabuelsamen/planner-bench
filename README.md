@@ -1,0 +1,120 @@
+# planner-bench
+
+Compare VAMP, cuRobo and PyRoki on your own robot and scene. Every trajectory goes through the same 1 kHz gate, and you get one table and one figure.
+
+![Solved vs. time to an executable trajectory, and execution time, for a straight line, VAMP and PyRoki on a Panda](docs/demo_figure.png)
+
+| Planner | Solved as returned | Solved after slow-down | Time to trajectory (median) | Execution time (median) | Not solved, why |
+|---|---|---|---|---|---|
+| straight line | 1/6 | 1/6 | 5.1 ms | 1.33 s | collision (5) |
+| VAMP | 6/6 | 6/6 | 16.5 ms | 3.21 s | – |
+| PyRoki | 0/6 | 1/6 | 21.16 s | 4.53 s | no trajectory (5) |
+
+The run above is `planner-bench demo --planners straight-line,vamp,pyroki`: a Panda in six MotionBenchMaker scenes, run on a Jetson Orin NX 16 GB with everything on the CPU, PyRoki included. Its raw output is in `docs/demo_results.json`.
+
+## One command
+
+```bash
+pip install -e ".[vamp]"      # add ,pyroki for PyRoki; cuRobo is installed separately (CUDA)
+planner-bench demo
+```
+
+The demo runs the bundled Panda example with every planner it can use, then writes `planner_bench_out/table.md`, `figure.png` and `results.json`. With VAMP it takes about 10 s on the Jetson's CPU.
+
+The demo leaves out PyRoki and cuRobo when no GPU is available, because on a CPU they take tens of seconds per query. PyRoki took 21–75 s per query in the run above. To include them anyway, name them: `--planners straight-line,vamp,pyroki`.
+
+## What it is for
+
+A planner's own success rate and timing come from its own collision model, limits and post-processing, so numbers from different papers do not compare. planner-bench gives every planner:
+- the same robot spheres;
+- the same obstacles;
+- the same joint limits;
+- the same check at every millisecond of the trajectory.
+
+Each planner is timed from receiving a query until its trajectory is ready to send to a 1 kHz controller.
+
+## Your robot
+
+```bash
+planner-bench check my_setup.yaml     # load everything, report the model and any colliding start/goal
+planner-bench run my_setup.yaml       # plan, gate, write the table and figure
+```
+
+```yaml
+robot:
+  urdf: my_robot_spherized.urdf   # collision geometry as <sphere> elements
+  srdf: my_robot.srdf             # optional: <disable_collisions> pairs are not checked
+  joints: [j1, j2, j3, j4, j5, j6]  # optional: planned joints, in configuration order
+limits:                           # per joint (or one value for all); velocity defaults to the URDF's
+  velocity: [3.14, 3.14, 3.14, 3.14, 3.14, 3.14]
+  acceleration: 12.0
+  jerk: 500.0
+budget_s: 30
+scenes:
+  cell: {box: [{position: [0.6, 0, 0.3], half_extents: [0.2, 0.4, 0.02], orientation_quat_xyzw: [0, 0, 0, 1]}]}
+queries:
+  - {name: over_the_table, scene: cell, start: [0, -1.57, 1.57, 0, 0, 0], goal: [1.2, -1.0, 1.2, 0, 1.0, 0]}
+planners:
+  vamp: {module: my_robot}                 # a VAMP robot module built from the same URDF/SRDF
+  pyroki: {python: /path/to/jax/env/bin/python}
+  curobo: {python: /path/to/curobo/env/bin/python}
+```
+
+Each planner runs in its own process, with the interpreter given by its `python:` entry (default: the current one). So cuRobo can stay in its own CUDA environment. `--python PLANNER=/path/to/python` overrides that entry on the command line. The full format is in `src/planner_bench/config.py`, and `src/planner_bench/examples/panda_mbm/setup.yaml` is a complete example.
+
+## What the gate checks
+
+The trajectory is sampled every 1 ms. At every sample:
+- No robot sphere penetrates an obstacle, and no sphere pair checked for self-collision penetrates.
+- Every joint is within its position limits.
+- |velocity|, |acceleration| and |jerk| are at most 1.01 times the limits.
+
+The trajectory must also start at the start configuration and end at the goal at rest, both within 10⁻³ rad.
+
+Obstacles are checked with their exact shapes. A planner may represent a shape more conservatively, which can only make it refuse more:
+- VAMP checks cylinders as capsules.
+- cuRobo gets each cylinder as its bounding box.
+
+**Two results per planner.** "As returned" is the trajectory exactly as the planner produced it. If it fails only on velocity, acceleration or jerk, "after slow-down" plays the same trajectory uniformly slower. The slow-down factor is the smallest that brings the worst ratio to 1, and the time to rescale counts toward the time to trajectory. A query is solved only if its trajectory passes and was ready within `budget_s`.
+
+**Timing.** Each planner is built, then plans the first query once, untimed. The build time and that warm-up are reported in `results.json`. Every query is then timed, including the first. Times are wall-clock times on your machine, so compare planners run on the same machine.
+
+## Planners
+
+| Planner | How it produces a trajectory | Needs |
+|---|---|---|
+| `vamp` | RRT-Connect and simplification on the CPU, then Ruckig under the shared limits | `vamp-planner`, and a VAMP robot module for your robot |
+| `pyroki` | Trajectory optimisation in JAX (50 knots, limits as constraints, swept-sphere collision), retried with longer durations; a cubic spline through the knots | `pyroki`, JAX (a GPU for useful speed) |
+| `curobo` | cuRobo v0.7 `MotionGen.plan_single_js`, interpolated at 1 ms | `nvidia-curobo` and CUDA |
+| `straight-line` | The straight joint-space line, timed with Ruckig, no collision checking: a reference for what the gate rejects | nothing |
+
+**The same robot model.** Every adapter is built from the setup's spherized URDF, with the same spheres, zero padding and the same self-collision pairs. Self-collision pairs follow VAMP's robot generator (Cricket):
+- links joined by fixed joints form one rigid body and are never checked against each other;
+- an SRDF pair disables collision checking between the two whole bodies.
+
+**VAMP needs a compiled robot.** VAMP cannot load a URDF at run time; each robot is compiled into the planner. Panda, UR5, Fetch and Baxter ship with VAMP. For another robot, generate a module with [Cricket](https://github.com/CoMMALab/cricket) from the same spherized URDF and SRDF, and rebuild VAMP.
+
+The VAMP adapter compares the module's spheres with the URDF's on random configurations, and the table notes any difference. On the bundled Panda the two agree to 2×10⁻⁷ m. Their collision verdicts agree on more than 99% of random configurations. Every disagreement is VAMP's capsule being stricter near a cylinder.
+
+## What it does not do
+
+- **No meshes.** The robot must be described by spheres, and obstacles must be boxes, spheres or cylinders. Generating spheres from meshes is a separate step, for example with [foam](https://github.com/CoMMALab/foam) or cuRobo's sphere-fitting tools.
+- **No pose goals and no IK.** Queries are joint-space start and goal configurations.
+- **No dynamics.** Joint torque limits, payload and tracking error are not checked. The gate checks kinematic limits only.
+- **One seed per planner** in this version, and medians over the queries you give it. With few queries, the medians are rough.
+- **The cuRobo adapter has not yet been run from planner-bench.** It follows the cuRobo v0.7 API that [vamp-bench](https://github.com/luaiabuelsamen/vamp-bench) ran on the same board, but planner-bench itself has not run it yet.
+
+## Where the method comes from
+
+The gate, the as-returned and slowed-down results, and the time to an executable trajectory come from [vamp-bench](https://github.com/luaiabuelsamen/vamp-bench), a pre-registered comparison of VAMP, cuRobo v1, cuRoboV2 and PyRoki on one Jetson. planner-bench applies that method to any robot and scene.
+
+## Development
+
+```bash
+pip install -e ".[test]"
+pytest -q        # CPU only; the VAMP agreement tests run when VAMP is installed
+```
+
+## Licence
+
+MIT. The bundled Panda example (`src/planner_bench/examples/panda_mbm/`) comes from VAMP's resources and is under the Apache License 2.0. See `NOTICE`.

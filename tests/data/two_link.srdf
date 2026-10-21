@@ -1,0 +1,1 @@
+<robot name="two_link"><disable_collisions link1="base" link2="l1" reason="Adjacent"/><disable_collisions link1="l1" link2="l2" reason="Adjacent"/></robot>

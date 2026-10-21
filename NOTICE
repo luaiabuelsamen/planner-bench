@@ -1,0 +1,6 @@
+planner-bench is MIT-licensed (LICENSE).
+
+src/planner_bench/examples/panda_mbm/panda_spherized.urdf, panda.srdf, and the scenes and queries in setup.yaml
+come from VAMP's resources (KavrakiLab/vamp, resources/panda: the spherized Panda model and MotionBenchMaker
+problems) and are distributed under the Apache License 2.0: licenses/VAMP_Apache-2.0_LICENSE.txt.
+The joint limits in that setup are libfranka's rate-limiting constants (include/franka/rate_limiting.h).
