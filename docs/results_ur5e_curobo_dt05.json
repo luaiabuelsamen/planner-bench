@@ -1,0 +1,119 @@
+{
+ "setup": "src/planner_bench/examples/ur5e_cell/setup.yaml (planners: docs/jetson_gpu_setup.md; curobo maximum_trajectory_dt 0.5)",
+ "robot": "~/projects/planner-bench/src/planner_bench/examples/ur5e_cell/ur5e_spherized.urdf",
+ "dof": 6,
+ "budget_s": 30.0,
+ "gate": {
+  "tolerance": 1.01,
+  "rate_hz": 1000,
+  "end_tolerance": 0.001
+ },
+ "limits": {
+  "velocity": [
+   3.14159265,
+   3.14159265,
+   3.14159265,
+   3.14159265,
+   3.14159265,
+   3.14159265
+  ],
+  "acceleration": [
+   12.0,
+   12.0,
+   12.0,
+   12.0,
+   12.0,
+   12.0
+  ],
+  "jerk": [
+   500.0,
+   500.0,
+   500.0,
+   500.0,
+   500.0,
+   500.0
+  ]
+ },
+ "queries": 6,
+ "planners": {
+  "curobo": {
+   "label": "cuRobo",
+   "version": "curobo 0.7.7.post1.dev5 MotionGen.plan_single_js",
+   "build_s": 8.672517206985503,
+   "warmup_s": 14.850358995143324,
+   "model_check": {},
+   "error": null,
+   "python": "~/projects/curobo_berkeley/venv/bin/python",
+   "host": "ubuntu",
+   "machine": "aarch64",
+   "records": [
+    {
+     "query": "shelf_low_to_mid",
+     "scene": "shelf",
+     "t_ready_s": 12.124070559162647,
+     "info": {
+      "status": "MotionGenStatus.DT_EXCEPTION"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "shelf_mid_to_side",
+     "scene": "shelf",
+     "t_ready_s": 7.056875487789512,
+     "info": {
+      "status": "MotionGenStatus.TRAJOPT_FAIL"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "pillars_front_to_back",
+     "scene": "pillars",
+     "t_ready_s": 11.317851589992642,
+     "info": {
+      "status": "MotionGenStatus.DT_EXCEPTION"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "pillars_left_to_right",
+     "scene": "pillars",
+     "t_ready_s": 9.23476630775258,
+     "info": {
+      "status": "MotionGenStatus.DT_EXCEPTION"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "bin_pick_to_place",
+     "scene": "bin_on_table",
+     "t_ready_s": 10.490233112126589,
+     "info": {
+      "status": "MotionGenStatus.FINETUNE_TRAJOPT_FAIL"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "bin_approach",
+     "scene": "bin_on_table",
+     "t_ready_s": 10.91946051409468,
+     "info": {
+      "status": "MotionGenStatus.DT_EXCEPTION"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    }
+   ]
+  }
+ }
+}

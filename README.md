@@ -74,6 +74,40 @@ planners:
 
 Each planner runs in its own process, with the interpreter given by its `python:` entry (default: the current one). So cuRobo can stay in its own CUDA environment. `--python PLANNER=/path/to/python` overrides that entry on the command line. The full format is in `src/planner_bench/config.py`, and `src/planner_bench/examples/panda_mbm/setup.yaml` is a complete example.
 
+## Second example: a UR5e
+
+![Solved vs. time and execution time for a straight line, VAMP, PyRoki and cuRobo on a UR5e in three cells](docs/figure_ur5e.png)
+
+| Planner | Solved as returned | Solved after slow-down | Time to trajectory (median) | Execution time (median) | Not solved, why |
+|---|---|---|---|---|---|
+| straight line | 0/6 | 0/6 | – | – | collision (6) |
+| VAMP | 5/6 | 5/6 | 13.3 ms | 2.85 s | no trajectory (1) |
+| PyRoki | 0/6 | 0/6 | – | – | no trajectory (5); collision (1) |
+| cuRobo | 0/6 | 0/6 | – | – | no trajectory (6) |
+
+The UR5e works in three cells: a shelf, pillars under a beam with a lamp, and a bin on a table. There are six queries, and each straight line between start and goal collides. Run it with:
+
+```bash
+scripts/build_vamp.sh .vamp_build                      # VAMP with the ur5e module, about 2 minutes
+PYTHONPATH=.vamp_build planner-bench demo --example ur5e_cell   # about 35 s; most of it is VAMP on the query it does not solve
+```
+
+The run above was on the same Jetson: VAMP and the straight line on the CPU, PyRoki and cuRobo on the GPU. Its raw output is in `docs/results_ur5e.json`.
+
+In this run:
+- **No planner solved `shelf_mid_to_side`.** VAMP gave up after 32.1 s. Whether the query has a solution is not known.
+- **cuRobo returned no trajectory.** It failed five queries with `DT_EXCEPTION` ("dt exceeded maximum allowed trajectory dt") and one with `TRAJOPT_FAIL`.
+  - A diagnostic run raised `maximum_trajectory_dt` from 0.15 s to 0.5 s; it still solved 0 of 6 (`docs/results_ur5e_curobo_dt05.json`).
+  - The queries need only 1.3–2.2 s along the straight line, well inside cuRobo's horizon. The cause has not been found.
+- **PyRoki returned no trajectory on five queries.** On `bin_approach`, its own check passed at the knots, but the spline between them went 0.2 mm into an obstacle.
+
+**The robot model.** It is built from Universal Robots' own UR5e description (BSD-3-Clause).
+- **Spheres:** `scripts/spherize_urdf.py` fitted 67 spheres to UR's collision meshes. They cover every mesh sample and reach up to 33 mm past the mesh.
+- **SRDF:** it skips pairs of adjacent links, and pairs whose meshes never touched in 200,000 random configurations (an exact mesh test).
+- **Mount assumption:** the SRDF also skips three pairs against the base, because every contact found needed the arm at least 5 cm below the mounting plane. So every scene keeps the mounting surface as an obstacle.
+- **Match with VAMP:** VAMP's compiled module reproduces the spheres to 3×10⁻⁷ m. Its collision verdicts agreed with planner-bench's on all 9,000 random configurations tested.
+- **Rebuild:** `scripts/make_ur5e_example.py` lists the steps.
+
 ## What the gate checks
 
 The trajectory is sampled every 1 ms. At every sample:

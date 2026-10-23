@@ -1,0 +1,554 @@
+{
+ "setup": "src/planner_bench/examples/ur5e_cell/setup.yaml (planners: docs/jetson_gpu_setup.md)",
+ "robot": "~/projects/planner-bench/src/planner_bench/examples/ur5e_cell/ur5e_spherized.urdf",
+ "dof": 6,
+ "budget_s": 30.0,
+ "gate": {
+  "tolerance": 1.01,
+  "rate_hz": 1000,
+  "end_tolerance": 0.001
+ },
+ "limits": {
+  "velocity": [
+   3.14159265,
+   3.14159265,
+   3.14159265,
+   3.14159265,
+   3.14159265,
+   3.14159265
+  ],
+  "acceleration": [
+   12.0,
+   12.0,
+   12.0,
+   12.0,
+   12.0,
+   12.0
+  ],
+  "jerk": [
+   500.0,
+   500.0,
+   500.0,
+   500.0,
+   500.0,
+   500.0
+  ]
+ },
+ "queries": 6,
+ "planners": {
+  "straight-line": {
+   "label": "straight line",
+   "version": "",
+   "build_s": 0.3245609733276069,
+   "warmup_s": 0.009311812929809093,
+   "model_check": {},
+   "error": null,
+   "python": "~/projects/planner-bench/.venv/bin/python3",
+   "host": "ubuntu",
+   "machine": "aarch64",
+   "records": [
+    {
+     "query": "shelf_low_to_mid",
+     "scene": "shelf",
+     "t_ready_s": 0.004789767786860466,
+     "info": {},
+     "solved_r1": false,
+     "solved_r2": false,
+     "R1": {
+      "valid": false,
+      "reasons": [
+       "collision"
+      ],
+      "n_samples": 1292,
+      "duration_s": 1.291,
+      "colliding_samples": 704,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 1.0,
+      "max_acc_ratio": 1.0,
+      "max_jerk_ratio": 1.0000000000000018,
+      "min_clearance_m": -0.07829945796482732,
+      "start_err": 0.0,
+      "goal_err": 8.881784197001252e-16
+     },
+     "why": "collision"
+    },
+    {
+     "query": "shelf_mid_to_side",
+     "scene": "shelf",
+     "t_ready_s": 0.007335953880101442,
+     "info": {},
+     "solved_r1": false,
+     "solved_r2": false,
+     "R1": {
+      "valid": false,
+      "reasons": [
+       "collision"
+      ],
+      "n_samples": 2178,
+      "duration_s": 2.177,
+      "colliding_samples": 1233,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 1.0,
+      "max_acc_ratio": 1.0,
+      "max_jerk_ratio": 1.000000000000112,
+      "min_clearance_m": -0.14044446431374802,
+      "start_err": 0.0,
+      "goal_err": 8.881784197001252e-16
+     },
+     "why": "collision"
+    },
+    {
+     "query": "pillars_front_to_back",
+     "scene": "pillars",
+     "t_ready_s": 0.0074218460358679295,
+     "info": {},
+     "solved_r1": false,
+     "solved_r2": false,
+     "R1": {
+      "valid": false,
+      "reasons": [
+       "collision"
+      ],
+      "n_samples": 2188,
+      "duration_s": 2.187,
+      "colliding_samples": 140,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 1.0,
+      "max_acc_ratio": 1.0,
+      "max_jerk_ratio": 1.000000000000112,
+      "min_clearance_m": -0.014947829738800052,
+      "start_err": 0.0,
+      "goal_err": 1.3322676295501878e-15
+     },
+     "why": "collision"
+    },
+    {
+     "query": "pillars_left_to_right",
+     "scene": "pillars",
+     "t_ready_s": 0.0059420401230454445,
+     "info": {},
+     "solved_r1": false,
+     "solved_r2": false,
+     "R1": {
+      "valid": false,
+      "reasons": [
+       "collision"
+      ],
+      "n_samples": 1761,
+      "duration_s": 1.76,
+      "colliding_samples": 315,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 1.0,
+      "max_acc_ratio": 1.0,
+      "max_jerk_ratio": 1.0000000000000018,
+      "min_clearance_m": -0.04735329120120434,
+      "start_err": 0.0,
+      "goal_err": 1.3322676295501878e-15
+     },
+     "why": "collision"
+    },
+    {
+     "query": "bin_pick_to_place",
+     "scene": "bin_on_table",
+     "t_ready_s": 0.005976568907499313,
+     "info": {},
+     "solved_r1": false,
+     "solved_r2": false,
+     "R1": {
+      "valid": false,
+      "reasons": [
+       "collision"
+      ],
+      "n_samples": 1757,
+      "duration_s": 1.756,
+      "colliding_samples": 881,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 1.0,
+      "max_acc_ratio": 1.0,
+      "max_jerk_ratio": 1.0000000000000018,
+      "min_clearance_m": -0.0743138661738934,
+      "start_err": 0.0,
+      "goal_err": 8.881784197001252e-16
+     },
+     "why": "collision"
+    },
+    {
+     "query": "bin_approach",
+     "scene": "bin_on_table",
+     "t_ready_s": 0.00460425578057766,
+     "info": {},
+     "solved_r1": false,
+     "solved_r2": false,
+     "R1": {
+      "valid": false,
+      "reasons": [
+       "collision"
+      ],
+      "n_samples": 1358,
+      "duration_s": 1.357,
+      "colliding_samples": 70,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 1.0,
+      "max_acc_ratio": 1.0,
+      "max_jerk_ratio": 1.0000000000000018,
+      "min_clearance_m": -0.037260287379914034,
+      "start_err": 0.0,
+      "goal_err": 8.881784197001252e-16
+     },
+     "why": "collision"
+    }
+   ]
+  },
+  "vamp": {
+   "label": "VAMP",
+   "version": "vamp  ur5e rrtc",
+   "build_s": 0.33393176179379225,
+   "warmup_s": 0.023800769820809364,
+   "model_check": {
+    "max_sphere_mismatch_m": 3.2214532586557904e-07,
+    "max_bound_mismatch": 1.7484556025237907e-07,
+    "same_model": true
+   },
+   "error": null,
+   "python": "~/projects/planner-bench/.venv/bin/python3",
+   "host": "ubuntu",
+   "machine": "aarch64",
+   "records": [
+    {
+     "query": "shelf_low_to_mid",
+     "scene": "shelf",
+     "t_ready_s": 0.016221828758716583,
+     "info": {
+      "waypoints": 9
+     },
+     "solved_r1": true,
+     "solved_r2": true,
+     "R1": {
+      "valid": true,
+      "reasons": [],
+      "n_samples": 3196,
+      "duration_s": 3.1950000000000003,
+      "colliding_samples": 0,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 1.0,
+      "max_acc_ratio": 1.0,
+      "max_jerk_ratio": 1.0000000000000049,
+      "min_clearance_m": 0.000915550613343051,
+      "start_err": 9.350585949974288e-08,
+      "goal_err": 5.935668889733847e-08
+     },
+     "t_ready_r2_s": 0.016221828758716583,
+     "t_exec_r2_s": 3.1950000000000003
+    },
+    {
+     "query": "shelf_mid_to_side",
+     "scene": "shelf",
+     "t_ready_s": 32.14299330301583,
+     "info": {
+      "status": "not solved"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "pillars_front_to_back",
+     "scene": "pillars",
+     "t_ready_s": 0.013765434734523296,
+     "info": {
+      "waypoints": 5
+     },
+     "solved_r1": true,
+     "solved_r2": true,
+     "R1": {
+      "valid": true,
+      "reasons": [],
+      "n_samples": 3047,
+      "duration_s": 3.0460000000000003,
+      "colliding_samples": 0,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 1.0,
+      "max_acc_ratio": 1.0,
+      "max_jerk_ratio": 1.0000000000000018,
+      "min_clearance_m": 0.001999999999999988,
+      "start_err": 9.056091299086688e-08,
+      "goal_err": 1.0433959873878962e-07
+     },
+     "t_ready_r2_s": 0.013765434734523296,
+     "t_exec_r2_s": 3.0460000000000003
+    },
+    {
+     "query": "pillars_left_to_right",
+     "scene": "pillars",
+     "t_ready_s": 0.013295335229486227,
+     "info": {
+      "waypoints": 5
+     },
+     "solved_r1": true,
+     "solved_r2": true,
+     "R1": {
+      "valid": true,
+      "reasons": [],
+      "n_samples": 2847,
+      "duration_s": 2.846,
+      "colliding_samples": 0,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 1.0,
+      "max_acc_ratio": 1.0,
+      "max_jerk_ratio": 1.0000000000000044,
+      "min_clearance_m": 0.001999999999999988,
+      "start_err": 2.0352172835913507e-07,
+      "goal_err": 5.6045532215165395e-08
+     },
+     "t_ready_r2_s": 0.013295335229486227,
+     "t_exec_r2_s": 2.846
+    },
+    {
+     "query": "bin_pick_to_place",
+     "scene": "bin_on_table",
+     "t_ready_s": 0.012646988965570927,
+     "info": {
+      "waypoints": 5
+     },
+     "solved_r1": true,
+     "solved_r2": true,
+     "R1": {
+      "valid": true,
+      "reasons": [],
+      "n_samples": 2849,
+      "duration_s": 2.848,
+      "colliding_samples": 0,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 1.0,
+      "max_acc_ratio": 1.0,
+      "max_jerk_ratio": 1.0000000000000018,
+      "min_clearance_m": 0.001999999999999988,
+      "start_err": 1.7398071294749684e-07,
+      "goal_err": 1.1398315402644243e-07
+     },
+     "t_ready_r2_s": 0.012646988965570927,
+     "t_exec_r2_s": 2.848
+    },
+    {
+     "query": "bin_approach",
+     "scene": "bin_on_table",
+     "t_ready_s": 0.01019351091235876,
+     "info": {
+      "waypoints": 5
+     },
+     "solved_r1": true,
+     "solved_r2": true,
+     "R1": {
+      "valid": true,
+      "reasons": [],
+      "n_samples": 2173,
+      "duration_s": 2.172,
+      "colliding_samples": 0,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 1.0,
+      "max_acc_ratio": 1.0,
+      "max_jerk_ratio": 1.0000000000000049,
+      "min_clearance_m": 0.0009465682125978786,
+      "start_err": 6.22100828628902e-08,
+      "goal_err": 9.725952132555449e-08
+     },
+     "t_ready_r2_s": 0.01019351091235876,
+     "t_exec_r2_s": 2.172
+    }
+   ]
+  },
+  "pyroki": {
+   "label": "PyRoki",
+   "version": "pyroki (jax 0.6.2, gpu), 50 knots",
+   "build_s": 3.1692965389229357,
+   "warmup_s": 167.2200238890946,
+   "model_check": {},
+   "error": null,
+   "python": "~/projects/vamp-bench/.venv-pyroki/bin/python",
+   "host": "ubuntu",
+   "machine": "aarch64",
+   "records": [
+    {
+     "query": "shelf_low_to_mid",
+     "scene": "shelf",
+     "t_ready_s": 33.0168716381304,
+     "info": {
+      "attempts": 4,
+      "status": "PyRoki's own check failed on every attempt"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "shelf_mid_to_side",
+     "scene": "shelf",
+     "t_ready_s": 15.140364294871688,
+     "info": {
+      "attempts": 4,
+      "status": "PyRoki's own check failed on every attempt"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "pillars_front_to_back",
+     "scene": "pillars",
+     "t_ready_s": 12.769810396246612,
+     "info": {
+      "attempts": 4,
+      "status": "PyRoki's own check failed on every attempt"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "pillars_left_to_right",
+     "scene": "pillars",
+     "t_ready_s": 16.905964070931077,
+     "info": {
+      "attempts": 4,
+      "status": "PyRoki's own check failed on every attempt"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "bin_pick_to_place",
+     "scene": "bin_on_table",
+     "t_ready_s": 13.56176059693098,
+     "info": {
+      "attempts": 4,
+      "status": "PyRoki's own check failed on every attempt"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "bin_approach",
+     "scene": "bin_on_table",
+     "t_ready_s": 12.146272443700582,
+     "info": {
+      "attempts": 4,
+      "duration_s": 6.869812499999999,
+      "knot_min_distance_m": 4.26173210144043e-06
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "R1": {
+      "valid": false,
+      "reasons": [
+       "collision"
+      ],
+      "n_samples": 6870,
+      "duration_s": 6.869,
+      "colliding_samples": 33,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 0.18950785836633777,
+      "max_acc_ratio": 0.5315148877216613,
+      "max_jerk_ratio": 0.13674524541931096,
+      "min_clearance_m": -0.0001894859757704398,
+      "start_err": 2.013534545985962e-06,
+      "goal_err": 3.0072582732076913e-06
+     },
+     "why": "collision"
+    }
+   ]
+  },
+  "curobo": {
+   "label": "cuRobo",
+   "version": "curobo 0.7.7.post1.dev5 MotionGen.plan_single_js",
+   "build_s": 9.33054844290018,
+   "warmup_s": 14.4567257380113,
+   "model_check": {},
+   "error": null,
+   "python": "~/projects/curobo_berkeley/venv/bin/python",
+   "host": "ubuntu",
+   "machine": "aarch64",
+   "records": [
+    {
+     "query": "shelf_low_to_mid",
+     "scene": "shelf",
+     "t_ready_s": 11.834010052960366,
+     "info": {
+      "status": "MotionGenStatus.DT_EXCEPTION"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "shelf_mid_to_side",
+     "scene": "shelf",
+     "t_ready_s": 6.750122415833175,
+     "info": {
+      "status": "MotionGenStatus.TRAJOPT_FAIL"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "pillars_front_to_back",
+     "scene": "pillars",
+     "t_ready_s": 10.735520603135228,
+     "info": {
+      "status": "MotionGenStatus.DT_EXCEPTION"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "pillars_left_to_right",
+     "scene": "pillars",
+     "t_ready_s": 9.15907947672531,
+     "info": {
+      "status": "MotionGenStatus.DT_EXCEPTION"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "bin_pick_to_place",
+     "scene": "bin_on_table",
+     "t_ready_s": 10.511715345084667,
+     "info": {
+      "status": "MotionGenStatus.DT_EXCEPTION"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "bin_approach",
+     "scene": "bin_on_table",
+     "t_ready_s": 10.86044712876901,
+     "info": {
+      "status": "MotionGenStatus.DT_EXCEPTION"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    }
+   ]
+  }
+ }
+}

@@ -76,6 +76,8 @@ def figure(res, path, rows=None):
                 a.step(x, y, where="post", color=c, **style)
         handles.append(Line2D([], [], color=c, lw=3, label=lab))
         te = [r["t_exec_r2_s"] for r in recs if r["solved_r2"]]
+        if not te:
+            b.text(i, 0.03, "none\nsolved", transform=b.get_xaxis_transform(), ha="center", va="bottom", fontsize=7.5, color="#666")
         if te:
             b.scatter(np.full(len(te), i) + np.linspace(-0.15, 0.15, len(te)), te, s=16, color=c, alpha=0.85)
             b.hlines(np.median(te), i - 0.25, i + 0.25, color=c, lw=2)
@@ -87,7 +89,7 @@ def figure(res, path, rows=None):
     fig.legend(handles=handles, loc="lower center", ncol=len(handles), fontsize=8, frameon=False)
     a.set_title("Solved vs. time (1 kHz gate)", fontsize=10)
     names = [p.get("label") or k for k, p in res["planners"].items()]
-    b.set_xticks(range(len(names)), names, fontsize=8); b.set_ylabel("execution time (s)")
+    b.set_xticks(range(len(names)), names, fontsize=8); b.set_xlim(-0.6, len(names) - 0.4); b.set_ylabel("execution time (s)")
     b.set_title("Execution time, solved queries", fontsize=10); b.grid(alpha=0.25, axis="y"); b.set_ylim(bottom=0)
     fig.tight_layout(rect=(0, 0.07, 1, 1)); fig.savefig(path); plt.close(fig)
 
