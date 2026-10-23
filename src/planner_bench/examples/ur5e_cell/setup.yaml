@@ -1,0 +1,130 @@
+# UR5e in three cells: a shelf, pillars under a beam, and a bin on a table.
+# Robot: Universal Robots' UR5e description (BSD-3-Clause), with spheres fitted to its collision meshes.
+# Limits: velocity 180 deg/s on every joint (UR5e datasheet); UR publishes no joint acceleration or jerk limits,
+# so 12 rad/s^2 and 500 rad/s^3 (cuRobo's UR5e values, also used by vamp-bench).
+# The SRDF assumes the mounting surface: keep the 'mount' box in every scene.
+# VAMP needs a build with the ur5e module: scripts/build_vamp.sh. Written by scripts/make_ur5e_example.py.
+robot: {urdf: ur5e_spherized.urdf, srdf: ur5e.srdf, end_effector: tool0, vamp_module: ur5e}
+limits: {velocity: 3.14159265, acceleration: 12.0, jerk: 500.0}
+budget_s: 30
+scenes:
+  shelf:
+    box:
+    - &id001
+      name: mount
+      position: [0.0, 0.0, -0.052]
+      half_extents: [1.2, 1.2, 0.05]
+      orientation_quat_xyzw: [0, 0, 0, 1]
+    - name: board_low
+      position: [0.64, 0.0, 0.0]
+      half_extents: [0.13, 0.4, 0.012]
+      orientation_quat_xyzw: [0.0, 0.0, 0.0, 1.0]
+    - name: board_mid
+      position: [0.64, 0.0, 0.38]
+      half_extents: [0.13, 0.4, 0.012]
+      orientation_quat_xyzw: [0.0, 0.0, 0.0, 1.0]
+    - name: board_top
+      position: [0.64, 0.0, 0.76]
+      half_extents: [0.13, 0.4, 0.012]
+      orientation_quat_xyzw: [0.0, 0.0, 0.0, 1.0]
+    - name: back
+      position: [0.78, 0.0, 0.38]
+      half_extents: [0.012, 0.4, 0.39]
+      orientation_quat_xyzw: [0.0, 0.0, 0.0, 1.0]
+    - name: side_left
+      position: [0.64, 0.41, 0.38]
+      half_extents: [0.13, 0.012, 0.39]
+      orientation_quat_xyzw: [0.0, 0.0, 0.0, 1.0]
+    - name: side_right
+      position: [0.64, -0.41, 0.38]
+      half_extents: [0.13, 0.012, 0.39]
+      orientation_quat_xyzw: [0.0, 0.0, 0.0, 1.0]
+  pillars:
+    box:
+    - *id001
+    - name: beam
+      position: [0.0, 0.0, 0.95]
+      half_extents: [0.08, 0.9, 0.06]
+      orientation_quat_xyzw: [0.0, 0.0, 0.0, 1.0]
+    cylinder:
+    - name: pillar_0
+      position: [0.42, 0.42, 0.6]
+      radius: 0.06
+      length: 1.2
+      orientation_quat_xyzw: [0, 0, 0, 1]
+    - name: pillar_1
+      position: [0.42, -0.42, 0.6]
+      radius: 0.06
+      length: 1.2
+      orientation_quat_xyzw: [0, 0, 0, 1]
+    - name: pillar_2
+      position: [-0.42, 0.42, 0.6]
+      radius: 0.06
+      length: 1.2
+      orientation_quat_xyzw: [0, 0, 0, 1]
+    - name: pillar_3
+      position: [-0.42, -0.42, 0.6]
+      radius: 0.06
+      length: 1.2
+      orientation_quat_xyzw: [0, 0, 0, 1]
+    sphere:
+    - name: lamp
+      position: [0.0, -0.5, 0.55]
+      radius: 0.1
+  bin_on_table:
+    box:
+    - *id001
+    - name: table
+      position: [0.55, 0.0, 0.12]
+      half_extents: [0.25, 0.6, 0.12]
+      orientation_quat_xyzw: [0.0, 0.0, 0.0, 1.0]
+    - name: bin_front
+      position: [0.42, 0.25, 0.32]
+      half_extents: [0.008, 0.15, 0.08]
+      orientation_quat_xyzw: [0.0, 0.0, 0.0, 1.0]
+    - name: bin_back
+      position: [0.72, 0.25, 0.32]
+      half_extents: [0.008, 0.15, 0.08]
+      orientation_quat_xyzw: [0.0, 0.0, 0.0, 1.0]
+    - name: bin_left
+      position: [0.57, 0.4, 0.32]
+      half_extents: [0.15, 0.008, 0.08]
+      orientation_quat_xyzw: [0.0, 0.0, 0.0, 1.0]
+    - name: bin_right
+      position: [0.57, 0.1, 0.32]
+      half_extents: [0.15, 0.008, 0.08]
+      orientation_quat_xyzw: [0.0, 0.0, 0.0, 1.0]
+    - name: camera_mount
+      position: [0.57, 0.25, 0.85]
+      half_extents: [0.1, 0.25, 0.04]
+      orientation_quat_xyzw: [0.0, 0.0, 0.0, 1.0]
+queries:
+- name: shelf_low_to_mid
+  scene: shelf
+  start: [-0.629388, -1.044527, 1.695735, 0.1359, 1.299857, 2.551052]
+  goal: [-0.472664, -1.585014, 1.816096, -3.02076, -1.260563, -0.525328]
+- name: shelf_mid_to_side
+  scene: shelf
+  start: [-2.466161, -1.665544, -1.325972, 2.981213, -0.780642, -2.716238]
+  goal: [1.975638, 3.08336, 1.116256, -2.9573, 1.121646, -0.504966]
+- name: pillars_front_to_back
+  scene: pillars
+  start: [-2.538955, -1.528449, -2.43704, -0.235382, 1.183197, -3.081886]
+  goal: [0.19852, -1.645184, -2.011949, -0.482863, 1.467081, 2.889192]
+- name: pillars_left_to_right
+  scene: pillars
+  start: [-1.225177, -3.084249, 1.459741, 0.591295, -1.270345, -2.585192]
+  goal: [-1.401593, -1.11304, 1.690173, 0.535063, 1.122582, 2.045582]
+- name: bin_pick_to_place
+  scene: bin_on_table
+  start: [0.205091, -0.974762, 1.032211, 1.268843, 1.184009, -1.838701]
+  goal: [-0.780986, -1.204462, 1.761952, -2.623477, -2.063645, 2.778436]
+- name: bin_approach
+  scene: bin_on_table
+  start: [1.534289, -1.261711, -1.966581, -1.663323, 1.56073, -2.682082]
+  goal: [0.147016, -1.253891, 1.396547, -1.017723, -1.756367, -2.645434]
+planners:
+  straight-line: {}
+  vamp: {module: ur5e}
+  pyroki: {}
+  curobo: {}

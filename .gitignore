@@ -4,3 +4,4 @@ __pycache__/
 .pytest_cache/
 planner_bench_out/
 demo_out/
+.vamp_build/
