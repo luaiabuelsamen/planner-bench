@@ -43,3 +43,10 @@ Each run behind a figure or table in this repository, written down before it was
 - **Before R3, model checks only, no planning:** VAMP's spheres against the URDF's on random configurations, and VAMP's collision verdicts against planner-bench's.
 - **One run**, one seed, with every query timed after one untimed warm-up. Crashes are handled as in R2.
 - **README:** a UR5e section with R3's table and figure, whatever they show.
+
+### R3 amendment 1 (2026-10-22, logged before applying; no planner had run on the UR5e example)
+
+- **Problem:** `--flat-bottom` clamped the base's radii after the coverage step. That reopened gaps of up to 2.4 mm in the committed model, on the base's side wall just above its bottom face.
+- **Fix:** the spherizer now adds spheres wherever the clamp reopens a gap.
+- **Regenerated with the same commands and seeds:** the URDF, the SRDF, the VAMP module and the queries. The queries change, because they are sampled with the model, but they are still not chosen by any planner's result.
+- **Done again before R3:** the model checks.
