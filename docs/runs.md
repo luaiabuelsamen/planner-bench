@@ -107,3 +107,11 @@ R3 ran on a quiet board: load 0.60 at the start, MemAvailable never below 8.8 GB
 - **Problem:** shifting goals while searching for the first valid start/goal pair changed which pair came first. `shelf_mid_to_side` got a different start and goal, not v0.1's goal shifted.
 - **Change:** pairs are selected exactly as in v0.1 (first pair whose unshifted straight line collides). Then the goal is shifted to its nearest 2π-equivalent, and kept if the shifted straight line still collides; otherwise the next pair is taken.
 - **Effect:** every v0.2 query has the same start pose and goal pose as v0.1. Only the goals' joint values change.
+
+### R4 validation (before the run)
+
+- **Example v0.2 generated:**
+  - All six queries keep v0.1's start and goal poses (tool poses within 7e-7).
+  - Goal joint values moved by whole turns: `shelf_mid_to_side` −1 turn in shoulder pan and lift, the others in wrist joints only.
+- **`tests/test_solvable.py`** passed for all six UR5e and all six Panda queries, so no pair was replaced.
+- **Band check:** a new test checks that no UR5e query must cross the shoulder-lift band where the upper arm hits the mount. It fails on v0.1, as it should, on `shelf_mid_to_side`.

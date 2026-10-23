@@ -89,7 +89,7 @@ def run(setup_path, planners=None, out="planner_bench_out", python=None, limit=0
     names = list(planners or setup.planners or ["straight-line"])
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
     run_workers(setup_path, names, out, setup, python, limit, quiet)
-    res = {"setup": str(setup_path), "robot": setup.robot_cfg.get("urdf"), "dof": setup.robot.dof,
+    res = {"setup": str(setup_path), "setup_version": setup.raw.get("version"), "robot": setup.robot_cfg.get("urdf"), "dof": setup.robot.dof,
            "budget_s": setup.budget_s, "gate": {"tolerance": gate.TOL, "rate_hz": 1000, "end_tolerance": gate.END_TOL},
            "limits": {k: v.tolist() for k, v in setup.limits.items()},
            "queries": len(setup.queries[: limit or None]), "planners": {}}

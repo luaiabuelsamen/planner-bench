@@ -14,7 +14,7 @@ configurations ("Never", the rule MoveIt's setup assistant uses; tested on UR's 
 up to 3 cm past them). Also disabled ("BelowMount"): a body against the base, if in every mesh contact found the body
 was at least 5 cm below the mounting plane; every scene here has its mounting surface as an obstacle, which catches
 those configurations first. Needs trimesh and python-fcl. Queries: start and goal configurations sampled (fixed seed) with the
-tool in a named region, the moving links at least 1 cm from every obstacle and from self-collision, and chosen so that the straight
+tool in a named region, each goal joint shifted by whole turns to the value nearest the start's (v0.2), the moving links at least 1 cm from every obstacle and from self-collision, and chosen so that the straight
 joint-space line between them collides.
 Limits: velocity 180 deg/s on every joint (UR5e datasheet). UR publishes no joint acceleration or jerk limits; 12 rad/s^2
 and 500 rad/s^3 are cuRobo's UR5e values, also used by vamp-bench.
@@ -33,6 +33,7 @@ from planner_bench.robot import load_robot  # noqa: E402
 from planner_bench.scene import Scene  # noqa: E402
 
 MOUNT_DEPTH = 0.05  # m
+EXAMPLE_VERSION = "0.2"
 DST = Path(__file__).resolve().parents[1] / "src/planner_bench/examples/ur5e_cell"
 HDR = ("<!-- UR5e from Universal Robots' Universal_Robots_ROS2_Description (81f7c9f, BSD-3-Clause, see NOTICE),\n"
        "     with collision spheres fitted to its collision meshes by scripts/spherize_urdf.py (margin 0.03 m).\n"
@@ -182,22 +183,45 @@ def line_collides(rob, scene, a, b, step=0.005):
     return ((scene.distance(rob.spheres(q)) - rob.sphere_radius).min() < 0) or (rob.self_distance(q).min() < 0)
 
 
-def build(dst, seed=0):
+def nearest_equivalent(rob, start, goal):
+    """The same goal pose with each revolute joint shifted by whole turns to the value nearest the start's, within the
+    joint limits. A joint whose range spans more than 2π can reach one pose at several values that no continuous path
+    may connect (example v0.1's shelf_mid_to_side: shoulder lift 3.08 rad against a start at -1.67, with the upper
+    arm hitting the mount for every lift in [0.17, 2.96]); the value nearest the start avoids that."""
+    g = goal.copy()
+    for j, n in enumerate(rob.dof_names):
+        if rob.joint(n).type not in ("revolute", "continuous"):
+            continue
+        k = np.arange(-3, 4)
+        c = goal[j] + 2 * np.pi * k
+        c = c[(c >= rob.lower[j]) & (c <= rob.upper[j])]
+        g[j] = c[np.argmin(np.abs(c - start[j]))]
+    return g
+
+
+def build(dst, seed=0, skip=None):
+    """skip: {query name: n} takes the (n+1)-th valid start/goal pair instead of the first (docs/runs.md, R4)."""
+    skip = skip or {}
     rob = load_robot(dst / "ur5e_spherized.urdf", dst / "ur5e.srdf")
     sc = scenes(); rng = np.random.default_rng(seed); queries = []
     for name, sn, A, Bq in QUERIES:
         scene = Scene.from_dict(sc[sn])
         S, G = sample_region(rob, scene, A, rng), sample_region(rob, scene, Bq, rng)
-        pick = next(((s, g) for s in S for g in G if line_collides(rob, scene, s, g)), None)
+        # select the pair as v0.1 did (its unshifted line collides), then shift the goal; keep it if the shifted line
+        # still collides, so v0.2 has v0.1's start and goal poses (docs/runs.md, R4 amendment 1)
+        pairs = ((s, nearest_equivalent(rob, s, g)) for s in S for g in G if line_collides(rob, scene, s, g))
+        valid = (p for p in pairs if line_collides(rob, scene, *p))
+        pick = next((p for i, p in enumerate(valid) if i >= skip.get(name, 0)), None)
         if pick is None:
             raise RuntimeError(f"{name}: every straight line is free; make the query harder")
         queries.append({"name": name, "scene": sn, "start": [round(float(x), 6) for x in pick[0]], "goal": [round(float(x), 6) for x in pick[1]]})
         print(f"{name}: start {queries[-1]['start']}, goal {queries[-1]['goal']}")
-    setup = {"robot": {"urdf": "ur5e_spherized.urdf", "srdf": "ur5e.srdf", "end_effector": "tool0", "vamp_module": "ur5e"},
+    setup = {"version": EXAMPLE_VERSION, "robot": {"urdf": "ur5e_spherized.urdf", "srdf": "ur5e.srdf", "end_effector": "tool0", "vamp_module": "ur5e"},
              "limits": {"velocity": 3.14159265, "acceleration": 12.0, "jerk": 500.0}, "budget_s": 30,
              "scenes": sc, "queries": queries,
              "planners": {"straight-line": {}, "vamp": {"module": "ur5e"}, "pyroki": {}, "curobo": {}}}
-    hdr = ("# UR5e in three cells: a shelf, pillars under a beam, and a bin on a table.\n"
+    hdr = (f"# UR5e example v{EXAMPLE_VERSION}: three cells (a shelf, pillars under a beam, a bin on a table), six queries.\n"
+           "# v0.2: goals are the 2π-equivalent nearest the start (v0.1's shelf_mid_to_side had no solution).\n"
            "# Robot: Universal Robots' UR5e description (BSD-3-Clause), with spheres fitted to its collision meshes.\n"
            "# Limits: velocity 180 deg/s on every joint (UR5e datasheet); UR publishes no joint acceleration or jerk limits,\n"
            "# so 12 rad/s^2 and 500 rad/s^3 (cuRobo's UR5e values, also used by vamp-bench).\n"
@@ -208,15 +232,18 @@ def build(dst, seed=0):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("spherized_urdf"); ap.add_argument("--mesh-urdf", required=True, help="the URDF with UR's meshes (step 1)")
-    ap.add_argument("--mesh-root", required=True); ap.add_argument("--model-only", action="store_true")
+    ap.add_argument("spherized_urdf", nargs="?"); ap.add_argument("--mesh-urdf", help="the URDF with UR's meshes (step 1)")
+    ap.add_argument("--mesh-root"); ap.add_argument("--model-only", action="store_true")
+    ap.add_argument("--queries-only", action="store_true", help="keep the robot files, regenerate setup.yaml")
+    ap.add_argument("--skip", action="append", default=[], metavar="QUERY=N", help="take the (N+1)-th valid pair (R4 rule)")
     a = ap.parse_args()
     DST.mkdir(parents=True, exist_ok=True)
-    write_urdf(a.spherized_urdf, DST / "ur5e_spherized.urdf")
-    print("SRDF pairs:", write_srdf(DST / "ur5e_spherized.urdf", a.mesh_urdf, a.mesh_root, DST / "ur5e.srdf"))
+    if not a.queries_only:
+        write_urdf(a.spherized_urdf, DST / "ur5e_spherized.urdf")
+        print("SRDF pairs:", write_srdf(DST / "ur5e_spherized.urdf", a.mesh_urdf, a.mesh_root, DST / "ur5e.srdf"))
     if a.model_only:
         return
-    setup = build(DST)
+    setup = build(DST, skip={k: int(v) for k, v in (x.split("=") for x in a.skip)})
     (DST / "setup.yaml").write_text(setup)
     print("wrote", DST)
 
