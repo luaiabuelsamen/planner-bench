@@ -1,0 +1,183 @@
+{
+ "setup": "src/planner_bench/examples/ur5e_cell/setup.yaml (planners: docs/jetson_gpu_setup.md; cuRobo v0.7.7 with the best_cost fix, docs/curobo_newton_fix.md)",
+ "robot": "~/projects/planner-bench/src/planner_bench/examples/ur5e_cell/ur5e_spherized.urdf",
+ "dof": 6,
+ "budget_s": 30.0,
+ "gate": {
+  "tolerance": 1.01,
+  "rate_hz": 1000,
+  "end_tolerance": 0.001
+ },
+ "limits": {
+  "velocity": [
+   3.14159265,
+   3.14159265,
+   3.14159265,
+   3.14159265,
+   3.14159265,
+   3.14159265
+  ],
+  "acceleration": [
+   12.0,
+   12.0,
+   12.0,
+   12.0,
+   12.0,
+   12.0
+  ],
+  "jerk": [
+   500.0,
+   500.0,
+   500.0,
+   500.0,
+   500.0,
+   500.0
+  ]
+ },
+ "queries": 6,
+ "planners": {
+  "curobo": {
+   "label": "cuRobo",
+   "version": "curobo 0.0.0 MotionGen.plan_single_js",
+   "build_s": 8.508960593026131,
+   "warmup_s": 3.1946375090628862,
+   "model_check": {},
+   "error": null,
+   "python": "~/projects/curobo_berkeley/venv/bin/python",
+   "host": "ubuntu",
+   "machine": "aarch64",
+   "records": [
+    {
+     "query": "shelf_low_to_mid",
+     "scene": "shelf",
+     "t_ready_s": 0.5612958939746022,
+     "info": {
+      "status": "ok"
+     },
+     "solved_r1": true,
+     "solved_r2": true,
+     "R1": {
+      "valid": true,
+      "reasons": [],
+      "n_samples": 1755,
+      "duration_s": 1.754,
+      "colliding_samples": 0,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 0.999865929589344,
+      "max_acc_ratio": 0.8368836243947347,
+      "max_jerk_ratio": 0.3823399543762207,
+      "min_clearance_m": 0.001999999999999988,
+      "start_err": 9.350585949974288e-08,
+      "goal_err": 5.935668934142768e-08
+     },
+     "t_ready_r2_s": 0.5612958939746022,
+     "t_exec_r2_s": 1.754
+    },
+    {
+     "query": "shelf_mid_to_side",
+     "scene": "shelf",
+     "t_ready_s": 8.087879654020071,
+     "info": {
+      "status": "MotionGenStatus.TRAJOPT_FAIL"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "pillars_front_to_back",
+     "scene": "pillars",
+     "t_ready_s": 0.2309992853552103,
+     "info": {
+      "status": "ok"
+     },
+     "solved_r1": true,
+     "solved_r2": true,
+     "R1": {
+      "valid": true,
+      "reasons": [],
+      "n_samples": 3090,
+      "duration_s": 3.089,
+      "colliding_samples": 0,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 0.9998919601992106,
+      "max_acc_ratio": 0.32953659693400067,
+      "max_jerk_ratio": 0.08513641357421875,
+      "min_clearance_m": 0.001999999999999988,
+      "start_err": 9.056091299086688e-08,
+      "goal_err": 1.9834899900317282e-07
+     },
+     "t_ready_r2_s": 0.2309992853552103,
+     "t_exec_r2_s": 3.089
+    },
+    {
+     "query": "pillars_left_to_right",
+     "scene": "pillars",
+     "t_ready_s": 0.07608047081157565,
+     "info": {
+      "status": "MotionGenStatus.GRAPH_FAIL"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "bin_pick_to_place",
+     "scene": "bin_on_table",
+     "t_ready_s": 0.20460634026676416,
+     "info": {
+      "status": "ok"
+     },
+     "solved_r1": true,
+     "solved_r2": true,
+     "R1": {
+      "valid": true,
+      "reasons": [],
+      "n_samples": 2366,
+      "duration_s": 2.365,
+      "colliding_samples": 0,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 0.9998704830487959,
+      "max_acc_ratio": 0.48747456073760986,
+      "max_jerk_ratio": 0.16512727737426758,
+      "min_clearance_m": 0.001999999999999988,
+      "start_err": 5.477142339671559e-08,
+      "goal_err": 1.1398315447053164e-07
+     },
+     "t_ready_r2_s": 0.20460634026676416,
+     "t_exec_r2_s": 2.365
+    },
+    {
+     "query": "bin_approach",
+     "scene": "bin_on_table",
+     "t_ready_s": 0.18660432798787951,
+     "info": {
+      "status": "ok"
+     },
+     "solved_r1": true,
+     "solved_r2": true,
+     "R1": {
+      "valid": true,
+      "reasons": [],
+      "n_samples": 1728,
+      "duration_s": 1.727,
+      "colliding_samples": 0,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 0.9998848264460692,
+      "max_acc_ratio": 0.6183081865310669,
+      "max_jerk_ratio": 0.28681468963623047,
+      "min_clearance_m": 0.001999999999999988,
+      "start_err": 6.22100828628902e-08,
+      "goal_err": 5.740966795286795e-07
+     },
+     "t_ready_r2_s": 0.18660432798787951,
+     "t_exec_r2_s": 1.727
+    }
+   ]
+  }
+ }
+}

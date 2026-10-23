@@ -73,3 +73,13 @@ R3 ran on a quiet board: load 0.60 at the start, MemAvailable never below 8.8 GB
   - Change one input at a time (jerk limit, acceleration limit, joint range, trajectory-optimisation settings), to find which one decides success.
 - **Also:** whether `shelf_mid_to_side` has a solution at all, from long-budget VAMP runs (RRT-Connect and other planners), many seeds.
 - **Scope:** findings go in the README and the CHANGELOG. R3's table stays as run.
+
+### D2 results
+
+- **cuRobo.** The cause is an optimizer bug, described in `docs/curobo_newton_fix.md`. The fix makes cuRobo solve 4/6 UR5e queries, all passing the gate (`docs/results_ur5e_curobo_fixed.json`), and leaves the Panda result unchanged at 5/6.
+  - The investigation found a planner-bench adapter bug: sphere obstacles were passed to cuRobo in a form its PRIMITIVE checker ignores. It is fixed and recorded in the CHANGELOG.
+- **`shelf_mid_to_side` has no solution.**
+  - For shoulder lift in [0.1735, 2.9605] rad, the upper arm's spheres, which depend only on shoulder pan and lift, penetrate the mount at every pan angle. This was checked on a 721 × 6283 grid of pan and lift values.
+  - The start's lift (−1.666) and goal's (3.083) lie on opposite sides of that band, and the joint is revolute with limits ±2π.
+  - Consistent with this: VAMP RRT-Connect connected the start to an arm-up pose in 0.04 s, but failed to connect that pose to the goal in 20 million iterations. Trees grown from the goal and from the arm-up pose covered the same tool workspace, but disjoint shoulder-lift ranges.
+- **R3's table stays as run.**

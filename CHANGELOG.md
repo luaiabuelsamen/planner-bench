@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (2026-10-23, later)
+
+- **Correction: the cuRobo adapter gave cuRobo sphere obstacles that its PRIMITIVE checker silently ignores** (that checker loads cuboids only).
+  - Spheres are now passed as their bounding boxes, as cylinders already were.
+  - Only the UR5e `pillars` scenes contain a sphere (the lamp), and R3's cuRobo returned no trajectory there, so no published result changes.
+  - Found when a fixed cuRobo's trajectory went 47 mm into the lamp, and the gate flagged it.
+- **Correction:** the README said the cause of cuRobo's UR5e failures had not been found. It is a cuRobo v0.7 optimizer bug, documented with a fix in `docs/curobo_newton_fix.md`.
+- **Correction:** the README said it was not known whether `shelf_mid_to_side` has a solution. It has none; the README gives the argument.
+
 ## Unreleased (2026-10-23)
 
 - **UR5e example** (`src/planner_bench/examples/ur5e_cell/`):

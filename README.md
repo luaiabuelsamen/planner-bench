@@ -95,10 +95,14 @@ PYTHONPATH=.vamp_build planner-bench demo --example ur5e_cell   # about 35 s; mo
 The run above was on the same Jetson: VAMP and the straight line on the CPU, PyRoki and cuRobo on the GPU. Its raw output is in `docs/results_ur5e.json`.
 
 In this run:
-- **No planner solved `shelf_mid_to_side`.** VAMP gave up after 32.1 s. Whether the query has a solution is not known.
-- **cuRobo returned no trajectory.** It failed five queries with `DT_EXCEPTION` ("dt exceeded maximum allowed trajectory dt") and one with `TRAJOPT_FAIL`.
-  - A diagnostic run raised `maximum_trajectory_dt` from 0.15 s to 0.5 s; it still solved 0 of 6 (`docs/results_ur5e_curobo_dt05.json`).
-  - The queries need only 1.3–2.2 s along the straight line, well inside cuRobo's horizon. The cause has not been found.
+- **`shelf_mid_to_side` has no solution.** No planner can solve it. VAMP gave up after 32.1 s.
+  - For every shoulder-lift angle in [0.17, 2.96] rad, the upper arm hits the mounting surface, whatever the shoulder-pan angle.
+  - The start's shoulder lift is −1.67 rad and the goal's is 3.08 rad. A revolute joint limited to ±2π cannot wrap around, so any path from one to the other passes through that band.
+  - The same goal pose with its shoulder lift at 3.08 − 2π rad would be on the start's side of the band.
+- **cuRobo v0.7 failed because of a bug in its optimizer** (`docs/curobo_newton_fix.md`). It failed five queries with `DT_EXCEPTION` and one with `TRAJOPT_FAIL`.
+  - The UR5e's 21 base spheres sit 2 mm above the mount. They add a collision cost that no joint motion can reduce.
+  - In cuRobo's finetune stage that cost stays above the optimizer's fixed initial best cost (5e6), so no iterate is accepted and a zero trajectory is returned.
+  - With `best_cost` starting at +inf instead, cuRobo solves 4 of 6 and every trajectory passes the gate (`docs/results_ur5e_curobo_fixed.json`). The other two are `shelf_mid_to_side`, and `pillars_left_to_right`, whose goal lies inside the lamp's bounding box.
 - **PyRoki returned no trajectory on five queries.** On `bin_approach`, its own check passed at the knots, but the spline between them went 0.2 mm into an obstacle.
 
 **The robot model.** It is built from Universal Robots' own UR5e description (BSD-3-Clause).
@@ -119,7 +123,7 @@ The trajectory must also start at the start configuration and end at the goal at
 
 Obstacles are checked with their exact shapes. A planner may represent a shape more conservatively, which can only make it refuse more:
 - VAMP checks cylinders as capsules.
-- cuRobo gets each cylinder as its bounding box.
+- cuRobo gets each cylinder and each sphere as its bounding box: its PRIMITIVE collision checker loads boxes only.
 
 **Two results per planner.** "As returned" is the trajectory exactly as the planner produced it. If it fails only on velocity, acceleration or jerk, "after slow-down" plays the same trajectory uniformly slower. The slow-down factor is the smallest that brings the worst ratio to 1, and the time to rescale counts toward the time to trajectory. A query is solved only if its trajectory passes and was ready within `budget_s`.
 

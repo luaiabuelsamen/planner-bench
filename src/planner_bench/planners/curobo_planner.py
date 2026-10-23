@@ -3,8 +3,8 @@
 Needs CUDA. Usually run in cuRobo's own environment (`python:` option). The robot config is generated from the
 shared spherized URDF: the same spheres, zero sphere buffer, and the shared self-collision pairs (everything else
 ignored). Its acceleration and jerk limits are the shared ones; velocity comes from the URDF copy, which carries the
-shared velocity limits. Obstacles: boxes and spheres as cuboids and spheres; cylinders as their bounding boxes
-(conservative). Output is interpolated at 1 ms (interpolation_dt 0.001).
+shared velocity limits. Obstacles: boxes as cuboids; spheres and cylinders as their bounding boxes
+(conservative), because cuRobo's PRIMITIVE checker loads cuboids only. Output is interpolated at 1 ms (interpolation_dt 0.001).
 
 Tested with cuRobo v0.7.7 (ebb7170) on a Jetson Orin NX (docs/results_gpu.json).
 """
@@ -45,10 +45,12 @@ def world_cfg(scene):
            for i, b in enumerate(scene.boxes)}
     for i, c in enumerate(scene.cylinders):
         cub[f"cyl{i}"] = {"dims": [2 * c.radius, 2 * c.radius, c.length], "pose": [*c.position.tolist(), *wxyz(c.quat_xyzw)]}
-    sph = {f"sphere{i}": {"radius": float(s.radius), "position": s.position.tolist()} for i, s in enumerate(scene.spheres)}
-    if not cub and not sph:
+    # cuRobo's PRIMITIVE checker loads cuboids only and would silently ignore spheres: pass each as its bounding box
+    for i, s in enumerate(scene.spheres):
+        cub[f"sphere{i}"] = {"dims": [2 * float(s.radius)] * 3, "pose": [*s.position.tolist(), 1.0, 0.0, 0.0, 0.0]}
+    if not cub:
         cub["far"] = {"dims": [0.01] * 3, "pose": [100.0, 100.0, 100.0, 1.0, 0, 0, 0]}
-    return {"cuboid": cub, "sphere": sph}
+    return {"cuboid": cub}
 
 
 class CuRobo(Planner):
@@ -65,10 +67,10 @@ class CuRobo(Planner):
             raise RuntimeError("cuRobo needs a CUDA GPU")
         self.torch, self.JointState, self.WorldConfig = torch, JointState, WorldConfig
         fd, self.urdf = tempfile.mkstemp(suffix=".urdf"); os.write(fd, shared_urdf_text(setup).encode()); os.close(fd)
-        n_obb = max(1, max(len(q.scene.boxes) + len(q.scene.cylinders) for q in setup.queries))
+        n_obb = max(1, max(len(q.scene.boxes) + len(q.scene.cylinders) + len(q.scene.spheres) for q in setup.queries))
         cfg = MotionGenConfig.load_from_robot_config(
             robot_cfg(setup, self.urdf), WorldConfig.from_dict(world_cfg(setup.queries[0].scene)),
-            collision_checker_type=CollisionCheckerType.PRIMITIVE, collision_cache={"obb": n_obb, "sphere": 10},
+            collision_checker_type=CollisionCheckerType.PRIMITIVE, collision_cache={"obb": n_obb},
             use_cuda_graph=bool(self.options.get("use_cuda_graph", True)), interpolation_dt=0.001,
             interpolation_steps=int(self.options.get("interpolation_steps", 20000)),
             num_trajopt_seeds=int(self.options.get("num_trajopt_seeds", 12)), num_graph_seeds=int(self.options.get("num_graph_seeds", 12)),

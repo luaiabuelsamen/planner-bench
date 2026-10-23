@@ -23,3 +23,16 @@ def test_curobo_config_uses_the_shared_spheres_and_pairs():
     assert "l1" in k["self_collision_ignore"]["base"]
     w = world_cfg(s.queries[1].scene)
     assert list(w["cuboid"]) == ["box0"] and w["cuboid"]["box0"]["dims"] == [0.6, 0.1, 0.6]
+
+
+def test_curobo_world_has_only_cuboids():
+    """cuRobo's PRIMITIVE checker loads cuboids only: every obstacle must reach it as one."""
+    from planner_bench.planners.curobo_planner import world_cfg
+    from planner_bench.scene import Scene
+    sc = Scene.from_dict({"box": [{"position": [0.5, 0, 0], "half_extents": [0.1, 0.1, 0.1], "orientation_quat_xyzw": [0, 0, 0, 1]}],
+                          "sphere": [{"position": [0, -0.5, 0.5], "radius": 0.1}],
+                          "cylinder": [{"position": [0.4, 0.4, 0.6], "radius": 0.06, "length": 1.2, "orientation_quat_xyzw": [0, 0, 0, 1]}]})
+    w = world_cfg(sc)
+    assert set(w) == {"cuboid"} and len(w["cuboid"]) == 3
+    s = w["cuboid"]["sphere0"]
+    assert s["dims"] == [0.2, 0.2, 0.2] and s["pose"][:3] == [0.0, -0.5, 0.5]
