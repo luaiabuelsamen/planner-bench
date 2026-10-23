@@ -1,6 +1,7 @@
 """planner-bench: VAMP, cuRobo and PyRoki on your robot and scene, behind one 1 kHz gate.
 
     planner-bench demo                       Panda, six MotionBenchMaker scenes, every planner installed here
+    planner-bench demo --example ur5e_cell   UR5e in three cells (VAMP needs a build with ur5e: scripts/build_vamp.sh)
     planner-bench run setup.yaml             your robot (spherized URDF + SRDF), limits, scenes, queries
     planner-bench check setup.yaml           load the setup and report the shared model, without planning
 """
@@ -15,7 +16,8 @@ from pathlib import Path
 from . import report, runner
 from .config import load_setup
 
-EXAMPLE = Path(__file__).parent / "examples/panda_mbm/setup.yaml"
+EXAMPLES = {d.name: d / "setup.yaml" for d in sorted((Path(__file__).parent / "examples").iterdir()) if (d / "setup.yaml").exists()}
+EXAMPLE = EXAMPLES["panda_mbm"]
 NEEDS = {"vamp": "vamp", "pyroki": "pyroki", "curobo": "curobo"}
 
 
@@ -37,7 +39,7 @@ GPU_PROBE = {"pyroki": "import jax; print(jax.default_backend())", "curobo": "im
 SLOW = {"pyroki": "up to 35 s per query, even on a GPU (add it with --planners)"}
 
 
-def _demo_reason(name, python):
+def _demo_reason(name, python, setup=None):
     """Why the demo leaves this planner out (None: include it). GPU planners are left out without a GPU, because
     they take tens of seconds per query on a CPU (PyRoki on a Jetson Orin NX CPU: 21-76 s per query), not because they fail."""
     py = python.get(name, sys.executable)
@@ -47,6 +49,11 @@ def _demo_reason(name, python):
         return SLOW[name]
     if name not in python and importlib.util.find_spec(NEEDS[name]) is None:
         return "not installed"
+    module = ((setup.planners.get("vamp") or {}).get("module") if setup else None) or "panda"
+    if name == "vamp":
+        r = subprocess.run([py, "-c", f"import vamp; print(hasattr(vamp, {module!r}))"], capture_output=True, text=True)
+        if r.stdout.strip() != "True":
+            return f"this VAMP has no {module} module (build one with scripts/build_vamp.sh)"
     if name in GPU_PROBE:
         r = subprocess.run([py, "-c", GPU_PROBE[name]], capture_output=True, text=True)
         if r.returncode:
@@ -71,6 +78,8 @@ def main(argv=None):
         p = sub.add_parser(name)
         if name == "run":
             p.add_argument("setup")
+        else:
+            p.add_argument("--example", default="panda_mbm", choices=list(EXAMPLES), help="bundled example (default: panda_mbm)")
         p.add_argument("--planners", help="comma-separated (default: the setup's planners; demo: those installed)")
         p.add_argument("--python", action="append", metavar="PLANNER=PYTHON", help="run that planner with this interpreter")
         p.add_argument("--out", default="planner_bench_out")
@@ -93,13 +102,13 @@ def main(argv=None):
         return 1 if bad else 0
 
     python = _python_map(a.python)
-    setup = EXAMPLE if a.cmd == "demo" else Path(a.setup)
+    setup = EXAMPLES[a.example] if a.cmd == "demo" else Path(a.setup)
     if a.planners:
         names = [x.strip() for x in a.planners.split(",") if x.strip()]
     else:
         names = list(load_setup(setup).planners) or ["straight-line"]
     if a.cmd == "demo" and not a.planners:
-        why = {n: _demo_reason(n, python) for n in names}
+        why = {n: _demo_reason(n, python, load_setup(setup)) for n in names}
         names = [n for n in names if why[n] is None]
         for n, w in why.items():
             if w:

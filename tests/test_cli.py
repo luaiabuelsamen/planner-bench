@@ -34,3 +34,12 @@ def test_missing_planner_reported(tmp_path):
     res = cli.runner.run(DATA / "setup.yaml", ["curobo"], tmp_path, quiet=True)
     p = res["planners"]["curobo"]
     assert p.get("error") and not p.get("records")
+
+
+def test_ur5e_example_loads():
+    s = load_setup(cli.EXAMPLES["ur5e_cell"])
+    assert s.robot.dof == 6 and len(s.queries) == 6 and len(s.robot.sphere_radius) == 67
+    for q in s.queries:  # starts and goals are collision-free in the shared model
+        for c in (q.start, q.goal):
+            assert (q.scene.distance(s.robot.spheres(c[None])) - s.robot.sphere_radius).min() > 0
+            assert s.robot.self_distance(c[None])[0] > 0

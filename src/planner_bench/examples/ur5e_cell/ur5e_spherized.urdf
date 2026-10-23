@@ -95,6 +95,42 @@
         <sphere radius="0.03250" />
       </geometry>
     </collision>
+    <collision>
+      <origin xyz="-0.05300 0.00702 0.04250" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.04250" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.00300 0.06702 0.01750" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.01750" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.01700 -0.06298 0.02750" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.02750" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.04800 0.03702 0.03750" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.03750" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.01800 -0.07298 0.00750" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.00750" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.04700 0.03702 0.03750" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.03750" />
+      </geometry>
+    </collision>
   </link>
   <link name="shoulder_link">
     <collision>

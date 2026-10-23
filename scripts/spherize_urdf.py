@@ -8,7 +8,8 @@ Per link, the spheres cover the mesh surface:
 3. A greedy set cover over surface samples picks spheres until every sample is covered; spheres that the others
    make redundant are then dropped.
 4. Each sphere then shrinks to the furthest sample it is the best cover for.
-5. Every radius grows by the largest gap found on a separate, denser sample, so no sample of the mesh is outside the spheres.
+5. Every radius grows by the largest gap found on a separate, denser sample, so no sample of the mesh is outside the
+   spheres. With --flat-bottom, radii are then clamped at the bottom face and spheres are added where that reopens a gap.
 
 Prints, per link, the sphere count and how far the spheres reach past the mesh.
 Needs trimesh and rtree (not planner-bench dependencies). `package://NAME/` mesh paths resolve to --mesh-root.
@@ -87,6 +88,18 @@ def fit(m, margin, rng, flat_bottom=False, n_fit=4000, n_check=60000, pitch=0.00
     R = R + max(out, 0.0) + 1e-4
     if flat_bottom:
         R = np.minimum(R, C[:, 2] - z0)
+        # the clamp can reopen gaps near the bottom face: cover what is left with more (clamped) candidates
+        for _ in range(10):
+            bad = chk[(np.linalg.norm(chk[:, None] - C[None], axis=-1) - R[None]).min(1) > 1e-4]
+            if not len(bad):
+                break
+            cov2 = np.linalg.norm(bad[:, None] - c[None], axis=-1) <= r[None]
+            left = cov2.any(1)
+            if not left.any():
+                break
+            while left.any():
+                j = int(np.argmax(cov2[left].sum(0)))
+                C, R = np.vstack([C, c[j]]), np.append(R, r[j]); left &= ~cov2[:, j]
     uncovered = max(0.0, float((np.linalg.norm(chk[:, None] - C[None], axis=-1) - R[None]).min(1).max()))
     # how far past the mesh the spheres reach: points on each sphere's surface, outside distance to the mesh
     u = rng.normal(size=(400, 3)); u /= np.linalg.norm(u, axis=1, keepdims=True)
