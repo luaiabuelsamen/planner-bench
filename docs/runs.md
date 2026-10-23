@@ -83,3 +83,21 @@ R3 ran on a quiet board: load 0.60 at the start, MemAvailable never below 8.8 GB
   - The start's lift (−1.666) and goal's (3.083) lie on opposite sides of that band, and the joint is revolute with limits ±2π.
   - Consistent with this: VAMP RRT-Connect connected the start to an arm-up pose in 0.04 s, but failed to connect that pose to the goal in 20 million iterations. Trees grown from the goal and from the arm-up pose covered the same tool workspace, but disjoint shoulder-lift ranges.
 - **R3's table stays as run.**
+
+## R4: UR5e example v0.2 (planned 2026-10-23; logged before generating v0.2)
+
+- **Generator change (example v0.2).**
+  - For every revolute joint, the sampled goal is replaced by its 2π-equivalent (same pose, joint value shifted by a whole number of turns, within limits) nearest to the start's value.
+  - Everything else stays as in v0.1: scenes, regions, clearance, seeds, and the rule that the straight line must collide.
+  - Which queries change is recorded after generation. R3 stays as the v0.1 result.
+- **Validation before R4** (`tests/test_solvable.py`).
+  - Each query must be solved by VAMP RRT-Connect within 2,000,000 iterations, on at least one of 4 Halton sampler offsets.
+  - If a query fails, the generator takes the next sampled start/goal pair in its order, and this is logged here.
+  - That rule makes the query set VAMP-solvable by construction, a bias in VAMP's favour, so validation times and outcomes are not reported as results.
+- **Run:** the same Jetson on a quiet board, one run, one seed, an untimed warm-up, with the same crash rule as R2.
+  - The straight line and VAMP on the CPU;
+  - PyRoki on the GPU;
+  - cuRobo v0.7.7 (`ebb7170`) as released, on the GPU;
+  - cuRobo v0.7.7 with the `best_cost` fix (`docs/curobo_newton_fix.md`; the same library source otherwise), on the GPU, labelled "cuRobo (patched)".
+  - Both cuRobo rows use the corrected adapter, which passes spheres as boxes.
+- **README:** the UR5e table and figure become R4's, whatever they show.

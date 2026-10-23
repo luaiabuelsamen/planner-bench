@@ -33,8 +33,9 @@ def main(argv=None):
     queries = setup.queries[: a.limit or None]
     meta = {"planner": a.planner, "python": sys.executable, "host": platform.node(), "machine": platform.machine(), "records": []}
     try:
-        t0 = time.perf_counter(); P = get(a.planner)(setup, opts); meta["build_s"] = time.perf_counter() - t0
-        meta["version"] = P.version(); meta["model_check"] = P.model_check(); meta["label"] = P.label
+        adapter = opts.pop("planner", a.planner); label = opts.pop("label", None)  # e.g. a second cuRobo under its own name
+        t0 = time.perf_counter(); P = get(adapter)(setup, opts); meta["build_s"] = time.perf_counter() - t0
+        meta["version"] = P.version(); meta["model_check"] = P.model_check(); meta["label"] = label or P.label; meta["adapter"] = adapter
         t0 = time.perf_counter(); P.plan(queries[0]); meta["warmup_s"] = time.perf_counter() - t0
     except Exception as e:  # the planner could not be built: report why, plan nothing
         meta["error"] = f"{type(e).__name__}: {e}"; meta["traceback"] = traceback.format_exc()

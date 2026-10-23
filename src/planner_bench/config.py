@@ -18,6 +18,8 @@
       vamp: {module: panda}
       pyroki: {}
       curobo: {python: /path/to/curobo/venv/bin/python}
+      curobo-patched: {planner: curobo, label: "cuRobo (patched)", env: {PYTHONPATH: /path/to/patched/src}}
+                                    # any name: `planner:` picks the adapter, `label:` the name in the table
 """
 from __future__ import annotations
 

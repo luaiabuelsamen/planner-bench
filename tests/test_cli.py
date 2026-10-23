@@ -43,3 +43,17 @@ def test_ur5e_example_loads():
         for c in (q.start, q.goal):
             assert (q.scene.distance(s.robot.spheres(c[None])) - s.robot.sphere_radius).min() > 0
             assert s.robot.self_distance(c[None])[0] > 0
+
+
+def test_planner_alias_runs_adapter_under_its_own_label(tmp_path):
+    import yaml
+    d = yaml.safe_load((DATA / "setup.yaml").read_text())
+    for k in ("urdf", "srdf"):
+        if d["robot"].get(k):
+            d["robot"][k] = str((DATA / d["robot"][k]).resolve())
+    d["planners"] = {"straight-line": {}, "line-again": {"planner": "straight-line", "label": "line (again)"}}
+    (tmp_path / "s.yaml").write_text(yaml.safe_dump(d))
+    res = cli.runner.run(tmp_path / "s.yaml", None, tmp_path / "out", quiet=True)
+    a, b = res["planners"]["straight-line"], res["planners"]["line-again"]
+    assert b["label"] == "line (again)"
+    assert [r["solved_r2"] for r in a["records"]] == [r["solved_r2"] for r in b["records"]]
