@@ -65,3 +65,11 @@ R3 ran on a quiet board: load 0.60 at the start, MemAvailable never below 8.8 GB
 - **Context:** the queries need only 1.3–2.2 s along the straight line, and VAMP's trajectories run 2.2–3.2 s. With 32 trajectory-optimisation steps, the cap allows about 4.65 s.
 - **Run:** cuRobo alone on the same six queries and the same setup, once with `maximum_trajectory_dt: 0.5` (new adapter option; the default is unchanged).
 - **Reporting:** the README reports D1 next to R3, as a diagnostic.
+
+## D2: why cuRobo fails the UR5e queries (diagnostic, 2026-10-23; logged before running)
+
+- **Method:** standalone scripts in cuRobo's environment, with the same robot and world configs as the adapter.
+  - Record cuRobo's internal optimised time step and limit ratios for each query.
+  - Change one input at a time (jerk limit, acceleration limit, joint range, trajectory-optimisation settings), to find which one decides success.
+- **Also:** whether `shelf_mid_to_side` has a solution at all, from long-budget VAMP runs (RRT-Connect and other planners), many seeds.
+- **Scope:** findings go in the README and the CHANGELOG. R3's table stays as run.
