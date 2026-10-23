@@ -101,3 +101,9 @@ R3 ran on a quiet board: load 0.60 at the start, MemAvailable never below 8.8 GB
   - cuRobo v0.7.7 with the `best_cost` fix (`docs/curobo_newton_fix.md`; the same library source otherwise), on the GPU, labelled "cuRobo (patched)".
   - Both cuRobo rows use the corrected adapter, which passes spheres as boxes.
 - **README:** the UR5e table and figure become R4's, whatever they show.
+
+### R4 amendment 1 (logged before applying; no planner has run on v0.2)
+
+- **Problem:** shifting goals while searching for the first valid start/goal pair changed which pair came first. `shelf_mid_to_side` got a different start and goal, not v0.1's goal shifted.
+- **Change:** pairs are selected exactly as in v0.1 (first pair whose unshifted straight line collides). Then the goal is shifted to its nearest 2π-equivalent, and kept if the shifted straight line still collides; otherwise the next pair is taken.
+- **Effect:** every v0.2 query has the same start pose and goal pose as v0.1. Only the goals' joint values change.
