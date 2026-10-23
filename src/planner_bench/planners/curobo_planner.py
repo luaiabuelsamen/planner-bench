@@ -71,7 +71,8 @@ class CuRobo(Planner):
             collision_checker_type=CollisionCheckerType.PRIMITIVE, collision_cache={"obb": n_obb, "sphere": 10},
             use_cuda_graph=bool(self.options.get("use_cuda_graph", True)), interpolation_dt=0.001,
             interpolation_steps=int(self.options.get("interpolation_steps", 20000)),
-            num_trajopt_seeds=int(self.options.get("num_trajopt_seeds", 12)), num_graph_seeds=int(self.options.get("num_graph_seeds", 12)))
+            num_trajopt_seeds=int(self.options.get("num_trajopt_seeds", 12)), num_graph_seeds=int(self.options.get("num_graph_seeds", 12)),
+            maximum_trajectory_dt=self.options.get("maximum_trajectory_dt"))  # None: cuRobo's default (0.15 s)
         self.mg = MotionGen(cfg); self.mg.warmup(enable_graph=True, warmup_js_trajopt=True)
         self.pc = MotionGenPlanConfig(max_attempts=int(self.options.get("max_attempts", 20)), enable_graph_attempt=1,
                                       enable_finetune_trajopt=True, timeout=setup.budget_s)

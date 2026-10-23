@@ -104,13 +104,18 @@ Obstacles are checked with their exact shapes. A planner may represent a shape m
 - links joined by fixed joints form one rigid body and are never checked against each other;
 - an SRDF pair disables collision checking between the two whole bodies.
 
-**VAMP needs a compiled robot.** VAMP cannot load a URDF at run time; each robot is compiled into the planner. Panda, UR5, Fetch and Baxter ship with VAMP. For another robot, generate a module with [Cricket](https://github.com/CoMMALab/cricket) from the same spherized URDF and SRDF, and rebuild VAMP.
+**VAMP needs a compiled robot.** Each robot is compiled into the planner. Panda, UR5, Fetch and Baxter ship with VAMP; the released version (0.6.4) and its main branch cannot load a URDF at run time. For another robot:
+1. Generate a module with [Cricket](https://github.com/CoMMALab/cricket) from the same spherized URDF and SRDF (`fkcc_gen robot.json`; see `scripts/vamp_modules/ur5e.json`).
+2. Build VAMP with it: `scripts/build_vamp.sh DIR path/to/robot.hh`. On the Jetson this took about 2 minutes.
+3. Point the setup at it: `vamp: {module: robot, env: {PYTHONPATH: DIR}}`.
+
+The UR5e module is already generated (`scripts/vamp_modules/ur5e.hh`), and `scripts/build_vamp.sh DIR` builds VAMP with it.
 
 The VAMP adapter compares the module's spheres with the URDF's on random configurations, and the table notes any difference. On the bundled Panda the two agree to 2×10⁻⁷ m. Their collision verdicts agree on more than 99% of random configurations. Every disagreement is VAMP's capsule being stricter near a cylinder.
 
 ## What it does not do
 
-- **No meshes.** The robot must be described by spheres, and obstacles must be boxes, spheres or cylinders. Generating spheres from meshes is a separate step, for example with [foam](https://github.com/CoMMALab/foam) or cuRobo's sphere-fitting tools.
+- **No meshes at run time.** The robot must be described by spheres, and obstacles must be boxes, spheres or cylinders. To make spheres from meshes, use `scripts/spherize_urdf.py`. It covers each link's collision mesh, reaching at most about `--margin` past it, and was used for the UR5e example. Other options are [foam](https://github.com/CoMMALab/foam) and cuRobo's sphere-fitting tools.
 - **No pose goals and no IK.** Queries are joint-space start and goal configurations.
 - **No dynamics.** Joint torque limits, payload and tracking error are not checked. The gate checks kinematic limits only.
 - **One seed per planner** in this version, and medians over the queries you give it. With few queries, the medians are rough.

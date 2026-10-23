@@ -50,3 +50,18 @@ Each run behind a figure or table in this repository, written down before it was
 - **Fix:** the spherizer now adds spheres wherever the clamp reopens a gap.
 - **Regenerated with the same commands and seeds:** the URDF, the SRDF, the VAMP module and the queries. The queries change, because they are sampled with the model, but they are still not chosen by any planner's result.
 - **Done again before R3:** the model checks.
+
+### R3 result (2026-10-23 00:01)
+
+R3 ran on a quiet board: load 0.60 at the start, MemAvailable never below 8.8 GB, and no crashes. Results:
+- straight line 0/6;
+- VAMP 5/6;
+- PyRoki 0/6;
+- cuRobo 0/6: five `DT_EXCEPTION` ("dt exceeded maximum allowed trajectory dt") and one `TRAJOPT_FAIL`.
+
+### D1: cuRobo diagnostic (post hoc, logged before running; not part of R3, and R3's table stays as run)
+
+- **Question:** is cuRobo's default `maximum_trajectory_dt` (0.15 s) what fails it on the UR5e queries?
+- **Context:** the queries need only 1.3–2.2 s along the straight line, and VAMP's trajectories run 2.2–3.2 s. With 32 trajectory-optimisation steps, the cap allows about 4.65 s.
+- **Run:** cuRobo alone on the same six queries and the same setup, once with `maximum_trajectory_dt: 0.5` (new adapter option; the default is unchanged).
+- **Reporting:** the README reports D1 next to R3, as a diagnostic.
