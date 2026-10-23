@@ -76,34 +76,37 @@ Each planner runs in its own process, with the interpreter given by its `python:
 
 ## Second example: a UR5e
 
-![Solved vs. time and execution time for a straight line, VAMP, PyRoki and cuRobo on a UR5e in three cells](docs/figure_ur5e.png)
+![Solved vs. time and execution time for a straight line, VAMP, PyRoki, cuRobo and patched cuRobo on a UR5e in three cells](docs/figure_ur5e_v02.png)
 
 | Planner | Solved as returned | Solved after slow-down | Time to trajectory (median) | Execution time (median) | Not solved, why |
 |---|---|---|---|---|---|
-| straight line | 0/6 | 0/6 | – | – | collision (6) |
-| VAMP | 5/6 | 5/6 | 13.3 ms | 2.85 s | no trajectory (1) |
-| PyRoki | 0/6 | 0/6 | – | – | no trajectory (5); collision (1) |
+| straight line | 0/6 | 0/6 | – | – | collision (4); collision, self-collision (2) |
+| VAMP | 6/6 | 6/6 | 16.4 ms | 3.08 s | – |
+| PyRoki | 0/6 | 0/6 | – | – | no trajectory (4); self-collision, acceleration, jerk, not at rest (1); collision, self-collision, acceleration, jerk (1) |
 | cuRobo | 0/6 | 0/6 | – | – | no trajectory (6) |
+| cuRobo (patched) | 3/6 | 3/6 | 232.4 ms | 1.47 s | no trajectory (3) |
 
-The UR5e works in three cells: a shelf, pillars under a beam with a lamp, and a bin on a table. There are six queries, and each straight line between start and goal collides. Run it with:
+The UR5e works in three cells: a shelf, pillars under a beam with a lamp, and a bin on a table. There are six queries, and each straight line between start and goal collides. Every query has a solution: `tests/test_solvable.py` checks this with a long VAMP run. Run it with:
 
 ```bash
 scripts/build_vamp.sh .vamp_build                      # VAMP with the ur5e module, about 2 minutes
-PYTHONPATH=.vamp_build planner-bench demo --example ur5e_cell   # about 35 s; most of it is VAMP on the query it does not solve
+PYTHONPATH=.vamp_build planner-bench demo --example ur5e_cell   # about 8 s with VAMP on the Jetson's CPU
 ```
 
-The run above was on the same Jetson: VAMP and the straight line on the CPU, PyRoki and cuRobo on the GPU. Its raw output is in `docs/results_ur5e.json`.
+The run above (example v0.2) was on the same Jetson: VAMP and the straight line on the CPU, PyRoki and both cuRobo rows on the GPU. Its raw output is in `docs/results_ur5e_v02.json`.
 
-In this run:
-- **`shelf_mid_to_side` has no solution.** No planner can solve it. VAMP gave up after 32.1 s.
-  - For every shoulder-lift angle in [0.17, 2.96] rad, the upper arm hits the mounting surface, whatever the shoulder-pan angle.
-  - The start's shoulder lift is −1.67 rad and the goal's is 3.08 rad. A revolute joint limited to ±2π cannot wrap around, so any path from one to the other passes through that band.
-  - The same goal pose with its shoulder lift at 3.08 − 2π rad would be on the start's side of the band.
-- **cuRobo v0.7 failed because of a bug in its optimizer** (`docs/curobo_newton_fix.md`). It failed five queries with `DT_EXCEPTION` and one with `TRAJOPT_FAIL`.
-  - The UR5e's 21 base spheres sit 2 mm above the mount. They add a collision cost that no joint motion can reduce.
-  - In cuRobo's finetune stage that cost stays above the optimizer's fixed initial best cost (5e6), so no iterate is accepted and a zero trajectory is returned.
-  - With `best_cost` starting at +inf instead, cuRobo solves 4 of 6 and every trajectory passes the gate (`docs/results_ur5e_curobo_fixed.json`). The other two are `shelf_mid_to_side`, and `pillars_left_to_right`, whose goal lies inside the lamp's bounding box.
-- **PyRoki returned no trajectory on five queries.** On `bin_approach`, its own check passed at the knots, but the spline between them went 0.2 mm into an obstacle.
+**The two cuRobo rows** are the same cuRobo v0.7.7 source, differing only in a fix to its optimizer (`docs/curobo_newton_fix.md`).
+- **Why stock cuRobo fails:** the UR5e's 21 base spheres sit 2 mm above the mount and add a collision cost that no joint motion can reduce. In cuRobo's finetune stage that cost stays above the optimizer's fixed initial best cost (5e6), so no iterate is accepted and a zero trajectory is returned.
+- **The fix:** with `best_cost` starting at +inf, cuRobo solves 3 of 6.
+- **`pillars_left_to_right`:** both rows reject the query because its goal lies inside the lamp's bounding box. cuRobo receives sphere obstacles as boxes, the only primitive its PRIMITIVE checker loads.
+- **The bin queries:** patched cuRobo fails `bin_pick_to_place` and `bin_approach` (`TRAJOPT_FAIL`). It solved the same start and goal poses in v0.1, where their goals' wrist joints were a whole turn further from the start (`docs/results_ur5e_curobo_fixed.json`).
+
+**PyRoki** returned trajectories on the two bin queries. The gate rejected both: for self-collision, acceleration and jerk, and on `bin_approach` also for a 0.2 mm collision with an obstacle. On the other four, its own check failed on every attempt.
+
+**Example v0.1** (`docs/results_ur5e.json`) had a query with no solution: `shelf_mid_to_side` asked the shoulder-lift joint to go from −1.67 to 3.08 rad.
+- **Why it was unsolvable:** for every lift in [0.17, 2.96] rad, the upper arm hits the mounting surface at any shoulder-pan angle, and a revolute joint limited to ±2π cannot wrap around that band.
+- **The change in v0.2:** each goal joint takes the value nearest the start's among its whole-turn equivalents. Start and goal poses are unchanged.
+- **The check:** a test now fails if any query would have to cross that band.
 
 **The robot model.** It is built from Universal Robots' own UR5e description (BSD-3-Clause).
 - **Spheres:** `scripts/spherize_urdf.py` fitted 67 spheres to UR's collision meshes. They cover every mesh sample and reach up to 33 mm past the mesh.

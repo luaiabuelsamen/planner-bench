@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased (2026-10-23, R4)
+
+- **UR5e example v0.2.** Each goal joint takes the value nearest the start's among its whole-turn equivalents. Start and goal poses are unchanged from v0.1, and `shelf_mid_to_side` now has a solution. `setup.yaml` carries `version`, and `results.json` records it as `setup_version`.
+- **`tests/test_solvable.py`.**
+  - Every bundled query must be solved by a long VAMP RRT-Connect run.
+  - No UR5e query may need its shoulder lift to cross the band where the upper arm hits the mount.
+- **Planner aliases:** `name: {planner: ADAPTER, label: ...}` runs an adapter under another name, for example stock and patched cuRobo in one table.
+- **README UR5e table and figure** now come from run R4: example v0.2, including patched cuRobo. R3 (v0.1) stays in `docs/results_ur5e.json`.
+- **Planner colours** changed to a set validated across all pairs, including for colour-vision deficiencies. VAMP's blue and cuRobo's purple were hard to tell apart under deuteranopia.
+
 ## Unreleased (2026-10-23, later)
 
 - **Correction: the cuRobo adapter gave cuRobo sphere obstacles that its PRIMITIVE checker silently ignores** (that checker loads cuboids only).

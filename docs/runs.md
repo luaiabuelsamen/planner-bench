@@ -115,3 +115,14 @@ R3 ran on a quiet board: load 0.60 at the start, MemAvailable never below 8.8 GB
   - Goal joint values moved by whole turns: `shelf_mid_to_side` −1 turn in shoulder pan and lift, the others in wrist joints only.
 - **`tests/test_solvable.py`** passed for all six UR5e and all six Panda queries, so no pair was replaced.
 - **Band check:** a new test checks that no UR5e query must cross the shoulder-lift band where the upper arm hits the mount. It fails on v0.1, as it should, on `shelf_mid_to_side`.
+
+### R4 result (2026-10-23 02:00–02:04)
+
+- **Conditions:** R4 started on a quiet GPU with no training job, load 2.09 and MemAvailable 8.9 GB. MemAvailable never went below 8.0 GB, and there were no crashes.
+- **Results:**
+  - straight line 0/6;
+  - VAMP 6/6;
+  - PyRoki 0/6;
+  - cuRobo 0/6: `DT_EXCEPTION` ×3, `TRAJOPT_FAIL` ×2, and `GRAPH_FAIL` ×1, the goal inside the lamp's bounding box;
+  - cuRobo (patched) 3/6: `TRAJOPT_FAIL` on `bin_pick_to_place` and `bin_approach`, `GRAPH_FAIL` on `pillars_left_to_right`.
+- **Output:** `docs/results_ur5e_v02.json`, `docs/table_ur5e_v02.md` and `docs/figure_ur5e_v02.png`, which are now the README's UR5e table and figure.

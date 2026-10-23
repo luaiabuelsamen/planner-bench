@@ -8,7 +8,8 @@ from pathlib import Path
 import numpy as np
 
 # Fixed per planner (checked for colour-vision deficiency separation); the reference line is neutral grey.
-COLOR = {"straight-line": "#8c8c8c", "vamp": "#2a78b5", "pyroki": "#d9822b", "curobo": "#7b4fa8"}
+# planner hues: validated as a categorical set (all pairs, incl. colour-vision deficiency); the reference line is grey
+COLOR = {"straight-line": "#8c8c8c", "vamp": "#2a78d6", "pyroki": "#eb6834", "curobo": "#4a3aa7", "curobo-patched": "#1baf7a"}
 EXTRA = ["#3f8f5a", "#b8442a", "#555555"]
 
 
@@ -89,7 +90,7 @@ def figure(res, path, rows=None):
     fig.legend(handles=handles, loc="lower center", ncol=len(handles), fontsize=8, frameon=False)
     a.set_title("Solved vs. time (1 kHz gate)", fontsize=10)
     names = [p.get("label") or k for k, p in res["planners"].items()]
-    b.set_xticks(range(len(names)), names, fontsize=8); b.set_xlim(-0.6, len(names) - 0.4); b.set_ylabel("execution time (s)")
+    b.set_xticks(range(len(names)), [n.replace(" (", "\n(") for n in names], fontsize=8); b.set_xlim(-0.6, len(names) - 0.4); b.set_ylabel("execution time (s)")
     b.set_title("Execution time, solved queries", fontsize=10); b.grid(alpha=0.25, axis="y"); b.set_ylim(bottom=0)
     fig.tight_layout(rect=(0, 0.07, 1, 1)); fig.savefig(path); plt.close(fig)
 

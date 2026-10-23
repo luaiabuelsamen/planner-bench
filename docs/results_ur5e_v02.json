@@ -1,0 +1,724 @@
+{
+ "setup": "src/planner_bench/examples/ur5e_cell/setup.yaml v0.2 (planners: docs/jetson_gpu_setup.md; cuRobo (patched): docs/curobo_newton_fix.md)",
+ "setup_version": "0.2",
+ "robot": "~/projects/planner-bench/src/planner_bench/examples/ur5e_cell/ur5e_spherized.urdf",
+ "dof": 6,
+ "budget_s": 30.0,
+ "gate": {
+  "tolerance": 1.01,
+  "rate_hz": 1000,
+  "end_tolerance": 0.001
+ },
+ "limits": {
+  "velocity": [
+   3.14159265,
+   3.14159265,
+   3.14159265,
+   3.14159265,
+   3.14159265,
+   3.14159265
+  ],
+  "acceleration": [
+   12.0,
+   12.0,
+   12.0,
+   12.0,
+   12.0,
+   12.0
+  ],
+  "jerk": [
+   500.0,
+   500.0,
+   500.0,
+   500.0,
+   500.0,
+   500.0
+  ]
+ },
+ "queries": 6,
+ "planners": {
+  "straight-line": {
+   "label": "straight line",
+   "version": "",
+   "build_s": 0.40478814486414194,
+   "warmup_s": 0.01046270178630948,
+   "model_check": {},
+   "error": null,
+   "python": "~/projects/planner-bench/.venv/bin/python3",
+   "host": "ubuntu",
+   "machine": "aarch64",
+   "records": [
+    {
+     "query": "shelf_low_to_mid",
+     "scene": "shelf",
+     "t_ready_s": 0.004940083250403404,
+     "info": {},
+     "solved_r1": false,
+     "solved_r2": false,
+     "R1": {
+      "valid": false,
+      "reasons": [
+       "collision"
+      ],
+      "n_samples": 1283,
+      "duration_s": 1.282,
+      "colliding_samples": 544,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 1.0,
+      "max_acc_ratio": 1.0,
+      "max_jerk_ratio": 1.0000000000000564,
+      "min_clearance_m": -0.036622341035040765,
+      "start_err": 0.0,
+      "goal_err": 7.771561172376096e-16
+     },
+     "why": "collision"
+    },
+    {
+     "query": "shelf_mid_to_side",
+     "scene": "shelf",
+     "t_ready_s": 0.0040793828666210175,
+     "info": {},
+     "solved_r1": false,
+     "solved_r2": false,
+     "R1": {
+      "valid": false,
+      "reasons": [
+       "collision"
+      ],
+      "n_samples": 1065,
+      "duration_s": 1.064,
+      "colliding_samples": 343,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 1.0,
+      "max_acc_ratio": 1.0,
+      "max_jerk_ratio": 1.0000000000000018,
+      "min_clearance_m": -0.0779169404789237,
+      "start_err": 0.0,
+      "goal_err": 5.551115123125783e-16
+     },
+     "why": "collision"
+    },
+    {
+     "query": "pillars_front_to_back",
+     "scene": "pillars",
+     "t_ready_s": 0.0041825780645012856,
+     "info": {},
+     "solved_r1": false,
+     "solved_r2": false,
+     "R1": {
+      "valid": false,
+      "reasons": [
+       "collision"
+      ],
+      "n_samples": 1159,
+      "duration_s": 1.158,
+      "colliding_samples": 41,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 1.0,
+      "max_acc_ratio": 1.0,
+      "max_jerk_ratio": 1.0000000000000018,
+      "min_clearance_m": -0.006144281491868041,
+      "start_err": 0.0,
+      "goal_err": 9.992007221626409e-16
+     },
+     "why": "collision"
+    },
+    {
+     "query": "pillars_left_to_right",
+     "scene": "pillars",
+     "t_ready_s": 0.00386239867657423,
+     "info": {},
+     "solved_r1": false,
+     "solved_r2": false,
+     "R1": {
+      "valid": false,
+      "reasons": [
+       "collision"
+      ],
+      "n_samples": 1049,
+      "duration_s": 1.048,
+      "colliding_samples": 188,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 1.0,
+      "max_acc_ratio": 1.0,
+      "max_jerk_ratio": 1.0000000000000018,
+      "min_clearance_m": -0.0473536268180873,
+      "start_err": 0.0,
+      "goal_err": 2.220446049250313e-16
+     },
+     "why": "collision"
+    },
+    {
+     "query": "bin_pick_to_place",
+     "scene": "bin_on_table",
+     "t_ready_s": 0.004667613655328751,
+     "info": {},
+     "solved_r1": false,
+     "solved_r2": false,
+     "R1": {
+      "valid": false,
+      "reasons": [
+       "collision",
+       "self-collision"
+      ],
+      "n_samples": 1254,
+      "duration_s": 1.2530000000000001,
+      "colliding_samples": 214,
+      "self_colliding_samples": 641,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 1.0,
+      "max_acc_ratio": 1.0,
+      "max_jerk_ratio": 1.0000000000000018,
+      "min_clearance_m": -0.02557793050899457,
+      "start_err": 0.0,
+      "goal_err": 4.440892098500626e-16
+     },
+     "why": "collision, self-collision"
+    },
+    {
+     "query": "bin_approach",
+     "scene": "bin_on_table",
+     "t_ready_s": 0.004953842144459486,
+     "info": {},
+     "solved_r1": false,
+     "solved_r2": false,
+     "R1": {
+      "valid": false,
+      "reasons": [
+       "collision",
+       "self-collision"
+      ],
+      "n_samples": 1358,
+      "duration_s": 1.357,
+      "colliding_samples": 90,
+      "self_colliding_samples": 509,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 1.0,
+      "max_acc_ratio": 1.0,
+      "max_jerk_ratio": 1.0000000000000018,
+      "min_clearance_m": -0.036603787451035444,
+      "start_err": 0.0,
+      "goal_err": 4.440892098500626e-16
+     },
+     "why": "collision, self-collision"
+    }
+   ]
+  },
+  "vamp": {
+   "label": "VAMP",
+   "version": "vamp  ur5e rrtc",
+   "build_s": 0.3994781491346657,
+   "warmup_s": 0.022468701004981995,
+   "model_check": {
+    "max_sphere_mismatch_m": 3.2214532586557904e-07,
+    "max_bound_mismatch": 1.7484556025237907e-07,
+    "same_model": true
+   },
+   "error": null,
+   "python": "~/projects/planner-bench/.venv/bin/python3",
+   "host": "ubuntu",
+   "machine": "aarch64",
+   "records": [
+    {
+     "query": "shelf_low_to_mid",
+     "scene": "shelf",
+     "t_ready_s": 0.015748051926493645,
+     "info": {
+      "waypoints": 7
+     },
+     "solved_r1": true,
+     "solved_r2": true,
+     "R1": {
+      "valid": true,
+      "reasons": [],
+      "n_samples": 2763,
+      "duration_s": 2.762,
+      "colliding_samples": 0,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 0.9942921825295782,
+      "max_acc_ratio": 1.0,
+      "max_jerk_ratio": 1.0000000000000049,
+      "min_clearance_m": 0.00103337611170419,
+      "start_err": 9.350585949974288e-08,
+      "goal_err": 5.416870108021499e-08
+     },
+     "t_ready_r2_s": 0.015748051926493645,
+     "t_exec_r2_s": 2.762
+    },
+    {
+     "query": "shelf_mid_to_side",
+     "scene": "shelf",
+     "t_ready_s": 0.01706255692988634,
+     "info": {
+      "waypoints": 11
+     },
+     "solved_r1": true,
+     "solved_r2": true,
+     "R1": {
+      "valid": true,
+      "reasons": [],
+      "n_samples": 3391,
+      "duration_s": 3.39,
+      "colliding_samples": 0,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 0.7202817601492656,
+      "max_acc_ratio": 1.0,
+      "max_jerk_ratio": 1.0000000000000049,
+      "min_clearance_m": 0.0011519328247439203,
+      "start_err": 9.280395518729279e-08,
+      "goal_err": 5.744934084006559e-08
+     },
+     "t_ready_r2_s": 0.01706255692988634,
+     "t_exec_r2_s": 3.39
+    },
+    {
+     "query": "pillars_front_to_back",
+     "scene": "pillars",
+     "t_ready_s": 0.009887686930596828,
+     "info": {
+      "waypoints": 5
+     },
+     "solved_r1": true,
+     "solved_r2": true,
+     "R1": {
+      "valid": true,
+      "reasons": [],
+      "n_samples": 1850,
+      "duration_s": 1.849,
+      "colliding_samples": 0,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 1.0,
+      "max_acc_ratio": 1.0,
+      "max_jerk_ratio": 1.0000000000000036,
+      "min_clearance_m": 0.001999999999999988,
+      "start_err": 9.056091299086688e-08,
+      "goal_err": 9.915161136575534e-08
+     },
+     "t_ready_r2_s": 0.009887686930596828,
+     "t_exec_r2_s": 1.849
+    },
+    {
+     "query": "pillars_left_to_right",
+     "scene": "pillars",
+     "t_ready_s": 0.009617297910153866,
+     "info": {
+      "waypoints": 5
+     },
+     "solved_r1": true,
+     "solved_r2": true,
+     "R1": {
+      "valid": true,
+      "reasons": [],
+      "n_samples": 1891,
+      "duration_s": 1.8900000000000001,
+      "colliding_samples": 0,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 1.0,
+      "max_acc_ratio": 1.0,
+      "max_jerk_ratio": 1.0000000000000047,
+      "min_clearance_m": 0.001999999999999988,
+      "start_err": 1.2284851069743752e-07,
+      "goal_err": 1.4123535141408183e-07
+     },
+     "t_ready_r2_s": 0.009617297910153866,
+     "t_exec_r2_s": 1.8900000000000001
+    },
+    {
+     "query": "bin_pick_to_place",
+     "scene": "bin_on_table",
+     "t_ready_s": 0.026749357115477324,
+     "info": {
+      "waypoints": 7
+     },
+     "solved_r1": true,
+     "solved_r2": true,
+     "R1": {
+      "valid": true,
+      "reasons": [],
+      "n_samples": 4539,
+      "duration_s": 4.538,
+      "colliding_samples": 0,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 1.0,
+      "max_acc_ratio": 1.0,
+      "max_jerk_ratio": 1.0000000000000044,
+      "min_clearance_m": 0.001999999999999988,
+      "start_err": 5.477142339671559e-08,
+      "goal_err": 1.1917114139947671e-07
+     },
+     "t_ready_r2_s": 0.026749357115477324,
+     "t_exec_r2_s": 4.538
+    },
+    {
+     "query": "bin_approach",
+     "scene": "bin_on_table",
+     "t_ready_s": 0.018897872883826494,
+     "info": {
+      "waypoints": 7
+     },
+     "solved_r1": true,
+     "solved_r2": true,
+     "R1": {
+      "valid": true,
+      "reasons": [],
+      "n_samples": 3645,
+      "duration_s": 3.644,
+      "colliding_samples": 0,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 1.0,
+      "max_acc_ratio": 1.0,
+      "max_jerk_ratio": 1.0000000000000018,
+      "min_clearance_m": 0.001999999999999988,
+      "start_err": 6.22100828628902e-08,
+      "goal_err": 2.0138549583492704e-07
+     },
+     "t_ready_r2_s": 0.018897872883826494,
+     "t_exec_r2_s": 3.644
+    }
+   ]
+  },
+  "pyroki": {
+   "label": "PyRoki",
+   "version": "pyroki (jax 0.6.2, gpu), 50 knots",
+   "build_s": 3.585931041277945,
+   "warmup_s": 36.30516692996025,
+   "model_check": {},
+   "error": null,
+   "python": "~/projects/vamp-bench/.venv-pyroki/bin/python",
+   "host": "ubuntu",
+   "machine": "aarch64",
+   "records": [
+    {
+     "query": "shelf_low_to_mid",
+     "scene": "shelf",
+     "t_ready_s": 11.841603005770594,
+     "info": {
+      "attempts": 4,
+      "status": "PyRoki's own check failed on every attempt"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "shelf_mid_to_side",
+     "scene": "shelf",
+     "t_ready_s": 31.324309225659817,
+     "info": {
+      "attempts": 4,
+      "status": "PyRoki's own check failed on every attempt"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "pillars_front_to_back",
+     "scene": "pillars",
+     "t_ready_s": 12.648200247902423,
+     "info": {
+      "attempts": 4,
+      "status": "PyRoki's own check failed on every attempt"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "pillars_left_to_right",
+     "scene": "pillars",
+     "t_ready_s": 19.05836776411161,
+     "info": {
+      "attempts": 4,
+      "status": "PyRoki's own check failed on every attempt"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "bin_pick_to_place",
+     "scene": "bin_on_table",
+     "t_ready_s": 3.785656923893839,
+     "info": {
+      "attempts": 1,
+      "duration_s": 1.8795000000000002,
+      "knot_min_distance_m": 3.933906555175781e-06
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "R1": {
+      "valid": false,
+      "reasons": [
+       "self-collision",
+       "acceleration",
+       "jerk",
+       "not at rest"
+      ],
+      "n_samples": 1880,
+      "duration_s": 1.879,
+      "colliding_samples": 0,
+      "self_colliding_samples": 1202,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 0.902314269804905,
+      "max_acc_ratio": 9.227286245247292,
+      "max_jerk_ratio": 8.699331001182484,
+      "min_clearance_m": 1.336941273871739e-05,
+      "start_err": 5.477142339671559e-08,
+      "goal_err": 6.980250652155462e-06
+     },
+     "why": "self-collision, acceleration, jerk, not at rest"
+    },
+    {
+     "query": "bin_approach",
+     "scene": "bin_on_table",
+     "t_ready_s": 10.977877378929406,
+     "info": {
+      "attempts": 2,
+      "duration_s": 3.05325,
+      "knot_min_distance_m": 7.994472980499268e-06
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "R1": {
+      "valid": false,
+      "reasons": [
+       "collision",
+       "self-collision",
+       "acceleration",
+       "jerk"
+      ],
+      "n_samples": 3054,
+      "duration_s": 3.053,
+      "colliding_samples": 16,
+      "self_colliding_samples": 1270,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 0.4341929894886565,
+      "max_acc_ratio": 2.7241981107574715,
+      "max_jerk_ratio": 1.5857665847126938,
+      "min_clearance_m": -0.00021747221197625233,
+      "start_err": 6.22100828628902e-08,
+      "goal_err": 4.047691748443327e-07
+     },
+     "why": "collision, self-collision, acceleration, jerk"
+    }
+   ]
+  },
+  "curobo": {
+   "label": "cuRobo",
+   "version": "curobo 0.7.7.post1.dev5 MotionGen.plan_single_js",
+   "build_s": 9.147768937051296,
+   "warmup_s": 13.837179045658559,
+   "model_check": {},
+   "error": null,
+   "python": "~/projects/curobo_berkeley/venv/bin/python",
+   "host": "ubuntu",
+   "machine": "aarch64",
+   "records": [
+    {
+     "query": "shelf_low_to_mid",
+     "scene": "shelf",
+     "t_ready_s": 9.507141169160604,
+     "info": {
+      "status": "MotionGenStatus.DT_EXCEPTION"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "shelf_mid_to_side",
+     "scene": "shelf",
+     "t_ready_s": 10.512279598973691,
+     "info": {
+      "status": "MotionGenStatus.DT_EXCEPTION"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "pillars_front_to_back",
+     "scene": "pillars",
+     "t_ready_s": 11.727216084953398,
+     "info": {
+      "status": "MotionGenStatus.DT_EXCEPTION"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "pillars_left_to_right",
+     "scene": "pillars",
+     "t_ready_s": 0.07034874893724918,
+     "info": {
+      "status": "MotionGenStatus.GRAPH_FAIL"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "bin_pick_to_place",
+     "scene": "bin_on_table",
+     "t_ready_s": 4.302832194138318,
+     "info": {
+      "status": "MotionGenStatus.TRAJOPT_FAIL"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "bin_approach",
+     "scene": "bin_on_table",
+     "t_ready_s": 3.770151188597083,
+     "info": {
+      "status": "MotionGenStatus.TRAJOPT_FAIL"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    }
+   ]
+  },
+  "curobo-patched": {
+   "label": "cuRobo (patched)",
+   "version": "curobo 0.0.0 MotionGen.plan_single_js",
+   "build_s": 8.676846813876182,
+   "warmup_s": 3.0373317059129477,
+   "model_check": {},
+   "error": null,
+   "python": "~/projects/curobo_berkeley/venv/bin/python",
+   "host": "ubuntu",
+   "machine": "aarch64",
+   "records": [
+    {
+     "query": "shelf_low_to_mid",
+     "scene": "shelf",
+     "t_ready_s": 0.5149616450071335,
+     "info": {
+      "status": "ok"
+     },
+     "solved_r1": true,
+     "solved_r2": true,
+     "R1": {
+      "valid": true,
+      "reasons": [],
+      "n_samples": 1619,
+      "duration_s": 1.618,
+      "colliding_samples": 0,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 0.9998712419587045,
+      "max_acc_ratio": 0.633716861406962,
+      "max_jerk_ratio": 0.31136083602905273,
+      "min_clearance_m": 0.001999999999999988,
+      "start_err": 9.350585949974288e-08,
+      "goal_err": 2.925872801817775e-07
+     },
+     "t_ready_r2_s": 0.5149616450071335,
+     "t_exec_r2_s": 1.618
+    },
+    {
+     "query": "shelf_mid_to_side",
+     "scene": "shelf",
+     "t_ready_s": 0.23242857307195663,
+     "info": {
+      "status": "ok"
+     },
+     "solved_r1": true,
+     "solved_r2": true,
+     "R1": {
+      "valid": true,
+      "reasons": [],
+      "n_samples": 1425,
+      "duration_s": 1.424,
+      "colliding_samples": 0,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 0.9184393739600489,
+      "max_acc_ratio": 0.9997470378875732,
+      "max_jerk_ratio": 0.5621204376220703,
+      "min_clearance_m": 0.001999999999999988,
+      "start_err": 9.280395518729279e-08,
+      "goal_err": 4.193878173630594e-07
+     },
+     "t_ready_r2_s": 0.23242857307195663,
+     "t_exec_r2_s": 1.424
+    },
+    {
+     "query": "pillars_front_to_back",
+     "scene": "pillars",
+     "t_ready_s": 0.1896923091262579,
+     "info": {
+      "status": "ok"
+     },
+     "solved_r1": true,
+     "solved_r2": true,
+     "R1": {
+      "valid": true,
+      "reasons": [],
+      "n_samples": 1474,
+      "duration_s": 1.473,
+      "colliding_samples": 0,
+      "self_colliding_samples": 0,
+      "bound_violation": 0.0,
+      "max_vel_ratio": 0.9998550012866595,
+      "max_acc_ratio": 0.7520401477813721,
+      "max_jerk_ratio": 0.4089469909667969,
+      "min_clearance_m": 0.001999999999999988,
+      "start_err": 9.056091299086688e-08,
+      "goal_err": 1.9834899900317282e-07
+     },
+     "t_ready_r2_s": 0.1896923091262579,
+     "t_exec_r2_s": 1.473
+    },
+    {
+     "query": "pillars_left_to_right",
+     "scene": "pillars",
+     "t_ready_s": 0.06291168183088303,
+     "info": {
+      "status": "MotionGenStatus.GRAPH_FAIL"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "bin_pick_to_place",
+     "scene": "bin_on_table",
+     "t_ready_s": 4.408709079027176,
+     "info": {
+      "status": "MotionGenStatus.TRAJOPT_FAIL"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    },
+    {
+     "query": "bin_approach",
+     "scene": "bin_on_table",
+     "t_ready_s": 3.8491048640571535,
+     "info": {
+      "status": "MotionGenStatus.TRAJOPT_FAIL"
+     },
+     "solved_r1": false,
+     "solved_r2": false,
+     "why": "no trajectory"
+    }
+   ]
+  }
+ }
+}
