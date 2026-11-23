@@ -170,3 +170,9 @@ R3 ran on a quiet board: load 0.60 at the start, MemAvailable never below 8.8 GB
 - **Cost against time:** OMPL's improving planners record their best cost after time slices of one run. VAMP's are run again from scratch at 500 to 50,000 iterations, outside the timed plan, stopping the ladder after the first run longer than 0.5 s.
 - **Best known lengths** are recomputed over R5 and R6 together, so R5's length ratios can rise.
 - **Output:** added to `results/panda_mbm.json` and `results/ur5e_cell.json`. R5's planners are not run again; their measures are recomputed from their stored trajectories.
+
+### R6 amendment 1 (2026-11-23 15:00, logged before applying)
+
+- **What happened:** R6 started at 14:47. `ptp` and `lin` finished on the Panda set. `vamp-prm` then planned `cage_1` for 53 s on its first run and was still planning its second run after 10 minutes. VAMP's PRM has no time limit, only an iteration cap, and VAMP's default cap is 1,000,000. R6 was stopped by hand at 14:59; nothing after `vamp-prm` had started.
+- **Change:** `vamp-prm` gets an iteration and sample cap, chosen by a rule on time, not on success: the largest power of ten for which no `cage_1` run exceeds the 30 s budget. Tried in order: 100,000 (first run 53 s, solved, over budget) and 10,000 (five runs, 6.5 s each, none solved). So the cap is 10,000, the same as the other VAMP entries added in R6, and `vamp-prm` is expected to fail `cage_1`.
+- **Restart:** R6 is run again from the beginning with that one change. The partial output of the first start is overwritten.

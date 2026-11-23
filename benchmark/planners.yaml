@@ -11,7 +11,7 @@ planners:
   lin: {}                                              # trapezoidal Cartesian line
   # VAMP: each of its planners, then its simplification and Ruckig
   vamp: {env: {PYTHONPATH: "${VAMP_BUILD}"}}           # RRT-Connect
-  vamp-prm: {planner: vamp, algorithm: prm, env: {PYTHONPATH: "${VAMP_BUILD}"}}
+  vamp-prm: {planner: vamp, algorithm: prm, settings: {max_iterations: 10000, max_samples: 10000}, env: {PYTHONPATH: "${VAMP_BUILD}"}}
   vamp-fcit: {planner: vamp, algorithm: fcit, max_iterations: 10000, env: {PYTHONPATH: "${VAMP_BUILD}"}}
   vamp-aorrtc: {planner: vamp, algorithm: aorrtc, max_iterations: 10000, env: {PYTHONPATH: "${VAMP_BUILD}"}}
   vamp-grrtstar: {planner: vamp, algorithm: grrtstar, max_iterations: 10000, env: {PYTHONPATH: "${VAMP_BUILD}"}}

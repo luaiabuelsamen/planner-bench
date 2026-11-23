@@ -117,6 +117,8 @@ def report_all(a):
     Path(a.doc).write_text(tables.results_md(results))
     (Path(a.results) / "summary.json").write_text(json.dumps(tables.summary(results), indent=1, default=float))
     made = plots.write_all(results, Path(a.results) / "figures")
+    if tables.update_readme(results):
+        print("updated the results table in README.md")
     print(f"wrote {a.doc}, {a.results}/summary.json and {len(made)} figures in {a.results}/figures/")
     return 0
 
