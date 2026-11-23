@@ -32,7 +32,7 @@ STYLE = {
     "ompl-rrtconnect": ("OMPL", "o", "-"), "ompl-prm": ("OMPL", "s", "--"), "ompl-kpiece": ("OMPL", "P", (0, (1, 1))),
     "ompl-rrtstar": ("OMPL", "v", "-."), "ompl-bitstar": ("OMPL", "^", ":"),
     "curobo": ("cuRobo", "o", "-"), "curobo-patched": ("cuRobo", "s", "--"), "curobo-v2": ("cuRobo", "^", ":"),
-    "pyroki": ("PyRoki", "o", "-"), "chomp": ("CHOMP", "o", "-"),
+    "pyroki": ("PyRoki", "o", "-"), "chomp": ("CHOMP", "o", "-"), "chomp-det": ("CHOMP", "s", "--"),
 }
 FAMILY_ORDER = ["baseline", "VAMP", "OMPL", "CHOMP", "PyRoki", "cuRobo"]
 INK, MUTED, GRID = "#1a1a1a", "#666666", "#dddddd"

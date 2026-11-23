@@ -79,7 +79,7 @@ def _rot(w):
 
 class LIN(Planner):
     label = "LIN (trapezoidal)"
-    STEP_M, STEP_RAD = 1e-3, 2e-3          # the line is followed in steps no longer than these
+    STEP_M, STEP_RAD = 5e-3, 1e-2          # the line is followed in steps no longer than these
     DAMPING, POS_TOL, ROT_TOL = 1e-4, 1e-5, 1e-5
 
     def __init__(self, setup, options):

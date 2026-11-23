@@ -152,3 +152,21 @@ R3 ran on a quiet board: load 0.60 at the start, MemAvailable never below 8.8 GB
   - **cuRobo:** every run that passes the gate fails the positions-only re-check on acceleration and jerk. Its 1 ms positions are linear between optimisation knots, so they imply velocity steps, while the velocity and acceleration it reports alongside are smooth. The gate uses the reported ones.
 - **PyRoki** is not repeatable in outcome on some queries (for example `bookshelf_small_1`: one of three runs returned a trajectory): its retries stop on wall-clock time.
 - **Output:** `results/panda_mbm.json`, `results/ur5e_cell.json`; tables in `docs/results.md`.
+
+## R6: the new planners (planned 2026-11-23; logged before running)
+
+- **Machine and sets:** as R5. CPU only: no GPU planner runs in R6, and nothing else is started on the board meanwhile. Load average at the start is recorded.
+- **Planners** (`benchmark/planners.yaml`), 5 runs per query unless noted:
+  - **Industrial baselines:** `ptp` (trapezoidal point-to-point) and `lin` (trapezoidal Cartesian line). Neither checks collisions. Expected before running: both fail the jerk limit as returned, because a trapezoid's acceleration jumps, and `lin` can end in another joint configuration than the goal's.
+  - **VAMP's other planners:** `vamp-prm`, and the improving ones `vamp-fcit`, `vamp-aorrtc`, `vamp-grrtstar` at 10,000 iterations each (the middle of the ladder in VAMP's own `convergence_benchmark.py`). VAMP's settings are otherwise its defaults. All use VAMP's simplification and then Ruckig, as the RRT-Connect entry does.
+  - **OMPL 2.0.1** through its Python bindings: `ompl-rrtconnect`, `ompl-prm`, `ompl-kpiece` (stop at the first solution, 30 s limit), and the improving `ompl-rrtstar`, `ompl-bitstar` for 1 s each. OMPL's defaults otherwise. Collision checker: VAMP's compiled module for the same spheres, called from Python once per state; motions checked every 0.02 rad. Then OMPL's `simplifySolution` and Ruckig.
+  - **CHOMP** from MoveIt 2.5.8 (`chomp_motion_planner`) through a C++ driver, 3 runs per query. Two entries:
+    - `chomp`: the parameters of MoveIt's CHOMP tutorial (200 iterations, stochastic descent on, failure recovery on, 10 s limit per attempt).
+    - `chomp-det`: the same with stochastic descent off.
+    - **Why two:** in the smoke test (two Panda queries, before this entry) the tutorial setting returned a path with jumps of 0.5 rad between its first and last waypoints on `bookshelf_small_1`, and the setting without stochastic descent did not. Both are run so that the choice is not made by result. No other parameter was tried.
+    - CHOMP returns about 100 positions; they are timed with a cubic spline at the shortest duration within the shared limits.
+- **Smoke tests before this entry:** each adapter planned the first three queries of each set once (CHOMP: all six), to check that it runs. Nothing was tuned on them except what is said above for CHOMP.
+- **TrajOpt and STOMP are not run.** No aarch64 wheel exists (`tesseract-robotics`: none; `trajopt` on PyPI is an empty placeholder; no STOMP package), and this ROS install has no STOMP. CHOMP is the one of the three that was already installed here, through ROS.
+- **Cost against time:** OMPL's improving planners record their best cost after time slices of one run. VAMP's are run again from scratch at 500 to 50,000 iterations, outside the timed plan, stopping the ladder after the first run longer than 0.5 s.
+- **Best known lengths** are recomputed over R5 and R6 together, so R5's length ratios can rise.
+- **Output:** added to `results/panda_mbm.json` and `results/ur5e_cell.json`. R5's planners are not run again; their measures are recomputed from their stored trajectories.

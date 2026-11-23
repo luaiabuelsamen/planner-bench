@@ -34,7 +34,7 @@ def to_vamp_env(vamp, scene):
 ALGORITHMS = {"rrtc": ("VAMP RRT-Connect", False), "prm": ("VAMP PRM", False), "fcit": ("VAMP FCIT*", True),
               "aorrtc": ("VAMP AORRTC", True), "grrtstar": ("VAMP RRT*", True)}
 TRACE_BUDGETS = [500, 1000, 2000, 5000, 10000, 20000, 50000]
-TRACE_MAX_S = 2.0      # the ladder stops after the first run that plans for longer than this
+TRACE_MAX_S = 0.5      # the ladder stops after the first run that plans for longer than this
 
 
 class Vamp(Planner):

@@ -44,10 +44,22 @@ def spline_timed(points, limits):
     return spline_through(np.linspace(0, T, len(P)), P)
 
 
+def moveit_urdf(setup):
+    """The shared URDF with what MoveIt's URDF parser insists on: an effort value on every joint limit."""
+    import xml.etree.ElementTree as ET
+    root = ET.fromstring(shared_urdf_text(setup))
+    for lim in root.iter("limit"):
+        if lim.get("effort") is None:
+            lim.set("effort", "1000")
+    return ET.tostring(root, encoding="unicode")
+
+
 def moveit_srdf(setup, group="arm"):
     rob = setup.robot
     checked = {frozenset((rob.links[rob.sphere_link[a]], rob.links[rob.sphere_link[b]])) for a, b in rob.self_pairs}
-    lines = [f'<robot name="shared">', f'  <group name="{group}">'] + [f'    <joint name="{j}"/>' for j in rob.dof_names] + ["  </group>"]
+    import xml.etree.ElementTree as ET
+    name = ET.fromstring(shared_urdf_text(setup)).get("name", "robot")
+    lines = [f'<robot name="{name}">', f'  <group name="{group}">'] + [f'    <joint name="{j}"/>' for j in rob.dof_names] + ["  </group>"]
     for i, a in enumerate(rob.links):
         for b in rob.links[i + 1:]:
             if frozenset((a, b)) not in checked:
@@ -74,7 +86,7 @@ class Chomp(Planner):
             raise RuntimeError("CHOMP needs its driver: build it with scripts/build_chomp.sh and set `driver:`")
         d = tempfile.mkdtemp(prefix="pb_chomp_")
         urdf, srdf = os.path.join(d, "robot.urdf"), os.path.join(d, "robot.srdf")
-        open(urdf, "w").write(shared_urdf_text(setup)); open(srdf, "w").write(moveit_srdf(setup))
+        open(urdf, "w").write(moveit_urdf(setup)); open(srdf, "w").write(moveit_srdf(setup))
         ros = self.options.get("ros_setup", "/opt/ros/humble/setup.bash")
         self.proc = subprocess.Popen(["bash", "-c", f"source {ros} && exec {os.path.abspath(driver)} {urdf} {srdf} arm"],
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
