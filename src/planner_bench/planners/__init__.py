@@ -20,9 +20,11 @@ def get(name):
 class Planner:
     """Base class. Subclasses set `label` and implement plan(query) -> (Trajectory | None, info dict)."""
     label = "planner"
+    seeded = False        # True: reseed(k) changes what plan() returns (a sampling planner)
+    anytime = False       # True: keeps improving its solution; plan() puts a cost trace in info["cost_trace"]
 
     def __init__(self, setup, options):
-        self.setup, self.options = setup, dict(options or {})
+        self.setup, self.options, self.seed = setup, dict(options or {}), 0
 
     def version(self):
         return ""
@@ -30,6 +32,10 @@ class Planner:
     def model_check(self):
         """How this planner's robot model compares with the shared one (empty if it is built from the same files)."""
         return {}
+
+    def reseed(self, seed):
+        """Called before each plan with the run's seed index (0, 1, ...). Deterministic planners ignore it."""
+        self.seed = int(seed)
 
     def plan(self, query):
         raise NotImplementedError

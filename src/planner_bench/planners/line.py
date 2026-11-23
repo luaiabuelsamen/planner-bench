@@ -9,4 +9,4 @@ class StraightLine(Planner):
 
     def plan(self, query):
         L = self.setup.limits
-        return ruckig_through([query.start, query.goal], L["velocity"], L["acceleration"], L["jerk"]), {}
+        return ruckig_through([query.start, query.goal], L["velocity"], L["acceleration"], L["jerk"]), {"t_plan_s": 0.0}

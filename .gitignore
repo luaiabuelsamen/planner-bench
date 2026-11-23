@@ -5,3 +5,5 @@ __pycache__/
 planner_bench_out/
 demo_out/
 .vamp_build/
+runs/
+local/

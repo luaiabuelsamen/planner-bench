@@ -126,3 +126,16 @@ R3 ran on a quiet board: load 0.60 at the start, MemAvailable never below 8.8 GB
   - cuRobo 0/6: `DT_EXCEPTION` ×3, `TRAJOPT_FAIL` ×2, and `GRAPH_FAIL` ×1, the goal inside the lamp's bounding box;
   - cuRobo (patched) 3/6: `TRAJOPT_FAIL` on `bin_pick_to_place` and `bin_approach`, `GRAPH_FAIL` on `pillars_left_to_right`.
 - **Output:** `docs/results_ur5e_v02.json`, `docs/table_ur5e_v02.md` and `docs/figure_ur5e_v02.png`, which are now the README's UR5e table and figure.
+
+## R5: the existing planners again, with the new measures (planned 2026-11-23; logged before running)
+
+- **Why a re-run:** R1–R4 kept only the gate's verdicts, not the trajectories, so path length, clearance, jerk, the re-check and repeatability cannot be computed from them. R1–R4 stay as run.
+- **Machine:** the same Jetson Orin NX 16 GB. Before each GPU planner starts: GPU load 0% for 60 s and no other GPU job. Other sessions are logged in on this board and are not stopped, so the load average at the start is recorded.
+- **Problem sets:** the two bundled ones, unchanged: `panda_mbm` (6 queries) and `ur5e_cell` v0.2 (6 queries). 30 s budget.
+- **Planners** (`benchmark/planners.yaml`): straight line, VAMP (RRT-Connect + simplification), PyRoki, cuRobo v0.7.7, cuRobo v0.7.7 patched. Both cuRobo rows run on both sets; in R2 only the unpatched one ran on the Panda.
+- **Seeds:** every query is planned 5 times (seed index 0–4), PyRoki 3 times because it takes up to 35 s per query. Only VAMP uses the seed: run k starts its Halton sequence 100,003 × k samples in. The other four are deterministic, so their repeats measure time spread only.
+- **Change to VAMP's timing:** the Halton skip now happens before the timed plan, not inside it (it is a loop of up to 400,012 steps).
+- **Measures:** as defined in `src/planner_bench/metrics.py` at this commit, computed by the harness from each stored 1 kHz trajectory. "Best known" path length for a query is the shortest among all gate-passing runs in the results file, so it can only get shorter as planners are added.
+- **Energy:** board input power (tegrastats VDD_IN, 0.1 s samples). A planner whose timed plans last under 5 s in total plans the queries again, back to back, for 5 s, and energy per plan comes from that loop. Each number carries a `reliable` flag (at least 20 samples while planning, and a rise over idle of at least 3 standard deviations of the idle reading).
+- **Crashes:** as in R2: a crash outside the planner is rerun once and logged here.
+- **Output:** `results/panda_mbm.json` and `results/ur5e_cell.json`, whatever they show. Trajectories stay in `runs/` on this machine (not committed: about 0.3 MB each).

@@ -1,0 +1,19 @@
+# The planners of the benchmark, one entry each: the `planners:` section of a setup, shared by every problem set.
+#   planner:  the adapter (default: the entry's name)      label: its name in tables and plots
+#   python, env: the interpreter and environment it runs in (default: the current ones)
+#   seeds:    how many times each query is planned (default: --seeds)
+#   sets:     problem sets it runs on (default: all)         by_set: options that differ per problem set
+# ${NAME} is an environment variable: see docs/running.md for the ones used on the Jetson.
+planners:
+  straight-line: {}
+  vamp: {env: {PYTHONPATH: "${VAMP_BUILD}"}}
+  pyroki:
+    seeds: 3
+    python: "${PYROKI_PYTHON}"
+    env:
+      PYTHONPATH: "${PYROKI_SITE}"
+      LD_LIBRARY_PATH: "${PYROKI_CUDNN}:/usr/local/cuda/lib64"
+      XLA_FLAGS: --xla_gpu_autotune_level=0
+      XLA_PYTHON_CLIENT_PREALLOCATE: "false"
+  curobo: {python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_SRC}"}}
+  curobo-patched: {planner: curobo, label: "cuRobo (patched)", python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_PATCHED_SRC}"}}

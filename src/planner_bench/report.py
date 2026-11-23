@@ -17,7 +17,7 @@ def summarize(res):
     rows = []
     for name, p in res["planners"].items():
         recs = p.get("records") or []
-        n = res["queries"]
+        n = res["queries"] * (p.get("seeds") or 1)        # runs: every query, every seed
         ok2 = [r for r in recs if r["solved_r2"]]
         tr = [r["t_ready_r2_s"] for r in ok2]; te = [r["t_exec_r2_s"] for r in ok2]
         why = Counter(r["why"] for r in recs if not r["solved_r2"])
@@ -63,12 +63,12 @@ def figure(res, path, rows=None):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     rows = rows or summarize(res)
-    n = res["queries"]
     fig, (a, b) = plt.subplots(1, 2, figsize=(10, 4.1), dpi=150, gridspec_kw={"width_ratios": [1.5, 1]})
     from matplotlib.lines import Line2D
     extra = iter(EXTRA); handles = []
     for i, (name, p) in enumerate(res["planners"].items()):
         recs = p.get("records") or []; c = COLOR.get(name) or next(extra); lab = p.get("label") or name
+        n = res["queries"] * (p.get("seeds") or 1)
         for key, t_key, style, suffix in (("solved_r2", "t_ready_r2_s", dict(lw=3, alpha=0.45), "after slow-down"),
                                           ("solved_r1", "t_ready_s", dict(lw=1.3, ls="--"), "as returned")):
             t = np.sort([r[t_key] for r in recs if r[key]])
@@ -93,6 +93,87 @@ def figure(res, path, rows=None):
     b.set_xticks(range(len(names)), [n.replace(" (", "\n(") for n in names], fontsize=8); b.set_xlim(-0.6, len(names) - 0.4); b.set_ylabel("execution time (s)")
     b.set_title("Execution time, solved queries", fontsize=10); b.grid(alpha=0.25, axis="y"); b.set_ylim(bottom=0)
     fig.tight_layout(rect=(0, 0.07, 1, 1)); fig.savefig(path); plt.close(fig)
+
+
+# ------------------------------------------------------------------------------- every measure, per planner
+def _med(x):
+    x = [v for v in x if v is not None]
+    return float(np.median(x)) if x else None
+
+
+def _pct(x, q):
+    x = [v for v in x if v is not None]
+    return float(np.percentile(x, q)) if x else None
+
+
+RECHECK_TYPES = ("collision", "self_collision", "joint_limit", "velocity", "acceleration", "jerk")
+
+
+def measures(res):
+    """One row per planner with every measure of metrics.py, aggregated over the runs that passed the gate
+    (medians unless named otherwise). `runs` is queries x seeds."""
+    from . import metrics as M
+    rows = []
+    for name, p in res["planners"].items():
+        recs = p.get("records") or []; seeds = p.get("seeds") or 1; n = res["queries"] * seeds
+        ok = [r for r in recs if r["solved_r2"]]
+        m = [r["metrics"] for r in ok]
+        g = lambda k: [x.get(k) for x in m]
+        by_q = {}
+        for r in recs:
+            by_q.setdefault(r["query"], []).append(r["solved_r2"])
+        rep = [v for v in (p.get("repeat") or {}).values() if v["runs"] >= 2]
+        returned = [r for r in recs if "metrics" in r]
+        row = {
+            "planner": name, "label": p.get("label") or name, "error": p.get("error"), "version": p.get("version"),
+            "seeds": seeds, "seeded": p.get("seeded"), "anytime": p.get("anytime"),
+            "runs": n, "solved": len(ok), "solved_as_returned": sum(r["solved_r1"] for r in recs),
+            "success": len(ok) / n if n else None,
+            "queries": res["queries"], "queries_solved_every_seed": sum(all(v) and len(v) == seeds for v in by_q.values()),
+            "queries_solved_any_seed": sum(any(v) for v in by_q.values()),
+            "success_vs_budget": M.success_vs_budget([r["t_ready_r2_s"] for r in ok], n),
+            "why_not": dict(Counter(r["why"] for r in recs if not r["solved_r2"]).most_common()),
+            "t_ready_s": _med([r["t_ready_r2_s"] for r in ok]), "t_ready_p25_s": _pct([r["t_ready_r2_s"] for r in ok], 25),
+            "t_ready_p75_s": _pct([r["t_ready_r2_s"] for r in ok], 75),
+            "t_plan_s": _med([(r.get("info") or {}).get("t_plan_s") for r in ok]),
+            "t_exec_s": _med([r["t_exec_r2_s"] for r in ok]),
+            "joint_length_rad": _med(g("joint_length_rad")), "cartesian_length_m": _med(g("cartesian_length_m")),
+            "length_ratio_best": _med(g("length_ratio_best")), "length_ratio_best_p90": _pct(g("length_ratio_best"), 90),
+            "length_over_straight": _med(g("length_over_straight")),
+            "clearance_min_m": _med(g("clearance_min_m")), "clearance_min_worst_m": min([v for v in g("clearance_min_m") if v is not None], default=None),
+            "clearance_mean_m": _med(g("clearance_mean_m")),
+            "jerk_int_sq": _med(g("jerk_int_sq")), "jerk_peak": _med(g("jerk_peak")),
+            "common_duration_s": _med(g("common_duration_s")), "common_jerk_int_sq": _med(g("common_jerk_int_sq")),
+            "common_jerk_peak": _med(g("common_jerk_peak")), "jerk_dimensionless": _med(g("jerk_dimensionless")),
+            # the re-check: runs with a violation of each type, among runs that passed the gate and among all returned
+            "recheck_passed_gate": {t: sum(bool(x["recheck"][t]) for x in m) for t in RECHECK_TYPES},
+            "recheck_passed_gate_any": sum(bool(x["recheck"]["violations"]) for x in m),
+            "recheck_returned": {t: sum(bool(r["metrics"]["recheck"][t]) for r in returned) for t in RECHECK_TYPES},
+            "returned": len(returned),
+            "repeat_queries": len(rep),
+            "repeat_time_cv": _med([v["time_s"]["cv"] for v in rep]), "repeat_length_cv": _med([v["length_rad"]["cv"] for v in rep]),
+            "repeat_path_dispersion_rad": _med([v["path_dispersion_rad"] for v in rep]),
+            "repeat_path_dispersion_rel": _med([v["path_dispersion_rel"] for v in rep]),
+            "build_s": p.get("build_s"), "warmup_s": p.get("warmup_s"),
+        }
+        b = p.get("board") or {}; e = b.get("energy") or {}
+        row.update(peak_rss_mb=b.get("peak_rss_mb"), board_ram_rise_mb=b.get("board_ram_rise_mb"),
+                   energy_gross_j=e.get("gross_j_per_plan"), energy_net_j=e.get("net_j_per_plan"),
+                   energy_reliable=e.get("reliable"), energy_why_not=e.get("why_not"), energy_from=b.get("energy_from"),
+                   energy_plan_s=(e.get("planning_time_s") / e["plans"]) if e.get("plans") else None)
+        if p.get("anytime"):
+            best = res.get("best_known") or {}
+            traces = [((r.get("info") or {}).get("cost_trace"), best.get(r["query"], {}).get("joint_length_rad")) for r in recs]
+            traces = [(t, b_) for t, b_ in traces if t and b_]
+            curve = []
+            for t in M.BUDGETS_S:
+                c = [M.cost_at(tr, t) for tr, _ in traces]
+                ratio = [ci / b_ for ci, (_, b_) in zip(c, traces) if ci is not None]
+                curve.append({"t_s": t, "runs_with_solution": len(ratio), "runs": n,
+                              "cost_ratio_median": float(np.median(ratio)) if ratio else None})
+            row["cost_vs_time"] = curve
+        rows.append(row)
+    return rows
 
 
 def write(res, out):

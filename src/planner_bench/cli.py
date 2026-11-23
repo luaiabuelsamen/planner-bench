@@ -63,6 +63,47 @@ def _demo_reason(name, python, setup=None):
     return None
 
 
+def load_planners_file(path):
+    """A planners file: the `planners:` section of a setup on its own, so one list serves every problem set.
+    ${NAME} is replaced by that environment variable (interpreters and build paths differ per machine)."""
+    import os
+    import re
+    import yaml
+    text = Path(path).read_text()
+    missing = sorted({m for m in re.findall(r"\$\{(\w+)\}", text) if m not in os.environ})
+    text = re.sub(r"\$\{(\w+)\}", lambda m: os.environ.get(m.group(1), ""), text)
+    d = yaml.safe_load(text) or {}
+    return dict(d.get("planners", d)), missing
+
+
+def bench(a):
+    """Run planners on bundled problem sets into RUNS/<set>/<planner>/, then gate and measure everything found
+    there into RESULTS/<set>.json. Planners already run are kept: only the ones named are run again."""
+    cfg, missing = load_planners_file(a.planners_file)
+    names = [x.strip() for x in a.planners.split(",") if x.strip()] if a.planners else list(cfg)
+    unknown = [n for n in names if n not in cfg]
+    if unknown:
+        raise SystemExit(f"not in {a.planners_file}: {unknown}")
+    sets = [x.strip() for x in a.sets.split(",")] if a.sets else list(EXAMPLES)
+    Path(a.results).mkdir(parents=True, exist_ok=True)
+    for st in sets:
+        setup_path = EXAMPLES[st]; setup = load_setup(setup_path); out = Path(a.runs) / st; out.mkdir(parents=True, exist_ok=True)
+        if not a.collect_only:
+            per_set = {n: {k: v for k, v in (cfg[n] or {}).items() if k != "sets"} for n in names
+                       if st in ((cfg[n] or {}).get("sets") or sets)}
+            for n, o in per_set.items():                      # options that differ per problem set: {by_set: {ur5e_cell: {...}}}
+                o.update((o.pop("by_set", None) or {}).get(st) or {})
+            runner.run_workers(setup_path, list(per_set), out, setup, _python_map(a.python), a.limit, a.quiet, a.seeds, per_set)
+        have = [n for n in cfg if (out / n / "timings.json").exists()]
+        have += sorted(d.name for d in out.iterdir() if d.is_dir() and (d / "timings.json").exists() and d.name not in cfg)
+        res = runner.collect(setup_path, have, out, a.limit, note=f"planner-bench bench, problem set {st}")
+        res["setup"] = f"src/planner_bench/examples/{st}/setup.yaml"; res["problem_set"] = st
+        import json
+        (Path(a.results) / f"{st}.json").write_text(json.dumps(res, indent=1, default=float))
+        print(f"{st}: {len(have)} planners -> {a.results}/{st}.json")
+    return 0
+
+
 def _finish(res, out):
     rows = report.write(res, out)
     print()
@@ -85,8 +126,18 @@ def main(argv=None):
         p.add_argument("--out", default="planner_bench_out")
         p.add_argument("--limit", type=int, default=0, help="only the first N queries")
         p.add_argument("--quiet", action="store_true")
+        p.add_argument("--seeds", type=int, default=1, help="plan every query this many times (seed index 0..N-1)")
     c = sub.add_parser("check"); c.add_argument("setup")
+    b = sub.add_parser("bench", help="run the benchmark: planners from a planners file, on the bundled problem sets")
+    b.add_argument("--planners-file", default="benchmark/planners.yaml")
+    b.add_argument("--planners", help="comma-separated (default: every planner in the file)")
+    b.add_argument("--sets", help=f"comma-separated (default: {','.join(EXAMPLES)})")
+    b.add_argument("--seeds", type=int, default=5); b.add_argument("--runs", default="runs"); b.add_argument("--results", default="results")
+    b.add_argument("--python", action="append", metavar="PLANNER=PYTHON"); b.add_argument("--limit", type=int, default=0)
+    b.add_argument("--quiet", action="store_true"); b.add_argument("--collect-only", action="store_true", help="no planning: gate and measure what is in --runs")
     a = ap.parse_args(argv)
+    if a.cmd == "bench":
+        return bench(a)
 
     if a.cmd == "check":
         s = load_setup(a.setup); r = s.robot
@@ -113,7 +164,7 @@ def main(argv=None):
         for n, w in why.items():
             if w:
                 print(f"demo: {n} left out: {w}")
-    res = runner.run(setup, names, a.out, python, a.limit, a.quiet)
+    res = runner.run(setup, names, a.out, python, a.limit, a.quiet, a.seeds)
     return _finish(res, a.out)
 
 
