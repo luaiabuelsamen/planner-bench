@@ -1,0 +1,59 @@
+# Running the benchmark
+
+## The short version
+
+```bash
+pip install -e ".[vamp,ompl]"                 # the CPU planners with wheels or a short build
+planner-bench demo                            # the Panda problem set, every planner that works here, about a minute
+planner-bench bench --planners straight-line,ptp,lin,vamp,ompl-rrtconnect --seeds 5
+planner-bench report                          # docs/results.md and results/figures/
+```
+
+- `planner-bench demo` and `planner-bench run SETUP.yaml` plan, gate and write `table.md`, `figure.png` and `results.json` into `planner_bench_out/`.
+- `planner-bench bench` runs the planners of `benchmark/planners.yaml` on the bundled problem sets. Worker output (the 1 kHz trajectories) goes to `runs/<set>/<planner>/`; every measure goes to `results/<set>.json`. Planners that already ran are kept, so you can add one at a time. `--collect-only` recomputes the measures from the stored trajectories without planning.
+- `planner-bench report` writes every table and figure from `results/*.json`.
+
+Each planner runs in its own process, with the interpreter and environment its entry names, so cuRobo can stay in its own CUDA environment.
+
+## What each planner needs
+
+| Planner entries | Needs | On the Jetson Orin NX (aarch64) |
+|---|---|---|
+| `straight-line`, `ptp`, `lin` | nothing | – |
+| `vamp`, `vamp-prm`, `vamp-fcit`, `vamp-aorrtc`, `vamp-grrtstar` | `vamp-planner`, and a module for the robot | no wheel: compiles in about 8 minutes; `scripts/build_vamp.sh .vamp_build` adds the UR5e module in about 2 |
+| `ompl-*` | `ompl` (PyPI) | wheel, installs in seconds |
+| `chomp` | a ROS 2 install with MoveIt's CHOMP, and the driver: `scripts/build_chomp.sh` | Humble packages; the driver builds in about a minute |
+| `pyroki` | `pyroki`, JAX, a GPU for useful speed | three fixes, below |
+| `curobo`, `curobo-patched` | `nvidia-curobo` v0.7 and CUDA | its own venv with NVIDIA's Jetson PyTorch |
+
+`benchmark/planners.yaml` refers to machine paths through environment variables:
+
+```bash
+export VAMP_BUILD=$PWD/.vamp_build
+export CHOMP_DRIVER=$PWD/.chomp_build/chomp_driver
+export PYROKI_PYTHON=/path/to/pyroki-venv/bin/python
+export PYROKI_SITE=/path/to/pyroki_site                     # the sm_87 shim, below
+export PYROKI_CUDNN=/path/to/pyroki-venv/lib/python3.10/site-packages/nvidia/cudnn/lib
+export CUROBO_PYTHON=/path/to/curobo-venv/bin/python
+export CUROBO_SRC=/path/to/curobo/src                       # v0.7.7 as released
+export CUROBO_PATCHED_SRC=/path/to/patched/curobo/src       # with docs/curobo_newton_fix.md applied
+```
+
+## GPU planners on a Jetson
+
+**Check the GPU is idle first:** `python scripts/gpu_idle.py` watches the GPU load for a minute and exits non-zero if anything is using it.
+
+**PyRoki needs three Jetson-specific fixes.** The PyPI JAX CUDA plugin ships no sm_87 (Orin) kernels for a few hand-written ops, and JetPack 6.2's cuDNN is older than the plugin requires.
+- `pyroki_site/sitecustomize.py` routes LU and the batched triangular solves to JAX's pure-XLA lowerings. It is in [vamp-bench](https://github.com/luaiabuelsamen/vamp-bench/tree/master/bench/pyroki_site).
+- cuDNN 9.8 comes from the `nvidia-cudnn-cu12` wheel, installed in the venv only.
+- XLA autotuning is off (`XLA_FLAGS=--xla_gpu_autotune_level=0`). Its redzone kernel has no sm_87 image; turning it off changes speed, not results.
+- `XLA_PYTHON_CLIENT_PREALLOCATE=false` matters on a Jetson. Without it, JAX takes about 75% of the memory that the CPU shares.
+
+On a desktop GPU with a current JAX, the `pyroki` entry needs only `python:`. The older single-setup recipe is in [jetson_gpu_setup.md](jetson_gpu_setup.md).
+
+## Tests
+
+```bash
+pip install -e ".[test]"
+pytest -q        # CPU only; the VAMP, OMPL and CHOMP tests run when those are installed
+```

@@ -1,15 +1,34 @@
 # STATUS — planner-bench
 
-Milestone: UR5e example v0.2. Every query is solvable (checked by `tests/test_solvable.py`), and its table comes from pre-registered run R4. Local commits only (no GitHub repo).
-- **Panda (R2):** VAMP 6/6, cuRobo 5/6, PyRoki 2/6.
-- **UR5e v0.2 (R4):** VAMP 6/6, cuRobo (patched) 3/6, cuRobo 0/6, PyRoki 0/6.
-- **UR5e v0.1 (R3):** kept in `docs/results_ur5e.json`. Its `shelf_mid_to_side` had no solution.
-- **cuRobo fix:** a local branch `fix/newton-best-init` in ~/projects/curobo-fix. The PR is held for Luai: it needs a DCO sign-off and a target, since cuRobo's main is V2.
+Goal: a general motion-planning benchmark (many planners, many measures, one results table), replacing the VAMP-against-cuRobo comparison. Four milestones, one local commit each. Local commits only.
 
-Next: open questions, none blocking.
-- Why patched cuRobo fails the two bin queries in v0.2 but solved the same poses with v0.1's goal joint values.
-- Whether cuRobo should get sphere obstacles as meshes (exact), not boxes.
+## Milestones
 
-Blocked: the GitHub repo and push wait for Luai's OK (outside-work policy check).
+| | What | State |
+|---|---|---|
+| M1 | Measures: path length, clearance, jerk, re-check, repeatability, cost against time, board cost, scaling | **done** (2026-11-23) |
+| M2 | More planners: VAMP's others, OMPL, CHOMP/TrajOpt/STOMP, industrial PTP and LIN | next |
+| M3 | Plots from one script | first versions generated; to be checked and finished |
+| M4 | README under 80 lines; history under `docs/`; proposal for the public repo | not started |
 
-Updated: 2026-10-23
+## M1: done
+
+- **Module:** `src/planner_bench/metrics.py`, with 19 known-answer tests in `tests/test_metrics.py`. Definitions: `docs/measures.md`.
+- **Recomputed for the planners already in the repo** (straight line, VAMP, PyRoki, cuRobo, cuRobo patched) on both problem sets: run R5 in `docs/runs.md`. It had to be a re-run: earlier runs kept no trajectories. Trajectories are now kept in `runs/` (not committed).
+- **Numbers:** `results/panda_mbm.json`, `results/ur5e_cell.json`; every table in `docs/results.md` is generated from them by `planner-bench report`.
+- **Not measured, and said so:**
+  - Scaling with the number of joints: the two sets differ in robot and scenes as well as joints. Scaling with obstacle count is a rank correlation over three to six scenes.
+  - Energy below about a factor of two: board power is the whole board, with other sessions logged in.
+- **Found on the way:**
+  - VAMP: 4 of 60 runs rejected for collision between waypoints (0.01 to 4.1 mm).
+  - cuRobo: all gate-passing runs fail the positions-only re-check on acceleration and jerk (its 1 ms positions are linear between knots).
+
+## Running now
+
+Nothing.
+
+## Failed or blocked
+
+Nothing yet.
+
+Updated: 2026-11-23

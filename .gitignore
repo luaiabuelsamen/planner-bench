@@ -7,3 +7,4 @@ demo_out/
 .vamp_build/
 runs/
 local/
+.chomp_build/

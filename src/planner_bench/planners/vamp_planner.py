@@ -1,4 +1,11 @@
-"""VAMP (KavrakiLab/vamp): RRT-Connect + simplification on the CPU, then Ruckig under the shared limits.
+"""VAMP (KavrakiLab/vamp): one of its planners + its simplification on the CPU, then Ruckig under the shared limits.
+
+`algorithm:` picks the planner; each is a separate benchmark entry (benchmark/planners.yaml):
+  rrtc      RRT-Connect (VAMP's default)            prm       PRM
+  fcit      FCIT* (improving)                       aorrtc    AORRTC (improving)       grrtstar  RRT* variant (improving)
+The improving planners stop at an iteration budget (`max_iterations`, default 10,000), not at the first solution.
+Their cost against time is measured the way VAMP's own scripts/convergence_benchmark.py does it: the planner is run
+again from scratch at a ladder of iteration budgets, and each run gives one (planning time, path cost) point.
 
 VAMP needs a compiled robot module (`module:` option). Panda, UR5, Fetch and Baxter ship with it; any other robot
 needs one generated with Cricket from the same spherized URDF and SRDF. model_check() compares the module's spheres
@@ -24,6 +31,12 @@ def to_vamp_env(vamp, scene):
     return env
 
 
+ALGORITHMS = {"rrtc": ("VAMP RRT-Connect", False), "prm": ("VAMP PRM", False), "fcit": ("VAMP FCIT*", True),
+              "aorrtc": ("VAMP AORRTC", True), "grrtstar": ("VAMP RRT*", True)}
+TRACE_BUDGETS = [500, 1000, 2000, 5000, 10000, 20000, 50000]
+TRACE_MAX_S = 2.0      # the ladder stops after the first run that plans for longer than this
+
+
 class Vamp(Planner):
     label = "VAMP"
     seeded = True
@@ -39,13 +52,28 @@ class Vamp(Planner):
         self.vmod = getattr(vamp, self.module)
         if self.vmod.dimension() != setup.robot.dof:
             raise RuntimeError(f"VAMP module {self.module} has {self.vmod.dimension()} joints, the setup plans {setup.robot.dof}")
-        name = self.options.get("planner", "rrtc")
+        self.algorithm = name = self.options.get("algorithm", "rrtc")
+        if name not in ALGORITHMS:
+            raise RuntimeError(f"VAMP algorithm {name!r} not one of {sorted(ALGORITHMS)}")
+        self.label, self.anytime = ALGORITHMS[name]
+        if name == "rrtc":
+            self.label = "VAMP"                              # the entry earlier runs and tables call VAMP
         self.vmod, self.planner, self.ps, self.ss = vamp.configure_robot_and_planner_with_kwargs(self.module, name, **self.options.get("settings", {}))
+        if self.anytime:
+            self.budget = int(self.options.get("max_iterations", 10_000))
+            self.ps.max_iterations = self.ps.max_samples = self.budget
+            if hasattr(self.ps, "optimize"):
+                self.ps.optimize = True
         self.sampler = self.vmod.halton()
         self.base_seed = int(self.options.get("seed", 0)); self.reseed(0)
 
     def version(self):
-        return f"vamp {getattr(self.vamp, '__version__', '')} {self.module} {self.options.get('planner', 'rrtc')}".strip()
+        from importlib.metadata import version
+        try:
+            v = version("vamp-planner")
+        except Exception:
+            v = ""
+        return f"vamp {v} {self.module} {self.algorithm}" + (f" {self.budget} iterations" if self.anytime else "")
 
     def model_check(self):
         rng = np.random.default_rng(0)
@@ -77,4 +105,23 @@ class Vamp(Planner):
         path = np.asarray(simple.path.numpy(), float)
         t_plan = time.perf_counter() - t0
         L = self.setup.limits
-        return ruckig_through(path, L["velocity"], L["acceleration"], L["jerk"]), {"waypoints": int(len(path)), "t_plan_s": t_plan}
+        info = {"waypoints": int(len(path)), "t_plan_s": t_plan, "iterations": int(res.iterations), "raw_cost_rad": float(res.path.cost())}
+        return ruckig_through(path, L["velocity"], L["acceleration"], L["jerk"]), info
+
+    def trace(self, query):
+        """Cost against time for an improving planner: one fresh run per iteration budget (not timed as planning)."""
+        env = to_vamp_env(self.vamp, query.scene); out = []
+        keep = self.ps.max_iterations
+        try:
+            for b in TRACE_BUDGETS:
+                self.ps.max_iterations = self.ps.max_samples = b
+                self.reseed(self.seed)
+                res = self.planner(query.start.tolist(), [query.goal.tolist()], env, self.ps, self.sampler)
+                t = res.nanoseconds / 1e9
+                if res.solved:
+                    out.append((t, float(res.path.cost())))
+                if t > TRACE_MAX_S:
+                    break
+        finally:
+            self.ps.max_iterations = self.ps.max_samples = keep
+        return out

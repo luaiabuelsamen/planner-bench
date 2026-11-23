@@ -77,6 +77,11 @@ def main(argv=None):
             except Exception as e:
                 tr, info = None, {"status": f"error: {type(e).__name__}: {e}"}; rec["t_ready_s"] = None
             intervals.append((w0, time.time()))
+            if P.anytime and hasattr(P, "trace") and "cost_trace" not in (info or {}):
+                try:                                         # cost against time, measured outside the timed plan
+                    info = dict(info or {}); info["cost_trace"] = P.trace(q); info["cost_trace_kind"] = "one fresh run per budget"
+                except Exception as e:
+                    info["cost_trace_error"] = f"{type(e).__name__}: {e}"
             rec["info"] = info; rec["returned"] = tr is not None
             if tr is not None:
                 rec["file"] = f"{i:04d}_{seed}.npz"

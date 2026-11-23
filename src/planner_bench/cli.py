@@ -97,10 +97,27 @@ def bench(a):
         have = [n for n in cfg if (out / n / "timings.json").exists()]
         have += sorted(d.name for d in out.iterdir() if d.is_dir() and (d / "timings.json").exists() and d.name not in cfg)
         res = runner.collect(setup_path, have, out, a.limit, note=f"planner-bench bench, problem set {st}")
+        for n, p in res["planners"].items():
+            if (cfg.get(n) or {}).get("label"):
+                p["label"] = cfg[n]["label"]
         res["setup"] = f"src/planner_bench/examples/{st}/setup.yaml"; res["problem_set"] = st
         import json
         (Path(a.results) / f"{st}.json").write_text(json.dumps(res, indent=1, default=float))
         print(f"{st}: {len(have)} planners -> {a.results}/{st}.json")
+    return 0
+
+
+def report_all(a):
+    """Tables and figures from the results files: docs/results.md, results/summary.json, results/figures/*.png."""
+    import json
+    from . import plots, tables
+    results = tables.load_results(a.results)
+    if not results:
+        raise SystemExit(f"no results in {a.results}/")
+    Path(a.doc).write_text(tables.results_md(results))
+    (Path(a.results) / "summary.json").write_text(json.dumps(tables.summary(results), indent=1, default=float))
+    made = plots.write_all(results, Path(a.results) / "figures")
+    print(f"wrote {a.doc}, {a.results}/summary.json and {len(made)} figures in {a.results}/figures/")
     return 0
 
 
@@ -135,9 +152,13 @@ def main(argv=None):
     b.add_argument("--seeds", type=int, default=5); b.add_argument("--runs", default="runs"); b.add_argument("--results", default="results")
     b.add_argument("--python", action="append", metavar="PLANNER=PYTHON"); b.add_argument("--limit", type=int, default=0)
     b.add_argument("--quiet", action="store_true"); b.add_argument("--collect-only", action="store_true", help="no planning: gate and measure what is in --runs")
+    r = sub.add_parser("report", help="tables and figures from the results files")
+    r.add_argument("--results", default="results"); r.add_argument("--doc", default="docs/results.md")
     a = ap.parse_args(argv)
     if a.cmd == "bench":
         return bench(a)
+    if a.cmd == "report":
+        return report_all(a)
 
     if a.cmd == "check":
         s = load_setup(a.setup); r = s.robot

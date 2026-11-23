@@ -139,3 +139,16 @@ R3 ran on a quiet board: load 0.60 at the start, MemAvailable never below 8.8 GB
 - **Energy:** board input power (tegrastats VDD_IN, 0.1 s samples). A planner whose timed plans last under 5 s in total plans the queries again, back to back, for 5 s, and energy per plan comes from that loop. Each number carries a `reliable` flag (at least 20 samples while planning, and a rise over idle of at least 3 standard deviations of the idle reading).
 - **Crashes:** as in R2: a crash outside the planner is rerun once and logged here.
 - **Output:** `results/panda_mbm.json` and `results/ur5e_cell.json`, whatever they show. Trajectories stay in `runs/` on this machine (not committed: about 0.3 MB each).
+
+### R5 result (2026-11-23 14:10–14:37)
+
+- **Conditions:** GPU load 0% for the 60 s before the start, load average 0.17 at the start and 1.02 at the end, no crashes. Three other interactive sessions were logged in and idle.
+- **Deviation:** while R5 was running, the VAMP adapter file was edited to add its other planners (run R6). The RRT-Connect path through it is unchanged except for three extra fields in its per-run info, and it was checked on one query before the UR5e set reached VAMP. The Panda set's VAMP runs used the file as committed.
+- **Solved runs (gate-passing / runs):**
+  - Panda: straight line 5/30, VAMP 27/30, PyRoki 5/18, cuRobo 24/30, cuRobo (patched) 24/30.
+  - UR5e: straight line 0/30, VAMP 29/30, PyRoki 3/18, cuRobo 0/30, cuRobo (patched) 15/30.
+- **Two things the new measures show** (numbers in `docs/results.md`):
+  - **VAMP:** 4 of its 60 runs fail the gate for collision, by 0.01 to 4.1 mm, between waypoints. VAMP's own state checker also rejects them on the one run checked by hand (`table_under_pick_1`, seed 4: all 40 flagged samples), so this is its edge check between waypoints, not a model difference. With one seed (R2, R4) none of these appeared.
+  - **cuRobo:** every run that passes the gate fails the positions-only re-check on acceleration and jerk. Its 1 ms positions are linear between optimisation knots, so they imply velocity steps, while the velocity and acceleration it reports alongside are smooth. The gate uses the reported ones.
+- **PyRoki** is not repeatable in outcome on some queries (for example `bookshelf_small_1`: one of three runs returned a trajectory): its retries stop on wall-clock time.
+- **Output:** `results/panda_mbm.json`, `results/ur5e_cell.json`; tables in `docs/results.md`.

@@ -150,6 +150,12 @@ def measures(res):
             "recheck_passed_gate_any": sum(bool(x["recheck"]["violations"]) for x in m),
             "recheck_returned": {t: sum(bool(r["metrics"]["recheck"][t]) for r in returned) for t in RECHECK_TYPES},
             "returned": len(returned),
+            "recheck_worst_acc_ratio": max([x["recheck"].get("max_acc_ratio", 0) for x in m], default=None),
+            "recheck_worst_jerk_ratio": max([x["recheck"].get("max_jerk_ratio", 0) for x in m], default=None),
+            "gate_worst_acc_ratio": max([(r.get("R2") or r["R1"])["max_acc_ratio"] for r in ok], default=None),
+            # runs the gate rejected for collision with an obstacle: how deep the worst sample was
+            "collision_fail_depths_m": sorted(-r["R1"]["min_clearance_m"] for r in recs
+                                              if not r["solved_r2"] and "R1" in r and r["R1"]["colliding_samples"]),
             "repeat_queries": len(rep),
             "repeat_time_cv": _med([v["time_s"]["cv"] for v in rep]), "repeat_length_cv": _med([v["length_rad"]["cv"] for v in rep]),
             "repeat_path_dispersion_rad": _med([v["path_dispersion_rad"] for v in rep]),

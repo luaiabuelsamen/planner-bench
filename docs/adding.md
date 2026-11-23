@@ -1,0 +1,57 @@
+# Adding a planner, a robot or a problem set
+
+## A planner
+
+1. **Write an adapter**: a class in `src/planner_bench/planners/` with one method that matters.
+
+   ```python
+   from ..traj import ruckig_through          # or build a Trajectory(q, qd, qdd) at 1 kHz yourself
+   from . import Planner
+
+   class Mine(Planner):
+       label = "My planner"                   # its name in tables and plots
+       seeded = True                          # reseed(k) changes the result (a sampling planner)
+
+       def __init__(self, setup, options):    # build once; options come from the planners file
+           super().__init__(setup, options)
+           ...                                # setup.robot (spheres, limits, self-collision pairs), setup.limits
+
+       def plan(self, query):                 # query.start, query.goal, query.scene (boxes, spheres, cylinders)
+           path = ...                         # waypoints, or None
+           if path is None:
+               return None, {"status": "why"}
+           L = self.setup.limits
+           return ruckig_through(path, L["velocity"], L["acceleration"], L["jerk"]), {"t_plan_s": ...}
+   ```
+
+   - **Use the shared model.** Build your collision model from `setup.robot` and `query.scene`, with zero padding, so that a failure is the planner's and not the model's. `model_check()` can report how your model compares.
+   - **Return what you would send to the robot.** `plan()` is timed as a whole, and its trajectory goes through the gate untouched.
+   - **An improving planner** sets `anytime = True` and either puts `cost_trace: [(seconds, cost), ...]` in the info it returns or implements `trace(query)`.
+2. **Register it** in `REGISTRY` in `src/planner_bench/planners/__init__.py`.
+3. **List it** in `benchmark/planners.yaml`, with the interpreter it needs (`python:`) if it lives in its own environment. Give it a colour family and marker in `STYLE` in `src/planner_bench/plots.py`.
+4. **Write the run down** in `docs/runs.md` before running it, then:
+
+   ```bash
+   planner-bench bench --planners mine     # runs it on every problem set, keeps the other planners' runs
+   planner-bench report                    # regenerates docs/results.md and the figures
+   ```
+
+A test with a two-joint robot (`tests/data/`) is enough to check an adapter end to end: see `tests/test_new_planners.py`.
+
+## A robot
+
+A robot is a URDF whose collision geometry is spheres, an optional SRDF, and limits.
+
+1. **Spheres.** If your URDF has meshes, `scripts/spherize_urdf.py` fits spheres that cover each link's collision mesh. [foam](https://github.com/CoMMALab/foam) and cuRobo's sphere-fitting tools are alternatives.
+2. **A setup file**: robot, limits, scenes, queries. `src/planner_bench/examples/ur5e_cell/setup.yaml` is a complete example, and `src/planner_bench/config.py` documents the format. Check it with `planner-bench check my_setup.yaml`.
+3. **Per-planner needs.**
+   - **VAMP** compiles each robot into the planner. Generate a module with [Cricket](https://github.com/CoMMALab/cricket) from the same URDF and SRDF and build VAMP with it: `scripts/build_vamp.sh DIR path/to/robot.hh` (about 2 minutes on the Jetson). The OMPL entries use the same module as their collision checker when it exists, and the slower NumPy model when it does not.
+   - **cuRobo, PyRoki, CHOMP, PTP, LIN** build their models from the setup at run time.
+4. **Run it:** `planner-bench run my_setup.yaml --seeds 5`.
+
+## A problem set
+
+A problem set is a setup file under `src/planner_bench/examples/<name>/`. `planner-bench bench --sets <name>` then writes `results/<name>.json`.
+
+- **Generate queries by rule, not by hand,** and commit the generator (`scripts/make_ur5e_example.py`). Do not pick queries by any planner's result.
+- **Check that every query has a solution** (`tests/test_solvable.py` does this with a long VAMP run), and say so if that check favours a planner.

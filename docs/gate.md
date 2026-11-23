@@ -1,0 +1,32 @@
+# The gate
+
+Every trajectory from every planner goes through the same check (`src/planner_bench/gate.py`). A second, finer check that trusts only positions is described under "Re-check" in [measures.md](measures.md).
+
+The trajectory is sampled every 1 ms. At every sample:
+- No robot sphere penetrates an obstacle, and no sphere pair checked for self-collision penetrates.
+- Every joint is within its position limits.
+- |velocity|, |acceleration| and |jerk| are at most 1.01 times the limits.
+
+The trajectory must also start at the start configuration and end at the goal at rest, both within 10⁻³ rad.
+
+Obstacles are checked with their exact shapes. A planner may represent a shape more conservatively, which can only make it refuse more:
+- VAMP checks cylinders as capsules.
+- cuRobo gets each cylinder and each sphere as its bounding box: its PRIMITIVE collision checker loads boxes only.
+
+**Two results per planner.** "As returned" is the trajectory exactly as the planner produced it. If it fails only on velocity, acceleration or jerk, "after slow-down" plays the same trajectory uniformly slower. The slow-down factor is the smallest that brings the worst ratio to 1, and the time to rescale counts toward the time to trajectory. A query is solved only if its trajectory passes and was ready within `budget_s`.
+
+**Timing.** Each planner is built, then plans the first query once, untimed. The build time and that warm-up are reported in `results.json`. Every query is then timed, including the first. Times are wall-clock times on your machine, so compare planners run on the same machine.
+
+## The same robot model for every planner
+
+**The same robot model.** Every adapter is built from the setup's spherized URDF, with the same spheres, zero padding and the same self-collision pairs. Self-collision pairs follow VAMP's robot generator (Cricket):
+- links joined by fixed joints form one rigid body and are never checked against each other;
+- an SRDF pair disables collision checking between the two whole bodies.
+
+## What the benchmark does not do
+
+- **No meshes at run time.** The robot must be described by spheres, and obstacles must be boxes, spheres or cylinders. To make spheres from meshes, use `scripts/spherize_urdf.py`. It covers each link's collision mesh, reaching at most about `--margin` past it, and was used for the UR5e example. Other options are [foam](https://github.com/CoMMALab/foam) and cuRobo's sphere-fitting tools.
+- **No pose goals and no IK.** Queries are joint-space start and goal configurations.
+- **No dynamics.** Joint torque limits, payload and tracking error are not checked. The gate checks kinematic limits only.
+- **Small problem sets.** The two bundled sets have six queries each. Medians over them are rough, and the scaling tables are weak.
+- **Tested on one machine.** Every planner has run on a Jetson Orin NX: cuRobo v0.7.7 and PyRoki with JAX 0.6.2. Other GPUs and versions have not been tried.
