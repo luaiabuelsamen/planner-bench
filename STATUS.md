@@ -78,6 +78,27 @@ Before publishing planner-bench: the outside-work policy check noted in the prev
 - **Not run:** the other 1,467 problems. `planner-bench bench --sets full` runs them; it needs more disk than this board has free.
 - **Licence:** the UR5e sphere models of three new sets derive from cuRobo's configs (NVIDIA licence, non-commercial only): `NOTICE`. Decide before publishing.
 
+## Third job (started 2026-11-24 08:45): the five roadmap tracks
+
+One track per item of `docs/ROADMAP.md`, each behind the existing robot model, gate and stored trajectories (`src/planner_bench/tracks/`, `planner-bench track NAME`), each planned in `docs/runs.md` before it ran, one commit each (plus one small commit per plan, so the plan is on record before the run).
+
+| | Track | State |
+|---|---|---|
+| 1 | Payload and torque feasibility (plan T1) | **done** (2026-11-24 09:40) |
+| 2 | Cartesian industrial track | not started |
+| 3 | Controller in the loop (URSim) | not started |
+| 4 | Whole-cycle measures | not started |
+| 5 | Scene-error sweep | not started |
+
+### Track 1: payload and torque feasibility — done
+
+- **What:** inverse dynamics (Pinocchio 4.1.0, installed in `.venv` from PyPI) on the 5,775 stored trajectories that passed the gate, at 0, 1, 3 and 5 kg at the tool. `src/planner_bench/tracks/torque.py`, 11 known-answer tests in `tests/test_torque.py`.
+- **Inertias and limits are from the manufacturers' description files, not identified on a robot:** Universal Robots' `ur_description` 2.5.0 for the UR5e and UR5; Franka's `franka_description` for the Panda (values its own file calls not official). Friction and motor inertia are not modelled.
+- **Result:** without a payload at least 98% of every planner's solved runs are within the torque limits. With the UR5e's rated 5 kg, the waypoint planners keep about half (VAMP RRT-Connect 86/175), the slower-moving entries most (PTP 48/48, CHOMP 96/106, cuRobo v0.7 70/81).
+- **Found:** the three UR5e sets' robot files carry UR5 link masses. Harmless for planning; the torque track does not use them.
+- **Limits:** Panda only at 0 and 1 kg and UR5 at 0, 1, 3 kg (gripper plus payload must be within the rating); the rail's force is not judged (no manufacturer's limit).
+- **Time left for the other four (estimate, 2026-11-24 09:40):** track 2 about 4 to 6 hours (a C++ driver for Pilz and MoveIt's Cartesian function is the long part), track 3 about 2 hours if URSim starts, tracks 4 and 5 about 1 hour of work and 3 to 4 hours of timed runs each.
+
 ## Running now
 
 Nothing.
@@ -99,4 +120,4 @@ Nothing.
 - **OMPL's times include a Python call per collision check.** A C++ harness would be needed for a fair speed comparison with VAMP.
 - **The public repo:** the proposal above needs a yes or no, and the two checks in it need someone to run them in vamp-bench.
 
-Updated: 2026-11-24 09:00
+Updated: 2026-11-24 09:40

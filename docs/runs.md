@@ -302,3 +302,12 @@ The first of five tracks from `docs/ROADMAP.md`. No planner runs: this is a comp
 - **Reported per planner:** the share of its solved runs whose torques stay within the limits at each payload (peak |torque| ÷ limit at most 1.0, no tolerance), and the median and largest peak ratio. Shares are over that planner's own solved runs, so they are not comparable across planners that solve different queries.
 - **Not modelled:** joint friction, motor and gear inertia. Real torques are higher than these.
 - **Output:** `results/tracks/torque.json`; a table in `docs/results.md`; `docs/figs/fig_torque.png`.
+
+### T1 result (2026-11-24 09:25; 37 s of computation, no planner run)
+
+- **Computed:** 5,775 solved runs of 22 planner entries (LIN solved none in R9, so it has no row). `results/tracks/torque.json`; tables in `docs/results.md`; `docs/figs/fig_torque.png`.
+- **Without a payload** every entry keeps at least 98% of its solved runs within the torque limits; 20 of the 22 keep all or all but three.
+- **With the UR5e's rated 5 kg** (the three UR5e sets) the waypoint planners keep about half to two thirds: VAMP RRT-Connect 86/175, OMPL RRT-Connect 110/179. The entries that move more slowly keep most: PTP 48/48, CHOMP 96/106, cuRobo v0.7 70/81. cuRobo V2 keeps 59/89.
+- **Why (inferred, not tested):** the benchmark's acceleration limit for the UR5e, 12 rad/s², is cuRobo's value, not Universal Robots'; trajectories timed to sit on that limit ask for more shoulder and elbow torque than the description file allows once a load is added. The table names the joint that peaks.
+- **Found on the way:** the UR5e files of the three UR5e sets (from cuRobo's configs, by way of vamp-bench) carry the UR5's link masses, not the UR5e's. They are used for kinematics only here; the torque track takes the UR5e's from `ur_description`.
+- **cuRobo v0.7:** its torques use the accelerations it reports, as the gate does; its 1 ms positions imply larger ones (the re-check columns of the main tables).

@@ -1935,3 +1935,193 @@ Only what these problem sets allow. Obstacle counts differ between the scene fam
 | cuRobo | +0.67 (7) | -0.09 (6) | – (2) | – (2) | – (2) | +0.53 (5) | – (0) | 189.2 ms | 258.5 ms | 142.6 ms | 131.4 ms | 311.8 ms | 177.8 ms | – |
 | cuRobo (patched) | +0.67 (7) | -0.09 (6) | – (2) | – (2) | – (2) | +0.53 (5) | – (2) | 190.7 ms | 256.0 ms | 143.6 ms | 130.9 ms | 303.4 ms | 180.2 ms | 181.7 ms |
 | cuRoboV2 | +0.27 (7) | +0.35 (7) | – (2) | – (2) | – (2) | +0.53 (5) | – (2) | 1.50 s | 1.10 s | 345.9 ms | 289.3 ms | 299.3 ms | 1.11 s | 555.0 ms |
+
+
+## Track: payload and torque feasibility
+
+Joint torques by inverse dynamics (Pinocchio 4.1.0, recursive Newton-Euler) on every stored trajectory that passed the gate, with a point mass at the tool. **Link inertias and torque limits are taken from the manufacturers' description files; they were not identified on a real robot, and friction and motor inertia are not modelled, so real torques are higher.** A run is within the limits when the peak of |torque| ÷ limit over joints and time is at most 1. Shares are over each planner's own solved runs. Plan: [runs.md](runs.md), T1; definitions: [measures.md](measures.md).
+
+
+### Robots, sources and which payloads are within the rating
+
+| Set | Model | Gripper in the model | Rated payload | 0 kg | 1 kg | 3 kg | 5 kg | Inertias and limits from |
+|---|---|---|---|---|---|---|---|---|
+| Panda, MotionBenchMaker | panda | 0.76 kg | 3 kg | reported | reported | over the rating | over the rating | franka_description (frankaemika/franka_ros, develop): robots/common/inertial.yaml (the identification of Gaz et al., RA-L 2019; the file says these are not official values) and robots/panda/joint_limits.yaml |
+| UR5, MotionBenchMaker | ur5 | 1.06 kg | 5 kg | reported | reported | reported | over the rating | Universal Robots ur_description 2.5.0: config/ur5/physical_parameters.yaml and joint_limits.yaml |
+| UR5e on a rail, two pillars | ur5e | 0.00 kg | 5 kg | reported | reported | reported | reported | Universal Robots ur_description 2.5.0: config/ur5e/physical_parameters.yaml and joint_limits.yaml |
+| UR5e on a rail, no obstacles | ur5e | 0.00 kg | 5 kg | reported | reported | reported | reported | Universal Robots ur_description 2.5.0: config/ur5e/physical_parameters.yaml and joint_limits.yaml |
+| UR5e, two pillars | ur5e | 0.00 kg | 5 kg | reported | reported | reported | reported | Universal Robots ur_description 2.5.0: config/ur5e/physical_parameters.yaml and joint_limits.yaml |
+
+
+### Solved runs within the torque limits, all sets where the payload is within the rating
+
+| Planner | within limits, 0 kg | within limits, 1 kg | within limits, 3 kg | within limits, 5 kg | peak torque ÷ limit, median (largest): 0 kg | 1 kg | 3 kg | 5 kg |
+|---|---|---|---|---|---|---|---|---|
+| straight line | 54/54 (100%) | 53/54 (98%) | 37/49 (76%) | 25/48 (52%) | 0.59 (0.96) | 0.67 (1.12) | 0.82 (1.18) | 0.98 (1.46) |
+| PTP (trapezoidal) | 54/54 (100%) | 54/54 (100%) | 49/49 (100%) | 48/48 (100%) | 0.40 (0.82) | 0.44 (0.96) | 0.54 (0.66) | 0.66 (0.80) |
+| LIN (trapezoidal) | – | – | – | – | – | – | – | – |
+| VAMP | 441/441 (100%) | 426/441 (97%) | 258/307 (84%) | 86/175 (49%) | 0.54 (0.99) | 0.62 (1.16) | 0.76 (1.25) | 1.00 (1.51) |
+| VAMP PRM | 390/391 (100%) | 381/391 (97%) | 250/284 (88%) | 105/178 (59%) | 0.53 (1.07) | 0.62 (1.27) | 0.75 (1.20) | 0.97 (1.50) |
+| VAMP FCIT* | 439/440 (100%) | 425/440 (97%) | 261/306 (85%) | 97/179 (54%) | 0.53 (1.04) | 0.62 (1.23) | 0.75 (1.32) | 0.97 (1.63) |
+| VAMP AORRTC | 395/401 (99%) | 388/401 (97%) | 247/285 (87%) | 108/176 (61%) | 0.52 (1.08) | 0.60 (1.26) | 0.72 (1.18) | 0.93 (1.46) |
+| VAMP RRT* | 435/443 (98%) | 419/443 (95%) | 270/307 (88%) | 110/178 (62%) | 0.53 (1.17) | 0.61 (1.38) | 0.72 (1.22) | 0.93 (1.50) |
+| OMPL RRT-Connect | 445/445 (100%) | 430/445 (97%) | 277/314 (88%) | 110/179 (61%) | 0.52 (0.98) | 0.60 (1.14) | 0.73 (1.25) | 0.95 (1.46) |
+| OMPL RRT-Connect (fine edge check) | 458/458 (100%) | 443/458 (97%) | 283/320 (88%) | 110/180 (61%) | 0.52 (0.98) | 0.61 (1.14) | 0.74 (1.24) | 0.95 (1.46) |
+| OMPL PRM | 419/421 (100%) | 404/421 (96%) | 264/299 (88%) | 111/180 (62%) | 0.52 (1.04) | 0.60 (1.22) | 0.73 (1.26) | 0.95 (1.46) |
+| OMPL KPIECE | 373/373 (100%) | 359/373 (96%) | 224/280 (80%) | 90/179 (50%) | 0.56 (1.00) | 0.65 (1.18) | 0.79 (1.54) | 0.99 (1.61) |
+| OMPL RRT* | 216/216 (100%) | 210/216 (97%) | 160/196 (82%) | 81/167 (49%) | 0.57 (0.96) | 0.65 (1.12) | 0.82 (1.38) | 1.00 (1.73) |
+| OMPL BIT* | 359/362 (99%) | 350/362 (97%) | 221/272 (81%) | 101/174 (58%) | 0.54 (1.07) | 0.61 (1.25) | 0.75 (1.28) | 0.96 (1.52) |
+| CHOMP (MoveIt) | 124/124 (100%) | 124/124 (100%) | 112/112 (100%) | 96/106 (91%) | 0.45 (0.71) | 0.51 (0.82) | 0.64 (0.95) | 0.77 (1.13) |
+| CHOMP (MoveIt, deterministic) | 159/159 (100%) | 157/159 (99%) | 110/111 (99%) | 66/73 (90%) | 0.45 (0.96) | 0.52 (1.11) | 0.63 (1.03) | 0.81 (1.27) |
+| STOMP | 211/211 (100%) | 210/211 (100%) | 133/150 (89%) | 80/127 (63%) | 0.56 (0.88) | 0.63 (1.02) | 0.76 (1.15) | 0.95 (1.41) |
+| TrajOpt | 54/54 (100%) | 54/54 (100%) | 42/49 (86%) | 30/48 (62%) | 0.58 (0.81) | 0.65 (0.94) | 0.80 (1.15) | 0.96 (1.41) |
+| TrajOpt (car-seat example settings) | 151/151 (100%) | 151/151 (100%) | 90/100 (90%) | 38/62 (61%) | 0.52 (0.84) | 0.60 (0.96) | 0.74 (1.15) | 0.96 (1.41) |
+| PyRoki | 62/62 (100%) | 62/62 (100%) | 46/53 (87%) | 34/52 (65%) | 0.57 (0.81) | 0.65 (0.94) | 0.80 (1.15) | 0.95 (1.41) |
+| cuRobo | 165/165 (100%) | 160/165 (97%) | 98/99 (99%) | 70/81 (86%) | 0.49 (0.96) | 0.56 (1.12) | 0.67 (1.07) | 0.81 (1.15) |
+| cuRobo (patched) | 166/166 (100%) | 161/166 (97%) | 99/100 (99%) | 71/82 (87%) | 0.49 (0.96) | 0.56 (1.12) | 0.67 (1.07) | 0.81 (1.15) |
+| cuRoboV2 | 184/184 (100%) | 181/184 (98%) | 113/121 (93%) | 59/89 (66%) | 0.53 (0.94) | 0.60 (1.10) | 0.74 (1.16) | 0.91 (1.40) |
+
+
+### Panda, MotionBenchMaker: within limits, and which joint peaks most often at the largest rated payload
+
+| Planner | 0 kg | 1 kg | joint with the peak at 1 kg (runs) |
+|---|---|---|---|
+| straight line | 5/5 (100%) | 4/5 (80%) | panda_joint2 (4/5) |
+| PTP (trapezoidal) | 5/5 (100%) | 5/5 (100%) | panda_joint2 (4/5) |
+| LIN (trapezoidal) | – | – | – |
+| VAMP | 134/134 (100%) | 119/134 (89%) | panda_joint2 (121/134) |
+| VAMP PRM | 106/107 (99%) | 97/107 (91%) | panda_joint2 (96/107) |
+| VAMP FCIT* | 133/134 (99%) | 121/134 (90%) | panda_joint2 (117/134) |
+| VAMP AORRTC | 110/116 (95%) | 103/116 (89%) | panda_joint2 (99/116) |
+| VAMP RRT* | 128/136 (94%) | 112/136 (82%) | panda_joint2 (121/136) |
+| OMPL RRT-Connect | 131/131 (100%) | 116/131 (89%) | panda_joint2 (119/131) |
+| OMPL RRT-Connect (fine edge check) | 138/138 (100%) | 123/138 (89%) | panda_joint2 (125/138) |
+| OMPL PRM | 120/122 (98%) | 105/122 (86%) | panda_joint2 (111/122) |
+| OMPL KPIECE | 93/93 (100%) | 80/93 (86%) | panda_joint2 (83/93) |
+| OMPL RRT* | 20/20 (100%) | 15/20 (75%) | panda_joint2 (18/20) |
+| OMPL BIT* | 87/90 (97%) | 78/90 (87%) | panda_joint2 (81/90) |
+| CHOMP (MoveIt) | 12/12 (100%) | 12/12 (100%) | panda_joint2 (10/12) |
+| CHOMP (MoveIt, deterministic) | 48/48 (100%) | 46/48 (96%) | panda_joint2 (43/48) |
+| STOMP | 61/61 (100%) | 60/61 (98%) | panda_joint2 (56/61) |
+| TrajOpt | 5/5 (100%) | 5/5 (100%) | panda_joint2 (4/5) |
+| TrajOpt (car-seat example settings) | 51/51 (100%) | 51/51 (100%) | panda_joint2 (44/51) |
+| PyRoki | 9/9 (100%) | 9/9 (100%) | panda_joint2 (8/9) |
+| cuRobo | 66/66 (100%) | 61/66 (92%) | panda_joint2 (60/66) |
+| cuRobo (patched) | 66/66 (100%) | 61/66 (92%) | panda_joint2 (60/66) |
+| cuRoboV2 | 63/63 (100%) | 60/63 (95%) | panda_joint2 (55/63) |
+
+
+### UR5, MotionBenchMaker: within limits, and which joint peaks most often at the largest rated payload
+
+| Planner | 0 kg | 1 kg | 3 kg | joint with the peak at 3 kg (runs) |
+|---|---|---|---|---|
+| straight line | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) | wrist_1_joint (1/1) |
+| PTP (trapezoidal) | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) | wrist_1_joint (1/1) |
+| LIN (trapezoidal) | – | – | – | – |
+| VAMP | 132/132 (100%) | 132/132 (100%) | 124/132 (94%) | shoulder_lift_joint (118/132) |
+| VAMP PRM | 106/106 (100%) | 106/106 (100%) | 99/106 (93%) | shoulder_lift_joint (96/106) |
+| VAMP FCIT* | 127/127 (100%) | 126/127 (99%) | 116/127 (91%) | shoulder_lift_joint (114/127) |
+| VAMP AORRTC | 109/109 (100%) | 109/109 (100%) | 102/109 (94%) | shoulder_lift_joint (98/109) |
+| VAMP RRT* | 129/129 (100%) | 129/129 (100%) | 122/129 (95%) | shoulder_lift_joint (120/129) |
+| OMPL RRT-Connect | 135/135 (100%) | 135/135 (100%) | 126/135 (93%) | shoulder_lift_joint (117/135) |
+| OMPL RRT-Connect (fine edge check) | 140/140 (100%) | 140/140 (100%) | 131/140 (94%) | shoulder_lift_joint (126/140) |
+| OMPL PRM | 119/119 (100%) | 119/119 (100%) | 111/119 (93%) | shoulder_lift_joint (109/119) |
+| OMPL KPIECE | 101/101 (100%) | 100/101 (99%) | 90/101 (89%) | shoulder_lift_joint (93/101) |
+| OMPL RRT* | 29/29 (100%) | 29/29 (100%) | 28/29 (97%) | shoulder_lift_joint (25/29) |
+| OMPL BIT* | 98/98 (100%) | 98/98 (100%) | 86/98 (88%) | shoulder_lift_joint (93/98) |
+| CHOMP (MoveIt) | 6/6 (100%) | 6/6 (100%) | 6/6 (100%) | shoulder_lift_joint (4/6) |
+| CHOMP (MoveIt, deterministic) | 38/38 (100%) | 38/38 (100%) | 38/38 (100%) | shoulder_lift_joint (35/38) |
+| STOMP | 23/23 (100%) | 23/23 (100%) | 23/23 (100%) | shoulder_lift_joint (19/23) |
+| TrajOpt | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) | wrist_1_joint (1/1) |
+| TrajOpt (car-seat example settings) | 38/38 (100%) | 38/38 (100%) | 37/38 (97%) | shoulder_lift_joint (34/38) |
+| PyRoki | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) | shoulder_lift_joint (1/1) |
+| cuRobo | 18/18 (100%) | 18/18 (100%) | 17/18 (94%) | shoulder_lift_joint (18/18) |
+| cuRobo (patched) | 18/18 (100%) | 18/18 (100%) | 17/18 (94%) | shoulder_lift_joint (17/18) |
+| cuRoboV2 | 32/32 (100%) | 32/32 (100%) | 30/32 (94%) | shoulder_lift_joint (30/32) |
+
+
+### UR5e on a rail, two pillars: within limits, and which joint peaks most often at the largest rated payload
+
+| Planner | 0 kg | 1 kg | 3 kg | 5 kg | joint with the peak at 5 kg (runs) |
+|---|---|---|---|---|---|
+| straight line | 7/7 (100%) | 7/7 (100%) | 3/7 (43%) | 1/7 (14%) | shoulder_lift_joint (7/7) |
+| PTP (trapezoidal) | 7/7 (100%) | 7/7 (100%) | 7/7 (100%) | 7/7 (100%) | shoulder_lift_joint (7/7) |
+| LIN (trapezoidal) | – | – | – | – | – |
+| VAMP | 56/56 (100%) | 56/56 (100%) | 31/56 (55%) | 9/56 (16%) | shoulder_lift_joint (56/56) |
+| VAMP PRM | 58/58 (100%) | 58/58 (100%) | 47/58 (81%) | 20/58 (34%) | shoulder_lift_joint (58/58) |
+| VAMP FCIT* | 59/59 (100%) | 58/59 (98%) | 41/59 (69%) | 15/59 (25%) | shoulder_lift_joint (59/59) |
+| VAMP AORRTC | 57/57 (100%) | 57/57 (100%) | 44/57 (77%) | 31/57 (54%) | shoulder_lift_joint (48/57) |
+| VAMP RRT* | 59/59 (100%) | 59/59 (100%) | 45/59 (76%) | 31/59 (53%) | shoulder_lift_joint (49/59) |
+| OMPL RRT-Connect | 59/59 (100%) | 59/59 (100%) | 48/59 (81%) | 26/59 (44%) | shoulder_lift_joint (59/59) |
+| OMPL RRT-Connect (fine edge check) | 60/60 (100%) | 60/60 (100%) | 49/60 (82%) | 26/60 (43%) | shoulder_lift_joint (60/60) |
+| OMPL PRM | 60/60 (100%) | 60/60 (100%) | 50/60 (83%) | 33/60 (55%) | shoulder_lift_joint (60/60) |
+| OMPL KPIECE | 59/59 (100%) | 59/59 (100%) | 33/59 (56%) | 17/59 (29%) | shoulder_lift_joint (59/59) |
+| OMPL RRT* | 52/52 (100%) | 51/52 (98%) | 34/52 (65%) | 12/52 (23%) | shoulder_lift_joint (52/52) |
+| OMPL BIT* | 57/57 (100%) | 57/57 (100%) | 38/57 (67%) | 24/57 (42%) | shoulder_lift_joint (54/57) |
+| CHOMP (MoveIt) | 24/24 (100%) | 24/24 (100%) | 24/24 (100%) | 14/24 (58%) | shoulder_lift_joint (24/24) |
+| CHOMP (MoveIt, deterministic) | 25/25 (100%) | 25/25 (100%) | 24/25 (96%) | 18/25 (72%) | shoulder_lift_joint (25/25) |
+| STOMP | 37/37 (100%) | 37/37 (100%) | 26/37 (70%) | 13/37 (35%) | shoulder_lift_joint (35/37) |
+| TrajOpt | 7/7 (100%) | 7/7 (100%) | 3/7 (43%) | 1/7 (14%) | shoulder_lift_joint (7/7) |
+| TrajOpt (car-seat example settings) | 21/21 (100%) | 21/21 (100%) | 15/21 (71%) | 9/21 (43%) | shoulder_lift_joint (20/21) |
+| PyRoki | 10/10 (100%) | 10/10 (100%) | 6/10 (60%) | 4/10 (40%) | shoulder_lift_joint (10/10) |
+| cuRobo | 22/22 (100%) | 22/22 (100%) | 22/22 (100%) | 16/22 (73%) | shoulder_lift_joint (22/22) |
+| cuRobo (patched) | 23/23 (100%) | 23/23 (100%) | 23/23 (100%) | 17/23 (74%) | shoulder_lift_joint (23/23) |
+| cuRoboV2 | 29/29 (100%) | 29/29 (100%) | 25/29 (86%) | 15/29 (52%) | shoulder_lift_joint (29/29) |
+
+
+### UR5e on a rail, no obstacles: within limits, and which joint peaks most often at the largest rated payload
+
+| Planner | 0 kg | 1 kg | 3 kg | 5 kg | joint with the peak at 5 kg (runs) |
+|---|---|---|---|---|---|
+| straight line | 30/30 (100%) | 30/30 (100%) | 23/30 (77%) | 17/30 (57%) | shoulder_lift_joint (30/30) |
+| PTP (trapezoidal) | 30/30 (100%) | 30/30 (100%) | 30/30 (100%) | 30/30 (100%) | shoulder_lift_joint (30/30) |
+| LIN (trapezoidal) | – | – | – | – | – |
+| VAMP | 60/60 (100%) | 60/60 (100%) | 46/60 (77%) | 34/60 (57%) | shoulder_lift_joint (60/60) |
+| VAMP PRM | 60/60 (100%) | 60/60 (100%) | 46/60 (77%) | 34/60 (57%) | shoulder_lift_joint (60/60) |
+| VAMP FCIT* | 60/60 (100%) | 60/60 (100%) | 46/60 (77%) | 34/60 (57%) | shoulder_lift_joint (60/60) |
+| VAMP AORRTC | 60/60 (100%) | 60/60 (100%) | 46/60 (77%) | 34/60 (57%) | shoulder_lift_joint (60/60) |
+| VAMP RRT* | 60/60 (100%) | 60/60 (100%) | 46/60 (77%) | 34/60 (57%) | shoulder_lift_joint (60/60) |
+| OMPL RRT-Connect | 60/60 (100%) | 60/60 (100%) | 46/60 (77%) | 34/60 (57%) | shoulder_lift_joint (60/60) |
+| OMPL RRT-Connect (fine edge check) | 60/60 (100%) | 60/60 (100%) | 46/60 (77%) | 34/60 (57%) | shoulder_lift_joint (60/60) |
+| OMPL PRM | 60/60 (100%) | 60/60 (100%) | 46/60 (77%) | 34/60 (57%) | shoulder_lift_joint (60/60) |
+| OMPL KPIECE | 60/60 (100%) | 60/60 (100%) | 46/60 (77%) | 34/60 (57%) | shoulder_lift_joint (60/60) |
+| OMPL RRT* | 60/60 (100%) | 60/60 (100%) | 46/60 (77%) | 34/60 (57%) | shoulder_lift_joint (60/60) |
+| OMPL BIT* | 60/60 (100%) | 60/60 (100%) | 46/60 (77%) | 34/60 (57%) | shoulder_lift_joint (60/60) |
+| CHOMP (MoveIt) | 60/60 (100%) | 60/60 (100%) | 60/60 (100%) | 60/60 (100%) | shoulder_lift_joint (60/60) |
+| CHOMP (MoveIt, deterministic) | 30/30 (100%) | 30/30 (100%) | 30/30 (100%) | 30/30 (100%) | shoulder_lift_joint (30/30) |
+| STOMP | 60/60 (100%) | 60/60 (100%) | 54/60 (90%) | 37/60 (62%) | shoulder_lift_joint (60/60) |
+| TrajOpt | 30/30 (100%) | 30/30 (100%) | 27/30 (90%) | 18/30 (60%) | shoulder_lift_joint (30/30) |
+| TrajOpt (car-seat example settings) | 30/30 (100%) | 30/30 (100%) | 27/30 (90%) | 18/30 (60%) | shoulder_lift_joint (30/30) |
+| PyRoki | 30/30 (100%) | 30/30 (100%) | 27/30 (90%) | 18/30 (60%) | shoulder_lift_joint (30/30) |
+| cuRobo | 30/30 (100%) | 30/30 (100%) | 30/30 (100%) | 25/30 (83%) | shoulder_lift_joint (30/30) |
+| cuRobo (patched) | 30/30 (100%) | 30/30 (100%) | 30/30 (100%) | 25/30 (83%) | shoulder_lift_joint (30/30) |
+| cuRoboV2 | 30/30 (100%) | 30/30 (100%) | 28/30 (93%) | 20/30 (67%) | shoulder_lift_joint (30/30) |
+
+
+### UR5e, two pillars: within limits, and which joint peaks most often at the largest rated payload
+
+| Planner | 0 kg | 1 kg | 3 kg | 5 kg | joint with the peak at 5 kg (runs) |
+|---|---|---|---|---|---|
+| straight line | 11/11 (100%) | 11/11 (100%) | 10/11 (91%) | 7/11 (64%) | shoulder_lift_joint (11/11) |
+| PTP (trapezoidal) | 11/11 (100%) | 11/11 (100%) | 11/11 (100%) | 11/11 (100%) | shoulder_lift_joint (11/11) |
+| LIN (trapezoidal) | – | – | – | – | – |
+| VAMP | 59/59 (100%) | 59/59 (100%) | 57/59 (97%) | 43/59 (73%) | shoulder_lift_joint (59/59) |
+| VAMP PRM | 60/60 (100%) | 60/60 (100%) | 58/60 (97%) | 51/60 (85%) | shoulder_lift_joint (60/60) |
+| VAMP FCIT* | 60/60 (100%) | 60/60 (100%) | 58/60 (97%) | 48/60 (80%) | shoulder_lift_joint (60/60) |
+| VAMP AORRTC | 59/59 (100%) | 59/59 (100%) | 55/59 (93%) | 43/59 (73%) | shoulder_lift_joint (59/59) |
+| VAMP RRT* | 59/59 (100%) | 59/59 (100%) | 57/59 (97%) | 45/59 (76%) | shoulder_lift_joint (59/59) |
+| OMPL RRT-Connect | 60/60 (100%) | 60/60 (100%) | 57/60 (95%) | 50/60 (83%) | shoulder_lift_joint (60/60) |
+| OMPL RRT-Connect (fine edge check) | 60/60 (100%) | 60/60 (100%) | 57/60 (95%) | 50/60 (83%) | shoulder_lift_joint (60/60) |
+| OMPL PRM | 60/60 (100%) | 60/60 (100%) | 57/60 (95%) | 44/60 (73%) | shoulder_lift_joint (60/60) |
+| OMPL KPIECE | 60/60 (100%) | 60/60 (100%) | 55/60 (92%) | 39/60 (65%) | shoulder_lift_joint (60/60) |
+| OMPL RRT* | 55/55 (100%) | 55/55 (100%) | 52/55 (95%) | 35/55 (64%) | shoulder_lift_joint (55/55) |
+| OMPL BIT* | 57/57 (100%) | 57/57 (100%) | 51/57 (89%) | 43/57 (75%) | shoulder_lift_joint (57/57) |
+| CHOMP (MoveIt) | 22/22 (100%) | 22/22 (100%) | 22/22 (100%) | 22/22 (100%) | shoulder_lift_joint (22/22) |
+| CHOMP (MoveIt, deterministic) | 18/18 (100%) | 18/18 (100%) | 18/18 (100%) | 18/18 (100%) | shoulder_lift_joint (18/18) |
+| STOMP | 30/30 (100%) | 30/30 (100%) | 30/30 (100%) | 30/30 (100%) | shoulder_lift_joint (30/30) |
+| TrajOpt | 11/11 (100%) | 11/11 (100%) | 11/11 (100%) | 11/11 (100%) | shoulder_lift_joint (11/11) |
+| TrajOpt (car-seat example settings) | 11/11 (100%) | 11/11 (100%) | 11/11 (100%) | 11/11 (100%) | shoulder_lift_joint (11/11) |
+| PyRoki | 12/12 (100%) | 12/12 (100%) | 12/12 (100%) | 12/12 (100%) | shoulder_lift_joint (12/12) |
+| cuRobo | 29/29 (100%) | 29/29 (100%) | 29/29 (100%) | 29/29 (100%) | shoulder_lift_joint (29/29) |
+| cuRobo (patched) | 29/29 (100%) | 29/29 (100%) | 29/29 (100%) | 29/29 (100%) | shoulder_lift_joint (29/29) |
+| cuRoboV2 | 30/30 (100%) | 30/30 (100%) | 30/30 (100%) | 24/30 (80%) | shoulder_lift_joint (30/30) |

@@ -32,9 +32,14 @@ def sample_note(res):
     return f"{res['queries']} queries"
 
 
+class Results(dict):
+    """{set name: results dict}; `dir` is the directory they were read from (the tracks' files are in dir/tracks/)."""
+    dir = None
+
+
 def load_results(results_dir="results"):
     """{set name: results dict} for every results/<set>.json, in SET_TITLES order."""
-    out = {}
+    out = Results(); out.dir = Path(results_dir)
     files = sorted(Path(results_dir).glob("*.json"), key=lambda p: (p.stem not in SET_TITLES, list(SET_TITLES).index(p.stem) if p.stem in SET_TITLES else 0, p.stem))
     for f in files:
         d = json.loads(f.read_text())
@@ -283,6 +288,9 @@ def results_md(results):
               "differs only between sets, together with the robot and the scenes: the last columns compare the sets, they do not "
               "isolate the joint count.\n\n",
               scaling_table(results)]
+    if getattr(results, "dir", None) is not None:              # the tracks (results/tracks/*.json), each its own section
+        from .tracks.report import sections
+        parts += sections(results.dir)
     return "\n".join(parts)
 
 

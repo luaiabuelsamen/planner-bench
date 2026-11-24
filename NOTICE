@@ -32,3 +32,12 @@ The five full problem sets in src/planner_bench/sets/ were imported from the fil
 scripts/stomp_driver/main.cpp links the ros-industrial stomp library (Apache License 2.0; built from source in a
 Docker image, not included here) and re-implements the task of MoveIt 2's stomp_moveit (moveit_planners/stomp,
 BSD 3-Clause, Copyright (c) 2023 PickNik Inc.).
+
+src/planner_bench/dynamics_models/ (the torque track's rigid-body models, written by scripts/make_dynamics_models.py):
+- ur5e.urdf and ur5.urdf are Universal Robots' ur_description 2.5.0 expanded with xacro, with visuals and collisions
+  removed: BSD 3-Clause, licenses/Universal_Robots_ROS2_Description_BSD-3-Clause_LICENSE.txt.
+- panda.urdf has the kinematic tree of sets/mbm_panda/panda_spherized.urdf (VAMP, Apache 2.0) with the inertials and
+  effort limits of franka_description (frankaemika/franka_ros, branch develop, commit ddd2fff:
+  franka_description/robots/common/inertial.yaml and robots/panda/joint_limits.yaml), Apache License 2.0:
+  licenses/franka_ros_Apache-2.0_LICENSE.txt. That file states that its inertials are not official Franka values but
+  the identification published by Gaz, Cognetti, Oliva, Robuffo Giordano and De Luca (RA-L 2019).

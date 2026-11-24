@@ -76,3 +76,18 @@ For planners that keep improving a solution: the median path cost ÷ best known 
 
 - **Obstacle count:** the scenes of one problem set have different numbers of obstacles, so the tables give the rank correlation between a scene's obstacle count and the median time to trajectory in it. With three to six scenes per set this is a weak indication.
 - **Number of joints:** the Panda has 7 and the UR5e 6, but the sets also differ in robot and scenes. The results compare the sets; they do not isolate the joint count. A controlled scaling needs problem sets that the benchmark does not have yet.
+
+## Tracks
+
+Measures beyond point-to-point planning, one track each (`src/planner_bench/tracks/`, results in `results/tracks/`, tables at the end of [results.md](results.md)). `planner-bench track NAME` runs one.
+
+### Payload and torque feasibility (`planner-bench track torque`)
+
+Can the robot's motors produce the planned motion with a load at the tool? Computed on the stored trajectories; no planner is run again.
+
+- **Joint torque:** inverse dynamics (Pinocchio's recursive Newton-Euler algorithm) at every 1 ms sample of the trajectory that would be executed, using the velocity and acceleration the gate used.
+- **Payload:** a point mass at the origin of the setup's end-effector link: 0, 1, 3 and 5 kg. A payload is reported for a robot only if gripper plus payload is within its rated payload.
+- **Peak torque ÷ limit:** the largest |torque| ÷ limit over all judged joints and all samples of one run. **Within limits:** that ratio is at most 1.
+- **Where the numbers come from:** link masses, centres of mass and torque limits are from the manufacturers' description files (`src/planner_bench/dynamics_models/`; `scripts/make_dynamics_models.py` names each source). **They are not identified on a real robot.** Universal Robots' inertia tensors are cylinder approximations; the Panda's values are an identification from the literature that Franka's file ships and calls not official.
+- **What is left out:** joint friction, motor and gear inertia, and any limit that depends on speed. Real torques are higher, so "within limits" here is necessary, not sufficient.
+- **Model check:** the benchmark's robot file gives the kinematics and the manufacturer's file the inertias; before use, the two are checked to be the same mechanism at random configurations (`torque.match`). A joint with no manufacturer's limit (the rail) is not judged.

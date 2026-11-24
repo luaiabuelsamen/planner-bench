@@ -32,3 +32,17 @@ def test_every_readme_link_exists():
     for target in re.findall(r"\]\(([^)#]+)\)", s):
         if not target.startswith("http"):
             assert (ROOT / target).exists(), target
+
+
+def test_every_figure_is_described_in_the_figure_index():
+    s = (ROOT / "docs" / "figs" / "README.md").read_text()
+    for png in sorted((ROOT / "docs" / "figs").glob("*.png")):
+        assert f"]({png.name})" in s, png.name
+
+
+def test_every_track_with_results_has_a_table_a_figure_and_a_plan():
+    from planner_bench import tracks
+    doc = (ROOT / "docs" / "results.md").read_text(); runs = (ROOT / "docs" / "runs.md").read_text()
+    for name in tracks.load(ROOT / "results"):
+        assert "## Track: " in doc and (ROOT / "docs" / "figs" / f"fig_{name}.png").exists(), name
+        assert f"results/tracks/{name}.json" in runs, f"{name}: no plan in docs/runs.md"

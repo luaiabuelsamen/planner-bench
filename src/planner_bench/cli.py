@@ -6,6 +6,7 @@
     planner-bench check setup.yaml           load the setup and report the shared model, without planning
     planner-bench bench                      the benchmark: benchmark/planners.yaml on the two example sets (--sets demo),
                                              or on the five full problem sets (--sets full; hours to days)
+    planner-bench track NAME                 a track beyond point-to-point planning: torque, cartesian, controller, cycle, scene-error
     planner-bench report                     every table and figure, from results/*.json
 """
 from __future__ import annotations
@@ -179,7 +180,14 @@ def main(argv=None):
     b.add_argument("--no-collect", action="store_true", help="plan only; gate and measure later with --collect-only")
     r = sub.add_parser("report", help="tables and figures from the results files")
     r.add_argument("--results", default="results"); r.add_argument("--doc", default="docs/results.md")
+    k = sub.add_parser("track", help="a track beyond point-to-point planning (docs/ROADMAP.md): writes results/tracks/<name>.json")
+    k.add_argument("name", choices=["torque", "cartesian", "controller", "cycle", "scene-error"])
+    k.add_argument("--results", default="results"); k.add_argument("--runs", default="runs"); k.add_argument("--jobs", type=int, default=1)
+    k.add_argument("--planners-file", default="benchmark/planners.yaml"); k.add_argument("--planners"); k.add_argument("--collect-only", action="store_true")
     a = ap.parse_args(argv)
+    if a.cmd == "track":
+        import importlib
+        return importlib.import_module(f".tracks.{a.name.replace('-', '_')}", __package__).main(a)
     if a.cmd == "bench":
         return bench(a)
     if a.cmd == "report":

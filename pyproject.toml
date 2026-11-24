@@ -17,6 +17,7 @@ vamp = ["vamp-planner"]
 ompl = ["ompl"]
 pyroki = ["pyroki @ git+https://github.com/chungmin99/pyroki.git", "yourdfpy"]
 test = ["pytest"]
+torque = ["pin"]                 # Pinocchio, for `planner-bench track torque`
 
 [project.scripts]
 planner-bench = "planner_bench.cli:main"
@@ -25,7 +26,7 @@ planner-bench = "planner_bench.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-planner_bench = ["examples/*/*", "sets/*/*"]
+planner_bench = ["examples/*/*", "sets/*/*", "dynamics_models/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

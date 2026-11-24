@@ -1,5 +1,5 @@
 """planner-bench figure set. One style, three family colours, every value read from results/*.json.
-  python3 scripts/figs.py  (from the repository root)  ->  docs/figs/fig_quality, fig_cost, fig_scenes, fig_time, fig_recheck  (pdf, svg, png)"""
+  python3 scripts/figs.py  (from the repository root)  ->  docs/figs/fig_quality, fig_cost, fig_scenes, fig_time, fig_recheck, and one per track (fig_torque, ...)  (pdf, svg, png)"""
 import json, os, numpy as np, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 plt.rcParams.update({"font.family":["Times New Roman","Liberation Serif","DejaVu Serif"],"font.size":7.2,"axes.linewidth":0.5,"xtick.major.width":0.5,"ytick.major.width":0.5,
@@ -150,4 +150,22 @@ h=[Line2D([],[],marker="o",ls="",ms=3.6,mfc=FAM[2],mec=INK,mew=0.6),Line2D([],[]
 ax.legend(h,["cuRobo v0.7, one dot per run","every other planner, coloured by family"],frameon=False,fontsize=6.3,loc="upper left",bbox_to_anchor=(0,1.16),ncol=1,handletextpad=0.3)
 ax.text(1.03,0.062,"within the limit",fontsize=6.2,color=MUTE,ha="right")
 fig.subplots_adjust(left=0.15,right=0.97,bottom=0.16,top=0.86); save(fig,"fig_recheck")
+
+# ---------- tracks (results/tracks/*.json), same layout: one row per planner, one column per measure ----------
+def track(name):
+    f=f"results/tracks/{name}.json"; return json.load(open(f)) if os.path.exists(f) else None
+
+# ---------- 6. payload and torque feasibility (run T1) ----------
+TQ=track("torque")
+if TQ:
+    def tq(k,i):
+        """peak |torque| / limit of planner k's solved runs at payload i, over the sets where that payload is within the robot's rating"""
+        return [r["peak_ratio"][i] for s in TQ["sets"].values() if s["payload_within_rating"][i] for r in (s["planners"].get(k) or {}).get("records",[])]
+    within=lambda i: (lambda k: ((100*np.mean([x<=1 for x in tq(k,i)]),)*3 if tq(k,i) else None))
+    rowfig([
+     ("No payload","% within torque limits",within(0),False,"high",(0,100),[0,50,100],None),
+     ("1 kg at the tool","% within torque limits",within(1),False,"high",(0,100),[0,50,100],None),
+     ("3 kg (UR5, UR5e)","% within torque limits",within(2),False,"high",(0,100),[0,50,100],None),
+     ("5 kg (UR5e)","% within torque limits",within(3),False,"high",(0,100),[0,50,100],None),
+     ("Peak torque, 5 kg",r"$\div$ limit",lambda k:q(tq(k,3)),False,"low",(0.4,1.6),[0.5,1,1.5],["0.5","1","1.5"])],"fig_torque")
 print("done")

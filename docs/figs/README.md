@@ -23,3 +23,7 @@ One row per planner, one column per measure. The dot is the median over that pla
 ## Reported against implied acceleration
 cuRobo v0.7 reports peak acceleration within the limit; its 1 ms positions imply many times the limit, on every run that passed the gate. cuRobo V2 stays within it.
 ![Reported against implied peak acceleration](fig_recheck.png)
+
+## Track: payload and torque feasibility
+Share of each planner's solved runs whose joint torques stay within the manufacturer's limits with 0, 1, 3 and 5 kg at the tool, by inverse dynamics on the stored trajectories; inertias and limits are from description files, not identified on a robot.
+![Share of solved runs within torque limits at four payloads, and peak torque over limit at 5 kg](fig_torque.png)

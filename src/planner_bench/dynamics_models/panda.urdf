@@ -1,0 +1,183 @@
+<!-- Kinematic tree of the benchmark's Panda model; inertials from franka_description robots/common/inertial.yaml and effort limits from robots/panda/joint_limits.yaml (frankaemika/franka_ros, develop, Apache-2.0). Those inertials are not official Franka values: they are the identification of Gaz et al., RA-L 2019. Written by scripts/make_dynamics_models.py. -->
+<robot name="panda" path="assets/panda/panda.urdf">
+  <link name="panda_link0">
+    <inertial>
+      <origin xyz="-0.041018 -0.00014 0.049974" rpy="0 0 0" />
+      <mass value="0.629769" />
+      <inertia ixx="0.00315" ixy="8.2904e-07" ixz="0.00015" iyy="0.00388" iyz="8.2299e-06" izz="0.004285" />
+    </inertial>
+  </link>
+  <link name="panda_link1">
+    <inertial>
+      <origin xyz="0.003875 0.002081 -0.04762" rpy="0 0 0" />
+      <mass value="4.970684" />
+      <inertia ixx="0.70337" ixy="-0.000139" ixz="0.006772" iyy="0.70661" iyz="0.019169" izz="0.009117" />
+    </inertial>
+  </link>
+  <link name="panda_link2">
+    <inertial>
+      <origin xyz="-0.003141 -0.02872  0.003495" rpy="0 0 0" />
+      <mass value="0.646926" />
+      <inertia ixx="0.007962" ixy="-0.003925" ixz="0.010254" iyy="0.02811" iyz="0.000704" izz="0.025995" />
+    </inertial>
+  </link>
+  <link name="panda_link3">
+    <inertial>
+      <origin xyz="2.7518e-02 3.9252e-02 -6.6502e-02" rpy="0 0 0" />
+      <mass value="3.228604" />
+      <inertia ixx="0.037242" ixy="-0.004761" ixz="-0.011396" iyy="0.036155" iyz="-0.012805" izz="0.01083" />
+    </inertial>
+  </link>
+  <link name="panda_link4">
+    <inertial>
+      <origin xyz="-5.317e-02 1.04419e-01 2.7454e-02" rpy="0 0 0" />
+      <mass value="3.587895" />
+      <inertia ixx="0.025853" ixy="0.007796" ixz="-0.001332" iyy="0.019552" iyz="0.008641" izz="0.028323" />
+    </inertial>
+  </link>
+  <link name="panda_link5">
+    <inertial>
+      <origin xyz="-1.1953e-02 4.1065e-02 -3.8437e-02" rpy="0 0 0" />
+      <mass value="1.225946" />
+      <inertia ixx="0.035549" ixy="-0.002117" ixz="-0.004037" iyy="0.029474" iyz="0.000229" izz="0.008627" />
+    </inertial>
+  </link>
+  <link name="panda_link6">
+    <inertial>
+      <origin xyz="6.0149e-02 -1.4117e-02 -1.0517e-02" rpy="0 0 0" />
+      <mass value="1.666555" />
+      <inertia ixx="0.001964" ixy="0.000109" ixz="-0.001158" iyy="0.004354" iyz="0.000341" izz="0.005433" />
+    </inertial>
+  </link>
+  <link name="panda_link7">
+    <inertial>
+      <origin xyz="1.0517e-02 -4.252e-03 6.1597e-02" rpy="0 0 0" />
+      <mass value="0.735522" />
+      <inertia ixx="0.012516" ixy="-0.000428" ixz="-0.001196" iyy="0.010027" iyz="-0.000741" izz="0.004815" />
+    </inertial>
+  </link>
+  <link name="panda_link8">
+		</link>
+  <link name="panda_hand">
+    <inertial>
+      <origin xyz="-0.01 0 0.03" rpy="0 0 0" />
+      <mass value="0.73" />
+      <inertia ixx="0.001" ixy="0.0" ixz="0.0" iyy="0.0025" iyz="0.0" izz="0.0017" />
+    </inertial>
+  </link>
+  <link name="panda_leftfinger">
+    <contact>
+      <friction_anchor />
+      <stiffness value="30000.0" />
+      <damping value="1000.0" />
+      <spinning_friction value="0.1" />
+      <lateral_friction value="1.0" />
+    </contact>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.015" />
+      <inertia ixx="2.3749999999999997e-06" ixy="0.0" ixz="0.0" iyy="2.3749999999999997e-06" iyz="0.0" izz="7.5e-07" />
+    </inertial>
+  </link>
+  <link name="panda_rightfinger">
+    <contact>
+      <friction_anchor />
+      <stiffness value="30000.0" />
+      <damping value="1000.0" />
+      <spinning_friction value="0.1" />
+      <lateral_friction value="1.0" />
+    </contact>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.015" />
+      <inertia ixx="2.3749999999999997e-06" ixy="0.0" ixz="0.0" iyy="2.3749999999999997e-06" iyz="0.0" izz="7.5e-07" />
+    </inertial>
+  </link>
+  <link name="panda_grasptarget">
+		</link>
+  <joint name="panda_joint1" type="revolute">
+    <safety_controller k_position="100.0" k_velocity="40.0" soft_lower_limit="-2.8973" soft_upper_limit="2.8973" />
+    <origin rpy="0 0 0" xyz="0 0 0.333" />
+    <parent link="panda_link0" />
+    <child link="panda_link1" />
+    <axis xyz="0 0 1" />
+    <limit effort="87.0" lower="-2.9671" upper="2.9671" velocity="2.3925" />
+  </joint>
+  <joint name="panda_joint2" type="revolute">
+    <safety_controller k_position="100.0" k_velocity="40.0" soft_lower_limit="-1.7628" soft_upper_limit="1.7628" />
+    <origin rpy="-1.57079632679 0 0" xyz="0 0 0" />
+    <parent link="panda_link1" />
+    <child link="panda_link2" />
+    <axis xyz="0 0 1" />
+    <limit effort="87.0" lower="-1.8326" upper="1.8326" velocity="2.3925" />
+  </joint>
+  <joint name="panda_joint3" type="revolute">
+    <safety_controller k_position="100.0" k_velocity="40.0" soft_lower_limit="-2.8973" soft_upper_limit="2.8973" />
+    <origin rpy="1.57079632679 0 0" xyz="0 -0.316 0" />
+    <parent link="panda_link2" />
+    <child link="panda_link3" />
+    <axis xyz="0 0 1" />
+    <limit effort="87.0" lower="-2.9671" upper="2.9671" velocity="2.3925" />
+  </joint>
+  <joint name="panda_joint4" type="revolute">
+    <safety_controller k_position="100.0" k_velocity="40.0" soft_lower_limit="-3.0718" soft_upper_limit="-0.0698" />
+    <origin rpy="1.57079632679 0 0" xyz="0.0825 0 0" />
+    <parent link="panda_link3" />
+    <child link="panda_link4" />
+    <axis xyz="0 0 1" />
+    <limit effort="87.0" lower="-3.1416" upper="0.0873" velocity="2.3925" />
+  </joint>
+  <joint name="panda_joint5" type="revolute">
+    <safety_controller k_position="100.0" k_velocity="40.0" soft_lower_limit="-2.8973" soft_upper_limit="2.8973" />
+    <origin rpy="-1.57079632679 0 0" xyz="-0.0825 0.384 0" />
+    <parent link="panda_link4" />
+    <child link="panda_link5" />
+    <axis xyz="0 0 1" />
+    <limit effort="12.0" lower="-2.9671" upper="2.9671" velocity="2.8710" />
+  </joint>
+  <joint name="panda_joint6" type="revolute">
+    <safety_controller k_position="100.0" k_velocity="40.0" soft_lower_limit="-0.0175" soft_upper_limit="3.7525" />
+    <origin rpy="1.57079632679 0 0" xyz="0 0 0" />
+    <parent link="panda_link5" />
+    <child link="panda_link6" />
+    <axis xyz="0 0 1" />
+    <limit effort="12.0" lower="-0.0873" upper="3.8223" velocity="2.8710" />
+  </joint>
+  <joint name="panda_joint7" type="revolute">
+    <safety_controller k_position="100.0" k_velocity="40.0" soft_lower_limit="-2.8973" soft_upper_limit="2.8973" />
+    <origin rpy="1.57079632679 0 0" xyz="0.088 0 0" />
+    <parent link="panda_link6" />
+    <child link="panda_link7" />
+    <axis xyz="0 0 1" />
+    <limit effort="12.0" lower="-2.9671" upper="2.9671" velocity="2.8710" />
+  </joint>
+  <joint name="panda_joint8" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0.107" />
+    <parent link="panda_link7" />
+    <child link="panda_link8" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <joint name="panda_hand_joint" type="fixed">
+    <parent link="panda_link8" />
+    <child link="panda_hand" />
+    <origin rpy="0 0 -0.785398163397" xyz="0 0 0" />
+  </joint>
+  <joint name="panda_finger_joint1" type="fixed">
+    <parent link="panda_hand" />
+    <child link="panda_leftfinger" />
+    <origin rpy="0 0 0" xyz="0 0.065 0.0584" />
+    <axis xyz="0 1 0" />
+  </joint>
+  <joint name="panda_finger_joint2" type="fixed">
+    <parent link="panda_hand" />
+    <child link="panda_rightfinger" />
+    <origin rpy="0 0 0" xyz="0 -0.065 0.0584" />
+    <axis xyz="0 -1 0" />
+    <mimic joint="panda_finger_joint1" />
+  </joint>
+  <joint name="panda_grasptarget_hand" type="fixed">
+    <parent link="panda_hand" />
+    <child link="panda_grasptarget" />
+    <origin rpy="0 0 0" xyz="0 0 0.105" />
+  </joint>
+</robot>
