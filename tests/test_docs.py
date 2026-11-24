@@ -1,4 +1,4 @@
-"""The README stays short, and its results table is the one generated from the results files."""
+"""The README stays short, it shows every figure, and the tables in docs/ are the ones generated from the results files."""
 from pathlib import Path
 
 import pytest
@@ -12,13 +12,11 @@ def test_readme_is_under_80_lines():
     assert len((ROOT / "README.md").read_text().splitlines()) < 80
 
 
-def test_readme_table_is_generated_from_the_results_files():
-    results = tables.load_results(ROOT / "results")
-    if not results:
-        pytest.skip("no results files")
+def test_readme_shows_every_figure_and_no_table():
     s = (ROOT / "README.md").read_text()
-    block = s[s.index(tables.START) + len(tables.START):s.index(tables.END)]
-    assert block.strip() == tables.readme_table(results).strip(), "run `planner-bench report`"
+    assert tables.START not in s and "\n|---" not in s, "the README carries figures; the tables live in docs/results.md"
+    for png in sorted((ROOT / "docs" / "figs").glob("*.png")):
+        assert f"docs/figs/{png.name}" in s, png.name
 
 
 def test_results_doc_is_generated_from_the_results_files():
