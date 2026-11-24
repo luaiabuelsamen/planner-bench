@@ -88,7 +88,7 @@ One track per item of `docs/ROADMAP.md`, each behind the existing robot model, g
 | 2 | Cartesian industrial track (plan T2, two amendments) | **done** (2026-11-24 10:09) |
 | 3 | Controller in the loop (plan T3, three amendments) | **done in one of two modes** (2026-11-24 12:04); it left a memory fault on the board, see below |
 | 4 | Whole-cycle measures (plan T4) | **done for 16 of 23 entries** (2026-11-24 14:49); 7 could not run for lack of memory |
-| 5 | Scene-error sweep | not started |
+| 5 | Scene-error sweep (plan T5) | **done for 16 of 23 entries** (2026-11-24 14:53); 7 could not run for lack of memory |
 
 ### Track 1: payload and torque feasibility — done
 
@@ -126,9 +126,24 @@ One track per item of `docs/ROADMAP.md`, each behind the existing robot model, g
 - **Not run:** VAMP FCIT*, both CHOMP entries, PyRoki, both cuRobo v0.7 entries and cuRobo V2: the board did not have the memory they need (track 3's fault). One command runs them after a reboot; it is in `docs/runs.md`, T4 result.
 - **Caveat:** the run took place with about 1 GB of memory available and a full swap.
 
+### Track 5: scene-error sweep — done for 16 of the 23 entries
+
+- **What:** 35 queries of the main run (Panda and UR5 in MotionBenchMaker scenes, UR5e with pillars), each planned against a scene whose every obstacle is shifted by 2, 5, 10 or 20 mm in a fixed random direction, then checked against the true scene. `src/planner_bench/tracks/scene_error.py`, `tests/test_scene_error.py`, `scripts/make_scene_error_problems.py`.
+- **Result:** collisions with the true scene rise with the error: VAMP RRT-Connect 2 of 30 solved runs at 2 mm, 13 of 33 at 10 mm; OMPL RRT-Connect 6 of 32 and 15 of 34. TrajOpt with a 5 mm margin has 0 of 22 at 2 mm and 1 of 17 at 5 mm, then 7 of 20 at 10 mm: a margin protects up to about its own size. Planners collide at least two times less often than their closest-approach distances alone would suggest.
+- **Not run:** both CHOMP entries, PyRoki, both cuRobo v0.7 entries, cuRobo V2, and VAMP FCIT* on two of three sets, for the same memory reason as track 4. The command to run them later is in `docs/runs.md`, T5 result.
+- **Limits:** translations only; no rotation, size error, missing obstacle or sensor noise.
+
 ## Running now
 
-Nothing.
+Nothing. No container of this job is left running.
+
+## What the third job needs from Luai
+
+- **Reboot the Jetson when the other sessions allow it.** About 14 GB of its memory and compressed swap are pinned by a kernel fault that track 3 ran into (emulated amd64 programs on an overlay filesystem are never released on this kernel); about 1 GB is available. Until then, do not start GPU planners on it.
+- **After the reboot, two commands finish tracks 4 and 5** for the seven entries that could not run (about 3 hours): `planner-bench track cycle --planners vamp-fcit,chomp,chomp-det,pyroki,curobo,curobo-patched,curobo-v2` and the same with `scene-error`; then `planner-bench report` and `python scripts/figs.py`.
+- **Track 3's open question** (is the controller's lag on fast plans the controller's own, or the streaming client's) needs the second mode, which needs the simulator again; decide whether it is worth another memory leak per start, or a machine with an x86 processor.
+- **The benchmark's UR5e limits:** tracks 1 and 3 both point at them. 12 rad/s² (cuRobo's value) asks for more torque than Universal Robots' description file allows once the arm carries 5 kg, and plans that sit on 180°/s were not followed by the simulated controller. Lower limits for the UR5e sets would change every UR5e number; that is a decision about the benchmark.
+- **Two of the Cartesian "too fast" problems are mislabelled** and withdrawn from scoring; the generator should test the middle half of the path before the next version of that problem set.
 
 ## R9 in brief (numbers: `docs/results.md`, `docs/runs.md`)
 
@@ -147,4 +162,4 @@ Nothing.
 - **OMPL's times include a Python call per collision check.** A C++ harness would be needed for a fair speed comparison with VAMP.
 - **The public repo:** the proposal above needs a yes or no, and the two checks in it need someone to run them in vamp-bench.
 
-Updated: 2026-11-24 14:49
+Updated: 2026-11-24 14:53

@@ -20,6 +20,8 @@ A benchmark for robot-arm motion planners: every planner gets the same robot mod
 **Reported against implied acceleration.** cuRobo v0.7 reports peak acceleration within the limit; its 1 ms positions imply many times the limit, on every run.
 ![Reported against implied peak acceleration, one dot per run](docs/figs/fig_recheck.png)
 
+**Beyond point-to-point planning,** five tracks, each with its plan in [docs/runs.md](docs/runs.md) (T1 to T5) and its limits in [docs/measures.md](docs/measures.md):
+
 **Torque with a payload.** Share of solved runs within the manufacturer's torque limits, by inverse dynamics; inertias are from description files, not identified on a robot.
 ![Share of solved runs within torque limits at four payloads, and peak torque over limit at 5 kg](docs/figs/fig_torque.png)
 
@@ -31,6 +33,9 @@ A benchmark for robot-arm motion planners: every planner gets the same robot mod
 
 **Whole pick-and-place cycles.** Five legs each, planned twice; empty rows could not be run for lack of memory on the board.
 ![Cycles completed, cycle time, planning share, planning time to the 99th percentile and determinism](docs/figs/fig_cycle.png)
+
+**Scene-error sweep.** Plans made against obstacles shifted by 2 to 20 mm, checked against the true scene; empty rows as above.
+![Share of solved runs that collide with the true scene at four error sizes, and closest approach without error](docs/figs/fig_scene_error.png)
 
 - **Problem sets:** Panda and UR5 in seven MotionBenchMaker scenes, and a UR5e on a rail with pillars, on a rail without obstacles, and fixed with pillars: 1,697 problems. The figures are for a pre-registered stratified subsample of 230 of them ([docs/runs.md](docs/runs.md), R9), on a Jetson Orin NX 16 GB; the whole does not fit the board's disk and time.
 - **A run** is one query planned once: twice for planners whose output varies, once for the others. "Solved" passed the 1 kHz gate within 30 s. The other measures are medians over that planner's own solved runs, so a planner that solves only the easy queries looks short and smooth.
