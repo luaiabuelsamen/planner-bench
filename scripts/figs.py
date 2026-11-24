@@ -100,7 +100,7 @@ for x,(s,f) in zip(xs,QS):
     ax.plot([x,x],[0.6,YMAX-0.6],color=RULE,lw=0.5,zorder=1)
     ax.text(x,-0.1,f.replace("_"," "),rotation=40,ha="left",va="bottom",fontsize=6.0,rotation_mode="anchor")
 for s in SETS:
-    xx=[x for x,(ss,_) in zip(xs,QS) if ss==s]; ax.text(min(xx)-0.25,-5.6 if SETS.index(s)%2==0 else -4.7,TITLE[s],ha="left",va="bottom",fontsize=6.8,fontweight="bold")
+    xx=[x for x,(ss,_) in zip(xs,QS) if ss==s]; ax.text(min(xx)-0.25,-4.7,{"mbm_panda":"Panda\nMotionBenchMaker","mbm_ur5":"UR5\nMotionBenchMaker","rail_pillars":"UR5e rail\npillars","rail_free":"UR5e rail\nfree","ur5e_pillars":"UR5e\npillars"}[s],ha="left",va="bottom",fontsize=6.8,fontweight="bold",linespacing=1.05)
 for yy,k,lab in rows:
     for x,(s,fam) in zip(xs,QS):
         R=[r for r in (P[s].get(k,{}).get("records") or []) if r["scene"]==fam]
