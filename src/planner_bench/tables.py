@@ -43,7 +43,9 @@ def sci(x):
     if x == 0:
         return "0"
     e = int(np.floor(np.log10(abs(x))))
-    return f"{x:.0f}" if 0 <= e < 4 else f"{x / 10 ** e:.1f}e{e}"
+    if e == 0:
+        return f"{x:.1f}"
+    return f"{x:.0f}" if 0 < e < 4 else f"{x / 10 ** e:.1f}e{e}"
 
 
 def mm(x):
@@ -156,10 +158,10 @@ def cost_time_table(rows):
     any_ = [r for r in _ran(rows) if r.get("cost_vs_time")]
     if not any_:
         return ""
-    ts = [x["t_s"] for x in any_[0]["cost_vs_time"]]
+    ts = max(([x["t_s"] for x in r["cost_vs_time"]] for r in any_), key=len)
     head = ["Planner"] + [t(x) for x in ts]
-    out = [[r["label"]] + [f"{num(x['cost_ratio_median'])} ({x['runs_with_solution']}/{x['runs']})" if x["cost_ratio_median"] is not None else "–"
-                           for x in r["cost_vs_time"]] for r in any_]
+    cell = lambda x: f"{num(x['cost_ratio_median'])} ({x['runs_with_solution']}/{x['runs']})" if x["cost_ratio_median"] is not None else "–"
+    out = [[r["label"]] + [cell(x) for x in r["cost_vs_time"]] + ["not measured"] * (len(ts) - len(r["cost_vs_time"])) for r in any_]
     return md(head, out)
 
 

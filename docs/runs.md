@@ -216,3 +216,14 @@ R3 ran on a quiet board: load 0.60 at the start, MemAvailable never below 8.8 GB
 - **Planners:** every entry whose trajectory comes from `ruckig_through`: straight line, the five VAMP entries, the six OMPL entries. Settings, seeds and sets exactly as in R5, R6 and R7. CPU only.
 - **Not run again:** PTP, LIN, CHOMP, PyRoki, the three cuRobo entries: none uses that function for its trajectory. (PyRoki uses it only to guess a first duration.)
 - **Output:** replaces those twelve entries in the two results files. The R5–R7 results for them are superseded and remain in git history (commits `9aa78c1` and the R6/R7 commits).
+
+### R8 result (2026-11-23 16:15–16:51)
+
+- **Conditions:** load average 0.41 at the start and 1.04 at the end; CPU only; no crashes. Planning ended at about 16:45; the rest was measurement.
+- **Solved runs, Panda · UR5e** (R5–R7 value in brackets where it changed):
+  - straight line 5/30 · 0/30.
+  - VAMP 28/30 (27) · 29/30; PRM 24/30 · 30/30; FCIT\* 26/30 (25) · 29/30; AORRTC 24/30 (22) · 25/30; RRT\* 28/30 (27) · 28/30.
+  - OMPL RRT-Connect 29/30 (23) · 29/30; with the fine edge check 29/30 (23) · 29/30; PRM 23/30 (19) · 30/30; KPIECE 22/30 (19) · 29/30; RRT\* 7/30 · 22/30; BIT\* 18/30 (15) · 29/30.
+- **Collisions that remain are the planners':** the deepest is 3.0 mm (VAMP FCIT\*); most are under 1.5 mm. The UR5e counts did not change, as predicted in the correction.
+- **The fine edge check** now differs from the coarse one only in time and in the depth of its one remaining collision (0.1 mm against 1.3 mm).
+- **Output:** the twelve entries replaced in `results/panda_mbm.json` and `results/ur5e_cell.json`; 20 planner entries in each.

@@ -1,9 +1,11 @@
-"""planner-bench: VAMP, cuRobo and PyRoki on your robot and scene, behind one 1 kHz gate.
+"""planner-bench: a motion-planning benchmark. Many planners, one robot model, one 1 kHz gate, measures beyond time.
 
     planner-bench demo                       Panda, six MotionBenchMaker scenes, every planner installed here
     planner-bench demo --example ur5e_cell   UR5e in three cells (VAMP needs a build with ur5e: scripts/build_vamp.sh)
     planner-bench run setup.yaml             your robot (spherized URDF + SRDF), limits, scenes, queries
     planner-bench check setup.yaml           load the setup and report the shared model, without planning
+    planner-bench bench                      the benchmark: benchmark/planners.yaml on the bundled problem sets
+    planner-bench report                     every table and figure, from results/*.json
 """
 from __future__ import annotations
 
@@ -18,7 +20,9 @@ from .config import load_setup
 
 EXAMPLES = {d.name: d / "setup.yaml" for d in sorted((Path(__file__).parent / "examples").iterdir()) if (d / "setup.yaml").exists()}
 EXAMPLE = EXAMPLES["panda_mbm"]
-NEEDS = {"vamp": "vamp", "pyroki": "pyroki", "curobo": "curobo"}
+NEEDS = {"vamp": "vamp", "pyroki": "pyroki", "curobo": "curobo", "ompl-rrtconnect": "ompl"}
+# planners the demo adds to the example's own list when they are installed (none needs a GPU or a compiled robot)
+DEMO_EXTRA = {"ptp": {}, "ompl-rrtconnect": {"planner": "ompl", "algorithm": "rrtconnect"}}
 
 
 def _python_map(items):
@@ -182,13 +186,18 @@ def main(argv=None):
         names = [x.strip() for x in a.planners.split(",") if x.strip()]
     else:
         names = list(load_setup(setup).planners) or ["straight-line"]
+    cfg = None
+    if a.cmd == "demo":
+        cfg = {**DEMO_EXTRA, **load_setup(setup).planners}
+        if not a.planners:
+            names = list(load_setup(setup).planners) + list(DEMO_EXTRA)
     if a.cmd == "demo" and not a.planners:
         why = {n: _demo_reason(n, python, load_setup(setup)) for n in names}
         names = [n for n in names if why[n] is None]
         for n, w in why.items():
             if w:
                 print(f"demo: {n} left out: {w}")
-    res = runner.run(setup, names, a.out, python, a.limit, a.quiet, a.seeds)
+    res = runner.run(setup, names, a.out, python, a.limit, a.quiet, a.seeds, cfg)
     return _finish(res, a.out)
 
 

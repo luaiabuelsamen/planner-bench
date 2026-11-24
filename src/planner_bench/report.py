@@ -171,8 +171,10 @@ def measures(res):
             best = res.get("best_known") or {}
             traces = [((r.get("info") or {}).get("cost_trace"), best.get(r["query"], {}).get("joint_length_rad")) for r in recs]
             traces = [(t, b_) for t, b_ in traces if t and b_]
-            curve = []
+            curve = []; t_max = max((tr[-1][0] for tr, _ in traces), default=0.0)
             for t in M.BUDGETS_S:
+                if t > t_max:                                # nothing was measured beyond the longest trace
+                    break
                 c = [M.cost_at(tr, t) for tr, _ in traces]
                 ratio = [ci / b_ for ci, (_, b_) in zip(c, traces) if ci is not None]
                 curve.append({"t_s": t, "runs_with_solution": len(ratio), "runs": n,
