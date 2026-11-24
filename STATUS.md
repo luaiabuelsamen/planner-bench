@@ -9,7 +9,7 @@ Goal: a general motion-planning benchmark (many planners, many measures, one res
 | M1 | Measures: path length, clearance, jerk, re-check, repeatability, cost against time, board cost, scaling | **done** (2026-11-23) |
 | M2 | More planners: VAMP's others, OMPL, CHOMP, industrial PTP and LIN, cuRoboV2 | **done** (2026-11-23) |
 | M3 | Plots from one script | **done** (2026-11-23) |
-| M4 | README under 80 lines; history under `docs/`; proposal for the public repo | drafted, not committed as final |
+| M4 | README under 80 lines; history under `docs/`; proposal for the public repo | **done** (2026-11-23) |
 
 ## M1: done
 
@@ -41,6 +41,26 @@ Goal: a general motion-planning benchmark (many planners, many measures, one res
 - **Colour:** one colour per planner family; within a family, one marker and line style per planner, the same in every figure; every mark is also named on an axis or by a label.
 - **Greyscale:** each figure is also written through a luminance conversion (`results/figures/greyscale/`), and all six were looked at in that form: every planner can still be told apart by marker, line style and label.
 
+## M4: done
+
+- **README:** 78 lines: what it is, one figure, one results table, how to run it, your robot, adding a planner. Its table is written by `planner-bench report`, and `tests/test_docs.py` fails if it differs from the results files or if the README reaches 80 lines.
+- **Moved under `docs/`:** the earlier results (`history.md`), the gate and its limits (`gate.md`), every run's plan and result (`runs.md`), measure definitions (`measures.md`), planner descriptions (`planners.md`), running and GPU setup (`running.md`), adding a planner, robot or problem set (`adding.md`), all generated tables and figures (`results.md`).
+
+## Proposal for the public vamp-bench repo (not acted on)
+
+Recommended: keep it, freeze it, and point it here.
+
+1. **Publish planner-bench as its own repository** under that name. It is the general benchmark; nothing in it is named after one planner.
+2. **Leave vamp-bench's content and history as they are.** It is a pre-registered study with a report PDF, and its URL may already be cited. Renaming it to planner-bench would attach a VAMP-against-cuRobo history and a 222-line README to the new name.
+3. **Replace the top of its README with about ten lines:** what the study was (VAMP against cuRobo v1 and V2 on one Jetson), its one headline table, a link to the report PDF, and "the general benchmark is planner-bench". Move the rest of that README, unchanged, to `docs/STUDY.md`.
+4. **Archive it on GitHub** (read-only) once step 3 is in, unless the two checks below call for a correction first.
+
+Two things to check in vamp-bench before archiving (inferred from what was found here, not measured there):
+- Its `bench/v2_timing.py` times VAMP's paths with the same Ruckig call that bent segments here. Its held-out set is a UR5e on a rail, whose rail joint has other limits than the arm joints, so VAMP's success there may be understated.
+- Its statement that cuRobo v1's trajectories are smoother than VAMP's rests on the velocity and acceleration cuRobo reports. Its 1 ms positions were linear between knots in every run here.
+
+Before publishing planner-bench: the outside-work policy check noted in the previous status, and a decision on the cuRobo question below.
+
 ## Running now
 
 Nothing.
@@ -54,6 +74,7 @@ Nothing.
 
 - **cuRobo v0.7's 1 ms positions** are linear between its optimisation knots, so they imply velocity steps (up to 23 times the acceleration limit over 4 ms) while the acceleration it reports is within limits. The gate uses the reported values and passes them; the positions-only re-check fails every one. Decide whether the gate should use positions only, or the adapter should ask cuRobo for another interpolation. cuRoboV2's output does not have this.
 - **OMPL's times include a Python call per collision check.** A C++ harness would be needed for a fair speed comparison with VAMP.
+- **The public repo:** the proposal above needs a yes or no, and the two checks in it need someone to run them in vamp-bench.
 - **Six queries per set is small.** The measures and plots are ready for larger sets (the 699 MotionBenchMaker Panda problems are on this machine); running them is a matter of GPU time for PyRoki and cuRobo.
 
 Updated: 2026-11-23

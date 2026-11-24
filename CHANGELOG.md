@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 (2026-11-23, local; runs R5–R8)
+
+- **Fixed: waypoint paths could leave the straight line when timed.** `ruckig_through` called Ruckig on all joints with phase synchronisation. With unequal joint limits (the Panda) Ruckig silently falls back to time synchronisation, and segments bent by up to 0.06 rad, sometimes into obstacles the planner had avoided. Each segment is now timed along the line itself. Every waypoint-planner entry was run again (R8). The same construction is in vamp-bench's `bench/v2_timing.py`; its results were not re-examined here.
+- **Measures** (`metrics.py`, `docs/measures.md`): path length (joint and tool), length over the best known, clearance, jerk as executed and under one common time law, a positions-only re-check between the 1 kHz samples, repeatability over seeds, cost against time for improving planners, peak memory, warm-up and energy per plan, and what the problem sets allow on scaling. Known-answer tests for each.
+- **Planners:** VAMP's PRM, FCIT\*, AORRTC and RRT\*; OMPL RRT-Connect, PRM, KPIECE, RRT\* and BIT\* through its Python bindings; CHOMP from MoveIt 2 through a C++ driver; trapezoidal PTP and LIN baselines; cuRoboV2. `docs/planners.md`.
+- **Seeds:** every query is planned several times (`--seeds`); results count runs.
+- **`planner-bench bench`** runs `benchmark/planners.yaml` on the bundled problem sets and keeps the 1 kHz trajectories in `runs/`; **`planner-bench report`** writes every table (`docs/results.md`, the README's table) and figure (`results/figures/`) from `results/*.json`.
+- **Peak memory** is read from `VmHWM`; `ru_maxrss` starts at the parent's peak on Linux.
+- **VAMP's Halton skip** (its seed) moved out of the timed plan.
+- **README** cut to under 80 lines; the earlier results and the gate's description moved to `docs/history.md` and `docs/gate.md`.
+
 ## Unreleased (2026-10-23, R4)
 
 - **UR5e example v0.2.** Each goal joint takes the value nearest the start's among its whole-turn equivalents. Start and goal poses are unchanged from v0.1, and `shelf_mid_to_side` now has a solution. `setup.yaml` carries `version`, and `results.json` records it as `setup_version`.

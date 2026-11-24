@@ -6,7 +6,7 @@ Every entry of `benchmark/planners.yaml`, what it runs, and what its time includ
 
 The gate checks a 1 kHz trajectory, so each adapter has to produce one. Time to trajectory includes this step.
 
-- **Waypoint planners (VAMP, OMPL):** Ruckig under the shared limits, stopping at each waypoint so that each segment stays on the straight joint-space line the planner checked. This costs execution time at every waypoint and about 5–10 ms of Python per trajectory.
+- **Waypoint planners (VAMP, OMPL):** Ruckig under the shared limits, stopping at each waypoint, with each segment exactly on the straight joint-space line the planner checked. Stopping costs execution time at every waypoint, and the sampling is a few milliseconds of Python per trajectory (the straight-line row's time is that cost alone).
 - **Optimisers that return timed positions (cuRobo, PyRoki):** their own timing, sampled at 1 ms.
 - **CHOMP:** about 100 positions, timed with a cubic spline at the shortest duration within the shared limits.
 - **PTP, LIN:** their own trapezoidal profile.
@@ -21,11 +21,11 @@ The gate checks a 1 kHz trajectory, so each adapter has to produce one. Time to 
 
 ## VAMP (CPU, SIMD collision checking)
 
-`vamp` is RRT-Connect; `vamp-prm` PRM; `vamp-fcit` FCIT\*; `vamp-aorrtc` AORRTC; `vamp-grrtstar` VAMP's RRT\* variant. All are followed by VAMP's simplification. The three improving planners run for 10,000 iterations. VAMP needs a robot module compiled from the same URDF ([adding.md](adding.md)); the adapter compares the module's spheres with the URDF's and the table notes any difference. VAMP checks cylinders as capsules, which is stricter than the gate.
+`vamp` is RRT-Connect; `vamp-prm` PRM; `vamp-fcit` FCIT\*; `vamp-aorrtc` AORRTC; `vamp-grrtstar` VAMP's RRT\* variant. All are followed by VAMP's simplification. The three improving planners run for 10,000 iterations. PRM is capped at 10,000 iterations too: VAMP's planners have no time limit, and at VAMP's default cap of one million PRM planned one query for more than ten minutes (`docs/runs.md`, R6 amendment 1). VAMP needs a robot module compiled from the same URDF ([adding.md](adding.md)); the adapter compares the module's spheres with the URDF's and the table notes any difference. VAMP checks cylinders as capsules, which is stricter than the gate.
 
 ## OMPL (CPU, through its Python bindings)
 
-`ompl-rrtconnect`, `ompl-prm`, `ompl-kpiece` stop at the first solution. `ompl-rrtstar` and `ompl-bitstar` run for 1 s. All are followed by OMPL's own `simplifySolution`.
+`ompl-rrtconnect`, `ompl-prm`, `ompl-kpiece` stop at the first solution. `ompl-rrtconnect-fine` is `ompl-rrtconnect` with motions checked every 0.005 rad, not 0.02: four times the collision checks for the same paths. `ompl-rrtstar` and `ompl-bitstar` run for 1 s. All are followed by OMPL's own `simplifySolution`.
 
 - **Collision checker:** VAMP's compiled module for the same spheres when it is available, otherwise planner-bench's NumPy model.
 - **What its time includes:** one Python call per collision check. In the smoke test OMPL made about 130,000 checks per second; how much of that is the Python call was not measured. A C++ OMPL program would not pay it, so read OMPL's times here as upper bounds for OMPL with this checker.
@@ -46,8 +46,9 @@ Trajectory optimisation over 50 knots with limits as constraints and swept-spher
 
 - `curobo`: cuRobo v0.7.7 `MotionGen.plan_single_js`, interpolated at 1 ms.
 - `curobo-patched`: the same source with a one-line fix to its optimiser ([curobo_newton_fix.md](curobo_newton_fix.md)). Without it, cuRobo solves no UR5e query.
+- `curobo-v2`: cuRoboV2 (v0.8), a different library under the same import name, with the settings of NVIDIA's own benchmark script and at most 20 attempts (NVIDIA uses 100, so its success here is a lower bound).
 - Obstacles reach cuRobo as boxes (cylinders and spheres as their bounding boxes): its primitive checker loads boxes only.
-- **Its 1 ms positions are linear between optimisation knots.** They imply velocity steps, while the velocity and acceleration it reports alongside are smooth. The gate uses the reported ones; the positions-only re-check ([measures.md](measures.md)) flags every cuRobo trajectory.
+- **cuRobo v0.7's 1 ms positions are linear between optimisation knots.** They imply velocity steps, while the velocity and acceleration it reports alongside are smooth. The gate uses the reported ones; the positions-only re-check ([measures.md](measures.md)) flags every cuRobo v0.7 trajectory, and none of cuRoboV2's.
 
 ## Not included, and why
 

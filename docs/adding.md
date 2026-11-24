@@ -43,7 +43,23 @@ A test with a two-joint robot (`tests/data/`) is enough to check an adapter end 
 A robot is a URDF whose collision geometry is spheres, an optional SRDF, and limits.
 
 1. **Spheres.** If your URDF has meshes, `scripts/spherize_urdf.py` fits spheres that cover each link's collision mesh. [foam](https://github.com/CoMMALab/foam) and cuRobo's sphere-fitting tools are alternatives.
-2. **A setup file**: robot, limits, scenes, queries. `src/planner_bench/examples/ur5e_cell/setup.yaml` is a complete example, and `src/planner_bench/config.py` documents the format. Check it with `planner-bench check my_setup.yaml`.
+2. **A setup file**: robot, limits, scenes, queries, planners. `src/planner_bench/examples/ur5e_cell/setup.yaml` is a complete example, and `src/planner_bench/config.py` documents the format. Check it with `planner-bench check my_setup.yaml`.
+
+   ```yaml
+   robot:
+     urdf: my_robot_spherized.urdf     # collision geometry as <sphere> elements (scripts/spherize_urdf.py makes them)
+     srdf: my_robot.srdf               # optional: <disable_collisions> pairs are not checked
+   limits: {velocity: 3.14, acceleration: 12.0, jerk: 500.0}   # per joint, or one value for all
+   budget_s: 30
+   scenes:
+     cell: {box: [{position: [0.6, 0, 0.3], half_extents: [0.2, 0.4, 0.02]}]}
+   queries:
+     - {name: over_the_table, scene: cell, start: [0, -1.57, 1.57, 0, 0, 0], goal: [1.2, -1.0, 1.2, 0, 1.0, 0]}
+   planners:
+     ptp: {}
+     ompl-rrtconnect: {planner: ompl, algorithm: rrtconnect}
+     curobo: {python: /path/to/curobo/env/bin/python}
+   ```
 3. **Per-planner needs.**
    - **VAMP** compiles each robot into the planner. Generate a module with [Cricket](https://github.com/CoMMALab/cricket) from the same URDF and SRDF and build VAMP with it: `scripts/build_vamp.sh DIR path/to/robot.hh` (about 2 minutes on the Jetson). The OMPL entries use the same module as their collision checker when it exists, and the slower NumPy model when it does not.
    - **cuRobo, PyRoki, CHOMP, PTP, LIN** build their models from the setup at run time.
