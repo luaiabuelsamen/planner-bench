@@ -1,0 +1,44 @@
+"""Cycle track: the generated cycles are what they claim, and the measures have known answers."""
+import json
+
+import numpy as np
+import pytest
+
+from planner_bench.config import load_setup
+from planner_bench.tracks import cycle
+
+
+@pytest.mark.parametrize("st", cycle.SETS)
+def test_cycles_are_closed_loops_of_five_legs_with_free_endpoints(st):
+    setup = load_setup(cycle.setup_path(st)); raw = json.loads((cycle.HERE / st / "problems.json").read_text())["queries"]
+    assert len(setup.queries) == 30
+    for k in range(6):
+        legs = setup.queries[5 * k: 5 * k + 5]
+        assert [r["leg"] for r in raw[5 * k: 5 * k + 5]] == ["approach", "pick", "transfer", "place", "return"]
+        for a, b in zip(legs, legs[1:] + legs[:1]):
+            assert np.array_equal(a.goal, b.start), "each leg starts where the one before ended, and the last returns home"
+        for q in legs:
+            assert q.scene.to_dict() == legs[0].scene.to_dict()
+            for c in (q.start, q.goal):
+                assert (q.scene.distance(setup.robot.spheres(c[None])) - setup.robot.sphere_radius).min() >= 0.005
+        # the pick and place legs are existing queries of the bundled set
+        src = raw[5 * k]["from"]; base = {q.name: q for q in load_setup(setup.path.parents[3] / "sets" / st / "setup.yaml").queries}
+        assert np.array_equal(legs[1].start, base[src["scene_and_pick"]].start) and np.array_equal(legs[1].goal, base[src["scene_and_pick"]].goal)
+        assert np.array_equal(legs[3].start, base[src["place"]].start) and np.array_equal(legs[3].goal, base[src["place"]].goal)
+
+
+def test_cycle_summary_known_answer():
+    leg = lambda solved, plan, move: {"solved": solved, "t_answer_s": plan, "t_ready_s": plan, "t_exec_s": move}
+    det = lambda same, d=0.0: {"both_returned": True, "identical": same, "path_difference_rad": d, "duration_difference_s": 0.0}
+    recs = [{"cycle": 0, "passes": [leg(True, 0.1, 2.0), leg(True, 0.3, 2.0)], "determinism": det(True)} for _ in range(5)]
+    recs += [{"cycle": 1, "passes": [leg(i != 2, 1.0, 1.0), leg(True, 1.0, 1.0)], "determinism": det(False, 0.2)} for i in range(5)]
+    s = cycle.summarize({"sets": {"a": {"planners": {"p": {"records": recs}}}}}, "p")
+    assert (s["legs"], s["legs_solved"], s["cycles"], s["cycles_completed"]) == (10, 9, 2, 1)
+    assert np.allclose(s["cycle_time_s"], [5 * 2.1]) and np.allclose(s["planning_share"], [0.5 / 10.5])
+    assert s["answers"] == 20 and abs(s["t_p50_s"] - 0.65) < 1e-9 and s["t_max_s"] == 1.0
+    assert (s["pairs"], s["identical"], s["same_within_tolerance"], s["outcome_differs"]) == (10, 5, 5, 1)
+
+
+def test_path_difference_of_a_shifted_path():
+    a = np.linspace([0.0, 0.0], [1.0, 2.0], 500)
+    assert cycle.path_difference(a, a) == 0 and abs(cycle.path_difference(a, a + [0.0, 0.03]) - 0.03) < 1e-12

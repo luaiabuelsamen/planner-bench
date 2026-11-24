@@ -87,7 +87,7 @@ One track per item of `docs/ROADMAP.md`, each behind the existing robot model, g
 | 1 | Payload and torque feasibility (plan T1) | **done** (2026-11-24 08:57) |
 | 2 | Cartesian industrial track (plan T2, two amendments) | **done** (2026-11-24 10:09) |
 | 3 | Controller in the loop (plan T3, three amendments) | **done in one of two modes** (2026-11-24 12:04); it left a memory fault on the board, see below |
-| 4 | Whole-cycle measures | not started |
+| 4 | Whole-cycle measures (plan T4) | **done for 16 of 23 entries** (2026-11-24 14:49); 7 could not run for lack of memory |
 | 5 | Scene-error sweep | not started |
 
 ### Track 1: payload and torque feasibility — done
@@ -119,6 +119,13 @@ One track per item of `docs/ROADMAP.md`, each behind the existing robot model, g
 - **A fault this track left on the board, needing a reboot:** on this kernel, emulated amd64 programs run from an overlay filesystem are never released; each start of the simulator's controller left its 1.5 GB in-memory image store pinned. Ten starts: about 14 GB of memory and compressed swap are held by nothing visible, and 1.2 to 1.4 GB is available. Reproduced with a 20 MB test (`docs/runs.md`, T3 amendment 3). I stopped using the simulator when I found it. **Until the board is rebooted, GPU planners should not be started on it.**
 - **Disk:** two early attempts to start the full simulator took free disk under the 8 GB floor for about a minute (6.1 GB) and for seconds (8.08 and 8.18 GB) before they were removed.
 
+### Track 4: whole-cycle measures — done for 16 of the 23 entries
+
+- **What:** 18 pick-and-place cycles of five legs (approach, pick, transfer, place, return) built from existing queries of the Panda, UR5e and UR5e-on-a-rail sets; every leg planned twice in fresh processes. `src/planner_bench/tracks/cycle.py`, `tests/test_cycle.py`, `scripts/make_cycle_problems.py`.
+- **Result:** OMPL RRT-Connect completes all 18 cycles, VAMP RRT-Connect 16 (it fails 3 of 90 legs). A cycle takes 10 to 14 s for the sampling planners and is almost all motion: planning is 0.3% of it for VAMP RRT-Connect. The tail is where they differ: 99th percentile of planning time 15 ms for VAMP RRT-Connect, 1.9 s for OMPL RRT-Connect, 30 s (the whole budget) for OMPL PRM and KPIECE. 15 of 16 entries return the same trajectory bit for bit when run twice; OMPL PRM does not on 5 of 85 legs.
+- **Not run:** VAMP FCIT*, both CHOMP entries, PyRoki, both cuRobo v0.7 entries and cuRobo V2: the board did not have the memory they need (track 3's fault). One command runs them after a reboot; it is in `docs/runs.md`, T4 result.
+- **Caveat:** the run took place with about 1 GB of memory available and a full swap.
+
 ## Running now
 
 Nothing.
@@ -140,4 +147,4 @@ Nothing.
 - **OMPL's times include a Python call per collision check.** A C++ harness would be needed for a fair speed comparison with VAMP.
 - **The public repo:** the proposal above needs a yes or no, and the two checks in it need someone to run them in vamp-bench.
 
-Updated: 2026-11-24 12:04
+Updated: 2026-11-24 14:49

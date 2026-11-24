@@ -2233,3 +2233,30 @@ Controller version 10.255.0.0; servoj(q, t=0.002, lookahead_time=0.03, gain=2000
 |---|---|---|---|---|---|
 | below 2.8 rad/s | 43 | 41/43 (95%) | 42/43 (98%) | 0.33 (152.3) | 2.80 |
 | 2.8 rad/s or more (the benchmark's limit for this robot is 3.14) | 23 | 15/23 (65%) | 4/23 (17%) | 89.88 (1150.5) | 3.34 |
+
+
+## Track: whole pick-and-place cycles
+
+18 cycles of five point-to-point legs (approach, pick, transfer, place, return) built from existing queries, 90 legs, over Panda, MotionBenchMaker (6), UR5e, two pillars (6), UR5e on a rail, two pillars (6). Each leg is planned on its own, twice, in two fresh processes with the same input and seed. A cycle is completed when all five legs pass the gate; its time is planning plus motion over the five legs. Planning time is the time until the planner answered, over every answer of both passes, solved or not. Cycle times are over each planner's own completed cycles, so they are not comparable between planners that complete different cycles. Plan: [runs.md](runs.md), T4; definitions: [measures.md](measures.md).
+
+
+### Cycles, cycle time, tail of the planning time, determinism
+
+| Planner | Legs solved | Cycles completed | Cycle time, s: median (largest) | Planning share of cycle time, median | Planning time: median | 95th percentile | 99th percentile | largest | answers | Same trajectory twice: bit for bit | within 1e-06 rad and 1e-06 s | Largest path difference (rad) | Legs solved in one pass only |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| straight line | 32/90 (36%) | 2/18 (11%) | 7.44 (8.31) | 0.2% | 3 ms | 4 ms | 5 ms | 5 ms | 180 | 90/90 (100%) | 90/90 (100%) | 0 | 0 |
+| PTP (trapezoidal) | 31/90 (34%) | 2/18 (11%) | 21.08 (23.59) | 0.1% | 0 ms | 0 ms | 0 ms | 1 ms | 180 | 90/90 (100%) | 90/90 (100%) | 0 | 0 |
+| LIN (trapezoidal) | 7/90 (8%) | 0/18 (0%) | – | – | 384 ms | 1.17 s | 1.25 s | 1.34 s | 180 | 42/42 (100%) | 42/42 (100%) | 0 | 0 |
+| VAMP | 87/90 (97%) | 16/18 (89%) | 11.79 (14.75) | 0.3% | 7 ms | 11 ms | 15 ms | 19 ms | 180 | 90/90 (100%) | 90/90 (100%) | 0 | 0 |
+| VAMP PRM | 84/90 (93%) | 16/18 (89%) | 12.81 (17.19) | 0.2% | 6 ms | 6.54 s | 6.63 s | 6.64 s | 180 | 84/84 (100%) | 84/84 (100%) | 0 | 0 |
+| VAMP AORRTC | 83/90 (92%) | 13/18 (72%) | 11.78 (15.32) | 6.0% | 26 ms | 569 ms | 1.18 s | 1.84 s | 180 | 90/90 (100%) | 90/90 (100%) | 0 | 0 |
+| VAMP RRT* | 86/90 (96%) | 14/18 (78%) | 10.44 (13.15) | 1.4% | 21 ms | 80 ms | 92 ms | 98 ms | 180 | 90/90 (100%) | 90/90 (100%) | 0 | 0 |
+| OMPL RRT-Connect | 90/90 (100%) | 18/18 (100%) | 11.08 (19.19) | 1.5% | 32 ms | 687 ms | 1.90 s | 2.26 s | 180 | 90/90 (100%) | 90/90 (100%) | 0 | 0 |
+| OMPL RRT-Connect (fine edge check) | 90/90 (100%) | 18/18 (100%) | 11.70 (27.63) | 5.1% | 104 ms | 2.41 s | 6.68 s | 7.88 s | 180 | 90/90 (100%) | 90/90 (100%) | 0 | 0 |
+| OMPL PRM | 85/90 (94%) | 15/18 (83%) | 13.51 (16.09) | 2.2% | 44 ms | 25.05 s | 30.12 s | 30.13 s | 180 | 80/85 (94%) | 80/85 (94%) | 6.88 | 1 |
+| OMPL KPIECE | 85/90 (94%) | 14/18 (78%) | 12.08 (32.46) | 3.5% | 82 ms | 25.01 s | 30.09 s | 30.11 s | 180 | 86/86 (100%) | 86/86 (100%) | 0 | 0 |
+| OMPL RRT* | 76/90 (84%) | 10/18 (56%) | 14.03 (17.05) | 36.3% | 1.02 s | 1.04 s | 1.04 s | 1.04 s | 180 | 76/76 (100%) | 76/76 (100%) | 0 | 0 |
+| OMPL BIT* | 83/90 (92%) | 14/18 (78%) | 13.24 (16.01) | 28.0% | 1.02 s | 1.06 s | 1.21 s | 1.48 s | 180 | 85/85 (100%) | 85/85 (100%) | 0 | 0 |
+| STOMP | 58/90 (64%) | 4/18 (22%) | 29.21 (34.85) | 0.6% | 220 ms | 10.00 s | 10.01 s | 10.01 s | 180 | 58/58 (100%) | 58/58 (100%) | 0 | 0 |
+| TrajOpt | 32/90 (36%) | 2/18 (11%) | 16.46 (17.61) | 0.4% | 35 ms | 372 ms | 501 ms | 523 ms | 180 | 86/86 (100%) | 86/86 (100%) | 0 | 0 |
+| TrajOpt (car-seat example settings) | 60/90 (67%) | 7/18 (39%) | 15.42 (19.24) | 16.4% | 198 ms | 2.66 s | 5.53 s | 6.82 s | 180 | 60/60 (100%) | 60/60 (100%) | 0 | 0 |

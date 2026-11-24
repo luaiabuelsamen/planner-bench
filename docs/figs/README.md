@@ -35,3 +35,7 @@ Lines, arcs and blended sequences at a commanded tool speed: how often each entr
 ## Track: controller in the loop
 What Universal Robots' controller simulator commands when a plan is streamed to it, against the plan: share of trajectories that reach the plan's end, lag, deviation at the same time, distance from the planned path, and added duration; the simulator has no real physics and ran here under emulation without its user interface, so this is not robot accuracy.
 ![Completed, lag, deviation in time, off the path and added duration for 13 planners on a simulated UR controller](fig_controller.png)
+
+## Track: whole pick-and-place cycles
+Eighteen cycles of five legs built from existing queries: cycles completed, planning plus motion time, the planning share of it, planning time from the median to the 99th percentile, and how often two runs of the same input give the same trajectory bit for bit; rows without marks could not be run because the board was short of memory.
+![Cycles completed, cycle time, planning share, planning time to the 99th percentile and determinism](fig_cycle.png)

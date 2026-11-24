@@ -255,6 +255,7 @@ if SE:
         R=[r for s in SE["sets"].values() for r in (s["planners"].get(k) or {}).get("records",[]) if r["error_mm"]==mm and r["solved"]]
         return (100*np.mean([r["collides"] for r in R]),)*3 if R else None
     def sclear(k): return q([1e3*r["clearance_m"] for s in SE["sets"].values() for r in (s["planners"].get(k) or {}).get("no_error",[]) if r["clearance_m"] is not None])
-    rowfig([(f"{mm} mm error","% colliding with the truth",(lambda mm:(lambda k:serr(k,mm)))(mm),False,"low",(0,100),[0,50,100],None) for mm in SE["errors_mm"]]
-           +[("Closest approach","mm, with no error",sclear,False,"high",(0,45),[0,20,40],None)],"fig_scene_error")
+    whole=lambda k: all(k in s["planners"] for s in SE["sets"].values()) and recs(k) and len(sol(k))>=0.5*len(recs(k))   # the ring: run on every set, and solves half of R9
+    rowfig([(f"{mm} mm error","% that collide",(lambda mm:(lambda k:serr(k,mm)))(mm),False,"low",(0,100),[0,50,100],None) for mm in SE["errors_mm"]]
+           +[("Closest approach","mm, with no error",sclear,False,"high",(0,45),[0,20,40],None)],"fig_scene_error",eligible=whole)
 print("done")
