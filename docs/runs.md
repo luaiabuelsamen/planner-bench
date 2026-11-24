@@ -441,3 +441,10 @@ The fifth track of `docs/ROADMAP.md`.
 - **Memory guard, new:** a planner starts only if the board has enough memory available: 1.2 GB for a CPU planner, 5 GB for a GPU planner (cuRobo, cuRobo V2 and PyRoki use several GB of the Jetson's unified memory). Otherwise it is skipped on that set and the log says so.
 - **Why now:** the controller track (T3) left about 14 GB of the board's memory and compressed swap pinned in the kernel (see T3 amendment 3 below); 1.5 GB is available at this moment. Starting a GPU planner in that state could get another session's process killed. So unless the board is rebooted first, **the four GPU entries (cuRobo v0.7 as released and patched, cuRobo V2, PyRoki) will not run in T4 and T5**, and the tables will cover the 19 CPU entries.
 - **Order:** T5 runs first, T4 second. T5's results do not depend on timing; T4's planning-time percentiles do, and T4 gets the machine after the controller work and the T3 report are out of the way.
+
+### T4 and T5 amendment 2 (2026-11-24 11:59, logged before the runs restart)
+
+- **The first start ran almost nothing.** With 1.1 to 1.4 GB of memory available, the 1.2 GB threshold of amendment 1 skipped every planner after the first two baselines; both runs "ended" within two minutes (11:55 to 11:57). What they wrote was deleted; nothing of it is used.
+- **Thresholds now follow what each planner was measured to need in R9** (the rise in board memory while it ran) plus about 0.4 GB: 0.5 GB for most CPU planners (they took under 0.1 GB), 1.1 GB for VAMP FCIT* (0.6 GB), 1.2 GB for the two CHOMP entries (0.7 to 0.8 GB), 2.5 GB for the GPU entries (1.1 to 2.0 GB). A planner skipped for memory or a busy GPU is tried once more at the end of the run.
+- **Expected:** the GPU entries are skipped unless the board's memory comes back; VAMP FCIT* and CHOMP may be.
+- **To note with T4's times:** the run takes place with the board's swap full and little memory free, which can add stalls that have nothing to do with the planners.
