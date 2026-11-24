@@ -286,3 +286,19 @@ R3 ran on a quiet board: load 0.60 at the start, MemAvailable never below 8.8 GB
 - **cuRobo v0.7:** every one of its 331 gate-passing runs (both entries) fails the positions-only re-check; none of cuRoboV2's 184 does. The unpatched entry solves the UR5e sets here (29/30 on `ur5e_pillars`), unlike on the UR5e example, which uses another sphere model and other queries.
 - **On the two examples** after the spline correction: `chomp` on the UR5e example solves 6 of 18 runs (0 of 18 before; its six "not at rest" failures are gone). `chomp-det` and `pyroki` counts are in `docs/results.md`.
 - **Output:** `results/mbm_panda.json`, `mbm_ur5.json`, `rail_pillars.json`, `rail_free.json`, `ur5e_pillars.json`; `results/panda_mbm.json` and `ur5e_cell.json` updated for five entries; `docs/results.md`; `results/figures/`; `docs/figs/`.
+
+## T1: payload and torque feasibility of the R9 trajectories (planned 2026-11-24 09:10; logged before running)
+
+The first of five tracks from `docs/ROADMAP.md`. No planner runs: this is a computation on the trajectories R9 stored.
+
+- **Input:** every run of R9 that passed the gate, on the five full problem sets (the same 230-problem subsample), all 23 planner entries. The trajectory is the one that would be executed: slowed down where the gate slowed it.
+- **Computation:** joint torques at every 1 ms sample by the recursive Newton-Euler algorithm of Pinocchio 4.1.0 (`src/planner_bench/tracks/torque.py`), with a point mass of 0, 1, 3 and 5 kg at the origin of the set's end-effector link. Velocity and acceleration are the ones the gate used (the planner's own where it supplies them).
+- **Inertial parameters and torque limits:** from the manufacturers' description files, not identified on a robot (`src/planner_bench/dynamics_models/`, written by `scripts/make_dynamics_models.py`):
+  - UR5e and UR5: Universal Robots' `ur_description` 2.5.0 (masses and centres of mass from its `physical_parameters.yaml`; its inertia tensors are cylinder approximations; limits 150, 150, 150, 28, 28, 28 N m from its `joint_limits.yaml`). The benchmark's own UR5e files carry UR5 masses, so they are used for kinematics only.
+  - Panda: `franka_description` (frankaemika/franka_ros, develop, commit ddd2fff), `inertial.yaml` and `joint_limits.yaml` (87, 87, 87, 87, 12, 12, 12 N m). That file says its inertials are not official: they are the identification of Gaz et al. (RA-L 2019).
+  - Grippers: the UR5 set's force sensor and Robotiq gripper (1.06 kg) keep the inertials of VAMP's UR5 file; the Panda's hand (0.76 kg) is Franka's.
+  - The rail of the two rail sets has no manufacturer's force limit: its force is computed and not judged.
+- **Within the rated payload:** a payload is reported for a robot only when gripper plus payload is at most the rated payload (UR5e 5 kg, UR5 5 kg, Panda 3 kg; datasheet values, typed in). So: UR5e sets 0, 1, 3, 5 kg; UR5 set 0, 1, 3 kg; Panda set 0 and 1 kg.
+- **Reported per planner:** the share of its solved runs whose torques stay within the limits at each payload (peak |torque| ÷ limit at most 1.0, no tolerance), and the median and largest peak ratio. Shares are over that planner's own solved runs, so they are not comparable across planners that solve different queries.
+- **Not modelled:** joint friction, motor and gear inertia. Real torques are higher than these.
+- **Output:** `results/tracks/torque.json`; a table in `docs/results.md`; `docs/figs/fig_torque.png`.
