@@ -67,19 +67,27 @@ Before publishing planner-bench: the outside-work policy check noted in the prev
 |---|---|---|
 | G1a | The five full problem sets imported (1,697 problems), subsample support, tables and figures for many sets | **done** (2026-11-23) |
 | G2 | STOMP and TrajOpt built from source in Docker, adapters, tests | **done** (2026-11-23) |
-| G1b | Run R9: all 23 planner entries on a pre-registered subsample of 230 problems | **running** (see below) |
-| G1c | Results, figures, README table regenerated from R9 | waiting for R9 |
+| G1b | Run R9: all 23 planner entries on a pre-registered subsample of 230 problems | **done** (2026-11-24 08:38, 9 h, no crash, nothing skipped) |
+| G1c | Results, tables and figures regenerated from R9 | **done** (2026-11-24) |
 
 - **Sets:** `src/planner_bench/sets/` (`mbm_panda` 699, `mbm_ur5` 689, `rail_pillars`, `rail_free`, `ur5e_pillars` 103 each). The request said 699 problems across five sets; 699 is the Panda set alone.
 - **Subsample, not the whole:** the whole would need on the order of 60 GB and over 100 hours (inferred). R9 runs 230 problems, stratified by scene family, drawn before any planner ran (`docs/runs.md`, R9).
 - **STOMP:** image `planner-bench/stomp:latest` (0.2 MB on top of `ros:humble-ros-base`). The stomp library is built from source; stomp_moveit does not exist for Humble, so its task is re-implemented on the shared collision model.
 - **TrajOpt:** image `planner-bench/trajopt:latest` (21 MB on top of the base), tesseract core and trajopt 0.35.0 from source. Two entries: upstream defaults, and the settings of an upstream example.
 - **A second harness bug found and fixed:** spline trajectories could end up to 1 ms early and fail the rest check; it explains all six "not at rest" failures of CHOMP on the UR5e example in the earlier results (`docs/runs.md`, second correction).
+- **Not run:** the other 1,467 problems. `planner-bench bench --sets full` runs them; it needs more disk than this board has free.
 - **Licence:** the UR5e sphere models of three new sets derive from cuRobo's configs (NVIDIA licence, non-commercial only): `NOTICE`. Decide before publishing.
 
 ## Running now
 
-Run R9 (`scripts/run_full.sh`, log `runs/logs/R9.log`), started 2026-11-23 about 23:45. Expected to take about 10 hours (inferred from smoke tests; GPU planners wait if the GPU is busy). Do not edit `src/planner_bench/planners/`, `worker.py`, `traj.py` or `config.py` while it runs.
+Nothing.
+
+## R9 in brief (numbers: `docs/results.md`, `docs/runs.md`)
+
+- Solved runs over the five sets: VAMP RRT-Connect 441/460, OMPL RRT-Connect 445/460 (458/460 with the fine edge check), cuRoboV2 184/230, cuRobo v0.7 165/230, CHOMP without stochastic descent 159/230, TrajOpt with example settings 151/230, STOMP 211/460, PyRoki 62/230, TrajOpt with defaults 54/230 (the straight line's count).
+- The README has no table: another session changed it to figures only during the run and added a test for that. The headline table is the first table of each set in `docs/results.md`, and `planner_bench.tables.readme_table` still builds the one-table summary.
+- `docs/figs/` (that session's figure set) was redrawn from R9 with `scripts/figs.py`, extended to five sets and the three new entries.
+- Stored trajectories: 4.0 GB in `runs/` (not committed). Free disk: 12 GB.
 
 ## Failed or blocked
 
@@ -91,4 +99,4 @@ Run R9 (`scripts/run_full.sh`, log `runs/logs/R9.log`), started 2026-11-23 about
 - **OMPL's times include a Python call per collision check.** A C++ harness would be needed for a fair speed comparison with VAMP.
 - **The public repo:** the proposal above needs a yes or no, and the two checks in it need someone to run them in vamp-bench.
 
-Updated: 2026-11-23 23:45
+Updated: 2026-11-24 09:00

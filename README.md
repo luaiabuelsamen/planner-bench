@@ -1,27 +1,27 @@
 # planner-bench
 
-A benchmark for robot-arm motion planners: every planner gets the same robot model, obstacles and limits, and every trajectory goes through the same 1 kHz check. It reports success, time, path length, clearance, smoothness, repeatability and board cost, for every planner in the table below on two problem sets, and it runs on your own robot.
+A benchmark for robot-arm motion planners: every planner gets the same robot model, obstacles and limits, and every trajectory goes through the same 1 kHz check. It reports success, time, path length, clearance, smoothness, repeatability and board cost, for 23 planner entries on five problem sets, and it runs on your own robot.
 
 **How it works.**
 ![Block diagram: the problem, the planners, one gate for every planner, and the measures](docs/figs/fig_system.png)
 
 **Quality.** One row per planner, one column per measure; the dot is the median over solved runs and the bar is the middle half. A black ring marks the best in a column.
-![Solved, time to trajectory, path length, closest approach and jerk for 14 planners](docs/figs/fig_quality.png)
+![Solved, time to trajectory, path length, closest approach and jerk for 17 planners](docs/figs/fig_quality.png)
 
 **Cost and repeatability.**
 ![Time spread, path spread, strict re-check failures, peak memory and energy per plan](docs/figs/fig_cost.png)
 
-**Which scenes each planner solves.**
-![Planner by scene grid](docs/figs/fig_scenes.png)
+**Which scene families each planner solves.**
+![Planner by scene family grid](docs/figs/fig_scenes.png)
 
 **Solved within time.**
-![Share of runs solved within a given time, per robot](docs/figs/fig_time.png)
+![Share of runs solved within a given time, per problem set](docs/figs/fig_time.png)
 
-**Reported against implied acceleration.** cuRobo v0.7 reports peak acceleration within the limit; its 1 ms positions imply up to 23 times the limit.
+**Reported against implied acceleration.** cuRobo v0.7 reports peak acceleration within the limit; its 1 ms positions imply many times the limit, on every run.
 ![Reported against implied peak acceleration, one dot per run](docs/figs/fig_recheck.png)
 
-- **Problem sets:** a Panda in six MotionBenchMaker scenes and a UR5e in three cells, six queries each, on a Jetson Orin NX 16 GB.
-- **A run** is one query planned once; each planner plans every query 5 times (3 for PyRoki, CHOMP and cuRoboV2). "Runs solved" passed the 1 kHz gate within 30 s. The other columns are medians over that planner's own solved runs of both sets, so a planner that solves only the easy queries looks short and smooth.
+- **Problem sets:** Panda and UR5 in seven MotionBenchMaker scenes, and a UR5e on a rail with pillars, on a rail without obstacles, and fixed with pillars: 1,697 problems. The figures are for a pre-registered stratified subsample of 230 of them ([docs/runs.md](docs/runs.md), R9), on a Jetson Orin NX 16 GB; the whole does not fit the board's disk and time.
+- **A run** is one query planned once: twice for planners whose output varies, once for the others. "Solved" passed the 1 kHz gate within 30 s. The other measures are medians over that planner's own solved runs, so a planner that solves only the easy queries looks short and smooth.
 - **Read with care:** OMPL's times include a Python call per collision check, and cuRobo v0.7's positions fail a stricter positions-only re-check on every run ([docs/planners.md](docs/planners.md)).
 
 Every number and figure is generated from `results/*.json`. All tables and figures: [docs/results.md](docs/results.md). What each measure means: [docs/measures.md](docs/measures.md). What is planned next and why: [docs/ROADMAP.md](docs/ROADMAP.md).
@@ -36,11 +36,11 @@ planner-bench demo                # the Panda set with the planners installed he
 The whole benchmark, one planner at a time or all at once:
 
 ```bash
-planner-bench bench --planners vamp,ompl-rrtconnect,ptp --seeds 5   # trajectories to runs/, measures to results/
-planner-bench report                                                # docs/results.md, results/figures/, the table above
+planner-bench bench --planners vamp,ompl-rrtconnect,ptp --seeds 5   # the two six-query examples; --sets full --subset r9 for the above
+planner-bench report                                                # docs/results.md and results/figures/, from results/*.json
 ```
 
-The GPU planners (cuRobo, PyRoki) and CHOMP need their own environments: [docs/running.md](docs/running.md).
+The GPU planners (cuRobo, PyRoki) and CHOMP need their own environments, and STOMP and TrajOpt run in Docker images built from source: [docs/running.md](docs/running.md).
 
 ## Your robot
 
@@ -62,4 +62,4 @@ Write one class with a `plan(query)` method that returns a 1 kHz trajectory, reg
 - [docs/curobo_newton_fix.md](docs/curobo_newton_fix.md): the cuRobo optimiser fix behind the "patched" row.
 - The method (one gate, time to an executable trajectory) comes from [vamp-bench](https://github.com/luaiabuelsamen/vamp-bench).
 
-MIT. The bundled Panda example comes from VAMP's resources (Apache 2.0) and the UR5e model from Universal Robots' description (BSD-3-Clause): see `NOTICE`.
+MIT, except bundled models: the Panda and UR5 sets come from VAMP (Apache 2.0), the UR5e example from Universal Robots' description (BSD-3-Clause), and the sphere models of the three UR5e sets from cuRobo's configs (NVIDIA licence, non-commercial use only). See `NOTICE`.

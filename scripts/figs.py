@@ -7,10 +7,13 @@ plt.rcParams.update({"font.family":["Times New Roman","Liberation Serif","DejaVu
   "axes.spines.top":False,"axes.spines.right":False,"pdf.fonttype":42,"svg.fonttype":"none","mathtext.fontset":"stix"})
 INK="#111111"; MUTE="#555555"; RULE="#e0e0e0"
 FAM=["#0072B2","#009E73","#D55E00"]; TINT=["#a9cbe3","#a6d9c8","#f0c0a0"]
-SETS=("panda_mbm","ur5e_cell"); D={n:json.load(open(f"results/{n}.json")) for n in SETS}; P={n:D[n]["planners"] for n in SETS}
+# the five full problem sets (run R9: a pre-registered stratified subsample of each); the six-query examples are in docs/results.md
+SETS=("mbm_panda","mbm_ur5","rail_pillars","rail_free","ur5e_pillars")
+TITLE={"mbm_panda":"Panda, MotionBenchMaker","mbm_ur5":"UR5, MotionBenchMaker","rail_pillars":"UR5e on a rail, pillars","rail_free":"UR5e on a rail, free","ur5e_pillars":"UR5e, pillars"}
+D={n:json.load(open(f"results/{n}.json")) for n in SETS}; P={n:D[n]["planners"] for n in SETS}
 GROUPS=[("Sampling, VAMP (CPU)",[("vamp","RRT-Connect"),("vamp-prm","PRM"),("vamp-fcit","FCIT*"),("vamp-aorrtc","AORRTC"),("vamp-grrtstar","RRT*")]),
  ("Sampling, OMPL (CPU)",[("ompl-rrtconnect","RRT-Connect"),("ompl-prm","PRM"),("ompl-kpiece","KPIECE"),("ompl-rrtstar","RRT*, 1 s"),("ompl-bitstar","BIT*, 1 s")]),
- ("Optimisation",[("chomp-det","CHOMP (CPU)"),("pyroki","PyRoki (GPU)"),("curobo-patched","cuRobo v0.7 (GPU)"),("curobo-v2","cuRobo V2 (GPU)")])]
+ ("Optimisation",[("chomp-det","CHOMP (CPU)"),("stomp","STOMP (CPU)"),("trajopt","TrajOpt, defaults (CPU)"),("trajopt-margin","TrajOpt, example settings (CPU)"),("pyroki","PyRoki (GPU)"),("curobo-patched","cuRobo v0.7 (GPU)"),("curobo-v2","cuRobo V2 (GPU)")])]
 FAMOF={k:g for g,(_,items) in enumerate(GROUPS) for k,_ in items}; NAME={k:n for _,items in GROUPS for k,n in items}
 def recs(k,sets=SETS): return [r for s in sets for r in (P[s].get(k,{}).get("records") or [])]
 def sol(k,sets=SETS): return [r for r in recs(k,sets) if r.get("solved_r2") and r.get("metrics")]
@@ -29,9 +32,9 @@ def layout():
         for k,lab in items: rows.append((y,k,lab)); y+=1
         y+=0.35
     return rows,heads,y-0.35
-def rowfig(COLS,name,height=3.2):
+def rowfig(COLS,name,height=3.75):
     """One row per planner, one column per measure. COLS: (title, unit, getter->(med,lo,hi)|None, log, better, xlim, ticks, ticklabels|None)"""
-    rows,heads,YMAX=layout(); fig=plt.figure(figsize=(7.2,height)); L=0.215; W=(0.995-L)/len(COLS)
+    rows,heads,YMAX=layout(); fig=plt.figure(figsize=(7.2,height)); L=0.235; W=(0.995-L)/len(COLS)
     for ci,(title,unit,get,log,better,xlim,ticks,tl) in enumerate(COLS):
         ax=fig.add_axes([L+ci*W+0.012,0.09,W-0.024,0.80]); ax.set_ylim(YMAX-0.4,-0.6)
         if log: ax.set_xscale("log")
@@ -53,7 +56,7 @@ def rowfig(COLS,name,height=3.2):
         arrow={"high":r"  $\rightarrow$","low":r"  $\leftarrow$",None:""}[better]
         ax.text(0.5,1.07,title,transform=ax.transAxes,ha="center",va="bottom",fontsize=7.6,fontweight="bold")
         ax.text(0.5,1.015,unit+arrow,transform=ax.transAxes,ha="center",va="bottom",fontsize=6.3,color=MUTE)
-        if ci==0: rowlabels(ax,rows,heads,-1.58,-1.50)
+        if ci==0: rowlabels(ax,rows,heads,-1.63,-1.55)
     save(fig,name)
 def rowlabels(ax,rows,heads,xs,xt):
     tr=ax.get_yaxis_transform()
@@ -67,7 +70,7 @@ rowfig([
  ("Solved","% of runs",lambda k:(100*len(sol(k))/max(1,len(recs(k))),)*3,False,"high",(0,100),[0,50,100],None),
  ("Time to trajectory","seconds",lambda k:q([tt(r) for r in sol(k)]),True,"low",(1e-3,30),[1e-2,1e-1,1,10],["10 ms","","1 s",""]),
  ("Path length",r"$\div$ best known",lambda k:q([r["metrics"]["length_ratio_best"] for r in sol(k)]),False,"low",(0.95,2.3),[1,1.5,2],["1.0","1.5","2.0"]),
- ("Closest approach","mm to an obstacle",lambda k:q([1e3*r["metrics"]["clearance_min_m"] for r in sol(k)]),False,"high",(0,45),[0,20,40],None),
+ ("Closest approach","mm to an obstacle",lambda k:q([1e3*r["metrics"]["clearance_min_m"] for r in sol(k) if r["metrics"].get("clearance_min_m") is not None]),False,"high",(0,45),[0,20,40],None),
  ("Jerk",r"$\div$ straight line",lambda k:q([r["metrics"]["jerk_dimensionless"]/720.0 for r in sol(k)]),True,"low",(0.5,3e6),[1,1e2,1e4,1e6],None)],"fig_quality")
 
 # ---------- 2. cost and repeatability, same layout ----------
@@ -89,48 +92,50 @@ rowfig([
  ("Peak memory","MB",lambda k:board(k,lambda b:b.get("peak_rss_mb")),True,"low",(50,8000),[100,1000],["100","1000"]),
  ("Energy per plan","J above idle",lambda k:board(k,energy),True,"low",(3e-3,200),[1e-2,1,1e2],None)],"fig_cost")
 
-# ---------- 3. which scenes each planner solves ----------
-rows,heads,YMAX=layout(); fig=plt.figure(figsize=(7.2,3.3)); ax=fig.add_axes([0.215+0.012,0.02,0.76,0.97]); ax.set_ylim(YMAX-0.4,-0.6)
-QS=[(s,qn) for s in SETS for qn in D[s]["query_names"]]; ax.set_xlim(-0.6,len(QS)-0.4+1.5); ax.axis("off")
-xs=[i+(0.5 if s=="ur5e_cell" else 0) for i,(s,qn) in enumerate(QS)]
-for x,(s,qn) in zip(xs,QS):
+# ---------- 3. which scene families each planner solves ----------
+rows,heads,YMAX=layout(); fig=plt.figure(figsize=(7.2,3.9)); ax=fig.add_axes([0.235+0.012,0.02,0.74,0.97]); ax.set_ylim(YMAX-0.4,-0.6)
+QS=[(s,f) for s in SETS for f in D[s]["scenes"]]; ax.axis("off")
+gap={s:0.6*i for i,s in enumerate(SETS)}; xs=[i+gap[s] for i,(s,f) in enumerate(QS)]; ax.set_xlim(-0.6,max(xs)+2.2)
+for x,(s,f) in zip(xs,QS):
     ax.plot([x,x],[0.6,YMAX-0.6],color=RULE,lw=0.5,zorder=1)
-    ax.text(x,-0.1,qn.replace("_1","").replace("_"," "),rotation=32,ha="left",va="bottom",fontsize=6.3,rotation_mode="anchor")
-for s,lab in zip(SETS,("Panda, MotionBenchMaker scenes","UR5e cells")):
-    xx=[x for x,(ss,_) in zip(xs,QS) if ss==s]; ax.text(min(xx)-0.25,-4.3,lab,ha="left",va="bottom",fontsize=7.6,fontweight="bold")
+    ax.text(x,-0.1,f.replace("_"," "),rotation=40,ha="left",va="bottom",fontsize=6.0,rotation_mode="anchor")
+for s in SETS:
+    xx=[x for x,(ss,_) in zip(xs,QS) if ss==s]; ax.text(min(xx)-0.25,-5.6 if SETS.index(s)%2==0 else -4.7,TITLE[s],ha="left",va="bottom",fontsize=6.8,fontweight="bold")
 for yy,k,lab in rows:
-    for x,(s,qn) in zip(xs,QS):
-        R=[r for r in (P[s].get(k,{}).get("records") or []) if r["query"]==qn]
+    for x,(s,fam) in zip(xs,QS):
+        R=[r for r in (P[s].get(k,{}).get("records") or []) if r["scene"]==fam]
         if not R: continue
         f=sum(bool(r.get("solved_r2")) for r in R)/len(R); c=FAM[FAMOF[k]]
         if f==0: ax.plot(x,yy,"o",ms=2.2,mfc="white",mec="#b5b5b5",mew=0.6,zorder=3)
-        else: ax.plot(x,yy,"o",ms=2.4+4.6*np.sqrt(f),mfc=c,mec="white",mew=0.4,zorder=3)
-ax.set_ylim(YMAX+1.4,-5.4)
-lx=len(QS)-4.4
-for i,(f,t) in enumerate([(1.0,"every repeat"),(0.4,"some"),(0,"none")]):
-    x=lx+i*1.75
-    ax.plot(x,YMAX+0.9,"o",ms=(2.4+4.6*np.sqrt(f)) if f else 2.2,mfc=("#777777" if f else "white"),mec=("white" if f else "#b5b5b5"),mew=0.5,clip_on=False)
-    ax.text(x+0.22,YMAX+0.9,t,fontsize=6.2,va="center",color=MUTE)
-ax.text(lx-0.3,YMAX+0.9,"repeats solved:",fontsize=6.2,va="center",ha="right",color=MUTE)
-rowlabels(ax,rows,heads,-0.268,-0.255); save(fig,"fig_scenes")
+        else: ax.plot(x,yy,"o",ms=2.0+4.4*np.sqrt(f),mfc=c,mec="white",mew=0.4,zorder=3)
+ax.set_ylim(YMAX+1.4,-6.6)
+lx=max(xs)-6.5
+for i,(f,t) in enumerate([(1.0,"all"),(0.4,"some"),(0,"none")]):
+    x=lx+i*2.6
+    ax.plot(x,YMAX+0.9,"o",ms=(2.0+4.4*np.sqrt(f)) if f else 2.2,mfc=("#777777" if f else "white"),mec=("white" if f else "#b5b5b5"),mew=0.5,clip_on=False)
+    ax.text(x+0.35,YMAX+0.9,t,fontsize=6.2,va="center",color=MUTE)
+ax.text(lx-0.4,YMAX+0.9,"runs solved in the scene family (dot area):",fontsize=6.2,va="center",ha="right",color=MUTE)
+rowlabels(ax,rows,heads,-0.318,-0.305); save(fig,"fig_scenes")
 
 # ---------- 4. solved within time ----------
-fig,axs=plt.subplots(1,2,figsize=(7.2,2.2),sharey=True); T0,T1=1e-3,30.0
-for ax,s,lab,tag in zip(axs,SETS,("Panda, MotionBenchMaker scenes","UR5e cells"),"ab"):
+fig,axs=plt.subplots(1,len(SETS),figsize=(7.2,2.1),sharey=True); T0,T1=1e-3,30.0
+for ax,s,tag in zip(axs,SETS,"abcde"):
+    lab=TITLE[s]
     for k in FAMOF:
         R=recs(k,(s,)); t=np.sort([tt(r) for r in sol(k,(s,))]); n=len(R)
         if not n: continue
         x=np.concatenate([[T0],np.repeat(t,2),[T1]]); y=(np.concatenate([[0],np.repeat(np.arange(len(t)+1),2)[1:-1],[len(t)]])/n*100) if len(t) else np.zeros(2)
         lead=k in ("vamp","ompl-rrtconnect","curobo-v2")
         ax.plot(x,y,color=FAM[FAMOF[k]],lw=1.5 if lead else 0.6,alpha=1 if lead else 0.55,zorder=3 if lead else 2)
-    ax.set_xscale("log"); ax.set_xlim(T0,T1); ax.set_ylim(0,101); ax.set_xticks([1e-3,1e-2,1e-1,1,10]); ax.set_xticklabels(["1 ms","10 ms","0.1 s","1 s","10 s"])
+    ax.set_xscale("log"); ax.set_xlim(T0,T1); ax.set_ylim(0,101); ax.set_xticks([1e-3,1e-2,1e-1,1,10]); ax.set_xticklabels(["1 ms","","0.1 s","","10 s"])
     ax.set_yticks([0,25,50,75,100]); ax.grid(True,axis="y",color=RULE,lw=0.5); ax.set_axisbelow(True)
-    ax.set_xlabel("time to an executable trajectory"); ax.set_title(f"({tag})  {lab}",fontsize=7.6,fontweight="bold",loc="left",pad=4)
+    ax.set_title(f"({tag})  {lab}",fontsize=6.4,fontweight="bold",loc="left",pad=4)
+axs[2].set_xlabel("time to an executable trajectory")
 axs[0].set_ylabel("runs solved within time (%)")
 from matplotlib.lines import Line2D
 h=[Line2D([],[],color=FAM[g],lw=1.5) for g in range(3)]+[Line2D([],[],color="#888888",lw=1.5),Line2D([],[],color="#888888",lw=0.6,alpha=0.6)]
 fig.legend(h,["VAMP","OMPL","Optimisation","thick: RRT-Connect, cuRobo V2","thin: the family's other planners"],loc="lower center",ncol=5,frameon=False,fontsize=6.3,handlelength=1.6,columnspacing=1.4)
-fig.subplots_adjust(left=0.065,right=0.99,bottom=0.27,top=0.9,wspace=0.08); save(fig,"fig_time")
+fig.subplots_adjust(left=0.065,right=0.99,bottom=0.29,top=0.9,wspace=0.1); save(fig,"fig_time")
 
 # ---------- 5. reported against implied acceleration ----------
 fig,ax=plt.subplots(figsize=(3.5,2.5)); ax.axhspan(1e-2,1,color="#f1f1f1",lw=0); ax.axhline(1,color=MUTE,lw=0.6,ls=(0,(2,2)))
