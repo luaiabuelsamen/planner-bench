@@ -1,0 +1,9 @@
+# Queries of `mbm_panda` with every obstacle shifted by a calibration error (scripts/make_scene_error_problems.py, seed 20261124).
+# Robot, limits and budget are those of sets/mbm_panda/setup.yaml.
+robot: {urdf: ../../../sets/mbm_panda/panda_spherized.urdf, srdf: ../../../sets/mbm_panda/panda.srdf, end_effector: panda_hand, vamp_module: panda}
+limits:
+  velocity: [2.175, 2.175, 2.175, 2.175, 2.61, 2.61, 2.61]
+  acceleration: [15.0, 7.5, 10.0, 12.5, 15.0, 20.0, 20.0]
+  jerk: [7500.0, 3750.0, 5000.0, 6250.0, 7500.0, 10000.0, 10000.0]
+budget_s: 30
+problems: problems.json

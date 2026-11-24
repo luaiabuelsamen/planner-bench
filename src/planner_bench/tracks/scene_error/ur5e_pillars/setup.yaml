@@ -1,0 +1,6 @@
+# Queries of `ur5e_pillars` with every obstacle shifted by a calibration error (scripts/make_scene_error_problems.py, seed 20261124).
+# Robot, limits and budget are those of sets/ur5e_pillars/setup.yaml.
+robot: {urdf: ../../../sets/ur5e_pillars/ur5e_spherized.urdf, srdf: ../../../sets/ur5e_pillars/ur5e.srdf, end_effector: tool0, vamp_module: ur5e_paper}
+limits: {velocity: 3.14159265, acceleration: 12.0, jerk: 500.0}
+budget_s: 30
+problems: problems.json

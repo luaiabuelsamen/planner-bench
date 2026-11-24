@@ -391,3 +391,29 @@ The third track of `docs/ROADMAP.md`. **The simulator runs Universal Robots' con
 - **A protective stop or other safety event** is recorded, unlocked with the legacy command, and the run goes on with the next trajectory. A trajectory whose `movej` to the start fails is recorded as an error.
 - **Not measured:** tracking accuracy (the simulated arm follows its target exactly), anything about payload or torque, and behaviour under PolyScope's own safety configuration.
 - **Output:** `results/tracks/controller.json`; a table in `docs/results.md`; `docs/figs/fig_controller.png`.
+
+## T4: whole-cycle measures (planned 2026-11-24 10:19; logged before running)
+
+The fourth track of `docs/ROADMAP.md`.
+
+- **Problems:** 18 pick-and-place cycles of five point-to-point legs (approach, pick, transfer, place, return): 6 each for the Panda in MotionBenchMaker scenes (`mbm_panda`), the fixed UR5e with pillars (`ur5e_pillars`) and the UR5e on a rail with pillars (`rail_pillars`); 90 legs. Written by `scripts/make_cycle_problems.py` from seed 20261124 into `src/planner_bench/tracks/cycle/` before any planner ran on them.
+  - Each cycle is built from three existing queries: the pick leg is existing query A as it is and the scene is A's; the place leg is existing query B; home is the start of existing query C. The approach, transfer and return legs join them. A is drawn from the set's R9 subsample; B and C from the queries whose configurations clear A's scene by at least 5 mm (in the Panda set, from A's scene family).
+- **Planners:** all 23 entries of `benchmark/planners.yaml` with their R9 options, through the benchmark's own worker and gate; one run per leg, seed index 0, 30 s budget per leg. Legs are planned independently: no planner is told about the cycle.
+- **Two passes:** every leg is planned twice, in two fresh processes, with the same input and seed index.
+- **Reported per planner:** legs solved; cycles completed (all five legs solved in the first pass); whole-cycle time = planning plus motion over the five legs (median and largest over completed cycles) and the planning share of it; time until the planner answered, over every answer of both passes, solved or not: median, 95th and 99th percentile and the largest (with about 180 answers per planner the 99th percentile is close to the second largest value); determinism: of the legs returned in both passes, how many are identical bit for bit, how many are the same within 1e-6 rad and 1e-6 s, the largest difference between the two paths, and how often the two passes differ in outcome.
+- **Trajectories are measured as each planner finishes and then deleted** (they would not fit the disk next to R9's); one record file per planner and set is kept in `runs/cycle/records/`.
+- **Run:** one planner at a time; load average logged before and after each; GPU checked idle before each GPU planner (skipped, and logged, if busy for an hour); stops if free disk falls under 8.5 GB. Log: `runs/logs/T4.log`.
+- **Output:** `results/tracks/cycle.json`; a table in `docs/results.md`; `docs/figs/fig_cycle.png`.
+
+## T5: scene-error sweep (planned 2026-11-24 10:19; logged before running)
+
+The fifth track of `docs/ROADMAP.md`.
+
+- **Problems:** 35 queries of the R9 subsample (the first 2 of each of the 7 scene families of `mbm_panda` and of `mbm_ur5`, and the first 4 of each family of `ur5e_pillars`, of which one family has only 3), each at four error sizes: 140 problems, written by `scripts/make_scene_error_problems.py` from seed 20261124 into `src/planner_bench/tracks/scene_error/` before any planner ran on them.
+  - The planner is given a scene in which every obstacle is translated by 2, 5, 10 or 20 mm along a direction drawn once per obstacle (uniform on the sphere), the same direction at every size. Start and goal are unchanged. No rotation, no size error.
+  - In 9 of the 140 (3 Panda, 6 UR5) the start or goal ends up inside a shifted obstacle, so no planner can solve them; they are counted, not removed.
+- **Planners:** all 23 entries with their R9 options, one run per problem, seed index 0.
+- **Check:** each trajectory is gated against the scene the planner was given, as always. One that passes is then checked at every 1 ms sample against the true scene.
+- **Reported per planner and error size:** runs solved in the given scene; of those, how many collide with the true scene and how deep; and, beside it, the planner's closest approach to an obstacle on the same 35 queries with no error (from R9), and how many of those runs come closer than the error size. Expectation written down beforehand: a planner collides at an error size about as often as its error-free runs come closer than that size.
+- **Trajectories deleted after measuring**, as in T4; records in `runs/scene_error/records/`. Same run rules. Log: `runs/logs/T5.log`.
+- **Output:** `results/tracks/scene_error.json`; a table in `docs/results.md`; `docs/figs/fig_scene_error.png`.
