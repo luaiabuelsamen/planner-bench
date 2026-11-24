@@ -84,8 +84,8 @@ One track per item of `docs/ROADMAP.md`, each behind the existing robot model, g
 
 | | Track | State |
 |---|---|---|
-| 1 | Payload and torque feasibility (plan T1) | **done** (2026-11-24 09:40) |
-| 2 | Cartesian industrial track | not started |
+| 1 | Payload and torque feasibility (plan T1) | **done** (2026-11-24 08:57) |
+| 2 | Cartesian industrial track (plan T2, two amendments) | **done** (2026-11-24 10:09) |
 | 3 | Controller in the loop (URSim) | not started |
 | 4 | Whole-cycle measures | not started |
 | 5 | Scene-error sweep | not started |
@@ -97,7 +97,17 @@ One track per item of `docs/ROADMAP.md`, each behind the existing robot model, g
 - **Result:** without a payload at least 98% of every planner's solved runs are within the torque limits. With the UR5e's rated 5 kg, the waypoint planners keep about half (VAMP RRT-Connect 86/175), the slower-moving entries most (PTP 48/48, CHOMP 96/106, cuRobo v0.7 70/81).
 - **Found:** the three UR5e sets' robot files carry UR5 link masses. Harmless for planning; the torque track does not use them.
 - **Limits:** Panda only at 0 and 1 kg and UR5 at 0, 1, 3 kg (gripper plus payload must be within the rating); the rail's force is not judged (no manufacturer's limit).
-- **Time left for the other four (estimate, 2026-11-24 09:40):** track 2 about 4 to 6 hours (a C++ driver for Pilz and MoveIt's Cartesian function is the long part), track 3 about 2 hours if URSim starts, tracks 4 and 5 about 1 hour of work and 3 to 4 hours of timed runs each.
+- **Time left for the other four (estimate made at 08:57):** track 2 about 4 to 6 hours (a C++ driver for Pilz and MoveIt's Cartesian function is the long part), track 3 about 2 hours if URSim starts, tracks 4 and 5 about 1 hour of work and 3 to 4 hours of timed runs each.
+
+### Track 2: Cartesian industrial track — done
+
+- **Problems:** 42 tool paths for the UR5e at a commanded tool speed (lines, arcs, blended sequences; free, beside a box, and 12 that cannot be held), generated from a fixed seed before any entry ran. `src/planner_bench/tracks/cartesian_problems.json`.
+- **Entries (5):** the trapezoidal LIN baseline extended to arcs and sequences; MoveIt's Pilz planner (LIN, CIRC, blended sequence) and MoveIt's `computeCartesianPath`, both through a new C++ driver on the ROS install (`scripts/cartesian_driver`); cuRobo v0.7 with its partial-pose constraint (fixed-orientation lines only); Descartes plus TrajOpt, which did build in the existing Docker image (`scripts/descartes_driver`).
+- **Measures:** path deviation (max, RMS), orientation deviation, corner round-off and overshoot, speed accuracy and fluctuation, and refused / warned / silent verdicts; 18 known-answer tests in `tests/test_cartesian.py`. They are properties of the plan, not measured robot accuracy.
+- **Results:** Pilz holds every line and arc and refuses all 10 paths that cannot be held, but on 8 of 10 blended sequences its mean tool speed is 8% off in the median (−18% to +16%) without saying so. MoveIt's Cartesian function holds every path but has no tool-speed input in this MoveIt version (4 to 17 times the commanded speed). cuRobo holds a line to 0.4 mm but lets the orientation drift about 1°. Descartes plus TrajOpt follows every path exactly and refuses blocked and unreachable ones; its timing is the baseline's.
+- **Corrected after the run (amendment 1 in `docs/runs.md`):** two of the four "too fast" problems were mislabelled by the generator and are withdrawn from scoring; "warned" now has to name the fault.
+- **Not entered:** cuRobo V2 (no path or partial-pose input found in its planner). MoveIt's later tool-speed limit for Cartesian paths is not in the installed version.
+- **Caveat:** Pilz and MoveIt return sparse waypoints; the 1 kHz stream is my quintic interpolation of them (what a joint trajectory controller does). Joint limits are judged on the planners' own waypoint values; the stream's acceleration peaks (up to 11 times the limit for Pilz, at very short steps) are reported and not judged.
 
 ## Running now
 
@@ -120,4 +130,4 @@ Nothing.
 - **OMPL's times include a Python call per collision check.** A C++ harness would be needed for a fair speed comparison with VAMP.
 - **The public repo:** the proposal above needs a yes or no, and the two checks in it need someone to run them in vamp-bench.
 
-Updated: 2026-11-24 09:40
+Updated: 2026-11-24 10:09

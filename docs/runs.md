@@ -365,3 +365,9 @@ It builds in the existing Docker image, so it is entered, as the plan said.
 - **Departures from the usual recipe, known before the run:** the inverse kinematics is numerical, not analytic, and does not enumerate every solution; edges of the graph are not collision-checked. On a 6-joint arm with the full tool pose constrained, TrajOpt has nothing left to change (in the build's own check it moved the joints by at most 2e-7 rad), so collisions are decided in the Descartes stage.
 - **Timing:** neither library takes a tool speed. The joint path is timed exactly as the baseline's (one trapezoid per leg at the commanded speed and 1 m/s²; it stops at every corner and says so), so the entry counts as taking a tool speed, and its speed results are the benchmark's timing, not the pipeline's.
 - **Run:** this entry alone, same problems, 3 repeats, same scoring (amendment 1 included). The other entries are not run again.
+
+### T2 amendment 2 result (2026-11-24 10:05 to 10:07)
+
+- **Conditions:** load average 0.63 at the start, 1.00 at the end; nothing else of this job running; no crash.
+- **Descartes plus TrajOpt** follows all 30 holdable paths exactly (deviation below 0.001 mm at every sample) and refuses the 4 blocked and 4 unreachable ones, naming the sample at which no collision-free solution was left. Its verdicts are otherwise the baseline's, because its timing is the baseline's: 22 held, 8 sequences warned (it stops at corners), and the two too-fast lines slowed to 0.40 and 0.31 of the commanded speed, with a warning. Median 0.64 s per path, the same output on every repeat.
+- **What this entry does and does not show:** the collision-aware path stage works and refuses honestly; it says nothing about blending or about timing by tesseract's own tools, which are not in the image.

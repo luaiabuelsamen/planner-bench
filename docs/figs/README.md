@@ -27,3 +27,7 @@ cuRobo v0.7 reports peak acceleration within the limit; its 1 ms positions imply
 ## Track: payload and torque feasibility
 Share of each planner's solved runs whose joint torques stay within the manufacturer's limits with 0, 1, 3 and 5 kg at the tool, by inverse dynamics on the stored trajectories; inertias and limits are from description files, not identified on a robot.
 ![Share of solved runs within torque limits at four payloads, and peak torque over limit at 5 kg](fig_torque.png)
+
+## Track: Cartesian tool paths
+Lines, arcs and blended sequences at a commanded tool speed: how often each entry holds path and speed, how far its plan leaves the path, how much it rounds corners, how far its speed is off, and whether it refuses paths that cannot be held; entries marked * take no tool speed and are scored on the path only, and all values are properties of the plan, not measured robot accuracy.
+![Path and speed held, path deviation, corner round-off, speed error and honest refusal for five Cartesian entries](fig_cartesian.png)

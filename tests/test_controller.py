@@ -1,0 +1,55 @@
+"""Controller track: known answers for the comparison of a commanded stream with a plan."""
+import numpy as np
+
+from planner_bench.tracks import controller as K
+from planner_bench.traj import DT
+
+
+def plan(T=2.0, dof=6, amp=0.5):
+    """Rest to rest: q = amp * (1 - cos(pi t / T)) / 2 on every joint, scaled per joint."""
+    t = np.arange(0, T + 1e-9, DT)
+    return np.outer((1 - np.cos(np.pi * t / T)) / 2, amp * np.linspace(1.0, 0.5, dof))
+
+
+def stream(q, delay=0.0, offset=0.0, tail=0.5, cycle=K.CYCLE_S):
+    T = (len(q) - 1) * DT
+    t = np.arange(0, T + delay + tail, cycle)
+    return t, K.plan_at(q, t - delay) + offset
+
+
+def test_a_stream_that_is_the_plan_has_no_deviation_latency_or_added_duration():
+    q = plan(); t, s = stream(q)
+    r = K.compare(q, t, s)
+    assert r["dev_max_rad"] < 1e-12 and r["lag_s"] == 0 and abs(r["start_latency_s"]) <= K.CYCLE_S
+    assert abs(r["added_duration_s"]) <= K.CYCLE_S and abs(r["cycle_s"] - 0.002) < 1e-12
+    # the plan itself comes within SETTLE_RAD of its end (T / pi) * sqrt(4 * SETTLE_RAD / amp) = 0.0569 s before the end
+    assert abs(r["settle_s"] - (2.0 - 2.0 / np.pi * np.sqrt(4 * K.SETTLE_RAD / 0.5))) <= K.CYCLE_S
+
+
+def test_a_thirty_millisecond_delay_is_found_as_lag_latency_and_added_duration():
+    q = plan(); t, s = stream(q, delay=0.03)
+    r = K.compare(q, t, s); base = K.compare(q, *stream(q))
+    assert abs(r["lag_s"] - 0.03) < 1e-9 and r["dev_max_lag_removed_rad"] < 1e-9
+    assert abs(r["start_latency_s"] - base["start_latency_s"] - 0.03) <= K.CYCLE_S
+    assert abs(r["added_duration_s"] - 0.03) <= K.CYCLE_S
+    # the deviation of a pure delay is the plan's speed times the delay: peak speed amp * pi / (2 T)
+    assert abs(r["dev_max_rad"] - 0.5 * np.pi / (2 * 2.0) * 0.03) < 1e-4
+
+
+def test_a_constant_offset_is_a_deviation_not_a_lag():
+    q = plan(); t, s = stream(q, offset=2e-3)
+    r = K.compare(q, t, s)
+    assert abs(r["dev_max_rad"] - 2e-3) < 1e-12 and abs(r["dev_rms_rad"] - 2e-3) < 1e-12 and r["lag_s"] <= 0.004
+    assert r["added_duration_s"] is None, "it never comes within the settle tolerance of the plan's end"
+
+
+def test_a_stream_that_stops_half_way_never_settles():
+    q = plan(); t, s = stream(q)
+    s = s.copy(); half = len(s) // 3; s[half:] = s[half]            # a protective stop: the commanded stream freezes
+    r = K.compare(q, t, s)
+    assert r["added_duration_s"] is None and r["end_error_rad"] > 0.1 and r["dev_max_rad"] > 0.1
+
+
+def test_plan_at_holds_the_ends_and_interpolates():
+    q = np.array([[0.0], [1.0], [3.0]])
+    assert np.allclose(K.plan_at(q, [-1, 0, 0.0005, 0.001, 0.0015, 0.002, 5])[:, 0], [0, 0, 0.5, 1, 2, 3, 3])

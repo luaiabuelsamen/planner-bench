@@ -41,3 +41,10 @@ src/planner_bench/dynamics_models/ (the torque track's rigid-body models, writte
   franka_description/robots/common/inertial.yaml and robots/panda/joint_limits.yaml), Apache License 2.0:
   licenses/franka_ros_Apache-2.0_LICENSE.txt. That file states that its inertials are not official Franka values but
   the identification published by Gaz, Cognetti, Oliva, Robuffo Giordano and De Luca (RA-L 2019).
+
+scripts/cartesian_driver/main.cpp links MoveIt 2 (moveit_core, moveit_ros_planning, the Pilz industrial motion planner
+and the KDL kinematics plugin; BSD 3-Clause and Apache 2.0) from a ROS 2 install; none of it is included here.
+scripts/descartes_driver/main.cpp links descartes_light (swri-robotics, Apache License 2.0), tesseract and trajopt,
+built from source in a Docker image and not included here.
+The RTDE client used by the controller track is Universal Robots' RTDE_Python_Client_Library (MIT), installed from
+its repository and not included here.

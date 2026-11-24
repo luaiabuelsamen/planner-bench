@@ -23,8 +23,11 @@ Each planner runs in its own process, with the interpreter and environment its e
 | `vamp`, `vamp-prm`, `vamp-fcit`, `vamp-aorrtc`, `vamp-grrtstar` | `vamp-planner`, and a module for the robot | no wheel: `scripts/build_vamp.sh .vamp_build` compiles it with the modules of every bundled robot in about 3.5 minutes |
 | `ompl-*` | `ompl` (PyPI) | wheel, installs in seconds |
 | `chomp`, `chomp-det` | a ROS 2 install with MoveIt's CHOMP, and the driver: `scripts/build_chomp.sh` | Humble packages; the driver builds in about a minute |
+| Cartesian track: `pilz`, `moveit-cartesian` | a ROS 2 install with MoveIt's Pilz planner and KDL kinematics plugin, and the driver: `scripts/build_cartesian.sh` | Humble packages (`ros-humble-pilz-industrial-motion-planner`); the driver builds in about two minutes |
 | `stomp` | Docker; `scripts/build_stomp.sh` builds the image from source | under a minute on top of `ros:humble-ros-base` |
 | `trajopt`, `trajopt-margin` | Docker; `scripts/build_trajopt.sh` builds tesseract's core and trajopt from source | about 8 minutes with three compile jobs; the image adds 21 MB to the base |
+| Cartesian track: `descartes-trajopt` | Docker; `scripts/build_descartes.sh` adds descartes_light and a driver to the TrajOpt image | about 3 minutes; 0.4 MB on top of the TrajOpt image |
+| Cartesian track: `curobo` | the cuRobo v0.7 environment above | lines with a fixed orientation only |
 | `pyroki` | `pyroki`, JAX, a GPU for useful speed | three fixes, below |
 | `curobo`, `curobo-patched` | `nvidia-curobo` v0.7 and CUDA | its own venv with NVIDIA's Jetson PyTorch |
 | `curobo-v2` | cuRoboV2 (v0.8, from source) and CUDA | a second venv: it shares the import name `curobo` with v0.7 |
@@ -34,6 +37,7 @@ Each planner runs in its own process, with the interpreter and environment its e
 ```bash
 export VAMP_BUILD=$PWD/.vamp_build
 export CHOMP_DRIVER=$PWD/.chomp_build/chomp_driver
+export CARTESIAN_DRIVER=$PWD/.cartesian_build/cartesian_driver   # Pilz and computeCartesianPath, for `planner-bench track cartesian`
 export PYROKI_PYTHON=/path/to/pyroki-venv/bin/python
 export PYROKI_SITE=/path/to/pyroki_site                     # the sm_87 shim, below
 export PYROKI_CUDNN=/path/to/pyroki-venv/lib/python3.10/site-packages/nvidia/cudnn/lib

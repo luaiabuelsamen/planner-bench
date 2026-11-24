@@ -25,45 +25,51 @@ def save(fig,name):
     os.makedirs("docs/figs",exist_ok=True)
     for e in ("pdf","svg"): fig.savefig(f"docs/figs/{name}.{e}")
     fig.savefig(f"docs/figs/{name}.png",dpi=270); plt.close(fig)
-def layout():
+def layout(groups=None):
+    """groups: [(title, [(key, label), ...]), ...] (default: the planner GROUPS); a third element picks the family colour"""
     rows=[]; heads=[]; y=0
-    for g,(title,items) in enumerate(GROUPS):
-        heads.append((y,title,g)); y+=1
-        for k,lab in items: rows.append((y,k,lab)); y+=1
+    for g,grp in enumerate(groups or GROUPS):
+        title,items=grp[0],grp[1]; fam=grp[2] if len(grp)>2 else g
+        heads.append((y,title,fam)); y+=1
+        for k,lab in items: rows.append((y,k,lab,fam)); y+=1
         y+=0.35
     return rows,heads,y-0.35
-def rowfig(COLS,name,height=3.75):
-    """One row per planner, one column per measure. COLS: (title, unit, getter->(med,lo,hi)|None, log, better, xlim, ticks, ticklabels|None)"""
-    rows,heads,YMAX=layout(); fig=plt.figure(figsize=(7.2,height)); L=0.235; W=(0.995-L)/len(COLS)
+def rowfig(COLS,name,height=3.75,groups=None,eligible=None,axes=(0.09,0.80)):
+    """One row per planner, one column per measure. COLS: (title, unit, getter->(med,lo,hi)|None, log, better, xlim, ticks, ticklabels|None)
+    groups: the rows (default: the planner GROUPS); eligible(key): may this row carry the ring (default: it solved at least half its runs)"""
+    rows,heads,YMAX=layout(groups); fig=plt.figure(figsize=(7.2,height)); L=0.235; W=(0.995-L)/len(COLS)
+    fam={k:f for _,k,_,f in rows}
     for ci,(title,unit,get,log,better,xlim,ticks,tl) in enumerate(COLS):
-        ax=fig.add_axes([L+ci*W+0.012,0.09,W-0.024,0.80]); ax.set_ylim(YMAX-0.4,-0.6)
+        ax=fig.add_axes([L+ci*W+0.012,axes[0],W-0.024,axes[1]]); ax.set_ylim(YMAX-0.4,-0.6)
         if log: ax.set_xscale("log")
         ax.set_xlim(*xlim); ax.set_xticks(ticks); ax.set_yticks([])
         ax.set_xticklabels(tl if tl else ([("1" if t==1 else f"$10^{{{int(round(np.log10(t)))}}}$") for t in ticks] if log else [f"{t:g}" for t in ticks]))
         ax.spines["left"].set_visible(False)
         for t in ticks: ax.axvline(t,color=RULE,lw=0.5,zorder=1)
-        vals={k:get(k) for _,k,_ in rows}; half={k for _,k,_ in rows if recs(k) and len(sol(k))>=0.5*len(recs(k))}
+        vals={k:get(k) for _,k,_,_ in rows}
+        half={k for _,k,_,_ in rows if (eligible(k) if eligible else (recs(k) and len(sol(k))>=0.5*len(recs(k))))}
         cand={k:v[0] for k,v in vals.items() if v and k in half}; best=None
         if cand and better:
             best=(max if better=="high" else min)(cand.values())
             if sum(abs(v-best)<=1e-9*max(1,abs(best)) for v in cand.values())>2: best=None
-        for yy,k,lab in rows:
-            v=vals.get(k); c=FAM[FAMOF[k]]
+        for yy,k,lab,f in rows:
+            v=vals.get(k); c=FAM[f]
             if not v: continue
             m,lo,hi=v; cl=lambda x: min(max(x,xlim[0]),xlim[1]); isb=best is not None and k in half and abs(m-best)<=1e-9*max(1,abs(best))
-            if hi>lo: ax.plot([cl(lo),cl(hi)],[yy,yy],color=TINT[FAMOF[k]],lw=1.6,solid_capstyle="butt",zorder=3)
+            if hi>lo: ax.plot([cl(lo),cl(hi)],[yy,yy],color=TINT[f],lw=1.6,solid_capstyle="butt",zorder=3)
             ax.plot(cl(m),yy,"o",ms=5.6 if isb else 4.0,mfc=c,mec=(INK if isb else "white"),mew=(1.1 if isb else 0.5),zorder=4,clip_on=False)
         arrow={"high":r"  $\rightarrow$","low":r"  $\leftarrow$",None:""}[better]
-        ax.text(0.5,1.07,title,transform=ax.transAxes,ha="center",va="bottom",fontsize=7.6,fontweight="bold")
-        ax.text(0.5,1.015,unit+arrow,transform=ax.transAxes,ha="center",va="bottom",fontsize=6.3,color=MUTE)
-        if ci==0: rowlabels(ax,rows,heads,-1.63,-1.55)
+        ty=1+0.07*0.80*3.75/(axes[1]*height); uy=1+0.015*0.80*3.75/(axes[1]*height)     # the same distances above the axes at any height
+        ax.text(0.5,ty,title,transform=ax.transAxes,ha="center",va="bottom",fontsize=7.6,fontweight="bold")
+        ax.text(0.5,uy,unit+arrow,transform=ax.transAxes,ha="center",va="bottom",fontsize=6.3,color=MUTE)
+        if ci==0: rowlabels(ax,rows,heads,-1.63*5/len(COLS),-1.55*5/len(COLS))
     save(fig,name)
 def rowlabels(ax,rows,heads,xs,xt):
     tr=ax.get_yaxis_transform()
     for yy,title,g in heads:
         ax.plot(xs,yy+0.12,"s",ms=4.2,color=FAM[g],transform=tr,clip_on=False)
         ax.text(xt,yy+0.12,title,transform=tr,fontsize=6.6,fontweight="bold",va="center",ha="left",clip_on=False)
-    for yy,k,lab in rows: ax.text(xt,yy,lab,transform=tr,fontsize=6.8,va="center",ha="left",clip_on=False)
+    for yy,k,lab,*_ in rows: ax.text(xt,yy,lab,transform=tr,fontsize=6.8,va="center",ha="left",clip_on=False)
 
 # ---------- 1. quality: the main figure ----------
 rowfig([
@@ -101,7 +107,7 @@ for x,(s,f) in zip(xs,QS):
     ax.text(x,-0.1,f.replace("_"," "),rotation=40,ha="left",va="bottom",fontsize=6.0,rotation_mode="anchor")
 for s in SETS:
     xx=[x for x,(ss,_) in zip(xs,QS) if ss==s]; ax.text(min(xx)-0.25,-4.7,{"mbm_panda":"Panda\nMotionBenchMaker","mbm_ur5":"UR5\nMotionBenchMaker","rail_pillars":"UR5e rail\npillars","rail_free":"UR5e rail\nfree","ur5e_pillars":"UR5e\npillars"}[s],ha="left",va="bottom",fontsize=6.8,fontweight="bold",linespacing=1.05)
-for yy,k,lab in rows:
+for yy,k,lab,_ in rows:
     for x,(s,fam) in zip(xs,QS):
         R=[r for r in (P[s].get(k,{}).get("records") or []) if r["scene"]==fam]
         if not R: continue
@@ -168,4 +174,32 @@ if TQ:
      ("3 kg (UR5, UR5e)","% within torque limits",within(2),False,"high",(0,100),[0,50,100],None),
      ("5 kg (UR5e)","% within torque limits",within(3),False,"high",(0,100),[0,50,100],None),
      ("Peak torque, 5 kg",r"$\div$ limit",lambda k:q(tq(k,3)),False,"low",(0.4,1.6),[0.5,1,1.5],["0.5","1","1.5"])],"fig_torque")
+
+# ---------- 7. Cartesian tool paths (run T2): one row per entry ----------
+CT=track("cartesian")
+if CT:
+    CE=CT["entries"]; SHORT={"lin":"LIN/CIRC baseline","pilz":"Pilz (MoveIt)","moveit-cartesian":"MoveIt Cartesian path *","curobo":"cuRobo v0.7, lines only * (GPU)","descartes-trajopt":"Descartes + TrajOpt (CPU)"}
+    CG=[("Tool-space interpolation (CPU)",[(k,SHORT[k]) for k in ("lin","pilz","moveit-cartesian") if k in CE],0),
+        ("Optimisation",[(k,SHORT[k]) for k in ("descartes-trajopt","curobo") if k in CE],2)]
+    def scored(k,expect):
+        e=CE[k]; out=[]
+        for r in e["records"]:
+            x=r["expect"]
+            if x=="withdrawn" or r["outcome"]=="not supported" or (x=="too_fast" and not e["speed_input"]): continue
+            if (x=="feasible")==(expect=="feasible"): out.append(r)
+        return out
+    def cval(k,key,corner=False):
+        v=[]
+        for r in scored(k,"feasible"):
+            if not r.get("returned"): continue
+            v+= [c[key] for c in r["measures"]["corners"] if c.get(key) is not None] if corner else ([r["measures"][key]] if r["measures"].get(key) is not None else [])
+        return v
+    pct=lambda k,expect,outcome: ((100*np.mean([r["outcome"]==outcome for r in scored(k,expect)]),)*3 if scored(k,expect) else None)
+    rowfig([
+     ("Path and speed held","% of holdable paths",lambda k:pct(k,"feasible","held"),False,"high",(0,100),[0,50,100],None),
+     ("Path deviation","largest, mm",lambda k:q([1e3*x for x in cval(k,"path_dev_max_m")]),True,"low",(5e-4,2),[1e-3,1e-2,1e-1,1],["0.001","","0.1","1"]),
+     ("Corner round-off","mm",lambda k:q([1e3*x for x in cval(k,"round_off_m",True)]),False,None,(-0.5,11),[0,5,10],None),
+     ("Speed error","% of commanded",lambda k:q([100*abs(x) for x in cval(k,"speed_accuracy")]),True,"low",(5e-3,5e3),[1e-2,1,1e2],["0.01","1","100"]),
+     ("Honest refusal","% of unholdable paths",lambda k:pct(k,"cannot","refused"),False,"high",(0,100),[0,50,100],None)],
+     "fig_cartesian",height=1.75,groups=CG,eligible=lambda k:CE[k]["speed_input"],axes=(0.19,0.56))   # the ring: only entries that take a tool speed
 print("done")

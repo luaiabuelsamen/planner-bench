@@ -91,3 +91,20 @@ Can the robot's motors produce the planned motion with a load at the tool? Compu
 - **Where the numbers come from:** link masses, centres of mass and torque limits are from the manufacturers' description files (`src/planner_bench/dynamics_models/`; `scripts/make_dynamics_models.py` names each source). **They are not identified on a real robot.** Universal Robots' inertia tensors are cylinder approximations; the Panda's values are an identification from the literature that Franka's file ships and calls not official.
 - **What is left out:** joint friction, motor and gear inertia, and any limit that depends on speed. Real torques are higher, so "within limits" here is necessary, not sufficient.
 - **Model check:** the benchmark's robot file gives the kinematics and the manufacturer's file the inertias; before use, the two are checked to be the same mechanism at random configurations (`torque.match`). A joint with no manufacturer's limit (the rail) is not judged.
+
+### Cartesian tool paths (`planner-bench track cartesian`)
+
+The problem is a tool path with a commanded constant tool speed: a straight line, a circular arc, or straight legs through waypoints with a blend radius. The names follow ISO 9283 clause 8, which defines them for a real robot measured with an external instrument. **Here everything is computed on the planned 1 kHz trajectory through the kinematic model. These are properties of the plan, not measured robot accuracy.**
+
+- **Path deviation (ISO: path accuracy):** distance of each planned tool position from the commanded path; the maximum and the RMS over a run. In a sequence, samples inside a blend sphere (the blend radius around a corner) are left out, so cutting the corner there is free and leaving the legs outside it counts.
+- **Orientation deviation:** angle between the planned tool orientation and the commanded one at the closest path point.
+- **Corner round-off (ISO: CR):** the smallest distance between a corner point and the planned path. 0 means the path goes through the corner.
+- **Corner overshoot (ISO: CO):** how far the planned path goes beyond the second leg, on the outside of the corner, after its closest approach to the corner.
+- **Lowest speed in the blend:** smallest tool speed inside the blend sphere ÷ commanded. 0 is a stop at the corner.
+- **Speed accuracy (ISO: AV):** (mean planned tool speed − commanded) ÷ commanded, over the middle half of the path length.
+- **Speed fluctuation (ISO: FV):** (largest − smallest planned tool speed) ÷ commanded, over the same part. **Peak speed:** largest ÷ commanded there.
+- **Held:** path deviation at most 1 mm, orientation at most 0.5°, end reached within 1 mm, speed accuracy within 5%, no collision and no joint position limit broken at any 1 ms sample, joint velocity and acceleration within the limits.
+- **Refused, warned, silent:** a planner that returns no trajectory refused, with a reason. One that returns a trajectory that is not *held* was *silent*, unless what it returned names that fault (*warned*). Problems where the path cannot be held (too fast for a joint, blocked, out of reach) test whether a planner refuses.
+- **No speed input:** an entry that cannot be told a tool speed is scored on the path only, and not on the too-fast problems.
+- **Waypoints and the 1 kHz stream:** Pilz and MoveIt return sparse waypoints with velocities and accelerations. The 1 kHz trajectory is the quintic interpolation a joint trajectory controller applies. Joint velocity and acceleration limits are judged on the planner's own waypoint values; the interpolated stream's peaks are reported beside them and not judged, because they depend on the interpolation as much as on the planner. Jerk is not judged: trapezoidal profiles have none to speak of.
+- **Speed is commanded; acceleration is not.** Every entry that takes a tool acceleration gets 1 m/s².

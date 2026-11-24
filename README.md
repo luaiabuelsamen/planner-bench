@@ -23,6 +23,9 @@ A benchmark for robot-arm motion planners: every planner gets the same robot mod
 **Torque with a payload.** Share of solved runs within the manufacturer's torque limits, by inverse dynamics; inertias are from description files, not identified on a robot.
 ![Share of solved runs within torque limits at four payloads, and peak torque over limit at 5 kg](docs/figs/fig_torque.png)
 
+**Cartesian tool paths.** Lines, arcs and blended sequences at a commanded tool speed, scored on the plan (not measured accuracy); * takes no tool speed.
+![Path and speed held, path deviation, corner round-off, speed error and honest refusal for five Cartesian entries](docs/figs/fig_cartesian.png)
+
 - **Problem sets:** Panda and UR5 in seven MotionBenchMaker scenes, and a UR5e on a rail with pillars, on a rail without obstacles, and fixed with pillars: 1,697 problems. The figures are for a pre-registered stratified subsample of 230 of them ([docs/runs.md](docs/runs.md), R9), on a Jetson Orin NX 16 GB; the whole does not fit the board's disk and time.
 - **A run** is one query planned once: twice for planners whose output varies, once for the others. "Solved" passed the 1 kHz gate within 30 s. The other measures are medians over that planner's own solved runs, so a planner that solves only the easy queries looks short and smooth.
 - **Read with care:** OMPL's times include a Python call per collision check, and cuRobo v0.7's positions fail a stricter positions-only re-check on every run ([docs/planners.md](docs/planners.md)).

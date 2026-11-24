@@ -10,3 +10,4 @@ local/
 .chomp_build/
 .vamp_build_full/
 .scratch/
+.cartesian_build/
