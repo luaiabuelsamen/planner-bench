@@ -1,0 +1,11 @@
+# UR5e on a linear rail, no obstacles (103 problems; the paper scene `gantry_free` of vamp-bench).
+# Limits: arm as the UR5e sets; rail 1 m/s, 12 m/s^2, 500 m/s^3 (vamp-bench configs/v2_limits.yaml).
+# The queries and their scenes are in problems.json; pre-registered subsamples, if any, in subsets.json.
+# Written by scripts/import_vamp_bench_sets.py.
+robot: {urdf: ur5e_rail_spherized.urdf, srdf: ur5e_rail.srdf, end_effector: tool0, vamp_module: ur5e_rail}
+limits:
+  velocity: [1.0, 3.14159265, 3.14159265, 3.14159265, 3.14159265, 3.14159265, 3.14159265]
+  acceleration: 12.0
+  jerk: 500.0
+budget_s: 30
+problems: problems.json

@@ -28,5 +28,5 @@ Obstacles are checked with their exact shapes. A planner may represent a shape m
 - **No meshes at run time.** The robot must be described by spheres, and obstacles must be boxes, spheres or cylinders. To make spheres from meshes, use `scripts/spherize_urdf.py`. It covers each link's collision mesh, reaching at most about `--margin` past it, and was used for the UR5e example. Other options are [foam](https://github.com/CoMMALab/foam) and cuRobo's sphere-fitting tools.
 - **No pose goals and no IK.** Queries are joint-space start and goal configurations.
 - **No dynamics.** Joint torque limits, payload and tracking error are not checked. The gate checks kinematic limits only.
-- **Small problem sets.** The two bundled sets have six queries each. Medians over them are rough, and the scaling tables are weak.
+- **A subsample, not the whole sets.** The five full problem sets hold 1,697 problems; the results are for a pre-registered stratified subsample of them ([runs.md](runs.md), R9), because the whole does not fit this board's disk and time. The two example sets have six queries each.
 - **Tested on one machine.** Every planner has run on a Jetson Orin NX: cuRobo v0.7.7 and PyRoki with JAX 0.6.2. Other GPUs and versions have not been tried.

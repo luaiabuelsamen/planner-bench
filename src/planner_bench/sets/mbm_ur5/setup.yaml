@@ -1,0 +1,8 @@
+# UR5 with a Robotiq gripper, MotionBenchMaker (689 problems in 7 scenes; from VAMP's resources, Apache 2.0).
+# Limits: 180 deg/s (UR5 datasheet; the URDF's 0.5 rad/s is not used), 12 rad/s^2 and 500 rad/s^3 (cuRobo's UR values; UR publishes none).
+# The queries and their scenes are in problems.json; pre-registered subsamples, if any, in subsets.json.
+# Written by scripts/import_vamp_bench_sets.py.
+robot: {urdf: ur5_spherized.urdf, srdf: ur5.srdf, end_effector: tool0, vamp_module: ur5}
+limits: {velocity: 3.14159265, acceleration: 12.0, jerk: 500.0}
+budget_s: 30
+problems: problems.json

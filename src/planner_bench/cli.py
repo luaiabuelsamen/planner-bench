@@ -4,7 +4,8 @@
     planner-bench demo --example ur5e_cell   UR5e in three cells (VAMP needs a build with ur5e: scripts/build_vamp.sh)
     planner-bench run setup.yaml             your robot (spherized URDF + SRDF), limits, scenes, queries
     planner-bench check setup.yaml           load the setup and report the shared model, without planning
-    planner-bench bench                      the benchmark: benchmark/planners.yaml on the bundled problem sets
+    planner-bench bench                      the benchmark: benchmark/planners.yaml on the two example sets (--sets demo),
+                                             or on the five full problem sets (--sets full; hours to days)
     planner-bench report                     every table and figure, from results/*.json
 """
 from __future__ import annotations
@@ -20,6 +21,10 @@ from .config import load_setup
 
 EXAMPLES = {d.name: d / "setup.yaml" for d in sorted((Path(__file__).parent / "examples").iterdir()) if (d / "setup.yaml").exists()}
 EXAMPLE = EXAMPLES["panda_mbm"]
+# the full problem sets (scripts/import_vamp_bench_sets.py); the examples above are the quick demo
+SETS = {d.name: d / "setup.yaml" for d in sorted((Path(__file__).parent / "sets").iterdir()) if (d / "setup.yaml").exists()} \
+    if (Path(__file__).parent / "sets").is_dir() else {}
+ALL_SETS = {**EXAMPLES, **SETS}
 NEEDS = {"vamp": "vamp", "pyroki": "pyroki", "curobo": "curobo", "ompl-rrtconnect": "ompl"}
 # planners the demo adds to the example's own list when they are installed (none needs a GPU or a compiled robot)
 DEMO_EXTRA = {"ptp": {}, "ompl-rrtconnect": {"planner": "ompl", "algorithm": "rrtconnect"}}
@@ -88,23 +93,33 @@ def bench(a):
     unknown = [n for n in names if n not in cfg]
     if unknown:
         raise SystemExit(f"not in {a.planners_file}: {unknown}")
-    sets = [x.strip() for x in a.sets.split(",")] if a.sets else list(EXAMPLES)
+    sets = {"demo": list(EXAMPLES), "full": list(SETS), "all": list(ALL_SETS)}.get(a.sets) or [x.strip() for x in a.sets.split(",")]
+    unknown = [s for s in sets if s not in ALL_SETS]
+    if unknown:
+        raise SystemExit(f"no such problem set: {unknown} (have: {list(ALL_SETS)})")
+    from .config import load_subsets
     Path(a.results).mkdir(parents=True, exist_ok=True)
     for st in sets:
-        setup_path = EXAMPLES[st]; setup = load_setup(setup_path); out = Path(a.runs) / st; out.mkdir(parents=True, exist_ok=True)
+        setup_path = ALL_SETS[st]
+        subset = a.subset if a.subset and a.subset in load_subsets(setup_path) else None    # sets without that subsample run whole
+        setup = load_setup(setup_path, subset); out = Path(a.runs) / st; out.mkdir(parents=True, exist_ok=True)
         if not a.collect_only:
             per_set = {n: {k: v for k, v in (cfg[n] or {}).items() if k != "sets"} for n in names
                        if st in ((cfg[n] or {}).get("sets") or sets)}
             for n, o in per_set.items():                      # options that differ per problem set: {by_set: {ur5e_cell: {...}}}
                 o.update((o.pop("by_set", None) or {}).get(st) or {})
-            runner.run_workers(setup_path, list(per_set), out, setup, _python_map(a.python), a.limit, a.quiet, a.seeds, per_set)
+            runner.run_workers(setup_path, list(per_set), out, setup, _python_map(a.python), a.limit, a.quiet, a.seeds, per_set, subset)
+        if a.no_collect:
+            continue
         have = [n for n in cfg if (out / n / "timings.json").exists()]
         have += sorted(d.name for d in out.iterdir() if d.is_dir() and (d / "timings.json").exists() and d.name not in cfg)
-        res = runner.collect(setup_path, have, out, a.limit, note=f"planner-bench bench, problem set {st}", cache=not a.no_cache)
+        res = runner.collect(setup_path, have, out, a.limit, note=f"planner-bench bench, problem set {st}", cache=not a.no_cache,
+                             subset=subset, jobs=a.jobs)
         for n, p in res["planners"].items():
             if (cfg.get(n) or {}).get("label"):
                 p["label"] = cfg[n]["label"]
-        res["setup"] = f"src/planner_bench/examples/{st}/setup.yaml"; res["problem_set"] = st
+        res["setup"] = f"src/planner_bench/{'sets' if st in SETS else 'examples'}/{st}/setup.yaml"; res["problem_set"] = st
+        res["tier"] = "full" if st in SETS else "demo"
         import json
         (Path(a.results) / f"{st}.json").write_text(json.dumps(res, indent=1, default=float))
         print(f"{st}: {len(have)} planners -> {a.results}/{st}.json")
@@ -154,11 +169,14 @@ def main(argv=None):
     b = sub.add_parser("bench", help="run the benchmark: planners from a planners file, on the bundled problem sets")
     b.add_argument("--planners-file", default="benchmark/planners.yaml")
     b.add_argument("--planners", help="comma-separated (default: every planner in the file)")
-    b.add_argument("--sets", help=f"comma-separated (default: {','.join(EXAMPLES)})")
+    b.add_argument("--sets", default="demo", help=f"demo (the examples: {','.join(EXAMPLES)}), full ({','.join(SETS)}), all, or a comma-separated list")
+    b.add_argument("--subset", help="run only this pre-registered subsample (subsets.json in the set's directory)")
+    b.add_argument("--jobs", type=int, default=1, help="measure this many planners at once, after planning (default 1)")
     b.add_argument("--seeds", type=int, default=5); b.add_argument("--runs", default="runs"); b.add_argument("--results", default="results")
     b.add_argument("--python", action="append", metavar="PLANNER=PYTHON"); b.add_argument("--limit", type=int, default=0)
     b.add_argument("--no-cache", action="store_true", help="measure every planner's stored trajectories again")
     b.add_argument("--quiet", action="store_true"); b.add_argument("--collect-only", action="store_true", help="no planning: gate and measure what is in --runs")
+    b.add_argument("--no-collect", action="store_true", help="plan only; gate and measure later with --collect-only")
     r = sub.add_parser("report", help="tables and figures from the results files")
     r.add_argument("--results", default="results"); r.add_argument("--doc", default="docs/results.md")
     a = ap.parse_args(argv)

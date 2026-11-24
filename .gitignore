@@ -8,3 +8,4 @@ demo_out/
 runs/
 local/
 .chomp_build/
+.vamp_build_full/

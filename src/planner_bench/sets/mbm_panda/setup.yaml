@@ -1,0 +1,11 @@
+# Panda, MotionBenchMaker (699 problems in 7 scenes; from VAMP's resources, Apache 2.0).
+# Limits: libfranka rate_limiting.h (kMaxJointVelocity/Acceleration/Jerk, without the safety margins).
+# The queries and their scenes are in problems.json; pre-registered subsamples, if any, in subsets.json.
+# Written by scripts/import_vamp_bench_sets.py.
+robot: {urdf: panda_spherized.urdf, srdf: panda.srdf, end_effector: panda_hand, vamp_module: panda}
+limits:
+  velocity: [2.175, 2.175, 2.175, 2.175, 2.61, 2.61, 2.61]
+  acceleration: [15.0, 7.5, 10.0, 12.5, 15.0, 20.0, 20.0]
+  jerk: [7500.0, 3750.0, 5000.0, 6250.0, 7500.0, 10000.0, 10000.0]
+budget_s: 30
+problems: problems.json

@@ -23,7 +23,7 @@ from .traj import Trajectory, slow_down
 PKG_PARENT = str(Path(__file__).resolve().parents[1])
 
 
-def run_workers(setup_path, names, out, setup, python=None, limit=0, quiet=False, seeds=1, planners=None):
+def run_workers(setup_path, names, out, setup, python=None, limit=0, quiet=False, seeds=1, planners=None, subset=None):
     python = python or {}
     planners = setup.planners if planners is None else planners
     for name in names:
@@ -35,6 +35,8 @@ def run_workers(setup_path, names, out, setup, python=None, limit=0, quiet=False
         cmd = [py, "-m", "planner_bench.worker", str(setup_path), name, str(out), "--options", json.dumps(opts), "--seeds", str(seeds)]
         if limit:
             cmd += ["--limit", str(limit)]
+        if subset:
+            cmd += ["--subset", subset]
         if not quiet:
             print(f"--- {name} ({py})", flush=True)
         subprocess.run(cmd, env=env, stdout=subprocess.DEVNULL if quiet else None)
@@ -67,7 +69,7 @@ def gate_planner(setup, pdir, limit=0, cache=False):
     meta_f = pdir / "timings.json"
     if not meta_f.exists():
         return {"error": "worker wrote no output"}
-    key = [CACHE_VERSION, meta_f.stat().st_mtime_ns, setup.path.stat().st_mtime_ns, limit]
+    key = [CACHE_VERSION, meta_f.stat().st_mtime_ns, setup.path.stat().st_mtime_ns, limit] + ([setup.subset] if setup.subset else [])
     cache_f = pdir / "gated.json"
     if cache and cache_f.exists():
         c = json.loads(cache_f.read_text())
@@ -125,6 +127,11 @@ def _gate_planner(setup, pdir, limit=0):
     return out
 
 
+def _gate_job(args):
+    setup_path, subset, pdir, limit, cache = args
+    return gate_planner(load_setup(setup_path, subset), Path(pdir), limit, cache)
+
+
 def best_known(res):
     """Per query: the shortest joint-space path among every run of every planner that passed the gate. Each solved
     run then gets metrics.length_ratio_best = its length / that. This is the best path known to this results file,
@@ -145,19 +152,26 @@ def best_known(res):
     return res
 
 
-def collect(setup_path, names, out, limit=0, note=None, cache=False):
-    """Gate and measure the worker output already in `out` (no planning), and write results.json."""
-    setup_path = Path(setup_path).resolve(); setup = load_setup(setup_path); out = Path(out)
+def collect(setup_path, names, out, limit=0, note=None, cache=False, subset=None, jobs=1):
+    """Gate and measure the worker output already in `out` (no planning), and write results.json.
+    jobs > 1 measures that many planners at once (measuring is not timed; never do it while a planner is being timed)."""
+    setup_path = Path(setup_path).resolve(); setup = load_setup(setup_path, subset); out = Path(out)
     qs = setup.queries[: limit or None]
     res = {"setup": str(setup_path), "setup_version": setup.raw.get("version"), "robot": setup.robot_cfg.get("urdf"), "dof": setup.robot.dof,
            "budget_s": setup.budget_s, "gate": {"tolerance": gate.TOL, "rate_hz": 1000, "end_tolerance": gate.END_TOL},
            "limits": {k: v.tolist() for k, v in setup.limits.items()},
-           "queries": len(qs), "query_names": [q.name for q in qs],
+           "queries": len(qs), "query_names": [q.name for q in qs], "subset": setup.subset, "queries_in_set": setup.queries_in_set,
            "scenes": {q.scene_name: {"obstacles": len(q.scene.shapes)} for q in qs}, "planners": {}}
     if note:
         res["note"] = note
-    for name in names:
-        res["planners"][name] = gate_planner(setup, out / name, limit, cache)
+    if jobs > 1 and len(names) > 1:
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(jobs) as ex:
+            done = list(ex.map(_gate_job, [(str(setup_path), subset, str(out / n), limit, cache) for n in names]))
+        res["planners"].update(zip(names, done))
+    else:
+        for name in names:
+            res["planners"][name] = gate_planner(setup, out / name, limit, cache)
     best_known(res)
     (out / "results.json").write_text(json.dumps(res, indent=1, default=float))
     return res

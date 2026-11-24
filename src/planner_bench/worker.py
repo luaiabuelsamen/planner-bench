@@ -1,6 +1,6 @@
 """Runs one planner over a setup's queries, in whatever Python environment that planner needs.
 
-    python -m planner_bench.worker SETUP.yaml PLANNER OUT_DIR [--options JSON] [--seeds N]
+    python -m planner_bench.worker SETUP.yaml PLANNER OUT_DIR [--options JSON] [--seeds N] [--subset NAME]
 
 Warm-up: the planner is built, then plans the first query once, untimed (both reported). Then every query is planned
 N times (seed index 0..N-1; a deterministic planner returns the same path each time, and only its time varies), each
@@ -38,15 +38,16 @@ def main(argv=None):
     ap.add_argument("setup"); ap.add_argument("planner"); ap.add_argument("out")
     ap.add_argument("--options", default="{}"); ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--seeds", type=int, default=1); ap.add_argument("--no-power", action="store_true")
+    ap.add_argument("--subset", default=None, help="a pre-registered subsample of the set (subsets.json)")
     a = ap.parse_args(argv)
-    setup = load_setup(a.setup)
+    setup = load_setup(a.setup, a.subset)
     out = Path(a.out) / a.planner; out.mkdir(parents=True, exist_ok=True)
     for old in out.glob("*.npz"):
         old.unlink()
     opts = json.loads(a.options)
     queries = setup.queries[: a.limit or None]
     meta = {"planner": a.planner, "python": sys.executable, "host": platform.node(), "machine": platform.machine(),
-            "seeds": a.seeds, "records": []}
+            "seeds": a.seeds, "subset": a.subset, "records": []}
     log = None if a.no_power else PowerLog()
     board = {"tegrastats": bool(log and log.available)}
     if log and log.available:

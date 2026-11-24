@@ -67,7 +67,11 @@ A robot is a URDF whose collision geometry is spheres, an optional SRDF, and lim
 
 ## A problem set
 
-A problem set is a setup file under `src/planner_bench/examples/<name>/`. `planner-bench bench --sets <name>` then writes `results/<name>.json`.
+A problem set is a directory with a `setup.yaml`. `planner-bench bench --sets <name>` then writes `results/<name>.json`.
+
+- **Two tiers.** `src/planner_bench/examples/<name>/` holds the six-query examples behind `planner-bench demo` (`--sets demo`). `src/planner_bench/sets/<name>/` holds the full sets (`--sets full`), which the README table and the figures are about.
+- **Many queries, each with its own scene:** put them in a JSON file next to the setup and name it with `problems: problems.json`. Each query has `name`, `start`, `goal`, an inline `scene`, and a `family`: the scene family it is reported under. `scripts/import_vamp_bench_sets.py` writes this format.
+- **A subsample** of a set is a named list of query names in `subsets.json` next to the setup, drawn by `scripts/make_subsample.py` (stratified by family, seeded, never overwritten) and run with `--subset NAME`. Results record the subsample and the size of the whole set.
 
 - **Generate queries by rule, not by hand,** and commit the generator (`scripts/make_ur5e_example.py`). Do not pick queries by any planner's result.
 - **Check that every query has a solution** (`tests/test_solvable.py` does this with a long VAMP run), and say so if that check favours a planner.

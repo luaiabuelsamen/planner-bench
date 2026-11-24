@@ -1,0 +1,52 @@
+"""The five full problem sets (src/planner_bench/sets/, built by scripts/import_vamp_bench_sets.py)."""
+import json
+
+import numpy as np
+import pytest
+
+from planner_bench.cli import EXAMPLES, SETS
+from planner_bench.config import load_setup, load_subsets
+
+COUNTS = {"mbm_panda": 699, "mbm_ur5": 689, "rail_pillars": 103, "rail_free": 103, "ur5e_pillars": 103}
+
+
+def test_the_five_sets_are_there_and_the_examples_are_unchanged():
+    assert set(SETS) == set(COUNTS)
+    assert set(EXAMPLES) == {"panda_mbm", "ur5e_cell"}
+    assert len(load_setup(EXAMPLES["panda_mbm"]).queries) == 6 and len(load_setup(EXAMPLES["ur5e_cell"]).queries) == 6
+
+
+@pytest.mark.parametrize("name", sorted(COUNTS))
+def test_set_loads_whole_with_no_start_or_goal_in_collision(name):
+    s = load_setup(SETS[name]); r = s.robot
+    assert len(s.queries) == s.queries_in_set == COUNTS[name]
+    assert len({q.name for q in s.queries}) == COUNTS[name]
+    fam = {q.scene_name for q in s.queries}
+    assert fam == ({"exact", "random"} if name in ("rail_pillars", "rail_free", "ur5e_pillars") else
+                   {"bookshelf_small", "bookshelf_tall", "bookshelf_thin", "box", "cage", "table_pick", "table_under_pick"})
+    for q in s.queries:
+        for c in (q.start, q.goal):
+            assert np.all(c >= r.lower - 1e-6) and np.all(c <= r.upper + 1e-6), q.name
+            assert (q.scene.distance(r.spheres(c[None])) - r.sphere_radius).min() >= 0, q.name
+            assert r.self_distance(c[None])[0] >= 0, q.name
+
+
+def test_mbm_box_scene_has_the_cylinder_as_its_bounding_box():
+    s = load_setup(SETS["mbm_panda"])
+    assert all(not q.scene.cylinders for q in s.queries if q.scene_name == "box")
+    assert any(q.scene.cylinders for q in s.queries if q.scene_name != "box")
+
+
+@pytest.mark.parametrize("name", sorted(COUNTS))
+def test_subsamples_name_real_queries_and_cover_every_family(name):
+    subs = load_subsets(SETS[name])
+    whole = load_setup(SETS[name])
+    for sub, d in subs.items():
+        s = load_setup(SETS[name], sub)
+        assert len(s.queries) == len(d["queries"]) == len(set(d["queries"])) and s.queries_in_set == COUNTS[name]
+        assert {q.scene_name for q in s.queries} == {q.scene_name for q in whole.queries}
+
+
+def test_unknown_subsample_is_an_error():
+    with pytest.raises(ValueError):
+        load_setup(SETS["rail_free"], "no-such-subsample")
