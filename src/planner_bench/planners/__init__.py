@@ -12,6 +12,8 @@ REGISTRY = {
     "curobo-v2": "planner_bench.planners.curobo_v2_planner:CuRoboV2",
     "ompl": "planner_bench.planners.ompl_planner:Ompl",
     "chomp": "planner_bench.planners.chomp_planner:Chomp",
+    "trajopt": "planner_bench.planners.trajopt_planner:TrajOpt",
+    "stomp": "planner_bench.planners.stomp_planner:Stomp",
     "ptp": "planner_bench.planners.industrial:PTP",
     "lin": "planner_bench.planners.industrial:LIN",
 }

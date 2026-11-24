@@ -10,7 +10,7 @@ planner-bench report                          # docs/results.md and results/figu
 ```
 
 - `planner-bench demo` and `planner-bench run SETUP.yaml` plan, gate and write `table.md`, `figure.png` and `results.json` into `planner_bench_out/`.
-- `planner-bench bench` runs the planners of `benchmark/planners.yaml` on the bundled problem sets. Worker output (the 1 kHz trajectories) goes to `runs/<set>/<planner>/`; every measure goes to `results/<set>.json`. Planners that already ran are kept, so you can add one at a time. `--collect-only` recomputes the measures from the stored trajectories without planning.
+- `planner-bench bench` runs the planners of `benchmark/planners.yaml` on the two six-query examples (`--sets demo`, the default), on the five full problem sets (`--sets full`), or on the sets you name. `--subset r9` runs the pre-registered stratified subsample of each full set; the whole of them is about 1,700 problems and days of board time. `scripts/run_full.sh` is the full run as it was done here (one planner at a time, GPU idle checks, disk checks). Worker output (the 1 kHz trajectories) goes to `runs/<set>/<planner>/`; every measure goes to `results/<set>.json`. Planners that already ran are kept, so you can add one at a time. `--collect-only` recomputes the measures from the stored trajectories without planning.
 - `planner-bench report` writes every table and figure from `results/*.json`.
 
 Each planner runs in its own process, with the interpreter and environment its entry names, so cuRobo can stay in its own CUDA environment.
@@ -20,9 +20,11 @@ Each planner runs in its own process, with the interpreter and environment its e
 | Planner entries | Needs | On the Jetson Orin NX (aarch64) |
 |---|---|---|
 | `straight-line`, `ptp`, `lin` | nothing | – |
-| `vamp`, `vamp-prm`, `vamp-fcit`, `vamp-aorrtc`, `vamp-grrtstar` | `vamp-planner`, and a module for the robot | no wheel: compiles in about 8 minutes; `scripts/build_vamp.sh .vamp_build` adds the UR5e module in about 2 |
+| `vamp`, `vamp-prm`, `vamp-fcit`, `vamp-aorrtc`, `vamp-grrtstar` | `vamp-planner`, and a module for the robot | no wheel: `scripts/build_vamp.sh .vamp_build` compiles it with the modules of every bundled robot in about 3.5 minutes |
 | `ompl-*` | `ompl` (PyPI) | wheel, installs in seconds |
-| `chomp` | a ROS 2 install with MoveIt's CHOMP, and the driver: `scripts/build_chomp.sh` | Humble packages; the driver builds in about a minute |
+| `chomp`, `chomp-det` | a ROS 2 install with MoveIt's CHOMP, and the driver: `scripts/build_chomp.sh` | Humble packages; the driver builds in about a minute |
+| `stomp` | Docker; `scripts/build_stomp.sh` builds the image from source | under a minute on top of `ros:humble-ros-base` |
+| `trajopt`, `trajopt-margin` | Docker; `scripts/build_trajopt.sh` builds tesseract's core and trajopt from source | about 8 minutes with three compile jobs; the image adds 21 MB to the base |
 | `pyroki` | `pyroki`, JAX, a GPU for useful speed | three fixes, below |
 | `curobo`, `curobo-patched` | `nvidia-curobo` v0.7 and CUDA | its own venv with NVIDIA's Jetson PyTorch |
 | `curobo-v2` | cuRoboV2 (v0.8, from source) and CUDA | a second venv: it shares the import name `curobo` with v0.7 |

@@ -162,3 +162,15 @@ def test_vamp_other_planners_when_vamp_is_installed():
         if improving:
             trace = P.trace(q)
             assert trace and all(t > 0 and c > 0 for t, c in trace)
+
+
+def test_spline_through_ends_on_the_last_knot_at_rest():
+    """Whatever the duration, the last 1 kHz sample is the goal with zero velocity (it used to fall up to 1 ms short)."""
+    import numpy as np
+    from planner_bench.traj import spline_through
+    q = np.array([[0.0, 0.0], [0.4, -0.2], [1.0, 0.5]])
+    for T in (0.5, 0.50049, 0.5009, 1.23456):
+        tr = spline_through(np.linspace(0, T, len(q)), q)
+        assert np.allclose(tr.q[0], q[0]) and np.allclose(tr.q[-1], q[-1], atol=1e-12)
+        assert np.abs(tr.qd[-1]).max() < 1e-9 and np.abs(tr.qd[0]).max() < 1e-9
+        assert abs((len(tr.q) - 1) * 1e-3 - T) < 1e-3 and (len(tr.q) - 1) * 1e-3 >= T - 1e-9

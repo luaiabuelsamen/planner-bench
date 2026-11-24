@@ -35,9 +35,14 @@ class Trajectory:
 
 
 def spline_through(t, q):
+    """The knots' times are stretched (by at most one sample period over the whole trajectory) so that the duration is a
+    whole number of milliseconds and the last 1 kHz sample is the last knot, at rest. (Up to v0.2 the last sample could
+    fall up to 1 ms before the end, where the spline is still moving: at 12 rad/s^2 that is 0.012 rad/s, which the
+    gate's 0.01 rad/s rest check rejected. docs/runs.md, correction of 2026-11-23.)"""
     t = np.asarray(t, float); q = np.asarray(q, float)
-    sp = CubicSpline(t - t[0], q, axis=0, bc_type="clamped")
-    ts = np.arange(0, t[-1] - t[0] + 1e-9, DT)
+    T = float(t[-1] - t[0]); n = max(int(np.ceil(T / DT - 1e-9)), 1)
+    sp = CubicSpline((t - t[0]) * (n * DT / T), q, axis=0, bc_type="clamped")
+    ts = np.arange(n + 1) * DT
     return Trajectory(sp(ts), sp(ts, 1), sp(ts, 2))
 
 

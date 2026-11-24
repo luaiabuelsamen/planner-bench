@@ -8,7 +8,7 @@ The gate checks a 1 kHz trajectory, so each adapter has to produce one. Time to 
 
 - **Waypoint planners (VAMP, OMPL):** Ruckig under the shared limits, stopping at each waypoint, with each segment exactly on the straight joint-space line the planner checked. Stopping costs execution time at every waypoint, and the sampling is a few milliseconds of Python per trajectory (the straight-line row's time is that cost alone).
 - **Optimisers that return timed positions (cuRobo, PyRoki):** their own timing, sampled at 1 ms.
-- **CHOMP:** about 100 positions, timed with a cubic spline at the shortest duration within the shared limits.
+- **CHOMP, STOMP, TrajOpt:** positions only (about 100, 40 and 11), timed with a cubic spline at the shortest duration within the shared limits. None of the three checked the spline between its positions; the gate does.
 - **PTP, LIN:** their own trapezoidal profile.
 
 ## Baselines that do not plan around obstacles
@@ -38,6 +38,27 @@ The gate checks a 1 kHz trajectory, so each adapter has to produce one. Time to 
 - **Model:** the shared spheres and the exact obstacle shapes go in, but CHOMP optimises against MoveIt's 2 cm distance field with a clearance cost, so its own collision model is coarser than the shared one.
 - **Needs ROS.** This is the one entry that does. CHOMP has no standalone package for aarch64.
 
+## STOMP (CPU, in Docker)
+
+`stomp` runs the ros-industrial `stomp` library (0.1.2, `d6d2ed8`), built from source in a Docker image (`scripts/build_stomp.sh`; nothing is installed on the host). The library is only the optimiser. Its task (noise, cost, update filter) follows MoveIt 2's stomp_moveit (main, `8c99e52`) with that package's default parameters: 40 timesteps, 15 rollouts, at most 1000 iterations, noise 0.1 rad, stop at the first valid trajectory, and a 10 s limit.
+
+- **Why not stomp_moveit itself:** it does not exist for ROS 2 Humble (apt has it for Iron and Rolling only), and MoveIt 2 main from source does not fit this board's disk. So `scripts/stomp_driver` re-implements its task; `stomp_planner.py` lists every difference.
+- **Model: the shared one, exactly.** A state collides if a robot sphere penetrates an obstacle (exact distance to boxes, spheres and cylinders) or a checked sphere pair overlaps: the gate's rule. The driver agreed with the shared model on all 4,524 configurations compared. STOMP checks its 40 waypoints and every 0.05 rad on the straight segments between them, not the spline.
+- **Two departures from stomp_moveit as written,** both needed for a usable result: the start and goal stay fixed (its smoothed update moves them), and joint limits are applied to the positions (its filter applies them to the update). `params: {literal_update_filter: 1}` restores its behaviour.
+- **Seeds:** each run's noise is seeded with its seed index. A run ended by the time limit returns nothing.
+- **Its time includes** the pipe to the container (about 10 ms per plan).
+
+## TrajOpt (CPU, in Docker)
+
+`trajopt` runs tesseract-robotics/trajopt 0.35.0 (trust-region sequential convex optimisation with the OSQP solver), built from source with tesseract's core libraries in a Docker image (`scripts/build_trajopt.sh`). A small C++ driver (`scripts/trajopt_driver`) builds the problem the way tesseract_planning's TrajOpt planner does for one joint-to-joint move with its default profiles: 11 states on the straight joint-space line, a collision cost and constraint, and velocity, acceleration and jerk costs. tesseract_planning itself is not built.
+
+- **Model: the shared one.** The same spheres, self-collision pairs and exact obstacle shapes, checked by Bullet. Its verdicts agreed with the shared model on all 2,700 random configurations compared, and its smallest distances differed by at most 3 µm.
+- **The defaults have no safety margin and check only the 11 states,** not the motion between them. A converged result can therefore pass through an obstacle between two states; the gate catches that, and `info` records TrajOpt's own between-states check.
+- **`trajopt-margin`** is `trajopt` with the collision and solver settings of tesseract_planning 0.35.0's car seat example (`examples/src/car_seat_example.cpp`, lines 317 to 344), the one example there that sets a TrajOpt profile for joint-to-joint free-space moves among obstacles: both collision terms checked continuously between states (segments of 0.1), a 5 mm margin with coefficient 50 on the cost, a zero-margin constraint with coefficient 10, and up to 200 iterations. The 11 states and the smoothing costs are unchanged. The two entries are both run so that the choice is not made by result, as for CHOMP.
+- **Other differences from the gate:** the fixed start and goal states and the robot's static base are left out of TrajOpt's collision terms; a converged state may penetrate by about 0.1 mm (its constraint tolerance); the gate checks the spline through the 11 states, TrajOpt the states or the straight lines between them.
+- **Local optimiser, one start:** a run that does not converge returns no trajectory. Deterministic.
+- **Not built:** FCL, the point-cloud loader (it alone needs about 1 GB of packages; two small source edits remove it), tesseract_planning, trajopt_ifopt.
+
 ## PyRoki (GPU, JAX)
 
 Trajectory optimisation over 50 knots with limits as constraints and swept-sphere collision, retried with longer durations until its own check passes or the budget runs out; a cubic spline through the knots.
@@ -52,6 +73,4 @@ Trajectory optimisation over 50 knots with limits as constraints and swept-spher
 
 ## Not included, and why
 
-- **TrajOpt:** no aarch64 wheel (`tesseract-robotics` has none; `trajopt` on PyPI is an empty placeholder). A source build needs the Tesseract stack.
-- **STOMP:** no Python package, and not in this ROS install. The ros-industrial `stomp` core library could be wrapped like CHOMP was.
 - **Planners that need Drake** (for example pyroboplan's trajectory optimisation): Drake has no Linux aarch64 wheel.

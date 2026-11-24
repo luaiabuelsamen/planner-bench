@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 (2026-11-24, local; run R9)
+
+- **Full problem sets** (`src/planner_bench/sets/`): the five sets vamp-bench ran, imported unchanged by `scripts/import_vamp_bench_sets.py`: Panda and UR5 MotionBenchMaker (699 and 689 problems), and a UR5e on a rail with pillars, on a rail without obstacles, and fixed with pillars (103 each). `planner-bench bench --sets full`. The two six-query examples stay as the quick demo (`--sets demo`, the default).
+- **Setup format:** `problems: problems.json` holds many queries, each with its own scene and a `family` it is reported under. `subsets.json` holds named, pre-registered subsamples (`scripts/make_subsample.py`, `--subset`). Results record the subsample and the size of the whole set.
+- **Planners: STOMP and TrajOpt,** each built from source in a Docker image on the board and driven like CHOMP (`scripts/build_stomp.sh`, `scripts/build_trajopt.sh`, `docs/planners.md`). Both check the shared sphere model exactly.
+- **Fixed: spline trajectories could end up to 1 ms early and fail the gate's rest check** (`spline_through`; CHOMP, PyRoki). The duration is now a whole number of milliseconds. `docs/runs.md`, second correction of 2026-11-23.
+- **VAMP build** (`scripts/build_vamp.sh`) now includes VAMP's UR5 and the modules of every bundled robot.
+- **`bench`:** `--sets demo|full|all`, `--subset`, `--no-collect`, `--jobs` (measure several planners at once, after planning). `scripts/run_full.sh` is the full run as it was done.
+- **Tables and figures** cover any number of sets: the README table and the figures are about the full sets; the examples' figures go to `results/figures/demo/`. `tradeoff.png` pools the sets; `tradeoff_by_set.png` is new.
+- **Licence note:** the UR5e sphere models of three of the new sets derive from cuRobo's robot configs and are for non-commercial use only (`NOTICE`).
+
 ## 0.2.0 (2026-11-23, local; runs R5–R8)
 
 - **Fixed: waypoint paths could leave the straight line when timed.** `ruckig_through` called Ruckig on all joints with phase synchronisation. With unequal joint limits (the Panda) Ruckig silently falls back to time synchronisation, and segments bent by up to 0.06 rad, sometimes into obstacles the planner had avoided. Each segment is now timed along the line itself. Every waypoint-planner entry was run again (R8). The same construction is in vamp-bench's `bench/v2_timing.py`; its results were not re-examined here.

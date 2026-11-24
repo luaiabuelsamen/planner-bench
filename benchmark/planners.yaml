@@ -4,11 +4,16 @@
 #   seeds:    how many times each query is planned (default: --seeds)
 #   sets:     problem sets it runs on (default: all)         by_set: options that differ per problem set
 # ${NAME} is an environment variable: see docs/running.md for the ones used on the Jetson.
+#
+# Runs per query on the five full problem sets (docs/runs.md, R9): 2 for entries whose output varies from run to run
+# (given on the command line, or *two where the entry has its own `seeds:`), 1 for the others (*one).
+one: &one {mbm_panda: {seeds: 1}, mbm_ur5: {seeds: 1}, rail_pillars: {seeds: 1}, rail_free: {seeds: 1}, ur5e_pillars: {seeds: 1}}
+two: &two {mbm_panda: {seeds: 2}, mbm_ur5: {seeds: 2}, rail_pillars: {seeds: 2}, rail_free: {seeds: 2}, ur5e_pillars: {seeds: 2}}
 planners:
   # baselines that do not plan around obstacles
-  straight-line: {}                                    # jerk-limited joint-space line (Ruckig)
-  ptp: {}                                              # trapezoidal point-to-point
-  lin: {}                                              # trapezoidal Cartesian line
+  straight-line: {by_set: *one}                        # jerk-limited joint-space line (Ruckig)
+  ptp: {by_set: *one}                                  # trapezoidal point-to-point
+  lin: {by_set: *one}                                  # trapezoidal Cartesian line
   # VAMP: each of its planners, then its simplification and Ruckig
   vamp: {env: {PYTHONPATH: "${VAMP_BUILD}"}}           # RRT-Connect
   vamp-prm: {planner: vamp, algorithm: prm, settings: {max_iterations: 10000, max_samples: 10000}, env: {PYTHONPATH: "${VAMP_BUILD}"}}
@@ -23,17 +28,24 @@ planners:
   ompl-rrtstar: {planner: ompl, algorithm: rrtstar, time_limit: 1.0, env: {PYTHONPATH: "${VAMP_BUILD}"}}
   ompl-bitstar: {planner: ompl, algorithm: bitstar, time_limit: 1.0, env: {PYTHONPATH: "${VAMP_BUILD}"}}
   # CHOMP from MoveIt 2, as documented and with stochastic descent off
-  chomp: {seeds: 3, driver: "${CHOMP_DRIVER}"}
-  chomp-det: {planner: chomp, label: "CHOMP (MoveIt, deterministic)", seeds: 3, driver: "${CHOMP_DRIVER}", params: {use_stochastic_descent: 0}}
+  chomp: {seeds: 3, driver: "${CHOMP_DRIVER}", by_set: *two}
+  chomp-det: {planner: chomp, label: "CHOMP (MoveIt, deterministic)", seeds: 3, driver: "${CHOMP_DRIVER}", params: {use_stochastic_descent: 0}, by_set: *one}
+  # STOMP (ros-industrial stomp 0.1.2) with stomp_moveit's task on the shared model, in Docker: scripts/build_stomp.sh
+  stomp: {seeds: 3, by_set: *two}
+  # TrajOpt (tesseract-robotics/trajopt 0.35.0) in Docker: scripts/build_trajopt.sh
+  trajopt: {seeds: 3, by_set: *one}                    # tesseract_planning's default profiles: no safety margin, 11 states
+  # the same with the collision and solver settings of tesseract_planning's car seat example (docs/planners.md)
+  trajopt-margin: {planner: trajopt, label: "TrajOpt (car-seat example settings)", seeds: 3, by_set: *one, params: {collision_evaluator: LVS_CONTINUOUS, longest_valid_segment_length: 0.1, collision_cost_margin: 0.005, collision_cost_coeff: 50, collision_cost_margin_buffer: 0.01, collision_constraint_margin: 0.0, collision_constraint_coeff: 10, collision_constraint_margin_buffer: 0.005, max_iter: 200, min_approx_improve: 1.0e-3, min_trust_box_size: 1.0e-3}}
   # GPU planners
   pyroki:
     seeds: 3
+    by_set: *one
     python: "${PYROKI_PYTHON}"
     env:
       PYTHONPATH: "${PYROKI_SITE}"
       LD_LIBRARY_PATH: "${PYROKI_CUDNN}:/usr/local/cuda/lib64"
       XLA_FLAGS: --xla_gpu_autotune_level=0
       XLA_PYTHON_CLIENT_PREALLOCATE: "false"
-  curobo: {python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_SRC}"}}
-  curobo-patched: {planner: curobo, label: "cuRobo (patched)", python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_PATCHED_SRC}"}}
-  curobo-v2: {seeds: 3, python: "${CUROBO_V2_PYTHON}"}   # cuRoboV2 (v0.8): a different library under the same import name
+  curobo: {python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_SRC}"}, by_set: *one}
+  curobo-patched: {planner: curobo, label: "cuRobo (patched)", python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_PATCHED_SRC}"}, by_set: *one}
+  curobo-v2: {seeds: 3, python: "${CUROBO_V2_PYTHON}", by_set: *one}   # cuRoboV2 (v0.8): a different library under the same import name
