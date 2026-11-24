@@ -1,0 +1,50 @@
+{
+ "smoke": {
+  "rule": "stratified by scene family: 1 per MotionBenchMaker scene; every exact and 1 random paper queries",
+  "seed": 20261123,
+  "of": 103,
+  "queries": [
+   "exact_0",
+   "exact_1",
+   "exact_2",
+   "random_57"
+  ]
+ },
+ "r9": {
+  "rule": "stratified by scene family: 10 per MotionBenchMaker scene; every exact and 27 random paper queries",
+  "seed": 20261123,
+  "of": 103,
+  "queries": [
+   "exact_0",
+   "exact_1",
+   "exact_2",
+   "random_7",
+   "random_18",
+   "random_19",
+   "random_20",
+   "random_22",
+   "random_23",
+   "random_27",
+   "random_30",
+   "random_31",
+   "random_36",
+   "random_40",
+   "random_43",
+   "random_46",
+   "random_49",
+   "random_53",
+   "random_65",
+   "random_66",
+   "random_69",
+   "random_72",
+   "random_74",
+   "random_75",
+   "random_76",
+   "random_77",
+   "random_86",
+   "random_87",
+   "random_92",
+   "random_95"
+  ]
+ }
+}

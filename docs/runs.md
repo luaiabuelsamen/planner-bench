@@ -227,3 +227,48 @@ R3 ran on a quiet board: load 0.60 at the start, MemAvailable never below 8.8 GB
 - **Collisions that remain are the planners':** the deepest is 3.0 mm (VAMP FCIT\*); most are under 1.5 mm. The UR5e counts did not change, as predicted in the correction.
 - **The fine edge check** now differs from the coarse one only in time and in the depth of its one remaining collision (0.1 mm against 1.3 mm).
 - **Output:** the twelve entries replaced in `results/panda_mbm.json` and `results/ur5e_cell.json`; 20 planner entries in each.
+
+## Correction (2026-11-23, second): spline trajectories could end up to 1 ms early and fail the rest check
+
+- **The bug** (in planner-bench since `spline_through` was added, `traj.py`): a spline through timed knots was sampled every millisecond from its start, so its last sample fell up to 1 ms before its end, where it is still moving. At the UR5e's 12 rad/s² that is up to 0.012 rad/s, and the gate's rest check allows 0.01. Whether a run failed depended on the fraction of a millisecond in its duration. Waypoint paths (`ruckig_through`) always got a last sample at the end; splines did not.
+- **Who it touched:** the entries that go through that spline: CHOMP (both entries) and PyRoki, and it would have touched STOMP and TrajOpt. In run R6 all six "not at rest" failures of `chomp` on the UR5e example are this: their last sample is 0.85 ms and 1.00 ms short of the end, with end speeds of 0.0102 and 0.0119 rad/s (measured from the stored trajectories). One PyRoki run on the UR5e example lists "not at rest" next to collisions.
+- **Found by** the STOMP smoke test: one UR5e run failed as "not at rest" with 0.0118 rad/s, and another seed of the same query passed.
+- **Fix:** the knot times are stretched, by at most one millisecond over the whole trajectory, so that the duration is a whole number of milliseconds and the last sample is the last knot, at rest. A test checks it for several durations.
+- **Re-run:** `chomp`, `chomp-det` and `pyroki` on the two examples, as part of R9 below. Their R5 and R6 results are superseded and stay in git history (commit `a2eda68`).
+
+## R9: every planner on the full problem sets, with TrajOpt and STOMP (planned 2026-11-23; logged before running)
+
+- **Problem sets, new in this run** (`src/planner_bench/sets/`, imported unchanged from the files vamp-bench ran by `scripts/import_vamp_bench_sets.py`; every start and goal is collision-free on the shared model, `tests/test_sets.py`):
+
+  | Set | Robot | Problems | Scene families |
+  |---|---|---|---|
+  | `mbm_panda` | Panda, 7 joints | 699 | 7 MotionBenchMaker scenes, 99 or 100 problems each |
+  | `mbm_ur5` | UR5 with a gripper, 6 joints | 689 | the same 7 scenes, 95 to 100 each |
+  | `rail_pillars` | UR5e on a linear rail, 7 joints | 103 | floor and two pillars: 3 exact queries of the paper, 100 randomised |
+  | `rail_free` | UR5e on a linear rail, 7 joints | 103 | no obstacles: 3 exact, 100 randomised |
+  | `ur5e_pillars` | UR5e, 6 joints | 103 | table and two pillars: 3 exact, 100 randomised |
+
+  That is 1,697 problems. (The figure of 699 is the Panda set alone.) Each MotionBenchMaker problem has its own obstacle poses. In the `box` scene the cylinder is its bounding box for every planner and for the gate, as in VAMP's own loader. The UR5e sets use the sphere model vamp-bench used (from cuRobo's robot config), not the UR5e example's.
+- **Why a subsample.** The whole of it does not fit this board. With the benchmark's usual 5 runs per query (3 for the slow entries) it is about 166,000 runs. At the rates seen on the example sets and in the smoke tests (0.1 to 0.3 MB of stored trajectory per run for most entries and 2 to 5 MB for CHOMP, whose slow trajectories last up to two minutes; about 1.8 s of measuring per ordinary trajectory; a planning time from milliseconds to the 30 s budget) that is on the order of 60 GB and well over 100 hours, against about 6 GB of disk that may be used and a limit of about 20 hours. Both figures are inferred from those rates, not measured on the full sets. The subsample below is expected to need about 3.5 GB and about 10 hours.
+- **The subsample (`r9`), fixed before any planner ran on it:** stratified by scene family, drawn by `scripts/make_subsample.py r9 --per-scene 10 --random 27` with seed 20261123 and written to each set's `subsets.json`.
+  - MotionBenchMaker sets: 10 problems from each of the 7 scenes, 70 per set.
+  - Paper sets: all 3 exact queries and 27 of the 100 randomised ones, 30 per set.
+  - 230 problems in all. The draw uses only the problem lists, never a planner's result.
+- **Planners:** all 23 entries of `benchmark/planners.yaml`: the 20 of R5 to R8 with their settings unchanged, and three new ones, described in `docs/planners.md`:
+  - `stomp`: the ros-industrial stomp library with stomp_moveit's task and default parameters, on the shared collision model.
+  - `trajopt`: TrajOpt 0.35.0 with tesseract_planning's default profiles (11 states, no safety margin, collisions checked at the states only).
+  - `trajopt-margin`: the same with the collision and solver settings of tesseract_planning's car seat example (5 mm margin, continuous checking between states, 200 iterations).
+  - **Why two TrajOpt entries:** in the smoke test the defaults converged on all six queries and four of the six results passed through an obstacle between two states. The second entry's values were copied from the one upstream example that configures TrajOpt for joint-to-joint free-space moves, chosen by that description and before it planned anything; it then planned one query once, to check that it runs. Both are run so that the choice is not made by result.
+- **Runs per query:** 2 for the entries whose output varies from run to run (the five VAMP and six OMPL entries, `chomp`, `stomp`), 1 for the others (`straight-line`, `ptp`, `lin`, `chomp-det`, `trajopt`, `trajopt-margin`, `pyroki`, the three cuRobo entries). 8,280 runs. More problems were preferred to more repeats; with 2 runs the repeatability columns rest on pairs.
+- **Budget:** 30 s per query, as before.
+- **Order and conditions** (`scripts/run_full.sh`, log in `runs/logs/R9.log`):
+  - One planner is timed at a time. Trajectories are measured only between planners' runs, never during one.
+  - The load average and free disk are logged before and after every planner. Other sessions are logged in on this board and are not stopped.
+  - CPU planners first, set by set. Then the GPU planners (`curobo`, `curobo-patched`, `curobo-v2`, `pyroki`), each started only after the GPU has read idle for 60 s. If it is busy the script waits, checking every 10 minutes for up to 6 hours, then skips that planner on that set and reports it. No other job is interrupted.
+  - The run stops if less than 9 GB of disk is free.
+  - A worker that crashes without output is run once more and logged; a second crash is reported as not run.
+- **TrajOpt and STOMP run in Docker containers** (built on this board; the host install is untouched). Their timed plan includes the pipe to the container, as CHOMP's includes the pipe to its driver. Container start-up is in the untimed build.
+- **On the two six-query examples:** `stomp`, `trajopt` and `trajopt-margin` are added, and `chomp`, `chomp-det` and `pyroki` are run again after the correction above, with the examples' usual 3 runs per query. The other 17 entries are not run again there. Measuring runs two planners at once, between timed runs.
+- **Smoke tests before this entry:** each new piece planned a few queries to check that it runs: VAMP and OMPL RRT-Connect on the first three problems of each new set; seven CPU entries on a 26-problem plumbing subsample (`smoke`, one problem per family) in a scratch directory; STOMP and TrajOpt on the first three queries of each example. Nothing was tuned on them. The `smoke` and `r9` subsamples were drawn independently and may share problems.
+- **Best known lengths** are per results file, over the runs of this run.
+- **Output:** `results/<set>.json` for the five sets, the two example files updated for the five entries above, then `planner-bench report`: `docs/results.md`, `results/figures/`, the README table. The README table and figures become the full sets', whatever they show.
