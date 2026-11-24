@@ -467,3 +467,8 @@ The fifth track of `docs/ROADMAP.md`.
 - **Protective stops:** two STOMP trajectories were stopped by the controller 2.1 and 2.4 s into plans of 13.5 and 15.5 s (code C403A0, meaning not found). After them the controller stopped every further move until it was restarted.
 - **The controller's own torque warning** ("target torque level exceeds limit") appeared on 3 of the 66 trajectories, all in the fast group, up to 1.28 times the limit. Its target torques at rest match the torque track's model to 0.1 N m.
 - **Output:** `results/tracks/controller.json`, recordings in `runs/controller/stream/`, the controller's log in `runs/controller/controller_stream.log`.
+
+### T5 amendment 3 (2026-11-24 12:20, logged before the run goes on)
+
+- **Stopped by hand at 12:20** while VAMP FCIT* was planning the UR5 set: its process grew to 1.1 GB, not the 0.6 GB measured in R9, and the board's available memory fell to 230 MB. Nothing was killed by the system. The six entries measured before it (straight line, PTP, LIN, VAMP RRT-Connect, VAMP PRM on all three sets; VAMP FCIT* on the Panda set) are kept.
+- **Change:** VAMP FCIT* now needs 1.7 GB available to start and the CHOMP entries 1.3 GB, so with the board as it is VAMP FCIT* will be skipped on the remaining sets and CHOMP may be. The run resumes with the next entry; entries already measured are not run again. The same thresholds apply to T4.
