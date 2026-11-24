@@ -10,21 +10,23 @@ A benchmark for robot-arm motion planners: every planner gets the same robot mod
 | straight line | CPU | 5/30 | 0/30 | 4.8 ms | 1.00 | 12.3 mm | 1 | 0.011 J |
 | PTP (trapezoidal) | CPU | 5/30 | 0/30 | 2.2 ms | 1.00 | 12.3 mm | 1 | – |
 | LIN (trapezoidal) | CPU | 0/30 | 0/30 | – | – | – | – | 0.92 J |
-| VAMP | CPU | 27/30 | 29/30 | 14.2 ms | 1.08 | 3.4 mm | 6.4e4 | 0.05 J |
+| VAMP | CPU | 27/30 | 29/30 | 14.2 ms | 1.09 | 3.4 mm | 6.4e4 | 0.05 J |
 | VAMP PRM | CPU | 24/30 | 30/30 | 18.8 ms | 1.12 | 4.1 mm | 6.1e4 | 1.3 J |
-| VAMP FCIT* | CPU | 25/30 | 29/30 | 79.3 ms | 1.05 | 5.5 mm | 2.0e4 | 1.7 J |
+| VAMP FCIT* | CPU | 25/30 | 29/30 | 79.3 ms | 1.06 | 5.5 mm | 2.0e4 | 1.7 J |
 | VAMP AORRTC | CPU | 22/30 | 25/30 | 66.3 ms | 1.00 | 1.4 mm | 3334 | 0.22 J |
 | VAMP RRT* | CPU | 27/30 | 28/30 | 39.0 ms | 1.01 | 2.0 mm | 6219 | 0.15 J |
 | OMPL RRT-Connect | CPU | 23/30 | 29/30 | 55.0 ms | 1.38 | 6.5 mm | 2.9e5 | 0.47 J |
+| OMPL RRT-Connect (fine edge check) | CPU | 23/30 | 29/30 | 167.0 ms | 1.38 | 6.5 mm | 2.9e5 | 1.5 J |
 | OMPL PRM | CPU | 19/30 | 30/30 | 210.5 ms | 1.35 | 9.1 mm | 1.9e5 | 7.9 J |
 | OMPL KPIECE | CPU | 19/30 | 29/30 | 224.8 ms | 1.30 | 5.8 mm | 2.3e5 | 9.7 J |
 | OMPL RRT* | CPU | 7/30 | 22/30 | 1.03 s | 1.14 | 12.3 mm | 6.8e4 | 1.9 J |
-| OMPL BIT* | CPU | 15/30 | 29/30 | 1.03 s | 1.04 | 3.6 mm | 1.6e4 | 1.7 J |
+| OMPL BIT* | CPU | 15/30 | 29/30 | 1.03 s | 1.05 | 3.6 mm | 1.6e4 | 1.7 J |
 | CHOMP (MoveIt) | CPU | 3/18 | 0/18 | 447.4 ms | 1.00 | 12.3 mm | 1 | 26 J |
 | CHOMP (MoveIt, deterministic) | CPU | 15/18 | 12/18 | 683.7 ms | 1.11 | 16.5 mm | 4 | 9.6 J |
 | PyRoki | GPU | 5/18 | 3/18 | 9.15 s | 1.01 | 1.3 mm | 5 | 79 J |
-| cuRobo | GPU | 24/30 | 0/30 | 177.8 ms | 1.00 | 16.2 mm | 495 | 14 J |
+| cuRobo | GPU | 24/30 | 0/30 | 177.8 ms | 1.01 | 16.2 mm | 495 | 14 J |
 | cuRobo (patched) | GPU | 24/30 | 15/30 | 180.8 ms | 1.01 | 16.2 mm | 495 | 5.7 J |
+| cuRoboV2 | GPU | 15/18 | 9/18 | 929.6 ms | 1.00 | 2.2 mm | 1 | 23 J |
 <!-- results-table:end -->
 
 - **Problem sets:** a Panda in six MotionBenchMaker scenes and a UR5e in three cells, six queries each, on a Jetson Orin NX 16 GB.

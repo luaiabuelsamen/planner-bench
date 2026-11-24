@@ -196,3 +196,23 @@ R3 ran on a quiet board: load 0.60 at the start, MemAvailable never below 8.8 GB
 - **Smoke test before this entry:** cuRoboV2 planned the first two Panda queries once.
 - **GPU:** idle check for 60 s before the start, as in R5.
 - **Output:** added to the two results files; nothing else is run again.
+
+### R7 result (2026-11-23 16:06–16:13)
+
+- **Conditions:** GPU load 0% for the 60 s before the start; load average 0.51 at the start; no crashes.
+- **cuRoboV2:** Panda 15/18, UR5e 9/18. On the UR5e it rejects `pillars_left_to_right` as "start or end state in collision" (the goal is inside the lamp's bounding box, as for cuRobo v0.7) and fails both bin queries.
+- **`ompl-rrtconnect-fine`:** the same paths, run for run, as `ompl-rrtconnect`, and the same seven Panda collisions. So the 0.02 rad edge-check step was not their cause. That led to the correction below.
+
+## Correction (2026-11-23): the harness bent some segments; R5 and R6 collision counts for waypoint planners are wrong
+
+- **The bug** (in planner-bench since v0.1, `traj.ruckig_through`): waypoint paths were timed by calling Ruckig on all joints at once with phase synchronisation, meant to keep each segment on the straight joint-space line the planner checked. When joints have different limits, as on the Panda, Ruckig cannot always phase-synchronise and silently falls back to time synchronisation, which leaves the line.
+- **Size:** up to 0.06 rad off the line in the nine gate-rejected Panda runs examined (three each of VAMP, VAMP FCIT\*, OMPL RRT-Connect). In five of the nine the straight segment itself was collision-free at 1 mrad spacing in VAMP's checker and only the bent trajectory collided, by 1.3 to 24 mm. In the other four the trajectory was on the line and the line itself had a few colliding states (0.01 to 3 mm): those are the planner's.
+- **What is wrong in the notes above:** R5's statement that VAMP's 4.1 mm collision on `table_under_pick_1` seed 4 was VAMP's edge check, and R6's "up to 32 mm for VAMP FCIT\* and 15 mm for OMPL PRM". Those depths include the harness's bend. The UR5e runs are not affected: its joints share one set of limits, so Ruckig could always phase-synchronise.
+- **Earlier runs:** R1, R2 and the Panda part of R5 used the same code. VAMP passed 6/6 in R2 with one seed; its trajectories may still have left the line without hitting anything.
+- **Fix:** each segment is now one Ruckig profile along the line itself (a scalar from 0 to 1), with the largest speed, acceleration and jerk that keep every joint within its limits. A test checks that every sample lies on its segment under the Panda's limits.
+
+## R8: the waypoint planners again, with the corrected timing (planned 2026-11-23; logged before running)
+
+- **Planners:** every entry whose trajectory comes from `ruckig_through`: straight line, the five VAMP entries, the six OMPL entries. Settings, seeds and sets exactly as in R5, R6 and R7. CPU only.
+- **Not run again:** PTP, LIN, CHOMP, PyRoki, the three cuRobo entries: none uses that function for its trajectory. (PyRoki uses it only to guess a first duration.)
+- **Output:** replaces those twelve entries in the two results files. The R5–R7 results for them are superseded and remain in git history (commits `9aa78c1` and the R6/R7 commits).

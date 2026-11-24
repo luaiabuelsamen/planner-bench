@@ -54,3 +54,26 @@ def test_slow_down_scales_derivatives():
     t2 = np.arange(len(tr2.q)) * DT
     np.testing.assert_allclose(tr2.q[:, 0], np.sin(t2 / 2), atol=1e-6)
     np.testing.assert_allclose(tr2.qd[:, 0], np.cos(t2 / 2) / 2, atol=1e-6)
+
+
+def test_ruckig_segments_stay_on_the_straight_line_when_joints_have_different_limits():
+    """Regression: with Ruckig's own phase synchronisation, the Panda's unequal limits bent segments by up to 0.06 rad."""
+    v = np.array([2.175, 2.175, 2.175, 2.175, 2.61, 2.61, 2.61])
+    a = np.array([15.0, 7.5, 10.0, 12.5, 15.0, 20.0, 20.0]); j = np.array([7500.0, 3750.0, 5000.0, 6250.0, 7500.0, 10000.0, 10000.0])
+    rng = np.random.default_rng(0)
+    for _ in range(20):
+        P = rng.uniform(-2.5, 2.5, (4, 7))
+        tr = ruckig_through(P, v, a, j)
+        k = 0
+        for x in tr.q:                                   # every sample lies on the current or the next segment
+            def off(i):
+                d = P[i + 1] - P[i]; u = d / np.linalg.norm(d); w = x - P[i]
+                s = w @ u
+                return np.linalg.norm(w - s * u) if -1e-9 <= s <= np.linalg.norm(d) + 1e-9 else np.inf
+            if off(k) > 1e-9 and k < 2:
+                k += 1
+            assert off(k) < 1e-9
+        assert np.abs(tr.q[0] - P[0]).max() < 1e-12 and np.abs(tr.q[-1] - P[-1]).max() < 1e-9
+        assert (np.abs(tr.qd) <= v * (1 + 1e-9)).all() and (np.abs(tr.qdd) <= a * (1 + 1e-9)).all()
+        assert np.abs(np.diff(tr.qdd, axis=0) / DT).max(axis=0).max() <= (j * (1 + 1e-6)).max()
+        assert (np.abs(np.diff(tr.qdd, axis=0) / DT) <= j * (1 + 1e-6)).all()

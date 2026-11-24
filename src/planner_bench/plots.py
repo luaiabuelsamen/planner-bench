@@ -93,23 +93,23 @@ def success_vs_budget(results, path):
     fig.tight_layout(); fig.savefig(path); plt.close(fig)
 
 
-def _spread_labels(ax, pts, min_gap=0.035):
-    """Place one text label per point, pushed apart vertically (axes fraction) so they do not overlap."""
+def _label_column(ax, pts):
+    """One label per point in a column right of the axes, in the points' vertical order, each joined to its point by
+    a thin line. Sorting by height keeps the lines from crossing much; nothing is identified by colour alone."""
     tr = ax.transData; inv = ax.transAxes.inverted()
-    items = sorted(((inv.transform(tr.transform((x, y))), lab, x, y) for x, y, lab in pts), key=lambda a: a[0][1])
-    last = -1.0
-    for (fx, fy), lab, x, y in items:
-        ty = max(fy, last + min_gap); last = ty
-        right = fx > 0.72
-        ax.annotate(lab, (x, y), xytext=(fx + (-0.02 if right else 0.02), ty), textcoords="axes fraction", fontsize=7, color=INK,
-                    ha="right" if right else "left", va="center", arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.5, shrinkA=0, shrinkB=3))
+    items = sorted(((inv.transform(tr.transform((x, y)))[1], x, y, lab) for x, y, lab in pts), key=lambda a: a[0])
+    n = len(items)
+    for k, (_, x, y, lab) in enumerate(items):
+        ty = (k + 0.5) / n
+        ax.annotate(lab, (x, y), xytext=(1.03, ty), textcoords="axes fraction", fontsize=7.2, color=INK, ha="left", va="center",
+                    arrowprops=dict(arrowstyle="-", color="#9a9a9a", lw=0.5, shrinkA=1, shrinkB=5), annotation_clip=False)
 
 
 def tradeoff(results, path):
     """Speed against quality. x: median time to an executable trajectory. y: median path length over the best known
     for the query. Marker area: share of runs solved (also printed). Planners that solved nothing are listed."""
     plt = _plt(); rows = _rows(results)
-    fig, axes = plt.subplots(1, len(rows), figsize=(6.4 * len(rows), 5.2), squeeze=False)
+    fig, axes = plt.subplots(1, len(rows), figsize=(7.6 * len(rows), 5.4), squeeze=False)
     for ax, (st, rs) in zip(axes[0], rows.items()):
         pts, none = [], []
         for r in _ordered(rs):
@@ -122,15 +122,16 @@ def tradeoff(results, path):
         ax.set_xscale("log"); ax.grid(color=GRID, lw=0.6, which="major"); ax.set_axisbelow(True)
         lo, hi = ax.get_ylim(); ax.set_ylim(min(lo, 0.97), hi + 0.12 * (hi - lo))
         x0, x1 = ax.get_xlim(); ax.set_xlim(x0 / 2, x1 * 2)
-        _spread_labels(ax, pts)
+        _label_column(ax, pts)
         ax.axhline(1.0, color=MUTED, lw=0.8, ls=":")
         ax.set_xlabel("median time to an executable trajectory (s, log)"); ax.set_ylabel("median path length ÷ best known for the query")
         ax.set_title(_title(st))
         if none:
-            ax.text(0.99, 0.985, "solved no run: " + ", ".join(none), transform=ax.transAxes, ha="right", va="top", fontsize=6.8, color=MUTED, wrap=True)
-        ax.text(0.01, 0.015, "better: left and down · label: runs solved (larger marker = more)", transform=ax.transAxes, fontsize=6.8, color=MUTED)
+            import textwrap
+            ax.text(0.0, -0.17, textwrap.fill("Solved no run: " + ", ".join(none), 95), transform=ax.transAxes, ha="left", va="top", fontsize=7, color=MUTED)
+        ax.text(0.01, 0.985, "better: left and down\nlabel: runs solved / runs (larger marker = more)", transform=ax.transAxes, fontsize=6.8, color=MUTED, va="top")
     fig.suptitle("Speed against path quality (runs that passed the 1 kHz gate)", fontsize=10.5, fontweight="bold")
-    fig.tight_layout(); fig.savefig(path); plt.close(fig)
+    fig.tight_layout(w_pad=14); fig.subplots_adjust(right=0.86); fig.savefig(path); plt.close(fig)
 
 
 def grid(results, path):
@@ -167,7 +168,7 @@ def grid(results, path):
         ax.set_xticks(range(len(scenes)), [f"{s.replace('_', ' ')}\n{res['scenes'][s]['obstacles']} obst." for s in scenes], fontsize=7)
         ax.set_xticks(np.arange(-0.5, len(scenes)), minor=True); ax.set_yticks(np.arange(-0.5, len(names)), minor=True)
         ax.grid(which="minor", color="white", lw=2); ax.tick_params(which="both", length=0)
-        ax.set_title(_title(st)); ax.spines[:].set_visible(False)
+        ax.set_title(_title(st)); ax.set_frame_on(False)
         if ax is axes[0][0]:
             ax.set_yticks(range(len(names)), [label.get(n, n) for n in names], fontsize=8, color=INK)
         else:
