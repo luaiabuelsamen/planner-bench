@@ -58,10 +58,29 @@ def board_cost(meta):
     return out
 
 
-def gate_planner(setup, pdir, limit=0):
+CACHE_VERSION = "1"    # raise when gate.py or metrics.py change what they compute
+
+
+def gate_planner(setup, pdir, limit=0, cache=False):
+    """Gate and measure one planner's worker output. cache=True keeps the result next to it (gated.json) and reuses
+    it while the worker output, the setup file and CACHE_VERSION are unchanged: measuring is slower than planning."""
     meta_f = pdir / "timings.json"
     if not meta_f.exists():
         return {"error": "worker wrote no output"}
+    key = [CACHE_VERSION, meta_f.stat().st_mtime_ns, setup.path.stat().st_mtime_ns, limit]
+    cache_f = pdir / "gated.json"
+    if cache and cache_f.exists():
+        c = json.loads(cache_f.read_text())
+        if c.get("key") == key:
+            return c["out"]
+    out = _gate_planner(setup, pdir, limit)
+    if cache:
+        cache_f.write_text(json.dumps({"key": key, "out": out}, default=float))
+    return out
+
+
+def _gate_planner(setup, pdir, limit=0):
+    meta_f = pdir / "timings.json"
     meta = json.loads(meta_f.read_text())
     out = {k: meta.get(k) for k in ("label", "version", "adapter", "build_s", "warmup_s", "model_check", "error", "python", "host",
                                     "machine", "seeds", "seeded", "anytime")}
@@ -126,7 +145,7 @@ def best_known(res):
     return res
 
 
-def collect(setup_path, names, out, limit=0, note=None):
+def collect(setup_path, names, out, limit=0, note=None, cache=False):
     """Gate and measure the worker output already in `out` (no planning), and write results.json."""
     setup_path = Path(setup_path).resolve(); setup = load_setup(setup_path); out = Path(out)
     qs = setup.queries[: limit or None]
@@ -138,7 +157,7 @@ def collect(setup_path, names, out, limit=0, note=None):
     if note:
         res["note"] = note
     for name in names:
-        res["planners"][name] = gate_planner(setup, out / name, limit)
+        res["planners"][name] = gate_planner(setup, out / name, limit, cache)
     best_known(res)
     (out / "results.json").write_text(json.dumps(res, indent=1, default=float))
     return res

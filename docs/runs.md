@@ -176,3 +176,23 @@ R3 ran on a quiet board: load 0.60 at the start, MemAvailable never below 8.8 GB
 - **What happened:** R6 started at 14:47. `ptp` and `lin` finished on the Panda set. `vamp-prm` then planned `cage_1` for 53 s on its first run and was still planning its second run after 10 minutes. VAMP's PRM has no time limit, only an iteration cap, and VAMP's default cap is 1,000,000. R6 was stopped by hand at 14:59; nothing after `vamp-prm` had started.
 - **Change:** `vamp-prm` gets an iteration and sample cap, chosen by a rule on time, not on success: the largest power of ten for which no `cage_1` run exceeds the 30 s budget. Tried in order: 100,000 (first run 53 s, solved, over budget) and 10,000 (five runs, 6.5 s each, none solved). So the cap is 10,000, the same as the other VAMP entries added in R6, and `vamp-prm` is expected to fail `cage_1`.
 - **Restart:** R6 is run again from the beginning with that one change. The partial output of the first start is overwritten.
+
+### R6 result (2026-11-23 15:01–16:02)
+
+- **Conditions:** load average 0.92 at the start (the PRM cap had just been timed) and 1.21 at the end; no GPU planner ran; no crashes. Planning finished at 15:43; the rest was the harness measuring the trajectories.
+- **Solved runs (gate-passing / runs), Panda · UR5e:**
+  - PTP 5/30 · 0/30; LIN 0/30 · 0/30.
+  - VAMP PRM 24/30 · 30/30; FCIT\* 25/30 · 29/30; AORRTC 22/30 · 25/30; RRT\* 27/30 · 28/30.
+  - OMPL RRT-Connect 23/30 · 29/30; PRM 19/30 · 30/30; KPIECE 19/30 · 29/30; RRT\* 7/30 · 22/30; BIT\* 15/30 · 29/30.
+  - CHOMP 3/18 · 0/18; CHOMP without stochastic descent 15/18 · 12/18.
+- **As expected before running:** PTP fails the jerk limit as returned on every run and passes after the slow-down only where the straight line is free; LIN solves nothing (no trajectory, or the goal's tool pose in another joint configuration, with collisions on the UR5e).
+- **Not expected:** the sampling planners' most common failure is a collision between waypoints, not "no path": up to 32 mm deep for VAMP FCIT\* and 15 mm for OMPL PRM on the Panda. VAMP's own state checker rejects every flagged configuration of the 19 runs checked by hand (VAMP FCIT\*, VAMP AORRTC, OMPL RRT-Connect on the Panda), so the misses are in the edge checks. For OMPL the edge-check step (0.02 rad) was this benchmark's choice.
+- **Output:** `results/panda_mbm.json`, `results/ur5e_cell.json`, 18 planner entries each.
+
+## R7: cuRoboV2, and OMPL with a finer edge check (planned 2026-11-23; logged before running)
+
+- **`curobo-v2`:** cuRoboV2 v0.8.0.post1.dev33 (`ac5f931`, the existing build in `~/projects/clean_env/venv`, not rebuilt), `MotionPlanner.plan_cspace`, on the GPU. Settings as vamp-bench ran it: NVIDIA's `motion_plan_benchmark.py` settings, `max_attempts` 20 (NVIDIA's benchmark uses 100, so its success is a lower bound), tried one attempt at a time under the 30 s budget. Robot and obstacles as for cuRobo v0.7 (shared spheres; every obstacle as a box). 3 runs per query. It was in vamp-bench but had no adapter here until now.
+- **`ompl-rrtconnect-fine`:** `ompl-rrtconnect` with motions checked every 0.005 rad, not 0.02. One entry, to show how much of OMPL's between-waypoint collisions in R6 comes from the step this benchmark chose. 5 runs per query. The R6 entries stay as run.
+- **Smoke test before this entry:** cuRoboV2 planned the first two Panda queries once.
+- **GPU:** idle check for 60 s before the start, as in R5.
+- **Output:** added to the two results files; nothing else is run again.

@@ -25,6 +25,7 @@ Each planner runs in its own process, with the interpreter and environment its e
 | `chomp` | a ROS 2 install with MoveIt's CHOMP, and the driver: `scripts/build_chomp.sh` | Humble packages; the driver builds in about a minute |
 | `pyroki` | `pyroki`, JAX, a GPU for useful speed | three fixes, below |
 | `curobo`, `curobo-patched` | `nvidia-curobo` v0.7 and CUDA | its own venv with NVIDIA's Jetson PyTorch |
+| `curobo-v2` | cuRoboV2 (v0.8, from source) and CUDA | a second venv: it shares the import name `curobo` with v0.7 |
 
 `benchmark/planners.yaml` refers to machine paths through environment variables:
 
@@ -37,6 +38,7 @@ export PYROKI_CUDNN=/path/to/pyroki-venv/lib/python3.10/site-packages/nvidia/cud
 export CUROBO_PYTHON=/path/to/curobo-venv/bin/python
 export CUROBO_SRC=/path/to/curobo/src                       # v0.7.7 as released
 export CUROBO_PATCHED_SRC=/path/to/patched/curobo/src       # with docs/curobo_newton_fix.md applied
+export CUROBO_V2_PYTHON=/path/to/curobo-v2-venv/bin/python  # cuRoboV2 (v0.8), its own environment
 ```
 
 ## GPU planners on a Jetson

@@ -9,6 +9,7 @@ REGISTRY = {
     "vamp": "planner_bench.planners.vamp_planner:Vamp",
     "pyroki": "planner_bench.planners.pyroki_planner:PyRoki",
     "curobo": "planner_bench.planners.curobo_planner:CuRobo",
+    "curobo-v2": "planner_bench.planners.curobo_v2_planner:CuRoboV2",
     "ompl": "planner_bench.planners.ompl_planner:Ompl",
     "chomp": "planner_bench.planners.chomp_planner:Chomp",
     "ptp": "planner_bench.planners.industrial:PTP",

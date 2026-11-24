@@ -29,7 +29,7 @@ STYLE = {
     "straight-line": ("baseline", "x", "-"), "ptp": ("baseline", "+", "--"), "lin": ("baseline", "1", ":"),
     "vamp": ("VAMP", "o", "-"), "vamp-prm": ("VAMP", "s", "--"), "vamp-fcit": ("VAMP", "^", ":"),
     "vamp-aorrtc": ("VAMP", "D", "-."), "vamp-grrtstar": ("VAMP", "v", (0, (5, 1, 1, 1, 1, 1))),
-    "ompl-rrtconnect": ("OMPL", "o", "-"), "ompl-prm": ("OMPL", "s", "--"), "ompl-kpiece": ("OMPL", "P", (0, (1, 1))),
+    "ompl-rrtconnect": ("OMPL", "o", "-"), "ompl-rrtconnect-fine": ("OMPL", "D", (0, (3, 1, 1, 1))), "ompl-prm": ("OMPL", "s", "--"), "ompl-kpiece": ("OMPL", "P", (0, (1, 1))),
     "ompl-rrtstar": ("OMPL", "v", "-."), "ompl-bitstar": ("OMPL", "^", ":"),
     "curobo": ("cuRobo", "o", "-"), "curobo-patched": ("cuRobo", "s", "--"), "curobo-v2": ("cuRobo", "^", ":"),
     "pyroki": ("PyRoki", "o", "-"), "chomp": ("CHOMP", "o", "-"), "chomp-det": ("CHOMP", "s", "--"),

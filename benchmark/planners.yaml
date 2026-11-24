@@ -17,6 +17,7 @@ planners:
   vamp-grrtstar: {planner: vamp, algorithm: grrtstar, max_iterations: 10000, env: {PYTHONPATH: "${VAMP_BUILD}"}}
   # OMPL through its Python bindings, VAMP's compiled module as the collision checker, then OMPL's simplifier and Ruckig
   ompl-rrtconnect: {planner: ompl, algorithm: rrtconnect, env: {PYTHONPATH: "${VAMP_BUILD}"}}
+  ompl-rrtconnect-fine: {planner: ompl, algorithm: rrtconnect, resolution: 0.005, label: "OMPL RRT-Connect (fine edge check)", env: {PYTHONPATH: "${VAMP_BUILD}"}}
   ompl-prm: {planner: ompl, algorithm: prm, env: {PYTHONPATH: "${VAMP_BUILD}"}}
   ompl-kpiece: {planner: ompl, algorithm: kpiece, env: {PYTHONPATH: "${VAMP_BUILD}"}}
   ompl-rrtstar: {planner: ompl, algorithm: rrtstar, time_limit: 1.0, env: {PYTHONPATH: "${VAMP_BUILD}"}}
@@ -35,3 +36,4 @@ planners:
       XLA_PYTHON_CLIENT_PREALLOCATE: "false"
   curobo: {python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_SRC}"}}
   curobo-patched: {planner: curobo, label: "cuRobo (patched)", python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_PATCHED_SRC}"}}
+  curobo-v2: {seeds: 3, python: "${CUROBO_V2_PYTHON}"}   # cuRoboV2 (v0.8): a different library under the same import name

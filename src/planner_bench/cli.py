@@ -96,7 +96,7 @@ def bench(a):
             runner.run_workers(setup_path, list(per_set), out, setup, _python_map(a.python), a.limit, a.quiet, a.seeds, per_set)
         have = [n for n in cfg if (out / n / "timings.json").exists()]
         have += sorted(d.name for d in out.iterdir() if d.is_dir() and (d / "timings.json").exists() and d.name not in cfg)
-        res = runner.collect(setup_path, have, out, a.limit, note=f"planner-bench bench, problem set {st}")
+        res = runner.collect(setup_path, have, out, a.limit, note=f"planner-bench bench, problem set {st}", cache=not a.no_cache)
         for n, p in res["planners"].items():
             if (cfg.get(n) or {}).get("label"):
                 p["label"] = cfg[n]["label"]
@@ -153,6 +153,7 @@ def main(argv=None):
     b.add_argument("--sets", help=f"comma-separated (default: {','.join(EXAMPLES)})")
     b.add_argument("--seeds", type=int, default=5); b.add_argument("--runs", default="runs"); b.add_argument("--results", default="results")
     b.add_argument("--python", action="append", metavar="PLANNER=PYTHON"); b.add_argument("--limit", type=int, default=0)
+    b.add_argument("--no-cache", action="store_true", help="measure every planner's stored trajectories again")
     b.add_argument("--quiet", action="store_true"); b.add_argument("--collect-only", action="store_true", help="no planning: gate and measure what is in --runs")
     r = sub.add_parser("report", help="tables and figures from the results files")
     r.add_argument("--results", default="results"); r.add_argument("--doc", default="docs/results.md")
