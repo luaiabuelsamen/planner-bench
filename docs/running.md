@@ -65,3 +65,31 @@ On a desktop GPU with a current JAX, the `pyroki` entry needs only `python:`. Th
 pip install -e ".[test]"
 pytest -q        # CPU only; the VAMP, OMPL and CHOMP tests run when those are installed
 ```
+
+## Tracks
+
+Each track writes `results/tracks/NAME.json`; `planner-bench report` then adds its tables to `docs/results.md`, and `python scripts/figs.py` draws its figure. What each measures: [measures.md](measures.md). What was run: [runs.md](runs.md), T1 to T5.
+
+| Track | Command | Needs | Time on the Jetson |
+|---|---|---|---|
+| Payload and torque | `planner-bench track torque --jobs 4` | `pip install pin` (Pinocchio; aarch64 wheel), and the stored trajectories of a `bench` run in `runs/` | under a minute |
+| Cartesian tool paths | `planner-bench track cartesian` | per entry of `benchmark/cartesian.yaml`: the MoveIt driver (`scripts/build_cartesian.sh`), the Descartes image (`scripts/build_descartes.sh`, after `scripts/build_trajopt.sh`), cuRobo's environment | about 5 minutes |
+| Controller in the loop | `scripts/ursim_controller.sh start`, then `URSIM_HOST=... planner-bench track controller` | Docker, the image `universalrobots/ursim_polyscopex`, QEMU for amd64 on an arm64 host, about 3 GB of free memory, and Universal Robots' RTDE client: `pip install git+https://github.com/UniversalRobots/RTDE_Python_Client_Library.git` | about 30 minutes per mode (`CONTROLLER_MODE=stream` or `program`) |
+| Whole cycles | `planner-bench track cycle` | the planners of `benchmark/planners.yaml`, as for `bench` | hours: every planner, 90 legs, twice |
+| Scene-error sweep | `planner-bench track scene-error` | the same | hours: every planner, 140 problems |
+
+- `--planners a,b` runs some entries only; `--collect-only` rebuilds the results file from what is in `runs/`.
+- The cycle and scene-error tracks delete each planner's trajectories once they are measured and keep one record file per planner (`runs/cycle/records/`, `runs/scene_error/records/`).
+- The problems of the Cartesian, cycle and scene-error tracks are generated once, from fixed seeds, by `scripts/make_cartesian_problems.py`, `scripts/make_cycle_problems.py` and `scripts/make_scene_error_problems.py`; they are committed, so there is no need to run these.
+- The controller simulator here runs only the controller container, under emulation, with its images in memory: `scripts/ursim_controller.sh` says why and what that leaves out.
+
+## Other tools
+
+```bash
+planner-bench export-ompl --out results/ompl      # one OMPL benchmark log per problem set
+ompl_benchmark_statistics.py results/ompl/*.log -d benchmark.db   # OMPL's script: the database Planner Arena loads
+planner-bench import-mbm problems.pkl --urdf robot_spherized.urdf --srdf robot.srdf --acceleration 12 --jerk 500 --out my_set
+```
+
+- The OMPL logs were read back with the log reader of OMPL 1.6.0 into its SQLite database; uploading that to Planner Arena was not tried. In these logs `time` is the time to an executable trajectory and one "planner" covers many queries: see `src/planner_bench/ompl_log.py`.
+- `import-mbm` reads MotionBenchMaker problem sets in the form VAMP ships them (`resources/<robot>/problems.pkl`). It reproduces the bundled Panda set from VAMP's file (`tests/test_mbm.py`). A pickle runs code when loaded: only import files you trust.

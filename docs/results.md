@@ -2198,3 +2198,38 @@ Pilz returns a point every 0.1 s (its last step is shorter) and MoveIt's functio
 |---|---|---|---|---|---|---|
 | `arc_too_fast_0` | the fast section is outside the middle half of the path | warned | refused | held | not supported | warned |
 | `sequence_too_fast_0` | the fast section is outside the middle half of the path | held | refused | held | not supported | held |
+
+
+## Track: controller in the loop
+
+Can a UR controller realise the plan? A subsample of UR5e trajectories from the point-to-point benchmark and from the Cartesian track is sent to Universal Robots' controller simulator as one `servoj` target per 2 ms controller cycle, and the controller's own commanded joint stream is compared with the plan, in the controller's own time. **The simulator runs the real controller software against a simulated arm with no real physics (the simulated arm follows the commanded stream exactly), here under processor emulation and without the PolyScope user interface. These numbers say what the controller commands, not how accurately a robot would move.** Median over the trajectories, the largest in brackets. Plan and amendment: [runs.md](runs.md), T3; definitions: [measures.md](measures.md).
+
+
+### Streamed: one target per controller cycle sent over RTDE by a client
+
+Controller version 10.255.0.0; servoj(q, t=0.002, lookahead_time=0.03, gain=2000), one target per controller cycle.
+
+
+| Planner | Trajectories from | Completed | Safety events | Controller's torque warning on | Lag (ms) | Tool deviation at the same time (mm) | after removing the lag (mm) | Off the planned path (mm) | Start latency (ms) | Added duration (ms) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| VAMP RRT-Connect | point to point | 5/5 (100%) | – | 0/5 | 46 (68) | 154.3 (302.9) | 103.2 (213.0) | 26.50 (46.22) | 17 (17) | 77 (360) |
+| OMPL RRT-Connect | point to point | 5/5 (100%) | – | 0/5 | 102 (195) | 424.0 (549.6) | 257.8 (405.2) | 38.86 (390.77) | 17 (17) | 362 (676) |
+| CHOMP (MoveIt, deterministic) | point to point | 5/5 (100%) | – | 1/5 (up to 1.27 × limit) | 56 (200) | 291.5 (734.9) | 223.7 (494.8) | 0.73 (217.51) | 18 (26) | 79 (482) |
+| STOMP | point to point | 3/5 (60%) | protective stop | 0/5 | 30 (30) | 12.9 (15.1) | 0.3 (0.5) | 0.33 (0.65) | 15 (15) | 70 (72) |
+| TrajOpt (car-seat example settings) | point to point | 5/5 (100%) | – | 0/5 | 30 (30) | 29.5 (31.7) | 0.4 (0.7) | 0.68 (0.79) | 15 (15) | 75 (76) |
+| PyRoki | point to point | 5/5 (100%) | – | 0/5 | 30 (30) | 17.7 (19.3) | 0.6 (1.7) | 0.36 (0.55) | 20 (20) | 43 (53) |
+| cuRobo v0.7 (patched) | point to point | 1/5 (20%) | – | 1/5 (up to 1.28 × limit) | 116 (200) | 840.3 (1142.2) | 829.2 (1261.9) | 953.54 (1070.93) | 10 (10) | 604 (604) |
+| cuRoboV2 | point to point | 1/5 (20%) | – | 1/5 (up to 1.28 × limit) | 199 (200) | 799.2 (959.2) | 781.1 (867.8) | 858.96 (1150.47) | 20 (21) | 501 (501) |
+| LIN/CIRC baseline | tool path | 6/6 (100%) | – | 0/6 | 30 (30) | 2.4 (7.6) | 0.1 (0.2) | 0.10 (0.11) | 20 (21) | 32 (34) |
+| Pilz (MoveIt) | tool path | 6/6 (100%) | – | 0/6 | 30 (30) | 3.0 (8.1) | 0.3 (0.4) | 0.09 (0.39) | 19 (21) | 33 (37) |
+| MoveIt computeCartesianPath | tool path | 6/6 (100%) | – | 0/6 | 30 (30) | 28.4 (34.0) | 1.2 (1.6) | 0.55 (1.07) | 15 (16) | 76 (78) |
+| Descartes + TrajOpt | tool path | 6/6 (100%) | – | 0/6 | 30 (30) | 2.4 (7.6) | 0.1 (0.2) | 0.10 (0.11) | 21 (21) | 32 (34) |
+| cuRobo v0.7, line constraint | tool path | 2/2 (100%) | – | 0/2 | 30 (30) | 29.6 (31.7) | 0.7 (0.9) | 0.39 (0.45) | 11 (12) | 55 (79) |
+
+
+#### By the plan's own peak joint speed
+
+| Plan's peak joint speed | Trajectories | Completed | Within 1.5 mm of the planned path | Off the planned path (mm), median (largest) | Largest joint speed in the commanded stream (rad/s) |
+|---|---|---|---|---|---|
+| below 2.8 rad/s | 43 | 41/43 (95%) | 42/43 (98%) | 0.33 (152.3) | 2.80 |
+| 2.8 rad/s or more (the benchmark's limit for this robot is 3.14) | 23 | 15/23 (65%) | 4/23 (17%) | 89.88 (1150.5) | 3.34 |

@@ -17,7 +17,9 @@ import numpy as np
 LOOKAHEAD_S, GAIN = 0.03, 2000          # servoj parameters of the UR ROS driver's external-control script
 FLAG_REG, Q_REG = 24, 24                # RTDE input registers used: int 24 (0 wait, 1 stream, 2 end), double 24..29
 OUT = [("timestamp", "DOUBLE"), ("target_q", "VECTOR6D"), ("actual_q", "VECTOR6D"), ("target_qd", "VECTOR6D"),
-       ("robot_mode", "INT32"), ("safety_status", "INT32"), ("runtime_state", "UINT32"), ("target_speed_fraction", "DOUBLE")]
+       ("robot_mode", "INT32"), ("safety_status", "INT32"), ("runtime_state", "UINT32"), ("target_speed_fraction", "DOUBLE"),
+       ("actual_TCP_pose", "VECTOR6D")]
+ROBOT_MODE_RUNNING = 7
 SAFETY_NORMAL = 1                       # RTDE safety_status: 1 normal, 2 reduced, 3 protective stop, ...
 SAFETY = {1: "normal", 2: "reduced", 3: "protective stop", 4: "recovery", 5: "safeguard stop", 6: "system emergency stop",
           7: "robot emergency stop", 8: "violation", 9: "fault", 10: "validate joint id", 11: "undefined safety mode"}
@@ -54,6 +56,35 @@ class Link:
             raise RuntimeError("RTDE did not start")
         self.cycle = 1.0 / frequency
 
+    def power_on(self, timeout_s=60.0):
+        """Bring the robot to RUNNING with the controller's legacy primary-interface commands (there is no dashboard
+        server without PolyScope). Returns the robot mode reached."""
+        t0 = time.time()
+        for cmd in ("power on", "brake release", "set robotmode run"):
+            self.script(cmd)
+            t1 = time.time()
+            while time.time() - t1 < 4.0:
+                s = self.state()
+        while s.robot_mode != ROBOT_MODE_RUNNING and time.time() - t0 < timeout_s:
+            s = self.state()
+        return int(s.robot_mode)
+
+    def ensure_normal(self, timeout_s=90.0):
+        """Wait until the safety status is normal, sending the legacy unlock command every few seconds while it is
+        not (a protective stop can only be unlocked some seconds after it happened). Returns (normal?, the statuses
+        seen that were not normal)."""
+        seen = set(); t0 = time.time(); last = 0.0
+        while time.time() - t0 < timeout_s:
+            s = self.state()
+            if s.safety_status == SAFETY_NORMAL:
+                if seen:                                             # back to normal: make sure the robot is running again
+                    self.power_on(20.0)
+                return True, sorted(SAFETY.get(x, str(x)) for x in seen)
+            seen.add(int(s.safety_status))
+            if time.time() - last > 3.0:
+                self.script("set unlock protective stop"); last = time.time()
+        return False, sorted(SAFETY.get(x, str(x)) for x in seen)
+
     def state(self):
         s = self.con.receive()
         if s is None:
@@ -79,7 +110,23 @@ class Link:
             last = np.abs(np.array(s.actual_q) - q).max()
             if last < tol and np.abs(s.target_qd).max() < 1e-4:
                 return True
+            if s.safety_status != SAFETY_NORMAL:
+                raise RuntimeError(f"safety status {SAFETY.get(s.safety_status)} during the move to the start")
         raise RuntimeError(f"movej to the start did not arrive ({last:.4f} rad away after {timeout_s:g} s; safety {SAFETY.get(self.state().safety_status)})")
+
+    def unfold(self):
+        """When the controller refuses to move the arm from where it stands (a protective stop on any move of the
+        base, shoulder or elbow): try single moves of wrist 1 and wrist 2 by 0.6 rad either way until one goes through.
+        Returns the move that worked, e.g. 'wrist 1 by +0.6 rad', or None."""
+        for j, d in ((3, 0.6), (3, -0.6), (4, 0.6), (4, -0.6)):
+            self.ensure_normal(30.0)
+            q = np.array(self.state().actual_q); q[j] += d
+            try:
+                self.move_to(q, timeout_s=30.0)
+                return f"wrist {j - 2} by {d:+.1f} rad"
+            except RuntimeError:
+                continue
+        return None
 
     def stream(self, plan_q, tail_s=1.0):
         """Send a 1 kHz plan as one servoj target per controller cycle, clocked by the controller's own cycles.
@@ -94,7 +141,8 @@ class Link:
         self.set(plan_at(plan_q, [self.cycle])[0], 1)              # the target for the next cycle
         while True:
             s = self.state(); t = s.timestamp - t0
-            rec.append((t, list(s.target_q), list(s.actual_q), int(s.safety_status), int(s.runtime_state), float(s.target_speed_fraction)))
+            rec.append((t, list(s.target_q), list(s.actual_q), int(s.safety_status), int(s.runtime_state), float(s.target_speed_fraction),
+                        list(s.actual_TCP_pose)))
             if t > T + tail_s or s.safety_status != SAFETY_NORMAL:
                 break
             self.set(plan_at(plan_q, [t + self.cycle])[0], 1)
@@ -102,7 +150,41 @@ class Link:
         for _ in range(int(0.2 * self.frequency)):
             self.state()
         a = lambda i: np.array([r[i] for r in rec])
-        return {"t": a(0), "target_q": a(1), "actual_q": a(2), "safety_status": a(3), "runtime_state": a(4), "speed_fraction": a(5)}
+        return {"t": a(0), "target_q": a(1), "actual_q": a(2), "safety_status": a(3), "runtime_state": a(4), "speed_fraction": a(5),
+                "tcp_pose": a(6)}
+
+    def program(self, plan_q, hold_s=0.5, tail_s=0.5, timeout_wall_s=600.0):
+        """The same targets without a client in the loop: the plan, taken every controller cycle, written into one
+        URScript program as one servoj call per cycle (then hold_s of holding the end), sent once and left to run.
+        Returns the recording, with controller time from the first cycle in which the program is running."""
+        from .controller import plan_at
+        T = (len(plan_q) - 1) * 1e-3
+        ts = np.arange(1, int(round((T + hold_s) / self.cycle)) + 1) * self.cycle
+        lines = ["def pb_program():"] + ["  servoj([" + ",".join(f"{x:.6f}" for x in q) + f"],0,0,{self.cycle!r},{LOOKAHEAD_S!r},{GAIN})"
+                                         for q in plan_at(plan_q, ts)] + ["  stopj(4.0)", "end", ""]
+        text = "\n".join(lines)
+        self.script(text)
+        w0 = time.time(); rec = []; t0 = None; done = 0
+        while time.time() - w0 < timeout_wall_s:
+            s = self.state()
+            if t0 is None:
+                if s.runtime_state != 2:                       # not playing yet
+                    continue
+                t0 = s.timestamp
+            t = s.timestamp - t0
+            rec.append((t, list(s.target_q), list(s.actual_q), int(s.safety_status), int(s.runtime_state), float(s.target_speed_fraction),
+                        list(s.actual_TCP_pose)))
+            if s.safety_status != SAFETY_NORMAL:
+                break
+            if s.runtime_state != 2:
+                done += 1
+                if done * self.cycle > tail_s:
+                    break
+        if t0 is None:
+            raise RuntimeError(f"the controller did not start the program ({len(text)} characters of URScript)")
+        a = lambda i: np.array([r[i] for r in rec])
+        return {"t": a(0), "target_q": a(1), "actual_q": a(2), "safety_status": a(3), "runtime_state": a(4), "speed_fraction": a(5),
+                "tcp_pose": a(6), "script_chars": np.array(len(text))}
 
     def close(self):
         try:

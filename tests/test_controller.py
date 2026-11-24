@@ -53,3 +53,49 @@ def test_a_stream_that_stops_half_way_never_settles():
 def test_plan_at_holds_the_ends_and_interpolates():
     q = np.array([[0.0], [1.0], [3.0]])
     assert np.allclose(K.plan_at(q, [-1, 0, 0.0005, 0.001, 0.0015, 0.002, 5])[:, 0], [0, 0, 0.5, 1, 2, 3, 3])
+
+
+def test_tool_deviation_of_a_one_joint_arm_is_radius_times_angle():
+    """A 0.5 m arm turning about z: a 2 mrad joint offset is 1 mm at the tool (chord 2 r sin(a/2))."""
+    tool = lambda q: 0.5 * np.stack([np.cos(q[:, 0]), np.sin(q[:, 0]), 0 * q[:, 0]], 1)
+    q = plan(dof=1); t, s = stream(q, offset=2e-3)
+    r = K.compare(q, t, s, tool=tool)
+    assert abs(r["tool_dev_max_m"] - 2 * 0.5 * np.sin(1e-3)) < 1e-9
+
+
+def test_the_subsample_is_the_registered_one():
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    if not (root / "runs" / K.P2P_SET).exists() or not (root / "results" / "tracks" / "cartesian.json").exists():
+        import pytest
+        pytest.skip("the stored trajectories are not on this machine")
+    items = K.subsample(root / "results", root / "runs")
+    from collections import Counter
+    c = Counter((t, p) for t, p, *_ in items)
+    assert all(c[("point to point", p)] == K.P2P_EACH for p in K.P2P_PLANNERS)
+    assert c[("tool path", "pilz")] == 6 and c[("tool path", "curobo")] == 2 and len(items) == 40 + 6 * 4 + 2
+
+
+def test_a_delayed_stream_is_late_but_on_the_path():
+    """The same path 30 ms late: a large deviation at the same time, none from the path as a curve."""
+    q = plan(); t, s = stream(q, delay=0.03)
+    r = K.compare(q, t, s)
+    assert r["dev_max_rad"] > 0.01 and r["path_dev_max_rad"] < 1e-9
+
+
+def test_polyline_distance_known_answers():
+    V = np.array([[0.0, 0], [1, 0], [1, 1]])
+    d = K.polyline_distance(np.array([[0.5, 0.2], [1.3, 0.5], [2.0, 2.0], [-1.0, 0.0], [0.9, 0.1]]), V)
+    assert np.allclose(d, [0.2, 0.3, np.sqrt(2), 1.0, 0.1])
+
+
+def test_torque_warnings_are_read_from_the_controllers_log():
+    log = ("2026-11-24_18:18:20:66186 00:03:03:038 WARNING - Target torque level exceeds limit (Joint: 0) while executing program line -1 "
+           "(script line 7). Target=188.907942 N*m. Limit=150.000000 N*m\n2026-11-24_18:18:21:1 00:03:03:250 INFO - something else\n"
+           "2026-11-24_18:19:03:86508 00:03:21:982 WARNING - Target torque level exceeds limit (Joint: 1) while executing program line -1 "
+           "(script line 7). Target=-191.200942 N*m. Limit=150.000000 N*m\n")
+    w = K.torque_warnings(log)
+    assert [(x[1], x[2], x[3]) for x in w] == [(0, 188.907942, 150.0), (1, -191.200942, 150.0)]
+    assert abs((w[1][0] - w[0][0]) - (43 + 0.86508 - 0.66186)) < 1e-6
+    import time
+    assert time.gmtime(w[0][0])[:6] == (2026, 11, 24, 18, 18, 20)

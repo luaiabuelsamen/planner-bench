@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0 (2026-11-24, local; runs T1 to T5)
+
+Five tracks beyond point-to-point planning, the order of `docs/ROADMAP.md`. Each lives in `src/planner_bench/tracks/`, runs with `planner-bench track NAME`, writes `results/tracks/NAME.json`, and has a section at the end of `docs/results.md` and a figure in `docs/figs/`.
+
+- **`torque`:** joint torques by inverse dynamics (Pinocchio) on the stored trajectories at 0, 1, 3 and 5 kg at the tool, against the manufacturers' torque limits. Rigid-body models from the manufacturers' description files in `src/planner_bench/dynamics_models/` (`scripts/make_dynamics_models.py`).
+- **`cartesian`:** tool paths (lines, arcs, blended waypoint sequences) at a commanded tool speed; 42 problems for the UR5e. Entries: the LIN baseline extended to arcs and sequences, MoveIt's Pilz planner and `computeCartesianPath` (`scripts/cartesian_driver`, `scripts/build_cartesian.sh`), cuRobo v0.7 with a line constraint, Descartes plus TrajOpt in Docker (`scripts/descartes_driver`, `scripts/build_descartes.sh`). Entries are listed in `benchmark/cartesian.yaml`.
+- **`controller`:** UR5e trajectories sent to Universal Robots' controller simulator over RTDE and compared with the controller's own commanded stream (`scripts/ursim_controller.sh`).
+- **`cycle`:** pick-and-place cycles of five legs built from existing queries: whole-cycle time, 95th and 99th percentile of planning time, determinism over two passes.
+- **`scene-error`:** plans made against a scene whose obstacles are shifted by 2 to 20 mm, checked against the true scene.
+- **`planner-bench export-ompl`:** results as OMPL benchmark logs, readable by OMPL's `ompl_benchmark_statistics.py` (the database Planner Arena loads).
+- **`planner-bench import-mbm`:** a MotionBenchMaker problem set in the form VAMP ships it (`problems.pkl`) as a setup directory.
+- **Figures:** `scripts/figs.py` draws one figure per track in the existing style; its row figure now takes other row sets.
+- **Found on the way:** the UR5e robot files of the three UR5e sets carry the UR5's link masses (kinematics unaffected; the torque track uses Universal Robots' own values).
+
 ## 0.3.0 (2026-11-24, local; run R9)
 
 - **Full problem sets** (`src/planner_bench/sets/`): the five sets vamp-bench ran, imported unchanged by `scripts/import_vamp_bench_sets.py`: Panda and UR5 MotionBenchMaker (699 and 689 problems), and a UR5e on a rail with pillars, on a rail without obstacles, and fixed with pillars (103 each). `planner-bench bench --sets full`. The two six-query examples stay as the quick demo (`--sets demo`, the default).

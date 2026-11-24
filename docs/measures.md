@@ -108,3 +108,30 @@ The problem is a tool path with a commanded constant tool speed: a straight line
 - **No speed input:** an entry that cannot be told a tool speed is scored on the path only, and not on the too-fast problems.
 - **Waypoints and the 1 kHz stream:** Pilz and MoveIt return sparse waypoints with velocities and accelerations. The 1 kHz trajectory is the quintic interpolation a joint trajectory controller applies. Joint velocity and acceleration limits are judged on the planner's own waypoint values; the interpolated stream's peaks are reported beside them and not judged, because they depend on the interpolation as much as on the planner. Jerk is not judged: trapezoidal profiles have none to speak of.
 - **Speed is commanded; acceleration is not.** Every entry that takes a tool acceleration gets 1 m/s².
+
+### Controller in the loop (`planner-bench track controller`)
+
+Can a UR controller realise the plan? A subsample of UR5e trajectories is sent to Universal Robots' controller simulator, one joint target per 2 ms controller cycle to `servoj`, and the controller's own commanded joint stream is compared with the plan. **The simulator runs the real controller software against a simulated arm with no real physics: the simulated arm follows the commanded stream exactly. This measures what the controller commands, not how accurately a robot would move.** Time is the controller's own clock.
+
+- **Deviation at the same time:** largest distance between the commanded stream and the plan at the same controller time, at the tool (and in joint space in the results file). A controller that is 50 ms behind a tool moving at 2 m/s shows 100 mm here without being off the path.
+- **Lag:** the constant delay that best explains the difference, and the deviation left after shifting the plan by it.
+- **Off the path:** largest distance of the commanded stream from the planned path as a curve, whatever the time. This is the change of shape: a corner cut, a waypoint not reached.
+- **Start latency:** controller time from the first target until the commanded stream first moves (by 0.1 mrad), minus the same for the plan.
+- **Added duration:** controller time until the commanded stream stays within 1 mrad of the plan's end, minus the time at which the plan itself does.
+- **Completed:** no safety event (protective stop or other), the program ran, and the stream settled at the plan's end.
+- **Torque warnings:** the controller has its own dynamic model and writes a warning when the torque it computes for its target exceeds a joint's limit. Counted per trajectory from its log. These are the controller's numbers for an arm with no payload, not this benchmark's.
+- **Two ways of sending:** *streamed* (a client sends each target over RTDE as the controller's cycles arrive, the way a driver does) and *in a program* (the same targets written into one controller program, no client in the loop). The difference between the two is the client's timing, not the controller.
+
+### Whole pick-and-place cycles (`planner-bench track cycle`)
+
+- **Cycle:** five point-to-point legs in one scene (approach, pick, transfer, place, return), built from existing queries; each leg is planned on its own.
+- **Cycle completed:** all five legs pass the gate within the budget. **Cycle time:** time to an executable trajectory plus its duration, summed over the five legs. **Planning share:** the planning part of that sum.
+- **Planning time, median, 95th and 99th percentile:** time until the planner answered, over every answer, solved or not. A failure that takes the whole budget counts as 30 s; that is the point of a tail measure.
+- **Determinism:** every leg is planned twice, in two fresh processes, same input, same seed index. *Identical* is the same 1 kHz samples bit for bit. Otherwise the two paths are compared at 64 points evenly spaced along each (largest joint difference) and by duration; *same within tolerance* is at most 1e-6 rad and 1e-6 s.
+
+### Scene-error sweep (`planner-bench track scene-error`)
+
+- **Given scene, true scene:** the planner gets a scene in which every obstacle is moved by 2, 5, 10 or 20 mm in a direction fixed per obstacle; the true scene is the original.
+- **Solved:** passed the gate in the given scene. **Collides:** among the solved, the trajectory touches a true obstacle at some 1 ms sample. **Deepest penetration:** how far inside.
+- **Closest approach with no error:** the planner's smallest distance to an obstacle on the same queries in the main run. A planner that stays d millimetres clear cannot be made to collide by a shift smaller than d, so its collision rate at an error size should follow the share of its error-free runs that come closer than that size; the table puts the two side by side.
+- **Not covered:** rotations, wrong sizes, missing or extra obstacles, sensor noise.

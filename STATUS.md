@@ -86,7 +86,7 @@ One track per item of `docs/ROADMAP.md`, each behind the existing robot model, g
 |---|---|---|
 | 1 | Payload and torque feasibility (plan T1) | **done** (2026-11-24 08:57) |
 | 2 | Cartesian industrial track (plan T2, two amendments) | **done** (2026-11-24 10:09) |
-| 3 | Controller in the loop (URSim) | not started |
+| 3 | Controller in the loop (plan T3, three amendments) | **done in one of two modes** (2026-11-24 12:04); it left a memory fault on the board, see below |
 | 4 | Whole-cycle measures | not started |
 | 5 | Scene-error sweep | not started |
 
@@ -109,6 +109,16 @@ One track per item of `docs/ROADMAP.md`, each behind the existing robot model, g
 - **Not entered:** cuRobo V2 (no path or partial-pose input found in its planner). MoveIt's later tool-speed limit for Cartesian paths is not in the installed version.
 - **Caveat:** Pilz and MoveIt return sparse waypoints; the 1 kHz stream is my quintic interpolation of them (what a joint trajectory controller does). Joint limits are judged on the planners' own waypoint values; the stream's acceleration peaks (up to 11 times the limit for Pilz, at very short steps) are reported and not judged.
 
+### Track 3: controller in the loop — done for the streamed mode; the second mode could not be run
+
+- **What ran:** 66 UR5e trajectories (40 from the point-to-point benchmark, 26 from the Cartesian track) streamed to Universal Robots' controller simulator, one `servoj` target per 2 ms cycle over RTDE, and the controller's own commanded stream compared with the plan. `src/planner_bench/tracks/controller.py`, `controller_link.py`, `scripts/ursim_controller.sh`, 10 known-answer tests.
+- **How the simulator runs here:** only its controller container, under processor emulation (its inner images are amd64), with no PolyScope user interface: the full stack needs more disk than this job may use. No real physics. Chosen interface: RTDE servo streaming, because it gives the controller's commanded stream with the controller's own timestamps.
+- **Result:** every plan that stays below 2.8 rad/s (43 trajectories: TrajOpt, PyRoki, STOMP, all Cartesian entries) is commanded as planned, 30 ms late and within 1.1 mm of its path (one exception). Of the 23 that reach 2.8 rad/s or more (VAMP, OMPL, both cuRobo versions, some CHOMP), 19 leave their path, by 90 mm in the median and up to 1.15 m, and 8 of the 10 cuRobo trajectories had not arrived a second after the plan ended. The cause is inferred, not shown: plans that sit on the joint speed limit leave the controller's servo filter no room.
+- **Two STOMP trajectories ended in a protective stop** (controller code C403A0, meaning not found), after which the controller refused every move until restarted.
+- **Not done:** the second mode (the same targets inside a controller program, no client in the timing loop), which would have settled whether the lag is the controller's. See the next point.
+- **A fault this track left on the board, needing a reboot:** on this kernel, emulated amd64 programs run from an overlay filesystem are never released; each start of the simulator's controller left its 1.5 GB in-memory image store pinned. Ten starts: about 14 GB of memory and compressed swap are held by nothing visible, and 1.2 to 1.4 GB is available. Reproduced with a 20 MB test (`docs/runs.md`, T3 amendment 3). I stopped using the simulator when I found it. **Until the board is rebooted, GPU planners should not be started on it.**
+- **Disk:** two early attempts to start the full simulator took free disk under the 8 GB floor for about a minute (6.1 GB) and for seconds (8.08 and 8.18 GB) before they were removed.
+
 ## Running now
 
 Nothing.
@@ -130,4 +140,4 @@ Nothing.
 - **OMPL's times include a Python call per collision check.** A C++ harness would be needed for a fair speed comparison with VAMP.
 - **The public repo:** the proposal above needs a yes or no, and the two checks in it need someone to run them in vamp-bench.
 
-Updated: 2026-11-24 10:09
+Updated: 2026-11-24 12:04

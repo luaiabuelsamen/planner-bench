@@ -202,4 +202,59 @@ if CT:
      ("Speed error","% of commanded",lambda k:q([100*abs(x) for x in cval(k,"speed_accuracy")]),True,"low",(5e-3,5e3),[1e-2,1,1e2],["0.01","1","100"]),
      ("Honest refusal","% of unholdable paths",lambda k:pct(k,"cannot","refused"),False,"high",(0,100),[0,50,100],None)],
      "fig_cartesian",height=1.75,groups=CG,eligible=lambda k:CE[k]["speed_input"],axes=(0.19,0.56))   # the ring: only entries that take a tool speed
+
+# ---------- 8. controller in the loop (run T3): one row per planner whose trajectories were sent ----------
+CL=track("controller")
+if CL:
+    MODE="program" if "program" in CL["modes"] else "stream"      # the mode without a client in the timing loop, when it was run
+    crec=lambda k,tr: [r for r in CL["records"] if r["mode"]==MODE and r["planner"]==k and r["track"]==tr and not r.get("error")]
+    KG=[("Sampling, VAMP (CPU)",[(("vamp","point to point"),"RRT-Connect")],0),("Sampling, OMPL (CPU)",[(("ompl-rrtconnect","point to point"),"RRT-Connect")],1),
+        ("Optimisation",[((k,"point to point"),n) for k,n in (("chomp-det","CHOMP (CPU)"),("stomp","STOMP (CPU)"),("trajopt-margin","TrajOpt, example settings (CPU)"),("pyroki","PyRoki (GPU)"),("curobo-patched","cuRobo v0.7 (GPU)"),("curobo-v2","cuRobo V2 (GPU)"))],2),
+        ("Tool paths, interpolation (CPU)",[((k,"tool path"),n) for k,n in (("lin","LIN/CIRC baseline"),("pilz","Pilz (MoveIt)"),("moveit-cartesian","MoveIt Cartesian path"))],0),
+        ("Tool paths, optimisation",[((k,"tool path"),n) for k,n in (("descartes-trajopt","Descartes + TrajOpt (CPU)"),("curobo","cuRobo v0.7, lines (GPU)"))],2)]
+    KG=[(t,[(k,n) for k,n in items if crec(*k)],f) for t,items,f in KG]; KG=[g for g in KG if g[1]]
+    cv=lambda key,sc: (lambda k: q([sc*abs(r[key]) for r in crec(*k) if r.get(key) is not None]))
+    def cdone(k):
+        R=[r for r in CL["records"] if r["mode"]==MODE and r["planner"]==k[0] and r["track"]==k[1]]
+        return (100*np.mean([bool(r.get("completed")) for r in R]),)*3 if R else None
+    rowfig([
+     ("Completed","% reaching the plan's end",cdone,False,"high",(0,100),[0,50,100],None),
+     ("Lag","ms behind the plan",cv("lag_s",1e3),False,"low",(0,220),[0,100,200],None),
+     ("Deviation in time","mm at the tool, same time",cv("tool_dev_max_m",1e3),True,"low",(0.5,1000),[1,10,100,1000],["1","10","100","1000"]),
+     ("Off the path","mm at the tool",cv("tool_path_dev_max_m",1e3),True,"low",(0.03,2000),[1e-1,1,10,100,1000],["0.1","1","10","100","1000"]),
+     ("Added duration","ms",cv("added_duration_s",1e3),False,"low",(0,600),[0,200,400,600],None)],
+     "fig_controller",height=3.6,groups=KG,eligible=lambda k:True,axes=(0.09,0.79))
+
+# ---------- 9. whole pick-and-place cycles (run T4) ----------
+CY=track("cycle")
+if CY:
+    def cyc(k):
+        legs=[(st,r) for st,s in CY["sets"].items() for r in (s["planners"].get(k) or {}).get("records",[])]
+        C={}
+        for st,r in legs: C.setdefault((st,r["cycle"]),[]).append(r["passes"][0])
+        done=[c for c in C.values() if all(p["solved"] for p in c)]
+        ans=[p["t_answer_s"] for _,r in legs for p in r["passes"] if p.get("t_answer_s") is not None]
+        det=[r["determinism"] for _,r in legs if r["determinism"].get("both_returned")]
+        return C,done,ans,det
+    def ccomp(k): C,done,_,_=cyc(k); return (100*len(done)/len(C),)*3 if C else None
+    def ctime(k): _,done,_,_=cyc(k); return q([sum(p["t_ready_s"]+p["t_exec_s"] for p in c) for c in done])
+    def cshare(k): _,done,_,_=cyc(k); return q([100*sum(p["t_ready_s"] for p in c)/sum(p["t_ready_s"]+p["t_exec_s"] for p in c) for c in done])
+    def cp99(k): _,_,ans,_=cyc(k); return (float(np.percentile(ans,99)),float(np.percentile(ans,50)),float(np.percentile(ans,99))) if ans else None
+    def csame(k): _,_,_,det=cyc(k); return (100*np.mean([d["identical"] for d in det]),)*3 if det else None
+    rowfig([
+     ("Cycles completed","% of 18 cycles",ccomp,False,"high",(0,100),[0,50,100],None),
+     ("Cycle time","s, planning + motion",ctime,False,"low",(0,60),[0,20,40,60],None),
+     ("Planning share","% of cycle time",cshare,True,"low",(0.01,100),[0.1,1,10,100],["0.1","1","10","100"]),
+     ("Planning time","median to 99th pct.",cp99,True,"low",(1e-3,60),[1e-2,1e-1,1,10],["10 ms","","1 s",""]),
+     ("Same twice","% identical bit for bit",csame,False,"high",(0,100),[0,50,100],None)],"fig_cycle")
+
+# ---------- 10. scene-error sweep (run T5) ----------
+SE=track("scene_error")
+if SE:
+    def serr(k,mm):
+        R=[r for s in SE["sets"].values() for r in (s["planners"].get(k) or {}).get("records",[]) if r["error_mm"]==mm and r["solved"]]
+        return (100*np.mean([r["collides"] for r in R]),)*3 if R else None
+    def sclear(k): return q([1e3*r["clearance_m"] for s in SE["sets"].values() for r in (s["planners"].get(k) or {}).get("no_error",[]) if r["clearance_m"] is not None])
+    rowfig([(f"{mm} mm error","% colliding with the truth",(lambda mm:(lambda k:serr(k,mm)))(mm),False,"low",(0,100),[0,50,100],None) for mm in SE["errors_mm"]]
+           +[("Closest approach","mm, with no error",sclear,False,"high",(0,45),[0,20,40],None)],"fig_scene_error")
 print("done")

@@ -26,6 +26,9 @@ A benchmark for robot-arm motion planners: every planner gets the same robot mod
 **Cartesian tool paths.** Lines, arcs and blended sequences at a commanded tool speed, scored on the plan (not measured accuracy); * takes no tool speed.
 ![Path and speed held, path deviation, corner round-off, speed error and honest refusal for five Cartesian entries](docs/figs/fig_cartesian.png)
 
+**Controller in the loop.** What a simulated UR controller commands when sent the plan, against the plan; no real physics, so not robot accuracy.
+![Completed, lag, deviation in time, off the path and added duration for 13 planners on a simulated UR controller](docs/figs/fig_controller.png)
+
 - **Problem sets:** Panda and UR5 in seven MotionBenchMaker scenes, and a UR5e on a rail with pillars, on a rail without obstacles, and fixed with pillars: 1,697 problems. The figures are for a pre-registered stratified subsample of 230 of them ([docs/runs.md](docs/runs.md), R9), on a Jetson Orin NX 16 GB; the whole does not fit the board's disk and time.
 - **A run** is one query planned once: twice for planners whose output varies, once for the others. "Solved" passed the 1 kHz gate within 30 s. The other measures are medians over that planner's own solved runs, so a planner that solves only the easy queries looks short and smooth.
 - **Read with care:** OMPL's times include a Python call per collision check, and cuRobo v0.7's positions fail a stricter positions-only re-check on every run ([docs/planners.md](docs/planners.md)).
@@ -37,16 +40,12 @@ Every number and figure is generated from `results/*.json`. All tables and figur
 ```bash
 pip install -e ".[vamp,ompl]"     # VAMP has no aarch64 wheel: about 8 minutes to compile on a Jetson
 planner-bench demo                # the Panda set with the planners installed here; writes planner_bench_out/
-```
-
-The whole benchmark, one planner at a time or all at once:
-
-```bash
 planner-bench bench --planners vamp,ompl-rrtconnect,ptp --seeds 5   # the two six-query examples; --sets full --subset r9 for the above
-planner-bench report                                                # docs/results.md and results/figures/, from results/*.json
+planner-bench track cartesian     # a track: torque, cartesian, controller, cycle or scene-error
+planner-bench report              # docs/results.md and results/figures/, from results/*.json
 ```
 
-The GPU planners (cuRobo, PyRoki) and CHOMP need their own environments, and STOMP and TrajOpt run in Docker images built from source: [docs/running.md](docs/running.md).
+The GPU planners (cuRobo, PyRoki) and CHOMP need their own environments, STOMP and TrajOpt run in Docker images built from source, and each track has its own needs: [docs/running.md](docs/running.md).
 
 ## Your robot
 

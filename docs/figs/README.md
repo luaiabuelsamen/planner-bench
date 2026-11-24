@@ -31,3 +31,7 @@ Share of each planner's solved runs whose joint torques stay within the manufact
 ## Track: Cartesian tool paths
 Lines, arcs and blended sequences at a commanded tool speed: how often each entry holds path and speed, how far its plan leaves the path, how much it rounds corners, how far its speed is off, and whether it refuses paths that cannot be held; entries marked * take no tool speed and are scored on the path only, and all values are properties of the plan, not measured robot accuracy.
 ![Path and speed held, path deviation, corner round-off, speed error and honest refusal for five Cartesian entries](fig_cartesian.png)
+
+## Track: controller in the loop
+What Universal Robots' controller simulator commands when a plan is streamed to it, against the plan: share of trajectories that reach the plan's end, lag, deviation at the same time, distance from the planned path, and added duration; the simulator has no real physics and ran here under emulation without its user interface, so this is not robot accuracy.
+![Completed, lag, deviation in time, off the path and added duration for 13 planners on a simulated UR controller](fig_controller.png)

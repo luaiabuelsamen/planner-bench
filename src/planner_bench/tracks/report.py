@@ -145,7 +145,121 @@ def _own(e, key):
     return f"{max(v):.2f}" if v else "plans at 1 kHz"
 
 
-SECTIONS = {"torque": torque_section, "cartesian": cartesian_section}
+def _t(x):
+    if x is None:
+        return "–"
+    return f"{1e3 * x:.0f} ms" if x < 1 else f"{x:.2f} s"
+
+
+def cycle_section(res):
+    from .cycle import summarize
+    names = planner_rows(res["sets"])
+    n_cyc = sum(s["cycles"] for s in res["sets"].values()); n_legs = sum(s["legs"] for s in res["sets"].values())
+    rows = []
+    for n, label in names:
+        s = summarize(res, n)
+        if s is None:
+            continue
+        ct, sh, pd = s["cycle_time_s"], s["planning_share"], s["path_difference_rad"]
+        rows.append([label, share(s["legs_solved"], s["legs"]), share(s["cycles_completed"], s["cycles"]),
+                     "–" if not ct else f"{np.median(ct):.2f} ({max(ct):.2f})", "–" if not sh else f"{100 * np.median(sh):.1f}%",
+                     _t(s["t_p50_s"]), _t(s["t_p95_s"]), _t(s["t_p99_s"]), _t(s["t_max_s"]), str(s["answers"]),
+                     share(s["identical"], s["pairs"]), share(s["same_within_tolerance"], s["pairs"]),
+                     "–" if not pd else f"{max(pd):.3g}", str(s["outcome_differs"])])
+    tol = res["same_tolerance"]
+    return ["\n## Track: whole pick-and-place cycles\n",
+            f"{n_cyc} cycles of five point-to-point legs (approach, pick, transfer, place, return) built from existing queries, {n_legs} legs, over "
+            + ", ".join(f"{SET_TITLES.get(st, st)} ({s['cycles']})" for st, s in res["sets"].items()) +
+            ". Each leg is planned on its own, twice, in two fresh processes with the same input and seed. A cycle is completed when all five legs "
+            "pass the gate; its time is planning plus motion over the five legs. Planning time is the time until the planner answered, over every answer "
+            "of both passes, solved or not. Cycle times are over each planner's own completed cycles, so they are not comparable between planners that "
+            "complete different cycles. Plan: [runs.md](runs.md), T4; definitions: [measures.md](measures.md).\n",
+            "\n### Cycles, cycle time, tail of the planning time, determinism\n",
+            md(["Planner", "Legs solved", "Cycles completed", "Cycle time, s: median (largest)", "Planning share of cycle time, median",
+                "Planning time: median", "95th percentile", "99th percentile", "largest", "answers",
+                "Same trajectory twice: bit for bit", f"within {tol['rad']:g} rad and {tol['s']:g} s", "Largest path difference (rad)", "Legs solved in one pass only"], rows)]
+
+
+def scene_error_section(res):
+    from .scene_error import summarize
+    names = planner_rows(res["sets"]); E = res["errors_mm"]
+    n_q = sum(s["queries"] for s in res["sets"].values())
+    blocked = {mm: sum(s["ends_blocked"][str(mm)] for s in res["sets"].values()) for mm in E}
+    rows, rel = [], []
+    for n, label in names:
+        s = summarize(res, n)
+        if s is None:
+            continue
+        b = s["by_error"]; z = s["clearance_no_error_m"]
+        rows.append([label] + [f"{b[mm]['solved']}/{b[mm]['runs']}" for mm in E] + [share(b[mm]["collide"], b[mm]["solved"]) for mm in E]
+                    + [f"{1e3 * max(b[mm]['deepest_m'] for mm in E):.1f}"])
+        rel.append([label, "–" if not z else f"{1e3 * np.median(z):.1f}", "–" if not z else f"{1e3 * min(z):.2f}"]
+                   + [share(b[mm]["closer_than_error_no_error"], b[mm]["no_error_runs"]) + " · " + share(b[mm]["collide"], b[mm]["solved"]) for mm in E])
+    return ["\n## Track: scene-error sweep\n",
+            f"{n_q} queries ({', '.join(SET_TITLES.get(st, st) + ': ' + str(s['queries']) for st, s in res['sets'].items())}), "
+            f"each planned against a scene whose every obstacle is moved by {', '.join(str(mm) for mm in E)} mm in a fixed random direction, then checked "
+            "against the true scene. *Solved* is in the scene the planner was given; *collides* is against the true scene, among the solved. "
+            "Queries whose start or goal ends up inside a shifted obstacle cannot be solved by anyone: "
+            + ", ".join(f"{blocked[mm]} at {mm} mm" for mm in E) + ". Plan: [runs.md](runs.md), T5; definitions: [measures.md](measures.md).\n",
+            "\n### Solved in the given scene, and collisions with the true scene\n",
+            md(["Planner"] + [f"solved, {mm} mm" for mm in E] + [f"collides, {mm} mm" for mm in E] + ["Deepest penetration (mm)"], rows),
+            "\n### Against the planner's closest approach with no error (same queries, main run)\n",
+            "Each cell: the share of the planner's error-free runs that come closer to an obstacle than the error size · the share of its runs at that "
+            "error size that collide with the true scene.\n\n",
+            md(["Planner", "Closest approach with no error, median (mm)", "smallest (mm)"] + [f"closer than {mm} mm · collides at {mm} mm" for mm in E], rel)]
+
+
+CTRL_LABEL = {"vamp": "VAMP RRT-Connect", "ompl-rrtconnect": "OMPL RRT-Connect", "chomp-det": "CHOMP (MoveIt, deterministic)", "stomp": "STOMP",
+              "trajopt-margin": "TrajOpt (car-seat example settings)", "pyroki": "PyRoki", "curobo-patched": "cuRobo v0.7 (patched)", "curobo-v2": "cuRoboV2",
+              "lin": "LIN/CIRC baseline", "pilz": "Pilz (MoveIt)", "moveit-cartesian": "MoveIt computeCartesianPath", "descartes-trajopt": "Descartes + TrajOpt",
+              "curobo": "cuRobo v0.7, line constraint"}
+MODE_TITLE = {"stream": "Streamed: one target per controller cycle sent over RTDE by a client",
+              "program": "In a program: the same targets written into one controller program, no client in the loop"}
+
+
+def controller_section(res):
+    from .controller import summarize
+    med = lambda v, sc=1e3, f="{:.0f}": "–" if not v else f"{f.format(sc * float(np.median(v)))} ({f.format(sc * float(max(v, key=abs)))})"
+    parts = ["\n## Track: controller in the loop\n",
+             "Can a UR controller realise the plan? A subsample of UR5e trajectories from the point-to-point benchmark and from the Cartesian track is sent "
+             "to Universal Robots' controller simulator as one `servoj` target per 2 ms controller cycle, and the controller's own commanded joint stream "
+             "is compared with the plan, in the controller's own time. **The simulator runs the real controller software against a simulated arm with no "
+             "real physics (the simulated arm follows the commanded stream exactly), here under processor emulation and without the PolyScope user "
+             "interface. These numbers say what the controller commands, not how accurately a robot would move.** Median over the trajectories, the "
+             "largest in brackets. Plan and amendment: [runs.md](runs.md), T3; definitions: [measures.md](measures.md).\n"]
+    for mode in res["modes"]:
+        keys = []
+        for r in res["records"]:
+            if r["mode"] == mode and (r["track"], r["planner"]) not in keys:
+                keys.append((r["track"], r["planner"]))
+        rows = []
+        for track, p in keys:
+            s = summarize(res, mode, p)
+            rows.append([CTRL_LABEL.get(p, p), track, share(s["completed"], s["runs"]),
+                         ", ".join(s["safety_events"]) or ("–" if not s["errors"] else f"{len(s['errors'])} not run"),
+                         "–" if s["torque_warned"] is None else f"{s['torque_warned']}/{s['runs']}" + (f" (up to {s['torque_peak_ratio']:.2f} × limit)" if s["torque_peak_ratio"] else ""),
+                         med(s["lag_s"]), med(s["tool_dev_max_m"], f="{:.1f}"), med(s["tool_dev_max_lag_removed_m"], f="{:.1f}"),
+                         med(s["tool_path_dev_max_m"], f="{:.2f}"), med(s["start_latency_s"]), med(s["added_duration_s"])])
+        m = res["modes"][mode]
+        parts += [f"\n### {MODE_TITLE[mode]}\n",
+                  f"Controller version {'.'.join(str(x) for x in m['controller_version'])}; {m['interface']}.\n\n" if mode == "stream" else "",
+                  md(["Planner", "Trajectories from", "Completed", "Safety events", "Controller's torque warning on", "Lag (ms)",
+                      "Tool deviation at the same time (mm)", "after removing the lag (mm)", "Off the planned path (mm)", "Start latency (ms)", "Added duration (ms)"], rows)]
+        R = [r for r in res["records"] if r["mode"] == mode and r.get("plan_peak_speed_rad_s") is not None]
+        split = []
+        for name, f in (("below 2.8 rad/s", lambda v: v < 2.8), ("2.8 rad/s or more (the benchmark's limit for this robot is 3.14)", lambda v: v >= 2.8)):
+            G = [r for r in R if f(r["plan_peak_speed_rad_s"])]
+            if G:
+                off = [1e3 * r["tool_path_dev_max_m"] for r in G]
+                split.append([name, str(len(G)), share(sum(bool(r["completed"]) for r in G), len(G)), share(sum(o <= 1.5 for o in off), len(G)),
+                              f"{np.median(off):.2f} ({max(off):.1f})", f"{max(r['stream_peak_speed_rad_s'] for r in G):.2f}"])
+        parts += ["\n#### By the plan's own peak joint speed\n",
+                  md(["Plan's peak joint speed", "Trajectories", "Completed", "Within 1.5 mm of the planned path", "Off the planned path (mm), median (largest)",
+                      "Largest joint speed in the commanded stream (rad/s)"], split)]
+    return parts
+
+
+SECTIONS = {"torque": torque_section, "cartesian": cartesian_section, "controller": controller_section, "cycle": cycle_section, "scene_error": scene_error_section}
 
 
 def sections(results_dir="results"):
