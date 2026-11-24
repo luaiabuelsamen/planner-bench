@@ -71,7 +71,8 @@ def success_vs_budget(results, path):
     """Small multiples: one panel per planner family and problem set, so no panel holds more than five lines."""
     plt = _plt(); rows = _rows(results)
     fams = [f for f in FAMILY_ORDER if any(style(r["planner"])["family"] == f for rs in rows.values() for r in rs)]
-    fig, axes = plt.subplots(len(rows), len(fams), figsize=(2.75 * len(fams), 2.5 * len(rows)), sharex=True, sharey=True, squeeze=False)
+    fig, axes = plt.subplots(len(rows), len(fams), figsize=(2.75 * len(fams), 2.4 * len(rows) + 1.3), sharex=True, sharey=True, squeeze=False)
+    handles = {}
     for i, (st, rs) in enumerate(rows.items()):
         for j, fam in enumerate(fams):
             ax = axes[i, j]
@@ -80,9 +81,9 @@ def success_vs_budget(results, path):
                 if s["family"] != fam:
                     continue
                 b = [x["budget_s"] for x in r["success_vs_budget"]]; y = [100 * x["solved_share"] for x in r["success_vs_budget"]]
-                ax.plot(b, y, color=s["color"], ls=s["ls"], marker=s["marker"], ms=5, lw=1.6, mfc="white", mew=1.3, label=r["label"], clip_on=False)
+                h, = ax.plot(b, y, color=s["color"], ls=s["ls"], marker=s["marker"], ms=5, lw=1.6, mfc="white", mew=1.3, label=r["label"], clip_on=False)
+                handles.setdefault(fam, {}).setdefault(r["label"], h)
             ax.set_xscale("log"); ax.set_ylim(0, 100); ax.grid(color=GRID, lw=0.6); ax.set_axisbelow(True)
-            ax.legend(fontsize=6.8, loc="upper left", handlelength=3.2, borderaxespad=0.2)
             if i == 0:
                 ax.set_title(fam)
             if j == 0:
@@ -90,7 +91,11 @@ def success_vs_budget(results, path):
             if i == len(rows) - 1:
                 ax.set_xlabel("time budget (s)")
     fig.suptitle("Share of runs with an executable trajectory ready within a time budget", fontsize=10.5, fontweight="bold", y=1.0)
-    fig.tight_layout(); fig.savefig(path); plt.close(fig)
+    fig.tight_layout(rect=(0, 0.2, 1, 1))
+    for j, fam in enumerate(fams):                           # one legend per family, under its column, clear of the lines
+        hs = handles.get(fam, {})
+        axes[-1, j].legend(hs.values(), hs.keys(), fontsize=6.8, loc="upper left", bbox_to_anchor=(-0.05, -0.3), handlelength=3.4, borderaxespad=0)
+    fig.savefig(path); plt.close(fig)
 
 
 def _label_column(ax, pts):
@@ -102,7 +107,7 @@ def _label_column(ax, pts):
     for k, (_, x, y, lab) in enumerate(items):
         ty = (k + 0.5) / n
         ax.annotate(lab, (x, y), xytext=(1.03, ty), textcoords="axes fraction", fontsize=7.2, color=INK, ha="left", va="center",
-                    arrowprops=dict(arrowstyle="-", color="#9a9a9a", lw=0.5, shrinkA=1, shrinkB=5), annotation_clip=False)
+                    arrowprops=dict(arrowstyle="-", color="#b5b5b5", lw=0.45, shrinkA=1, shrinkB=6), annotation_clip=False)
 
 
 def tradeoff(results, path):
@@ -181,7 +186,7 @@ def distributions(results, path):
     """One row per planner, one dot per solved run, a tick at the median."""
     plt = _plt()
     cols = [("length_ratio_best", "path length ÷ best known", False, None), ("clearance_min_m", "closest approach to an obstacle (mm)", False, 1e3),
-            ("jerk_dimensionless", "dimensionless jerk, common time law (log; 720 = straight line)", True, None)]
+            ("jerk_dimensionless", "dimensionless jerk (log; 720 = straight line)", True, None)]
     n_pl = max(sum(1 for p in res["planners"].values() if not p.get("error")) for res in results.values())
     fig, axes = plt.subplots(len(results), len(cols), figsize=(4.3 * len(cols), (0.27 * n_pl + 0.9) * len(results)), squeeze=False)
     rng = np.random.default_rng(0)
@@ -209,8 +214,8 @@ def distributions(results, path):
             ax.set_xlabel(title)
             if j == 1:
                 ax.set_title(_title(st))
-    fig.suptitle("Path quality of the runs that passed the gate (one mark per run, black tick = median)", fontsize=10.5, fontweight="bold")
-    fig.tight_layout(); fig.savefig(path); plt.close(fig)
+    fig.suptitle("Path quality of the runs that passed the gate (one mark per run, black tick = median)", fontsize=10.5, fontweight="bold", y=1.0)
+    fig.tight_layout(rect=(0, 0, 1, 0.985)); fig.savefig(path); plt.close(fig)
 
 
 def board_cost(results, path):

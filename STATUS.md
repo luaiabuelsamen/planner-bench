@@ -8,7 +8,7 @@ Goal: a general motion-planning benchmark (many planners, many measures, one res
 |---|---|---|
 | M1 | Measures: path length, clearance, jerk, re-check, repeatability, cost against time, board cost, scaling | **done** (2026-11-23) |
 | M2 | More planners: VAMP's others, OMPL, CHOMP, industrial PTP and LIN, cuRoboV2 | **done** (2026-11-23) |
-| M3 | Plots from one script | next: figures exist, greyscale check and commit pending |
+| M3 | Plots from one script | **done** (2026-11-23) |
 | M4 | README under 80 lines; history under `docs/`; proposal for the public repo | drafted, not committed as final |
 
 ## M1: done
@@ -34,6 +34,12 @@ Goal: a general motion-planning benchmark (many planners, many measures, one res
   - CHOMP has no standalone package either; it runs through the MoveIt libraries of the ROS Humble install already on this board (`scripts/build_chomp.sh`, 25 s). It is the one entry that needs ROS.
 - **Every run was written down first:** `docs/runs.md`, runs R5 to R8, with two amendments and one correction.
 - **A bug in planner-bench's own timing was found and fixed** (see the correction in `docs/runs.md`): with unequal joint limits, Ruckig bent waypoint segments off the straight line, sometimes into obstacles. The twelve affected entries were run again. The same construction is in vamp-bench's `bench/v2_timing.py`; whether it changed any vamp-bench number was not checked (inferred risk, not measured).
+
+## M3: done
+
+- **One command, `planner-bench report`,** draws six figures into `results/figures/` from `results/*.json` (`src/planner_bench/plots.py`): success against time budget, speed against quality, planner by scene, distributions of length ratio, clearance and jerk, board cost, and cost against time for the improving planners.
+- **Colour:** one colour per planner family; within a family, one marker and line style per planner, the same in every figure; every mark is also named on an axis or by a label.
+- **Greyscale:** each figure is also written through a luminance conversion (`results/figures/greyscale/`), and all six were looked at in that form: every planner can still be told apart by marker, line style and label.
 
 ## Running now
 
