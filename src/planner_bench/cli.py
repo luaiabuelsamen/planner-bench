@@ -8,6 +8,8 @@
                                              or on the five full problem sets (--sets full; hours to days)
     planner-bench track NAME                 a track beyond point-to-point planning: torque, cartesian, controller, cycle, scene-error
     planner-bench report                     every table and figure, from results/*.json
+    planner-bench export-ompl                the results as OMPL benchmark logs, for Planner Arena
+    planner-bench import-mbm PKL ...         a MotionBenchMaker problem set in the form VAMP ships (problems.pkl) as a setup
 """
 from __future__ import annotations
 
@@ -184,7 +186,27 @@ def main(argv=None):
     k.add_argument("name", choices=["torque", "cartesian", "controller", "cycle", "scene-error"])
     k.add_argument("--results", default="results"); k.add_argument("--runs", default="runs"); k.add_argument("--jobs", type=int, default=1)
     k.add_argument("--planners-file", default="benchmark/planners.yaml"); k.add_argument("--planners"); k.add_argument("--collect-only", action="store_true")
+    x = sub.add_parser("export-ompl", help="results as OMPL benchmark logs (for ompl_benchmark_statistics.py and Planner Arena)")
+    x.add_argument("--results", default="results"); x.add_argument("--out", default="results/ompl")
+    m = sub.add_parser("import-mbm", help="a MotionBenchMaker problem set in VAMP's form (problems.pkl) as a setup directory")
+    m.add_argument("pkl"); m.add_argument("--urdf", required=True); m.add_argument("--srdf"); m.add_argument("--out", required=True)
+    for k in ("velocity", "acceleration", "jerk"):
+        m.add_argument(f"--{k}", type=float, nargs="+", required=k != "velocity", help="one value for every joint, or one per joint")
+    m.add_argument("--end-effector"); m.add_argument("--vamp-module"); m.add_argument("--budget", type=float, default=30.0)
     a = ap.parse_args(argv)
+    if a.cmd == "import-mbm":
+        from . import mbm
+        one = lambda v: v[0] if len(v) == 1 else v
+        limits = {k: one(getattr(a, k)) for k in ("velocity", "acceleration", "jerk") if getattr(a, k)}
+        robot = {k: v for k, v in (("end_effector", a.end_effector), ("vamp_module", a.vamp_module)) if v}
+        f, n, left = mbm.write_set(a.pkl, a.urdf, a.out, limits, a.srdf, robot, a.budget)
+        print(f"wrote {f}: {n} queries ({left} marked invalid upstream left out); check it with: planner-bench check {f}")
+        return 0
+    if a.cmd == "export-ompl":
+        from . import ompl_log
+        for f in ompl_log.export(a.results, a.out):
+            print("wrote", f)
+        return 0
     if a.cmd == "track":
         import importlib
         return importlib.import_module(f".tracks.{a.name.replace('-', '_')}", __package__).main(a)
