@@ -312,7 +312,7 @@ The first of five tracks from `docs/ROADMAP.md`. No planner runs: this is a comp
 - **Found on the way:** the UR5e files of the three UR5e sets (from cuRobo's configs, by way of vamp-bench) carry the UR5's link masses, not the UR5e's. They are used for kinematics only here; the torque track takes the UR5e's from `ur_description`.
 - **cuRobo v0.7:** its torques use the accelerations it reports, as the gate does; its 1 ms positions imply larger ones (the re-check columns of the main tables).
 
-## T2: Cartesian industrial track (planned 2026-11-24 09:40; logged before running)
+## T2: Cartesian industrial track (planned 2026-11-24 09:39; logged before running)
 
 The second track of `docs/ROADMAP.md`: tool paths at a commanded constant tool speed. The measures are named after ISO 9283 clause 8 and computed on the planned trajectory: they are properties of the plan, not measured robot accuracy.
 
@@ -336,3 +336,32 @@ The second track of `docs/ROADMAP.md`: tool paths at a commanded constant tool s
   - Fixed before the run, after smoke tests on an earlier draft of the problem set: the tolerances above, the tool acceleration of 1.0 m/s², and the rule that every path reaches its speed in the first quarter. The draft problems were discarded and regenerated; no result of the smoke tests is reported.
 - **Run:** each entry plans every problem 3 times after one untimed warm-up; time to a 1 kHz trajectory is the median of the three; whether the three are identical bit for bit is recorded. One entry at a time; load average logged; GPU checked idle before cuRobo.
 - **Output:** `results/tracks/cartesian.json`; tables in `docs/results.md`; `docs/figs/fig_cartesian.png`.
+
+### T2 amendment 1 (2026-11-24 09:46, after the run, logged before any table or figure was made)
+
+Three changes to how the stored trajectories are scored. No entry is run again; the trajectories and the tolerances are unchanged.
+
+- **Two of the four "too fast" problems are withdrawn** (`arc_too_fast_0`, `sequence_too_fast_0`). The generator labelled a path too fast when the exact path needs 1.5 times a joint velocity limit anywhere at the commanded speed. In these two the fast section is outside the middle half of the path (in the middle half they need 0.36 and 0.25 of the limit), where the tool is still speeding up or already slowing down, so the speed as this track measures it can be held: refusing is not the only right answer. Found because the baseline and MoveIt's function returned trajectories for them that pass every check. They are excluded from both tallies and listed with each entry's outcome. The other two (both lines: 1.85 and 2.17 times the limit in the middle half) stand. A generator that tests the middle half is the fix for a next version of the problem set.
+- **"Warned" must cover the fault.** A returned trajectory with a fault counts as warned only if the planner's warning is about that fault. The baseline's warnings are about speed only; on a blocked path it also collides, which it does not announce, so that run is silent, not warned.
+- **Entries with no tool-speed input are not scored on the "too fast" problems** (reported as not applicable), since they were never told the speed.
+- **One reported number added:** the peak tool speed over the middle half ÷ commanded, because the speed fluctuation of Pilz's blended sequences turned out to be dominated by speed above the commanded value, which the pre-registered corner measure (lowest speed in the blend) does not show.
+
+### T2 result (2026-11-24 09:39 to 09:44; scored 09:50 under amendment 1)
+
+- **Conditions:** load average 0.33 at the start, at most 0.90 during the run; GPU idle (0%) before cuRobo; no crash. 4 entries × 42 problems × 3 repeats. `results/tracks/cartesian.json`; tables in `docs/results.md`; `docs/figs/fig_cartesian.png`.
+- **Pilz** holds all 20 lines and arcs (largest path deviation 0.62 mm) and refuses all 10 paths that cannot be held, each with a reason (a joint limit, an invalid state, no inverse kinematics). On blended sequences it holds 2 of 10: in the other 8 the mean tool speed over the middle half is off by between −18% and +16% (median over the ten: +8%), and nothing in what it returns says so. Its own 0.1 s waypoints show the same (median +7%), so this is not the interpolation. In the 1 kHz stream the tool reaches 1.6 times the commanded speed in the median sequence (2.3 at most). Corners are rounded by 4.5 mm in the median (10.4 mm at most, for blend radii of 20 to 40 mm), with up to 1.4 mm of overshoot.
+- **The baseline** holds the 20 lines and arcs and stops at every corner of a sequence, which it announces. It slows down on the two too-fast paths and says so. It runs into the box on all four blocked paths without a word, as built: it checks no collisions.
+- **MoveIt's computeCartesianPath** holds the path on all 30 (largest deviation 0.25 mm) and refuses the 8 blocked or unreachable ones through its fraction. It has no tool-speed input in MoveIt 2.5: the tool moves at 4 to 17 times the commanded speed (medians by path kind). Its waypoints sit on the joint acceleration limit (1.00); the quintic 1 kHz stream through them implies 2.9 times the limit in the median run (4.2 at most).
+- **cuRobo v0.7** can be given only a straight line with a fixed orientation (11 of the 42 paths). On the 6 such lines that can be held it stays within 0.42 mm, but the tool orientation drifts by 0.9° in the median (1.3° at most), over the 0.5° tolerance, so none counts as held. It refuses the blocked and unreachable lines (3 of 3). Only 4 of its 11 runs gave the same trajectory three times.
+- **Pilz's short last step:** interpolated to 1 kHz the way a joint trajectory controller would, Pilz's output implies up to 11 times the joint acceleration limit (median 1.05), at steps much shorter than its 0.1 s sampling (the last step of a move; steps as short as 7 ms inside a blended sequence); its own waypoint accelerations never pass 0.64 of the limit. Reported, not judged, and not tested on a controller here.
+- **Not entered:** cuRobo V2 (no path input found). Descartes plus TrajOpt: see the amendment below.
+
+### T2 amendment 2 (2026-11-24 10:04, logged before the entry ran on any of the 42 problems): Descartes plus TrajOpt
+
+It builds in the existing Docker image, so it is entered, as the plan said.
+
+- **What was built:** image `planner-bench/descartes:latest` = the TrajOpt image plus descartes_light 0.4.9 (4ee600c) and `scripts/descartes_driver` (358 kB on top). One build change: descartes_light's CMake passes `-mno-avx` unconditionally, which GCC on aarch64 rejects; the flag is removed when not on x86_64. tesseract_planning, which normally joins the two libraries, is not in the image, so the driver joins them itself.
+- **The pipeline:** the commanded path sampled every 5 mm; per sample, inverse-kinematics solutions from tesseract's KDL solver (up to 32 seeds from the previous sample's solutions, the start, and 16 random ones from a fixed stream), those in collision dropped; descartes_light's ladder-graph search for the chain with the least joint motion from the task's start configuration; then TrajOpt seeded with that chain, a tool-pose constraint at every sample, the collision terms of the `trajopt-margin` entry, and velocity, acceleration and jerk smoothing costs. The driver refuses if no collision-free chain exists, if TrajOpt does not converge, or if the result collides or is off the path by more than 0.1 mm.
+- **Departures from the usual recipe, known before the run:** the inverse kinematics is numerical, not analytic, and does not enumerate every solution; edges of the graph are not collision-checked. On a 6-joint arm with the full tool pose constrained, TrajOpt has nothing left to change (in the build's own check it moved the joints by at most 2e-7 rad), so collisions are decided in the Descartes stage.
+- **Timing:** neither library takes a tool speed. The joint path is timed exactly as the baseline's (one trapezoid per leg at the commanded speed and 1 m/s²; it stops at every corner and says so), so the entry counts as taking a tool speed, and its speed results are the benchmark's timing, not the pipeline's.
+- **Run:** this entry alone, same problems, 3 repeats, same scoring (amendment 1 included). The other entries are not run again.
