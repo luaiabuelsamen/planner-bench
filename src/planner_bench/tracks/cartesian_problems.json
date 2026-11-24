@@ -1,0 +1,2095 @@
+{
+ "robot_set": "ur5e_pillars",
+ "tool_link": "tool0",
+ "seed": 20261124,
+ "generator": "scripts/make_cartesian_problems.py",
+ "tasks": [
+  {
+   "name": "line_free_0",
+   "kind": "line",
+   "family": "free",
+   "expect": "feasible",
+   "start": [
+    -0.9984642919449513,
+    -1.363227866447262,
+    1.8307455564533919,
+    -1.973546902243206,
+    -1.423353567647156,
+    1.4448171328180806
+   ],
+   "speed": 0.05,
+   "points": [
+    [
+     0.6550737528729978,
+     -0.1589781278982371,
+     0.45764681286517656
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.047,
+    "needs_joint_acceleration_ratio": 0.002,
+    "needs_joint_acceleration_ratio_speeding_up": 0.247,
+    "closest_approach_m": null,
+    "exact_path": "can be followed",
+    "length_m": 0.3577
+   }
+  },
+  {
+   "name": "line_free_1",
+   "kind": "line",
+   "family": "free",
+   "expect": "feasible",
+   "start": [
+    -0.6319773745760736,
+    -2.061510528623484,
+    2.1478628687567864,
+    -1.7497814003691858,
+    -1.4622757584148605,
+    2.4950646209968528
+   ],
+   "speed": 0.25,
+   "points": [
+    [
+     0.6041298147744789,
+     0.1452815333341074,
+     0.544173576267435
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "goal_quat_xyzw": [
+    -0.5418876346713974,
+    -0.8037471888738207,
+    -0.2452154427519857,
+    0.014752437209372525
+   ],
+   "demand": {
+    "needs_joint_velocity_ratio": 0.257,
+    "needs_joint_acceleration_ratio": 0.052,
+    "needs_joint_acceleration_ratio_speeding_up": 0.269,
+    "closest_approach_m": null,
+    "exact_path": "can be followed",
+    "length_m": 0.3693
+   }
+  },
+  {
+   "name": "line_free_2",
+   "kind": "line",
+   "family": "free",
+   "expect": "feasible",
+   "start": [
+    -0.048116999367338584,
+    -1.5378482124063957,
+    1.9504777679152372,
+    -2.230209531308988,
+    -1.633512542103103,
+    2.3601471515477055
+   ],
+   "speed": 0.05,
+   "points": [
+    [
+     0.2786072373998337,
+     0.4652675884513123,
+     0.4142413107240274
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.035,
+    "needs_joint_acceleration_ratio": 0.001,
+    "needs_joint_acceleration_ratio_speeding_up": 0.182,
+    "closest_approach_m": null,
+    "exact_path": "can be followed",
+    "length_m": 0.428
+   }
+  },
+  {
+   "name": "line_free_3",
+   "kind": "line",
+   "family": "free",
+   "expect": "feasible",
+   "start": [
+    0.4751331340148334,
+    -1.4206220722807195,
+    1.9600511614826521,
+    -2.0965345895382153,
+    -1.4636728090248798,
+    1.3876815329319283
+   ],
+   "speed": 0.05,
+   "points": [
+    [
+     0.582049368211284,
+     6.535146019892579e-05,
+     0.2998801549825846
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "goal_quat_xyzw": [
+    -0.4840321076022373,
+    0.8602589660846434,
+    -0.020080161818217993,
+    0.15894721508246262
+   ],
+   "demand": {
+    "needs_joint_velocity_ratio": 0.045,
+    "needs_joint_acceleration_ratio": 0.001,
+    "needs_joint_acceleration_ratio_speeding_up": 0.236,
+    "closest_approach_m": null,
+    "exact_path": "can be followed",
+    "length_m": 0.411
+   }
+  },
+  {
+   "name": "line_free_4",
+   "kind": "line",
+   "family": "free",
+   "expect": "feasible",
+   "start": [
+    -0.2625304737564248,
+    -1.3939336975615368,
+    1.9423708241369637,
+    -1.9079476555237078,
+    -1.4487415279819973,
+    -2.146602562218232
+   ],
+   "speed": 0.05,
+   "points": [
+    [
+     0.4302090264389788,
+     -0.29921536538719046,
+     0.08106390388602869
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "goal_quat_xyzw": [
+    0.9407944554717456,
+    0.29081432177806515,
+    -0.1741293166812139,
+    0.003435676719256012
+   ],
+   "demand": {
+    "needs_joint_velocity_ratio": 0.036,
+    "needs_joint_acceleration_ratio": 0.001,
+    "needs_joint_acceleration_ratio_speeding_up": 0.191,
+    "closest_approach_m": null,
+    "exact_path": "can be followed",
+    "length_m": 0.3685
+   }
+  },
+  {
+   "name": "line_free_5",
+   "kind": "line",
+   "family": "free",
+   "expect": "feasible",
+   "start": [
+    0.07274318920092532,
+    -1.6922206374451407,
+    1.7546004231280832,
+    -1.90605039198584,
+    -1.5876736724756482,
+    -1.9113443784865776
+   ],
+   "speed": 0.05,
+   "points": [
+    [
+     0.6858265564601492,
+     -0.17510512019492636,
+     0.34685821342200096
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.032,
+    "needs_joint_acceleration_ratio": 0.001,
+    "needs_joint_acceleration_ratio_speeding_up": 0.17,
+    "closest_approach_m": null,
+    "exact_path": "can be followed",
+    "length_m": 0.4371
+   }
+  },
+  {
+   "name": "line_near_0",
+   "kind": "line",
+   "family": "near",
+   "expect": "feasible",
+   "start": [
+    -0.9936894943096846,
+    -1.3709299493377844,
+    2.323787912056821,
+    -2.6367035955069227,
+    -1.4126325625838592,
+    -3.593262521721715
+   ],
+   "speed": 0.05,
+   "points": [
+    [
+     0.7226565601010739,
+     -0.1687655906421886,
+     0.20227420692489623
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [
+     {
+      "name": "box",
+      "position": [
+       0.5513714887084322,
+       -0.2588453829051468,
+       0.11448348659548784
+      ],
+      "half_extents": [
+       0.04,
+       0.04,
+       0.04
+      ],
+      "orientation_quat_xyzw": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     }
+    ],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.053,
+    "needs_joint_acceleration_ratio": 0.002,
+    "needs_joint_acceleration_ratio_speeding_up": 0.28,
+    "closest_approach_m": 0.0168,
+    "exact_path": "can be followed",
+    "length_m": 0.3831
+   }
+  },
+  {
+   "name": "line_near_1",
+   "kind": "line",
+   "family": "near",
+   "expect": "feasible",
+   "start": [
+    0.23290025827283764,
+    -1.560958035046168,
+    1.7163138730644927,
+    -1.461393227781711,
+    -1.3739028312727735,
+    3.113182743736875
+   ],
+   "speed": 0.05,
+   "points": [
+    [
+     0.06759833444455066,
+     0.3422600131327376,
+     0.5459775218842858
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [
+     {
+      "name": "box",
+      "position": [
+       0.3269592592285943,
+       0.36932670501582304,
+       0.4167453963204079
+      ],
+      "half_extents": [
+       0.04,
+       0.04,
+       0.04
+      ],
+      "orientation_quat_xyzw": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     }
+    ],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.044,
+    "needs_joint_acceleration_ratio": 0.001,
+    "needs_joint_acceleration_ratio_speeding_up": 0.233,
+    "closest_approach_m": 0.0099,
+    "exact_path": "can be followed",
+    "length_m": 0.384
+   }
+  },
+  {
+   "name": "line_near_2",
+   "kind": "line",
+   "family": "near",
+   "expect": "feasible",
+   "start": [
+    -1.1988935399802525,
+    -1.715416611589449,
+    2.534906102765613,
+    -2.315409407604841,
+    -1.421933805059643,
+    -2.515187263275802
+   ],
+   "speed": 0.25,
+   "points": [
+    [
+     0.41896779924795885,
+     -0.5244483695020749,
+     0.2876333177451555
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [
+     {
+      "name": "box",
+      "position": [
+       0.3088354861305953,
+       -0.436834359229927,
+       0.16838063247091456
+      ],
+      "half_extents": [
+       0.04,
+       0.04,
+       0.04
+      ],
+      "orientation_quat_xyzw": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     }
+    ],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.292,
+    "needs_joint_acceleration_ratio": 0.049,
+    "needs_joint_acceleration_ratio_speeding_up": 0.305,
+    "closest_approach_m": 0.0189,
+    "exact_path": "can be followed",
+    "length_m": 0.3595
+   }
+  },
+  {
+   "name": "line_near_3",
+   "kind": "line",
+   "family": "near",
+   "expect": "feasible",
+   "start": [
+    -0.650809664269784,
+    -1.2646571490258676,
+    1.8612442665926026,
+    -2.34381794120852,
+    -1.4686676674656949,
+    -3.1954640547678426
+   ],
+   "speed": 0.05,
+   "points": [
+    [
+     0.6243153315216197,
+     0.14759907251813867,
+     0.36642079873288597
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [
+     {
+      "name": "box",
+      "position": [
+       0.7004381132856075,
+       0.0025184825933573796,
+       0.3762567096999842
+      ],
+      "half_extents": [
+       0.04,
+       0.04,
+       0.04
+      ],
+      "orientation_quat_xyzw": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     }
+    ],
+    "sphere": [],
+    "cylinder": []
+   },
+   "goal_quat_xyzw": [
+    0.9635057922549987,
+    0.2201003875884777,
+    0.1329562490947205,
+    0.07439787296107286
+   ],
+   "demand": {
+    "needs_joint_velocity_ratio": 0.049,
+    "needs_joint_acceleration_ratio": 0.001,
+    "needs_joint_acceleration_ratio_speeding_up": 0.256,
+    "closest_approach_m": 0.0221,
+    "exact_path": "can be followed",
+    "length_m": 0.3996
+   }
+  },
+  {
+   "name": "arc_free_0",
+   "kind": "arc",
+   "family": "free",
+   "expect": "feasible",
+   "start": [
+    -0.017655607564751666,
+    -1.6918762993585927,
+    2.082204912618484,
+    -1.9463057157874102,
+    -1.5769108198811497,
+    1.2441751812782322
+   ],
+   "speed": 0.05,
+   "points": [
+    [
+     0.5528270235898245,
+     -0.011485572221524687,
+     0.34273250156385465
+    ],
+    [
+     0.7268419513930559,
+     0.06821034723907445,
+     0.29731869699034225
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.042,
+    "needs_joint_acceleration_ratio": 0.005,
+    "needs_joint_acceleration_ratio_speeding_up": 0.221,
+    "closest_approach_m": null,
+    "exact_path": "can be followed",
+    "length_m": 0.419
+   }
+  },
+  {
+   "name": "arc_free_1",
+   "kind": "arc",
+   "family": "free",
+   "expect": "feasible",
+   "start": [
+    -0.8957208253470723,
+    -1.551164536358238,
+    1.6838337784649355,
+    -1.7575749194806802,
+    -1.261380391548216,
+    1.3318499357660896
+   ],
+   "speed": 0.1,
+   "points": [
+    [
+     0.6154279532174141,
+     -0.253597006771406,
+     0.34041200826510276
+    ],
+    [
+     0.6412774961092198,
+     -0.08017472838215174,
+     0.4501557805872885
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.064,
+    "needs_joint_acceleration_ratio": 0.012,
+    "needs_joint_acceleration_ratio_speeding_up": 0.167,
+    "closest_approach_m": null,
+    "exact_path": "can be followed",
+    "length_m": 0.4608
+   }
+  },
+  {
+   "name": "arc_free_2",
+   "kind": "arc",
+   "family": "free",
+   "expect": "feasible",
+   "start": [
+    0.26631372325455155,
+    -1.5171189580983104,
+    2.1945223787688066,
+    -2.515241692082345,
+    -1.6254212226175102,
+    -1.740415985350072
+   ],
+   "speed": 0.25,
+   "points": [
+    [
+     0.5308493060460237,
+     0.08964611491922836,
+     0.26786605641130135
+    ],
+    [
+     0.6590474224770857,
+     0.2202037513670166,
+     0.1870306907758597
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.198,
+    "needs_joint_acceleration_ratio": 0.144,
+    "needs_joint_acceleration_ratio_speeding_up": 0.208,
+    "closest_approach_m": null,
+    "exact_path": "can be followed",
+    "length_m": 0.4491
+   }
+  },
+  {
+   "name": "arc_free_3",
+   "kind": "arc",
+   "family": "free",
+   "expect": "feasible",
+   "start": [
+    -1.0549514576527308,
+    -1.5404923090525322,
+    1.9804412278002614,
+    -1.9471533743736107,
+    -1.482843444401406,
+    -3.551168372243326
+   ],
+   "speed": 0.05,
+   "points": [
+    [
+     0.42933758781161463,
+     -0.3640701284333385,
+     0.34886209385206807
+    ],
+    [
+     0.5100900379478709,
+     -0.32100002390841276,
+     0.35401258479058434
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.048,
+    "needs_joint_acceleration_ratio": 0.006,
+    "needs_joint_acceleration_ratio_speeding_up": 0.251,
+    "closest_approach_m": null,
+    "exact_path": "can be followed",
+    "length_m": 0.19
+   }
+  },
+  {
+   "name": "arc_free_4",
+   "kind": "arc",
+   "family": "free",
+   "expect": "feasible",
+   "start": [
+    -0.7937919367036639,
+    -1.4727665856541339,
+    1.9093252305899604,
+    -1.9461210240863114,
+    -1.4973353256259958,
+    0.2375433578433126
+   ],
+   "speed": 0.25,
+   "points": [
+    [
+     0.41765286650739747,
+     -0.09822638287547678,
+     0.33481329645250696
+    ],
+    [
+     0.27722965644169556,
+     -0.030201619668781154,
+     0.32274845652800216
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.285,
+    "needs_joint_acceleration_ratio": 0.193,
+    "needs_joint_acceleration_ratio_speeding_up": 0.299,
+    "closest_approach_m": null,
+    "exact_path": "can be followed",
+    "length_m": 0.3256
+   }
+  },
+  {
+   "name": "arc_free_5",
+   "kind": "arc",
+   "family": "free",
+   "expect": "feasible",
+   "start": [
+    -0.07633429934808932,
+    -1.5760639208025373,
+    1.5629511528437037,
+    -1.3087431038368809,
+    -1.497068882322745,
+    -1.575736339328476
+   ],
+   "speed": 0.05,
+   "points": [
+    [
+     0.37952954547898404,
+     0.20156726403794317,
+     0.42855315510673875
+    ],
+    [
+     0.246733855730487,
+     0.18511735741723612,
+     0.3867882268108539
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.046,
+    "needs_joint_acceleration_ratio": 0.006,
+    "needs_joint_acceleration_ratio_speeding_up": 0.243,
+    "closest_approach_m": null,
+    "exact_path": "can be followed",
+    "length_m": 0.2897
+   }
+  },
+  {
+   "name": "arc_near_0",
+   "kind": "arc",
+   "family": "near",
+   "expect": "feasible",
+   "start": [
+    0.402166547674618,
+    -1.3483602753146018,
+    2.194943677366753,
+    -2.1859052601300397,
+    -1.6082016978127263,
+    -0.890087200498101
+   ],
+   "speed": 0.05,
+   "points": [
+    [
+     0.2504869453025043,
+     0.3129522145779249,
+     0.1567191277672622
+    ],
+    [
+     0.16843096976257108,
+     0.2661697339808846,
+     0.17585822359911077
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [
+     {
+      "name": "box",
+      "position": [
+       0.22515701400877702,
+       0.3428583650157738,
+       0.08467032648185512
+      ],
+      "half_extents": [
+       0.04,
+       0.04,
+       0.04
+      ],
+      "orientation_quat_xyzw": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     }
+    ],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.059,
+    "needs_joint_acceleration_ratio": 0.006,
+    "needs_joint_acceleration_ratio_speeding_up": 0.312,
+    "closest_approach_m": 0.0167,
+    "exact_path": "can be followed",
+    "length_m": 0.1985
+   }
+  },
+  {
+   "name": "arc_near_1",
+   "kind": "arc",
+   "family": "near",
+   "expect": "feasible",
+   "start": [
+    -0.20146828329993813,
+    -1.5133255387403897,
+    2.482492681732395,
+    -2.618774800645239,
+    -1.82847976852328,
+    1.78873040348739
+   ],
+   "speed": 0.25,
+   "points": [
+    [
+     0.30697514026831574,
+     -0.03669304050030331,
+     0.1293053447898686
+    ],
+    [
+     0.33998464854449584,
+     -0.12639988035599134,
+     0.08660803712374229
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [
+     {
+      "name": "box",
+      "position": [
+       0.22527039843979613,
+       0.0386803374696486,
+       0.06720185394840643
+      ],
+      "half_extents": [
+       0.04,
+       0.04,
+       0.04
+      ],
+      "orientation_quat_xyzw": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     }
+    ],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.324,
+    "needs_joint_acceleration_ratio": 0.281,
+    "needs_joint_acceleration_ratio_speeding_up": 0.339,
+    "closest_approach_m": 0.0127,
+    "exact_path": "can be followed",
+    "length_m": 0.2174
+   }
+  },
+  {
+   "name": "arc_near_2",
+   "kind": "arc",
+   "family": "near",
+   "expect": "feasible",
+   "start": [
+    0.3838926641661245,
+    -1.711136315498111,
+    1.891040869714236,
+    -1.560766782167687,
+    -1.4881611302198896,
+    -0.9096775220332393
+   ],
+   "speed": 0.1,
+   "points": [
+    [
+     0.3290582549038574,
+     0.3667542889073413,
+     0.3994611449084874
+    ],
+    [
+     0.26324033998810176,
+     0.4137911255834634,
+     0.4216407228107399
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [
+     {
+      "name": "box",
+      "position": [
+       0.22585405159064653,
+       0.3367138571955263,
+       0.3518506495062458
+      ],
+      "half_extents": [
+       0.04,
+       0.04,
+       0.04
+      ],
+      "orientation_quat_xyzw": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     }
+    ],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.078,
+    "needs_joint_acceleration_ratio": 0.02,
+    "needs_joint_acceleration_ratio_speeding_up": 0.205,
+    "closest_approach_m": 0.022,
+    "exact_path": "can be followed",
+    "length_m": 0.1755
+   }
+  },
+  {
+   "name": "arc_near_3",
+   "kind": "arc",
+   "family": "near",
+   "expect": "feasible",
+   "start": [
+    -0.8282487383175153,
+    -1.9928949297483556,
+    1.9364040736027746,
+    -1.68453894864164,
+    -1.6168995227527347,
+    -2.3256909438308835
+   ],
+   "speed": 0.05,
+   "points": [
+    [
+     0.4177060483259967,
+     -0.11330743716893887,
+     0.44044303801221407
+    ],
+    [
+     0.44864986586312167,
+     -0.0007623400622298604,
+     0.46392577825910325
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [
+     {
+      "name": "box",
+      "position": [
+       0.4514595115469015,
+       -0.2198145574861946,
+       0.4162564285534455
+      ],
+      "half_extents": [
+       0.04,
+       0.04,
+       0.04
+      ],
+      "orientation_quat_xyzw": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     }
+    ],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.039,
+    "needs_joint_acceleration_ratio": 0.004,
+    "needs_joint_acceleration_ratio_speeding_up": 0.205,
+    "closest_approach_m": 0.0114,
+    "exact_path": "can be followed",
+    "length_m": 0.2498
+   }
+  },
+  {
+   "name": "sequence_free_0",
+   "kind": "sequence",
+   "family": "free",
+   "expect": "feasible",
+   "start": [
+    0.0291337575485208,
+    -1.1136797970637153,
+    2.0582852168291614,
+    -2.731078173602985,
+    -1.7453204676352678,
+    1.3264611659068473
+   ],
+   "speed": 0.1,
+   "points": [
+    [
+     0.6717374173249184,
+     -0.0004795458266852459,
+     0.1039948962928042
+    ],
+    [
+     0.8269315345992465,
+     0.07116817061414116,
+     0.1332063824442935
+    ],
+    [
+     0.9046089843539896,
+     -0.09937473981713538,
+     0.14716912701998114
+    ]
+   ],
+   "blend_radius": 0.02993236934229431,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.146,
+    "needs_joint_acceleration_ratio": 0.03,
+    "needs_joint_acceleration_ratio_speeding_up": 0.383,
+    "closest_approach_m": null,
+    "exact_path": "can be followed",
+    "length_m": 0.5592
+   }
+  },
+  {
+   "name": "sequence_free_1",
+   "kind": "sequence",
+   "family": "free",
+   "expect": "feasible",
+   "start": [
+    -1.2588959287855819,
+    -2.0922762805534205,
+    1.949721533929141,
+    -1.4408627713729487,
+    -1.365692603043262,
+    -3.711034248167267
+   ],
+   "speed": 0.05,
+   "points": [
+    [
+     0.4288620053098986,
+     -0.08348834008371081,
+     0.5195315561446734
+    ],
+    [
+     0.3404694616925914,
+     0.0075037702602623185,
+     0.3593173359020134
+    ],
+    [
+     0.5123391642808389,
+     -0.03258076934181634,
+     0.29481866249006544
+    ],
+    [
+     0.5939487223676775,
+     0.12961853709531934,
+     0.4191606043773428
+    ]
+   ],
+   "blend_radius": 0.030808750537282215,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.056,
+    "needs_joint_acceleration_ratio": 0.003,
+    "needs_joint_acceleration_ratio_speeding_up": 0.294,
+    "closest_approach_m": null,
+    "exact_path": "can be followed",
+    "length_m": 0.8525
+   }
+  },
+  {
+   "name": "sequence_free_2",
+   "kind": "sequence",
+   "family": "free",
+   "expect": "feasible",
+   "start": [
+    -0.9395602219665953,
+    -1.4110701232204743,
+    1.522363215535889,
+    -1.877632324956155,
+    -1.7254811101713499,
+    0.354511645797517
+   ],
+   "speed": 0.25,
+   "points": [
+    [
+     0.274125568487972,
+     -0.3652136584729956,
+     0.5048548131990945
+    ],
+    [
+     0.1345820841411939,
+     -0.20366698309103282,
+     0.43754175880109936
+    ],
+    [
+     0.24852666964570952,
+     -0.09011416076073067,
+     0.4489159067443897
+    ]
+   ],
+   "blend_radius": 0.023367522145803267,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.396,
+    "needs_joint_acceleration_ratio": 0.218,
+    "needs_joint_acceleration_ratio_speeding_up": 0.415,
+    "closest_approach_m": null,
+    "exact_path": "can be followed",
+    "length_m": 0.5534
+   }
+  },
+  {
+   "name": "sequence_free_3",
+   "kind": "sequence",
+   "family": "free",
+   "expect": "feasible",
+   "start": [
+    -0.4921963179392902,
+    -1.6707277553154691,
+    2.028045703241712,
+    -2.119453870413109,
+    -1.7666476285803676,
+    -0.6868003848346228
+   ],
+   "speed": 0.1,
+   "points": [
+    [
+     0.6197118574732967,
+     -0.0027367424455323752,
+     0.3394468058330172
+    ],
+    [
+     0.5838187898484862,
+     0.08068587654608143,
+     0.11288348637896731
+    ],
+    [
+     0.6882874270638595,
+     0.13066479247900703,
+     0.07161567995695131
+    ],
+    [
+     0.7044672255330391,
+     -0.06370506294233763,
+     0.1407830414460655
+    ]
+   ],
+   "blend_radius": 0.027690086939327792,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.105,
+    "needs_joint_acceleration_ratio": 0.013,
+    "needs_joint_acceleration_ratio_speeding_up": 0.274,
+    "closest_approach_m": null,
+    "exact_path": "can be followed",
+    "length_m": 0.7823
+   }
+  },
+  {
+   "name": "sequence_free_4",
+   "kind": "sequence",
+   "family": "free",
+   "expect": "feasible",
+   "start": [
+    -0.5399123329111245,
+    -1.5632097140198924,
+    2.1776281952444347,
+    -2.3798565498106634,
+    -1.4661690830236882,
+    -1.6783932413667482
+   ],
+   "speed": 0.1,
+   "points": [
+    [
+     0.6678115452249787,
+     -0.1455085177661975,
+     0.2995604842987608
+    ],
+    [
+     0.67340167048755,
+     -0.24907582620273144,
+     0.3673091856827111
+    ],
+    [
+     0.7141386625449764,
+     -0.35881292993065506,
+     0.33166109554423384
+    ],
+    [
+     0.5804687696506053,
+     -0.33931801560684405,
+     0.32491547916511704
+    ]
+   ],
+   "blend_radius": 0.035616239854649984,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.147,
+    "needs_joint_acceleration_ratio": 0.226,
+    "needs_joint_acceleration_ratio_speeding_up": 0.384,
+    "closest_approach_m": null,
+    "exact_path": "can be followed",
+    "length_m": 0.6021
+   }
+  },
+  {
+   "name": "sequence_free_5",
+   "kind": "sequence",
+   "family": "free",
+   "expect": "feasible",
+   "start": [
+    -0.29300632311008407,
+    -1.586881513750601,
+    1.8822682588502562,
+    -2.0158239665393136,
+    -1.534430408801175,
+    1.7530044172879644
+   ],
+   "speed": 0.1,
+   "points": [
+    [
+     0.4721668471176547,
+     0.11435672212716465,
+     0.4230279890711358
+    ],
+    [
+     0.5440370766599284,
+     0.0787325203301945,
+     0.32832909271133637
+    ],
+    [
+     0.41643944182651366,
+     0.038749748954647764,
+     0.32018585217546724
+    ]
+   ],
+   "blend_radius": 0.03557967181008333,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.088,
+    "needs_joint_acceleration_ratio": 0.008,
+    "needs_joint_acceleration_ratio_speeding_up": 0.231,
+    "closest_approach_m": null,
+    "exact_path": "can be followed",
+    "length_m": 0.3881
+   }
+  },
+  {
+   "name": "sequence_near_0",
+   "kind": "sequence",
+   "family": "near",
+   "expect": "feasible",
+   "start": [
+    0.1475939440746242,
+    -1.7720095926636952,
+    2.192273600555641,
+    -2.2037939980399095,
+    -1.2976417358143633,
+    2.9258499552279855
+   ],
+   "speed": 0.1,
+   "points": [
+    [
+     0.3829455952449517,
+     0.4365490191050674,
+     0.39705080505459606
+    ],
+    [
+     0.5164027422643616,
+     0.557692126448255,
+     0.24544327769656307
+    ],
+    [
+     0.6711072614556983,
+     0.524687737951975,
+     0.21725336995949493
+    ]
+   ],
+   "blend_radius": 0.021544406418197545,
+   "scene": {
+    "box": [
+     {
+      "name": "box",
+      "position": [
+       0.34731318086190965,
+       0.553732735827008,
+       0.3117702188691274
+      ],
+      "half_extents": [
+       0.04,
+       0.04,
+       0.04
+      ],
+      "orientation_quat_xyzw": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     }
+    ],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.103,
+    "needs_joint_acceleration_ratio": 0.016,
+    "needs_joint_acceleration_ratio_speeding_up": 0.27,
+    "closest_approach_m": 0.0099,
+    "exact_path": "can be followed",
+    "length_m": 0.6235
+   }
+  },
+  {
+   "name": "sequence_near_1",
+   "kind": "sequence",
+   "family": "near",
+   "expect": "feasible",
+   "start": [
+    -0.9320639496249797,
+    -2.1807940390013942,
+    2.331926113236987,
+    -1.888580342785734,
+    -1.3231700105161448,
+    -2.1161933417243914
+   ],
+   "speed": 0.05,
+   "points": [
+    [
+     0.17397965684725986,
+     -0.17487641485149796,
+     0.41822674256859005
+    ],
+    [
+     0.2693884391417154,
+     -0.24856231797695758,
+     0.39672388168866046
+    ],
+    [
+     0.44676214808932907,
+     -0.19971484150947538,
+     0.39249845225639646
+    ]
+   ],
+   "blend_radius": 0.02806354065932113,
+   "scene": {
+    "box": [
+     {
+      "name": "box",
+      "position": [
+       0.2194070813936974,
+       -0.35606983259311414,
+       0.35706416204478963
+      ],
+      "half_extents": [
+       0.04,
+       0.04,
+       0.04
+      ],
+      "orientation_quat_xyzw": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     }
+    ],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.077,
+    "needs_joint_acceleration_ratio": 0.01,
+    "needs_joint_acceleration_ratio_speeding_up": 0.402,
+    "closest_approach_m": 0.0283,
+    "exact_path": "can be followed",
+    "length_m": 0.4376
+   }
+  },
+  {
+   "name": "sequence_near_2",
+   "kind": "sequence",
+   "family": "near",
+   "expect": "feasible",
+   "start": [
+    -0.9879089489508167,
+    -1.1851536993190526,
+    1.8621751855619757,
+    -2.222475524797092,
+    -1.559455570843024,
+    2.0683179094116078
+   ],
+   "speed": 0.1,
+   "points": [
+    [
+     0.33706121156652524,
+     -0.606945141971384,
+     0.24429051338557398
+    ],
+    [
+     0.427520703014556,
+     -0.4898432345296396,
+     0.35058684144609387
+    ],
+    [
+     0.4842338190951097,
+     -0.3279108839962278,
+     0.32335783495873266
+    ],
+    [
+     0.5115099158220217,
+     -0.3432489554562685,
+     0.47625206043894913
+    ]
+   ],
+   "blend_radius": 0.0331012688195885,
+   "scene": {
+    "box": [
+     {
+      "name": "box",
+      "position": [
+       0.4814659328851822,
+       -0.5481586404875083,
+       0.2125928516985111
+      ],
+      "half_extents": [
+       0.04,
+       0.04,
+       0.04
+      ],
+      "orientation_quat_xyzw": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     }
+    ],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.101,
+    "needs_joint_acceleration_ratio": 0.025,
+    "needs_joint_acceleration_ratio_speeding_up": 0.265,
+    "closest_approach_m": 0.0162,
+    "exact_path": "can be followed",
+    "length_m": 0.7424
+   }
+  },
+  {
+   "name": "sequence_near_3",
+   "kind": "sequence",
+   "family": "near",
+   "expect": "feasible",
+   "start": [
+    0.06284429433435401,
+    -1.7606425080688752,
+    1.758594254290005,
+    -1.6532097501263399,
+    -1.564155384935359,
+    0.9534532401534577
+   ],
+   "speed": 0.25,
+   "points": [
+    [
+     0.3755417554380704,
+     0.025213745003785426,
+     0.45338095843123544
+    ],
+    [
+     0.45798219364254833,
+     -0.06725478180842846,
+     0.4627140181598992
+    ],
+    [
+     0.4972840968010495,
+     0.15017703326488147,
+     0.5344222296399556
+    ],
+    [
+     0.6246628074447973,
+     0.06967956886023327,
+     0.4910101683940834
+    ]
+   ],
+   "blend_radius": 0.02793823625007075,
+   "scene": {
+    "box": [
+     {
+      "name": "box",
+      "position": [
+       0.313583359374766,
+       -0.12001207037180342,
+       0.42427097081808246
+      ],
+      "half_extents": [
+       0.04,
+       0.04,
+       0.04
+      ],
+      "orientation_quat_xyzw": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     }
+    ],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.225,
+    "needs_joint_acceleration_ratio": 0.475,
+    "needs_joint_acceleration_ratio_speeding_up": 0.235,
+    "closest_approach_m": 0.0292,
+    "exact_path": "can be followed",
+    "length_m": 0.6573
+   }
+  },
+  {
+   "name": "line_too_fast_0",
+   "kind": "line",
+   "family": "cannot_hold",
+   "expect": "too_fast",
+   "start": [
+    -0.37009404822572173,
+    -1.7357554462861742,
+    1.8247591499591753,
+    -1.6733074596227477,
+    -1.6672680086044884,
+    -1.3316292291237781
+   ],
+   "speed": 0.5,
+   "points": [
+    [
+     -0.11059832073419112,
+     0.17987968604354632,
+     0.4761014000589802
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 1.947,
+    "needs_joint_acceleration_ratio": 5.436,
+    "needs_joint_acceleration_ratio_speeding_up": 1.019,
+    "closest_approach_m": null,
+    "exact_path": "can be followed",
+    "length_m": 0.5907
+   }
+  },
+  {
+   "name": "line_too_fast_1",
+   "kind": "line",
+   "family": "cannot_hold",
+   "expect": "too_fast",
+   "start": [
+    0.03166041826585313,
+    -1.7735427389135754,
+    1.747617768522882,
+    -1.3180478057240173,
+    -1.470179297403074,
+    2.609972745067384
+   ],
+   "speed": 0.5,
+   "points": [
+    [
+     -0.029080771434941477,
+     -0.1674691130465883,
+     0.4161579905854804
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 2.169,
+    "needs_joint_acceleration_ratio": 10.709,
+    "needs_joint_acceleration_ratio_speeding_up": 1.136,
+    "closest_approach_m": null,
+    "exact_path": "can be followed",
+    "length_m": 0.5212
+   }
+  },
+  {
+   "name": "arc_too_fast_0",
+   "kind": "arc",
+   "family": "cannot_hold",
+   "expect": "too_fast",
+   "start": [
+    -0.19993678053697247,
+    -1.3290194953037755,
+    1.9171983636573537,
+    -2.1800042240235986,
+    -1.6307181839179614,
+    0.8317123279882702
+   ],
+   "speed": 0.25,
+   "points": [
+    [
+     0.34107786196956713,
+     0.09865833398730131,
+     0.2871748478748063
+    ],
+    [
+     0.12788302428464515,
+     0.051707283705529836,
+     0.3141249623654348
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 1.784,
+    "needs_joint_acceleration_ratio": 7.207,
+    "needs_joint_acceleration_ratio_speeding_up": 1.869,
+    "closest_approach_m": null,
+    "exact_path": "can be followed",
+    "length_m": 0.4462
+   }
+  },
+  {
+   "name": "sequence_too_fast_0",
+   "kind": "sequence",
+   "family": "cannot_hold",
+   "expect": "too_fast",
+   "start": [
+    0.02856904262468416,
+    -1.361950865061241,
+    1.370959103945808,
+    -1.489857286710938,
+    -1.5835503994763558,
+    -2.662553113314162
+   ],
+   "speed": 0.25,
+   "points": [
+    [
+     0.02700843133664632,
+     0.1281341442272015,
+     0.4622469828987729
+    ],
+    [
+     0.02141345286694985,
+     0.27802976196142226,
+     0.4622469828987729
+    ]
+   ],
+   "blend_radius": 0.03,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 4.124,
+    "needs_joint_acceleration_ratio": 44.216,
+    "needs_joint_acceleration_ratio_speeding_up": 4.319,
+    "closest_approach_m": null,
+    "exact_path": "can be followed",
+    "length_m": 0.69
+   }
+  },
+  {
+   "name": "line_blocked_0",
+   "kind": "line",
+   "family": "cannot_hold",
+   "expect": "blocked",
+   "start": [
+    -0.6706781366138328,
+    -1.3665448645027976,
+    1.8428684456268338,
+    -1.9982862048923924,
+    -1.532717985989551,
+    1.4595146745067875
+   ],
+   "speed": 0.05,
+   "points": [
+    [
+     0.5572720362140491,
+     0.162811545429212,
+     0.5116070764357514
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [
+     {
+      "name": "box",
+      "position": [
+       0.5409075799349057,
+       0.00037014649626037135,
+       0.4161905858195667
+      ],
+      "half_extents": [
+       0.04,
+       0.04,
+       0.04
+      ],
+      "orientation_quat_xyzw": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     }
+    ],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.038,
+    "needs_joint_acceleration_ratio": 0.001,
+    "needs_joint_acceleration_ratio_speeding_up": 0.199,
+    "closest_approach_m": -0.0617,
+    "exact_path": "can be followed",
+    "length_m": 0.4452
+   }
+  },
+  {
+   "name": "line_blocked_1",
+   "kind": "line",
+   "family": "cannot_hold",
+   "expect": "blocked",
+   "start": [
+    0.4895863411588703,
+    -1.840101905318423,
+    2.1120396540340924,
+    -1.9314943811536411,
+    -1.5552926968682856,
+    2.6154518254759385
+   ],
+   "speed": 0.05,
+   "points": [
+    [
+     0.4484126227763604,
+     -0.029969951541488793,
+     0.49823089982247387
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [
+     {
+      "name": "box",
+      "position": [
+       0.3788077921384957,
+       0.07406096935266686,
+       0.46525140133419146
+      ],
+      "half_extents": [
+       0.04,
+       0.04,
+       0.04
+      ],
+      "orientation_quat_xyzw": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     }
+    ],
+    "sphere": [],
+    "cylinder": []
+   },
+   "goal_quat_xyzw": [
+    0.37562159055634897,
+    0.9109566882474789,
+    -0.08400295734575179,
+    0.14835712319356978
+   ],
+   "demand": {
+    "needs_joint_velocity_ratio": 0.039,
+    "needs_joint_acceleration_ratio": 0.001,
+    "needs_joint_acceleration_ratio_speeding_up": 0.202,
+    "closest_approach_m": -0.0655,
+    "exact_path": "can be followed",
+    "length_m": 0.3917
+   }
+  },
+  {
+   "name": "arc_blocked_0",
+   "kind": "arc",
+   "family": "cannot_hold",
+   "expect": "blocked",
+   "start": [
+    -0.743073498259155,
+    -1.9275343309290291,
+    2.4669033478106823,
+    -2.1017451693121925,
+    -1.547399304710886,
+    1.5695859345609922
+   ],
+   "speed": 0.25,
+   "points": [
+    [
+     0.39967227730548394,
+     -0.1419816884442987,
+     0.23691882731984312
+    ],
+    [
+     0.4997728515042945,
+     -0.10009153501194673,
+     0.21914981401552733
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [
+     {
+      "name": "box",
+      "position": [
+       0.43862529248249665,
+       -0.14342661986542257,
+       0.2267080354475549
+      ],
+      "half_extents": [
+       0.04,
+       0.04,
+       0.04
+      ],
+      "orientation_quat_xyzw": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     }
+    ],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.269,
+    "needs_joint_acceleration_ratio": 0.149,
+    "needs_joint_acceleration_ratio_speeding_up": 0.282,
+    "closest_approach_m": -0.0561,
+    "exact_path": "can be followed",
+    "length_m": 0.2265
+   }
+  },
+  {
+   "name": "sequence_blocked_0",
+   "kind": "sequence",
+   "family": "cannot_hold",
+   "expect": "blocked",
+   "start": [
+    -0.4211827829176306,
+    -1.82897481277202,
+    2.511246155154933,
+    -2.3809243271863596,
+    -1.397103694600478,
+    -3.0750589266876713
+   ],
+   "speed": 0.25,
+   "points": [
+    [
+     0.3258857823146718,
+     -0.1397661879631131,
+     0.2226910935467724
+    ],
+    [
+     0.46238234977845794,
+     -0.22633534820692375,
+     0.16562141021695823
+    ],
+    [
+     0.49748567775875524,
+     -0.39053345168201425,
+     0.1806360100983875
+    ],
+    [
+     0.3763221039771835,
+     -0.4449741596717759,
+     0.06374303756164869
+    ]
+   ],
+   "blend_radius": 0.03974086235088546,
+   "scene": {
+    "box": [
+     {
+      "name": "box",
+      "position": [
+       0.47480452154704433,
+       -0.279007690643222,
+       0.16887607529796655
+      ],
+      "half_extents": [
+       0.04,
+       0.04,
+       0.04
+      ],
+      "orientation_quat_xyzw": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     }
+    ],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.304,
+    "needs_joint_acceleration_ratio": 0.128,
+    "needs_joint_acceleration_ratio_speeding_up": 0.318,
+    "closest_approach_m": -0.0555,
+    "exact_path": "can be followed",
+    "length_m": 0.6704
+   }
+  },
+  {
+   "name": "line_unreachable_0",
+   "kind": "line",
+   "family": "cannot_hold",
+   "expect": "unreachable",
+   "start": [
+    -0.894854060004789,
+    -1.2149116308302594,
+    1.4247760252729988,
+    -1.9008216146186045,
+    -1.6118794162632688,
+    0.07272537648895157
+   ],
+   "speed": 0.25,
+   "points": [
+    [
+     0.9219339734831675,
+     -0.7709128356947826,
+     0.3923158011827408
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 4.463,
+    "needs_joint_acceleration_ratio": 62.206,
+    "needs_joint_acceleration_ratio_speeding_up": 4.673,
+    "closest_approach_m": null,
+    "exact_path": "singularity on the path",
+    "length_m": 0.5463
+   }
+  },
+  {
+   "name": "line_unreachable_1",
+   "kind": "line",
+   "family": "cannot_hold",
+   "expect": "unreachable",
+   "start": [
+    0.019070839513750684,
+    -0.9963608947223521,
+    0.8253146399934214,
+    -1.3730007329402865,
+    -1.632522776832728,
+    1.9063835762779098
+   ],
+   "speed": 0.05,
+   "points": [
+    [
+     1.3658707352746116,
+     0.27007582973424926,
+     0.48400352462539453
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.945,
+    "needs_joint_acceleration_ratio": 2.866,
+    "needs_joint_acceleration_ratio_speeding_up": 4.948,
+    "closest_approach_m": null,
+    "exact_path": "singularity on the path",
+    "length_m": 0.6667
+   }
+  },
+  {
+   "name": "arc_unreachable_0",
+   "kind": "arc",
+   "family": "cannot_hold",
+   "expect": "unreachable",
+   "start": [
+    -0.920758116973935,
+    -0.9764582515911113,
+    1.450726608401071,
+    -1.7662535034772469,
+    -1.5652063414709267,
+    2.1397908732646145
+   ],
+   "speed": 0.5,
+   "points": [
+    [
+     0.3839632602330515,
+     -0.9992866898595463,
+     0.29280171605276484
+    ],
+    [
+     0.779593847105792,
+     -1.4060212867818502,
+     0.18896476944753646
+    ]
+   ],
+   "blend_radius": 0.0,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 14.348,
+    "needs_joint_acceleration_ratio": 589.585,
+    "needs_joint_acceleration_ratio_speeding_up": 7.513,
+    "closest_approach_m": null,
+    "exact_path": "singularity on the path",
+    "length_m": 1.2061
+   }
+  },
+  {
+   "name": "sequence_unreachable_0",
+   "kind": "sequence",
+   "family": "cannot_hold",
+   "expect": "unreachable",
+   "start": [
+    -0.8802558675313678,
+    -1.3459545514246742,
+    1.8454164643999031,
+    -2.207022016598552,
+    -1.6371712595962165,
+    -1.9450791970754195
+   ],
+   "speed": 0.05,
+   "points": [
+    [
+     0.7028033939892848,
+     -0.5391623609645171,
+     0.3040972054778468
+    ],
+    [
+     0.9706672044378751,
+     -0.7446566509659335,
+     0.3040972054778468
+    ],
+    [
+     1.2377052605918144,
+     -0.9495174556443017,
+     0.3040972054778468
+    ],
+    [
+     1.4760496671249497,
+     -1.1323656519508938,
+     0.3040972054778468
+    ]
+   ],
+   "blend_radius": 0.0309687200740359,
+   "scene": {
+    "box": [],
+    "sphere": [],
+    "cylinder": []
+   },
+   "demand": {
+    "needs_joint_velocity_ratio": 0.664,
+    "needs_joint_acceleration_ratio": 1.314,
+    "needs_joint_acceleration_ratio_speeding_up": 3.475,
+    "closest_approach_m": null,
+    "exact_path": "singularity on the path",
+    "length_m": 1.2946
+   }
+  }
+ ]
+}
