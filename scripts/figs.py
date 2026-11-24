@@ -1,0 +1,148 @@
+"""planner-bench figure set. One style, three family colours, every value read from results/*.json.
+  python3 scripts/figs.py  (from the repository root)  ->  docs/figs/fig_quality, fig_cost, fig_scenes, fig_time, fig_recheck  (pdf, svg, png)"""
+import json, os, numpy as np, matplotlib
+matplotlib.use("Agg"); import matplotlib.pyplot as plt
+plt.rcParams.update({"font.family":["Times New Roman","Liberation Serif","DejaVu Serif"],"font.size":7.2,"axes.linewidth":0.5,"xtick.major.width":0.5,"ytick.major.width":0.5,
+  "xtick.major.size":2.2,"ytick.major.size":2.2,"xtick.minor.size":0,"ytick.minor.size":0,"xtick.labelsize":6.2,"ytick.labelsize":6.2,
+  "axes.spines.top":False,"axes.spines.right":False,"pdf.fonttype":42,"svg.fonttype":"none","mathtext.fontset":"stix"})
+INK="#111111"; MUTE="#555555"; RULE="#e0e0e0"
+FAM=["#0072B2","#009E73","#D55E00"]; TINT=["#a9cbe3","#a6d9c8","#f0c0a0"]
+SETS=("panda_mbm","ur5e_cell"); D={n:json.load(open(f"results/{n}.json")) for n in SETS}; P={n:D[n]["planners"] for n in SETS}
+GROUPS=[("Sampling, VAMP (CPU)",[("vamp","RRT-Connect"),("vamp-prm","PRM"),("vamp-fcit","FCIT*"),("vamp-aorrtc","AORRTC"),("vamp-grrtstar","RRT*")]),
+ ("Sampling, OMPL (CPU)",[("ompl-rrtconnect","RRT-Connect"),("ompl-prm","PRM"),("ompl-kpiece","KPIECE"),("ompl-rrtstar","RRT*, 1 s"),("ompl-bitstar","BIT*, 1 s")]),
+ ("Optimisation",[("chomp-det","CHOMP (CPU)"),("pyroki","PyRoki (GPU)"),("curobo-patched","cuRobo v0.7 (GPU)"),("curobo-v2","cuRobo V2 (GPU)")])]
+FAMOF={k:g for g,(_,items) in enumerate(GROUPS) for k,_ in items}; NAME={k:n for _,items in GROUPS for k,n in items}
+def recs(k,sets=SETS): return [r for s in sets for r in (P[s].get(k,{}).get("records") or [])]
+def sol(k,sets=SETS): return [r for r in recs(k,sets) if r.get("solved_r2") and r.get("metrics")]
+def tt(r): return r.get("t_ready_r2_s") or r["t_ready_s"]
+def q(v):
+    v=np.asarray([x for x in v if x is not None and np.isfinite(x)],float)
+    return (np.median(v),np.percentile(v,25),np.percentile(v,75)) if len(v) else None
+def save(fig,name):
+    os.makedirs("docs/figs",exist_ok=True)
+    for e in ("pdf","svg"): fig.savefig(f"docs/figs/{name}.{e}")
+    fig.savefig(f"docs/figs/{name}.png",dpi=270); plt.close(fig)
+def layout():
+    rows=[]; heads=[]; y=0
+    for g,(title,items) in enumerate(GROUPS):
+        heads.append((y,title,g)); y+=1
+        for k,lab in items: rows.append((y,k,lab)); y+=1
+        y+=0.35
+    return rows,heads,y-0.35
+def rowfig(COLS,name,height=3.2):
+    """One row per planner, one column per measure. COLS: (title, unit, getter->(med,lo,hi)|None, log, better, xlim, ticks, ticklabels|None)"""
+    rows,heads,YMAX=layout(); fig=plt.figure(figsize=(7.2,height)); L=0.215; W=(0.995-L)/len(COLS)
+    for ci,(title,unit,get,log,better,xlim,ticks,tl) in enumerate(COLS):
+        ax=fig.add_axes([L+ci*W+0.012,0.09,W-0.024,0.80]); ax.set_ylim(YMAX-0.4,-0.6)
+        if log: ax.set_xscale("log")
+        ax.set_xlim(*xlim); ax.set_xticks(ticks); ax.set_yticks([])
+        ax.set_xticklabels(tl if tl else ([("1" if t==1 else f"$10^{{{int(round(np.log10(t)))}}}$") for t in ticks] if log else [f"{t:g}" for t in ticks]))
+        ax.spines["left"].set_visible(False)
+        for t in ticks: ax.axvline(t,color=RULE,lw=0.5,zorder=1)
+        vals={k:get(k) for _,k,_ in rows}; half={k for _,k,_ in rows if recs(k) and len(sol(k))>=0.5*len(recs(k))}
+        cand={k:v[0] for k,v in vals.items() if v and k in half}; best=None
+        if cand and better:
+            best=(max if better=="high" else min)(cand.values())
+            if sum(abs(v-best)<=1e-9*max(1,abs(best)) for v in cand.values())>2: best=None
+        for yy,k,lab in rows:
+            v=vals.get(k); c=FAM[FAMOF[k]]
+            if not v: continue
+            m,lo,hi=v; cl=lambda x: min(max(x,xlim[0]),xlim[1]); isb=best is not None and k in half and abs(m-best)<=1e-9*max(1,abs(best))
+            if hi>lo: ax.plot([cl(lo),cl(hi)],[yy,yy],color=TINT[FAMOF[k]],lw=1.6,solid_capstyle="butt",zorder=3)
+            ax.plot(cl(m),yy,"o",ms=5.6 if isb else 4.0,mfc=c,mec=(INK if isb else "white"),mew=(1.1 if isb else 0.5),zorder=4,clip_on=False)
+        arrow={"high":r"  $\rightarrow$","low":r"  $\leftarrow$",None:""}[better]
+        ax.text(0.5,1.07,title,transform=ax.transAxes,ha="center",va="bottom",fontsize=7.6,fontweight="bold")
+        ax.text(0.5,1.015,unit+arrow,transform=ax.transAxes,ha="center",va="bottom",fontsize=6.3,color=MUTE)
+        if ci==0: rowlabels(ax,rows,heads,-1.58,-1.50)
+    save(fig,name)
+def rowlabels(ax,rows,heads,xs,xt):
+    tr=ax.get_yaxis_transform()
+    for yy,title,g in heads:
+        ax.plot(xs,yy+0.12,"s",ms=4.2,color=FAM[g],transform=tr,clip_on=False)
+        ax.text(xt,yy+0.12,title,transform=tr,fontsize=6.6,fontweight="bold",va="center",ha="left",clip_on=False)
+    for yy,k,lab in rows: ax.text(xt,yy,lab,transform=tr,fontsize=6.8,va="center",ha="left",clip_on=False)
+
+# ---------- 1. quality: the main figure ----------
+rowfig([
+ ("Solved","% of runs",lambda k:(100*len(sol(k))/max(1,len(recs(k))),)*3,False,"high",(0,100),[0,50,100],None),
+ ("Time to trajectory","seconds",lambda k:q([tt(r) for r in sol(k)]),True,"low",(1e-3,30),[1e-2,1e-1,1,10],["10 ms","","1 s",""]),
+ ("Path length",r"$\div$ best known",lambda k:q([r["metrics"]["length_ratio_best"] for r in sol(k)]),False,"low",(0.95,2.3),[1,1.5,2],["1.0","1.5","2.0"]),
+ ("Closest approach","mm to an obstacle",lambda k:q([1e3*r["metrics"]["clearance_min_m"] for r in sol(k)]),False,"high",(0,45),[0,20,40],None),
+ ("Jerk",r"$\div$ straight line",lambda k:q([r["metrics"]["jerk_dimensionless"]/720.0 for r in sol(k)]),True,"low",(0.5,3e6),[1,1e2,1e4,1e6],None)],"fig_quality")
+
+# ---------- 2. cost and repeatability, same layout ----------
+def rep(k,field):
+    v=[]
+    for s in SETS:
+        for qn,d in ((P[s].get(k,{}).get("repeat")) or {}).items():
+            x=d.get(field) if field=="path_dispersion_rel" else (d.get(field) or {}).get("cv")
+            if x is not None and d.get("runs",0)>=2: v.append(100*x)
+    return q(v)
+def board(k,f):
+    v=[f(P[s][k]["board"]) for s in SETS if k in P[s] and P[s][k].get("board")]; v=[x for x in v if x]
+    return (float(np.mean(v)),)*3 if v else None
+def energy(b): e=b.get("energy") or {}; return e.get("net_j_per_plan") if e.get("reliable") and e.get("net_j_per_plan",0)>0 else None
+rowfig([
+ ("Time spread","% across repeats",lambda k:rep(k,"time_s"),True,"low",(0.3,300),[1,10,100],["1","10","100"]),
+ ("Path spread","% between repeats",lambda k:rep(k,"path_dispersion_rel"),False,"low",(0,40),[0,20,40],None),
+ ("Fails strict re-check","% of solved runs",lambda k:(100*np.mean([bool(r["metrics"].get("recheck",{}).get("violations")) for r in sol(k)]),)*3 if sol(k) else None,False,"low",(0,100),[0,50,100],None),
+ ("Peak memory","MB",lambda k:board(k,lambda b:b.get("peak_rss_mb")),True,"low",(50,8000),[100,1000],["100","1000"]),
+ ("Energy per plan","J above idle",lambda k:board(k,energy),True,"low",(3e-3,200),[1e-2,1,1e2],None)],"fig_cost")
+
+# ---------- 3. which scenes each planner solves ----------
+rows,heads,YMAX=layout(); fig=plt.figure(figsize=(7.2,3.3)); ax=fig.add_axes([0.215+0.012,0.02,0.76,0.97]); ax.set_ylim(YMAX-0.4,-0.6)
+QS=[(s,qn) for s in SETS for qn in D[s]["query_names"]]; ax.set_xlim(-0.6,len(QS)-0.4+1.5); ax.axis("off")
+xs=[i+(0.5 if s=="ur5e_cell" else 0) for i,(s,qn) in enumerate(QS)]
+for x,(s,qn) in zip(xs,QS):
+    ax.plot([x,x],[0.6,YMAX-0.6],color=RULE,lw=0.5,zorder=1)
+    ax.text(x,-0.1,qn.replace("_1","").replace("_"," "),rotation=32,ha="left",va="bottom",fontsize=6.3,rotation_mode="anchor")
+for s,lab in zip(SETS,("Panda, MotionBenchMaker scenes","UR5e cells")):
+    xx=[x for x,(ss,_) in zip(xs,QS) if ss==s]; ax.text(min(xx)-0.25,-4.3,lab,ha="left",va="bottom",fontsize=7.6,fontweight="bold")
+for yy,k,lab in rows:
+    for x,(s,qn) in zip(xs,QS):
+        R=[r for r in (P[s].get(k,{}).get("records") or []) if r["query"]==qn]
+        if not R: continue
+        f=sum(bool(r.get("solved_r2")) for r in R)/len(R); c=FAM[FAMOF[k]]
+        if f==0: ax.plot(x,yy,"o",ms=2.2,mfc="white",mec="#b5b5b5",mew=0.6,zorder=3)
+        else: ax.plot(x,yy,"o",ms=2.4+4.6*np.sqrt(f),mfc=c,mec="white",mew=0.4,zorder=3)
+ax.set_ylim(YMAX+1.4,-5.4)
+lx=len(QS)-4.4
+for i,(f,t) in enumerate([(1.0,"every repeat"),(0.4,"some"),(0,"none")]):
+    x=lx+i*1.75
+    ax.plot(x,YMAX+0.9,"o",ms=(2.4+4.6*np.sqrt(f)) if f else 2.2,mfc=("#777777" if f else "white"),mec=("white" if f else "#b5b5b5"),mew=0.5,clip_on=False)
+    ax.text(x+0.22,YMAX+0.9,t,fontsize=6.2,va="center",color=MUTE)
+ax.text(lx-0.3,YMAX+0.9,"repeats solved:",fontsize=6.2,va="center",ha="right",color=MUTE)
+rowlabels(ax,rows,heads,-0.268,-0.255); save(fig,"fig_scenes")
+
+# ---------- 4. solved within time ----------
+fig,axs=plt.subplots(1,2,figsize=(7.2,2.2),sharey=True); T0,T1=1e-3,30.0
+for ax,s,lab,tag in zip(axs,SETS,("Panda, MotionBenchMaker scenes","UR5e cells"),"ab"):
+    for k in FAMOF:
+        R=recs(k,(s,)); t=np.sort([tt(r) for r in sol(k,(s,))]); n=len(R)
+        if not n: continue
+        x=np.concatenate([[T0],np.repeat(t,2),[T1]]); y=(np.concatenate([[0],np.repeat(np.arange(len(t)+1),2)[1:-1],[len(t)]])/n*100) if len(t) else np.zeros(2)
+        lead=k in ("vamp","ompl-rrtconnect","curobo-v2")
+        ax.plot(x,y,color=FAM[FAMOF[k]],lw=1.5 if lead else 0.6,alpha=1 if lead else 0.55,zorder=3 if lead else 2)
+    ax.set_xscale("log"); ax.set_xlim(T0,T1); ax.set_ylim(0,101); ax.set_xticks([1e-3,1e-2,1e-1,1,10]); ax.set_xticklabels(["1 ms","10 ms","0.1 s","1 s","10 s"])
+    ax.set_yticks([0,25,50,75,100]); ax.grid(True,axis="y",color=RULE,lw=0.5); ax.set_axisbelow(True)
+    ax.set_xlabel("time to an executable trajectory"); ax.set_title(f"({tag})  {lab}",fontsize=7.6,fontweight="bold",loc="left",pad=4)
+axs[0].set_ylabel("runs solved within time (%)")
+from matplotlib.lines import Line2D
+h=[Line2D([],[],color=FAM[g],lw=1.5) for g in range(3)]+[Line2D([],[],color="#888888",lw=1.5),Line2D([],[],color="#888888",lw=0.6,alpha=0.6)]
+fig.legend(h,["VAMP","OMPL","Optimisation","thick: RRT-Connect, cuRobo V2","thin: the family's other planners"],loc="lower center",ncol=5,frameon=False,fontsize=6.3,handlelength=1.6,columnspacing=1.4)
+fig.subplots_adjust(left=0.065,right=0.99,bottom=0.27,top=0.9,wspace=0.08); save(fig,"fig_time")
+
+# ---------- 5. reported against implied acceleration ----------
+fig,ax=plt.subplots(figsize=(3.5,2.5)); ax.axhspan(1e-2,1,color="#f1f1f1",lw=0); ax.axhline(1,color=MUTE,lw=0.6,ls=(0,(2,2)))
+for k in FAMOF:
+    a=np.array([(r["R1"]["max_acc_ratio"],r["metrics"]["recheck"]["max_acc_ratio"]) for r in sol(k) if r["metrics"].get("recheck")])
+    if not len(a): continue
+    big=k=="curobo-patched"
+    ax.plot(a[:,0],a[:,1],"o",ms=3.6 if big else 2.4,mfc=FAM[FAMOF[k]],mec=(INK if big else "white"),mew=0.6 if big else 0.3,alpha=1 if big else 0.75,zorder=4 if big else 3)
+ax.set_yscale("log"); ax.set_ylim(0.05,60); ax.set_xlim(0,1.05); ax.set_yticks([0.1,1,10]); ax.set_yticklabels(["0.1","1","10"])
+ax.set_xlabel(r"peak acceleration $\div$ limit, as the planner reports it"); ax.set_ylabel(r"the same, measured from its 1 ms positions")
+h=[Line2D([],[],marker="o",ls="",ms=3.6,mfc=FAM[2],mec=INK,mew=0.6),Line2D([],[],marker="o",ls="",ms=2.6,mfc="#888888",mec="white",mew=0.3)]
+ax.legend(h,["cuRobo v0.7, one dot per run","every other planner, coloured by family"],frameon=False,fontsize=6.3,loc="upper left",bbox_to_anchor=(0,1.16),ncol=1,handletextpad=0.3)
+ax.text(1.03,0.062,"within the limit",fontsize=6.2,color=MUTE,ha="right")
+fig.subplots_adjust(left=0.15,right=0.97,bottom=0.16,top=0.86); save(fig,"fig_recheck")
+print("done")
