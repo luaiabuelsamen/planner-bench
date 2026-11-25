@@ -37,9 +37,9 @@ What Universal Robots' controller simulator commands when a plan is streamed to 
 ![Completed, lag, deviation in time, off the path and added duration for 13 planners on a simulated UR controller](fig_controller.png)
 
 ## Track: whole pick-and-place cycles
-Eighteen cycles of five legs built from existing queries: cycles completed, planning plus motion time, the planning share of it, planning time from the median to the 99th percentile, and how often two runs of the same input give the same trajectory bit for bit; rows without marks could not be run because the board was short of memory.
+Eighteen cycles of five legs built from existing queries: cycles completed, planning plus motion time, the planning share of it, planning time from the median to the 99th percentile, and how often two runs of the same input give the same trajectory bit for bit.
 ![Cycles completed, cycle time, planning share, planning time to the 99th percentile and determinism](fig_cycle.png)
 
 ## Track: scene-error sweep
-Each planner is given a scene whose obstacles are shifted by 2, 5, 10 or 20 mm and its trajectory is checked against the true scene: the share of its solved runs that collide, beside its closest approach to an obstacle when there is no error; rows without marks could not be run because the board was short of memory.
+Each planner is given a scene whose obstacles are shifted by 2, 5, 10 or 20 mm and its trajectory is checked against the true scene: the share of its solved runs that collide, beside its closest approach to an obstacle when there is no error.
 ![Share of solved runs that collide with the true scene at four error sizes, and closest approach without error](fig_scene_error.png)

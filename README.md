@@ -31,10 +31,10 @@ A benchmark for robot-arm motion planners: every planner gets the same robot mod
 **Controller in the loop.** What a simulated UR controller commands when sent the plan, against the plan; no real physics, so not robot accuracy.
 ![Completed, lag, deviation in time, off the path and added duration for 13 planners on a simulated UR controller](docs/figs/fig_controller.png)
 
-**Whole pick-and-place cycles.** Five legs each, planned twice; empty rows could not be run for lack of memory on the board.
+**Whole pick-and-place cycles.** Five legs each, planned twice.
 ![Cycles completed, cycle time, planning share, planning time to the 99th percentile and determinism](docs/figs/fig_cycle.png)
 
-**Scene-error sweep.** Plans made against obstacles shifted by 2 to 20 mm, checked against the true scene; empty rows as above.
+**Scene-error sweep.** Plans made against obstacles shifted by 2 to 20 mm, checked against the true scene.
 ![Share of solved runs that collide with the true scene at four error sizes, and closest approach without error](docs/figs/fig_scene_error.png)
 
 - **Problem sets:** Panda and UR5 in seven MotionBenchMaker scenes, and a UR5e on a rail with pillars, on a rail without obstacles, and fixed with pillars: 1,697 problems. The figures are for a pre-registered stratified subsample of 230 of them ([docs/runs.md](docs/runs.md), R9), on a Jetson Orin NX 16 GB; the whole does not fit the board's disk and time.
