@@ -60,28 +60,103 @@ def board_cost(meta):
     return out
 
 
-CACHE_VERSION = "1"    # raise when gate.py or metrics.py change what they compute
+CACHE_VERSION = "2"    # raise when gate.py or metrics.py change what they compute
 
 
-def gate_planner(setup, pdir, limit=0, cache=False):
+def gate_planner(setup, pdir, limit=0, cache=False, pool=None, drop=False, keep_every=0):
     """Gate and measure one planner's worker output. cache=True keeps the result next to it (gated.json) and reuses
-    it while the worker output, the setup file and CACHE_VERSION are unchanged: measuring is slower than planning."""
+    it while the worker output, the setup file and CACHE_VERSION are unchanged: measuring is slower than planning.
+
+    drop=True (a run that cannot keep its trajectories on the disk): once measured, the trajectories are deleted,
+    except those of every keep_every-th query of the run (keep_every 0: none kept), and gated.json is marked durable:
+    it is then the record of that run and is returned whatever the key, because it cannot be measured again.
+    An older gated.json (another CACHE_VERSION) is not thrown away: the gate is applied again to every stored
+    trajectory, and the slower path measures are taken from it wherever the executed trajectory is the same."""
     meta_f = pdir / "timings.json"
     if not meta_f.exists():
         return {"error": "worker wrote no output"}
     key = [CACHE_VERSION, meta_f.stat().st_mtime_ns, setup.path.stat().st_mtime_ns, limit] + ([setup.subset] if setup.subset else [])
-    cache_f = pdir / "gated.json"
+    cache_f = pdir / "gated.json"; old = None
     if cache and cache_f.exists():
         c = json.loads(cache_f.read_text())
-        if c.get("key") == key:
+        if c.get("key") == key or c.get("durable"):
             return c["out"]
-    out = _gate_planner(setup, pdir, limit)
+        if c.get("key", [None])[1:] == key[1:]:
+            old = c["out"]
+    out = _gate_planner(setup, pdir, limit, pool, old)
     if cache:
-        cache_f.write_text(json.dumps({"key": key, "out": out}, default=float))
+        cache_f.write_text(json.dumps({"key": key, "out": out, **({"durable": True, "kept_every": keep_every} if drop else {})}, default=float))
+    if drop:
+        names = [q.name for q in setup.queries[: limit or None]]
+        kept = set(names[::keep_every]) if keep_every else set()
+        for r in json.loads(meta_f.read_text()).get("records", []):
+            if r.get("file") and r["query"] not in kept:
+                (pdir / r["file"]).unlink(missing_ok=True)
     return out
 
 
-def _gate_planner(setup, pdir, limit=0):
+_POOL = {}
+
+
+def _pool_init(setup_path, subset, limit):
+    setup = load_setup(setup_path, subset)
+    _POOL.update(setup=setup, queries={q.name: q for q in setup.queries[: limit or None]})
+
+
+def _pool_job(args):
+    pdir, r, old = args
+    return gate_record(_POOL["setup"], _POOL["queries"][r["query"]], r, Path(pdir), old)
+
+
+def gate_record(setup, q, r, pdir, old=None):
+    """One run of one query: both verdicts of the gate and every measure. Returns (record, (time, length, path) | None).
+
+    Two verdicts (gate.py). `solved_r1`, `solved_r2`: penetrations of at most gate.PEN_TOL are accepted, the stated
+    tolerance that the figures use. `solved_r1_zero`, `solved_r2_zero`: zero tolerance. r1 is the trajectory as
+    returned; r2 also allows the uniform slow-down when the only failures are velocity, acceleration or jerk.
+    old: an earlier record of the same run; its path measures are reused if the executed trajectory is the same."""
+    rec = {"query": q.name, "scene": q.scene_name, "seed": r.get("seed", 0), "t_ready_s": r["t_ready_s"], "info": r.get("info", {}),
+           "solved_r1": False, "solved_r2": False, "solved_r1_zero": False, "solved_r2_zero": False}
+    if not r["returned"]:
+        rec["why"] = rec["why_zero"] = "no trajectory"
+        return rec, None
+    tr = load_traj(pdir / r["file"]); executed = tr
+    r1 = gate.check(setup.robot, q.scene, tr, setup.limits, q.start, q.goal)
+    rec["R1"] = r1
+    in_budget = r["t_ready_s"] <= setup.budget_s
+    rec["solved_r1"] = bool(r1["valid_tol"] and in_budget); rec["solved_r1_zero"] = bool(r1["valid"] and in_budget)
+    limits_only_zero = set(r1["reasons"]) <= gate.LIMIT_REASONS
+    s = gate.slow_down_factor(r1, tol=True)
+    if r1["valid_tol"]:
+        rec["solved_r2"], rec["solved_r2_zero"] = rec["solved_r1"], rec["solved_r1_zero"]
+        rec["t_ready_r2_s"], rec["t_exec_r2_s"] = r["t_ready_s"], r1["duration_s"]
+    elif s is not None:
+        t0 = time.perf_counter(); tr2 = slow_down(tr, s); t_scale = time.perf_counter() - t0
+        r2 = gate.check(setup.robot, q.scene, tr2, setup.limits, q.start, q.goal)
+        r2.update(scale=float(s), t_scale_s=t_scale); rec["R2"] = r2; executed = tr2
+        rec["t_ready_r2_s"] = r["t_ready_s"] + t_scale; rec["t_exec_r2_s"] = r2["duration_s"]
+        in_budget = rec["t_ready_r2_s"] <= setup.budget_s
+        rec["solved_r2"] = bool(r2["valid_tol"] and in_budget)
+        rec["solved_r2_zero"] = bool(r2["valid"] and limits_only_zero and in_budget)
+    final = rec.get("R2") or r1
+    if not rec["solved_r2"]:
+        rec["why"] = "over budget" if final["valid_tol"] else ", ".join(final["reasons_tol"])
+    if not rec["solved_r2_zero"]:
+        zero = final if limits_only_zero else r1           # without the tolerance a collision is never slowed down
+        rec["why_zero"] = "over budget" if zero["valid"] else ", ".join(zero["reasons"])
+    # every measure is taken on the trajectory that would be executed: slowed down if that is what passed
+    ee = setup.robot_cfg.get("end_effector")
+    if old is not None and old.get("metrics") and ("R2" in old) == ("R2" in rec) and old.get("query") == q.name:
+        m = dict(old["metrics"]); m.pop("length_ratio_best", None)
+    else:
+        m = metrics.trajectory_metrics(setup.robot, q.scene, executed, setup.limits, ee)
+    m["recheck"] = dict(m["recheck"]); m["recheck"]["by_window"] = metrics.recheck_windows(executed.q, setup.limits)
+    rec["metrics"] = m
+    path = (rec["t_ready_r2_s"], m["joint_length_rad"], metrics.resample(executed.q, n=64)) if rec["solved_r2"] else None
+    return rec, path
+
+
+def _gate_planner(setup, pdir, limit=0, pool=None, old=None):
     meta_f = pdir / "timings.json"
     meta = json.loads(meta_f.read_text())
     out = {k: meta.get(k) for k in ("label", "version", "adapter", "build_s", "warmup_s", "model_check", "error", "python", "host",
@@ -89,47 +164,20 @@ def _gate_planner(setup, pdir, limit=0):
     out["seeds"] = out["seeds"] or 1
     out["board"] = board_cost(meta)
     queries = {q.name: q for q in setup.queries[: limit or None]}
-    ee = setup.robot_cfg.get("end_effector")
+    olds = {(r["query"], r.get("seed", 0)): r for r in ((old or {}).get("records") or [])}
+    jobs = [(r, olds.get((r["query"], r.get("seed", 0)))) for r in meta.get("records", [])]
+    if pool is not None and len(jobs) > 1:
+        done = list(pool.map(_pool_job, [(str(pdir), r, o) for r, o in jobs], chunksize=4))
+    else:
+        done = [gate_record(setup, queries[r["query"]], r, pdir, o) for r, o in jobs]
     recs, paths = [], {}
-    for r in meta.get("records", []):
-        q = queries[r["query"]]
-        rec = {"query": q.name, "scene": q.scene_name, "seed": r.get("seed", 0), "t_ready_s": r["t_ready_s"], "info": r.get("info", {}),
-               "solved_r1": False, "solved_r2": False}
-        if not r["returned"]:
-            rec["why"] = "no trajectory"
-            recs.append(rec); continue
-        tr = load_traj(pdir / r["file"]); executed = tr
-        r1 = gate.check(setup.robot, q.scene, tr, setup.limits, q.start, q.goal)
-        rec["R1"] = r1
-        in_budget = r["t_ready_s"] <= setup.budget_s
-        rec["solved_r1"] = bool(r1["valid"] and in_budget)
-        s = gate.slow_down_factor(r1)
-        if r1["valid"]:
-            rec["solved_r2"], rec["t_ready_r2_s"], rec["t_exec_r2_s"] = rec["solved_r1"], r["t_ready_s"], r1["duration_s"]
-        elif s is not None:
-            t0 = time.perf_counter(); tr2 = slow_down(tr, s); t_scale = time.perf_counter() - t0
-            r2 = gate.check(setup.robot, q.scene, tr2, setup.limits, q.start, q.goal)
-            r2.update(scale=float(s), t_scale_s=t_scale); rec["R2"] = r2; executed = tr2
-            rec["t_ready_r2_s"] = r["t_ready_s"] + t_scale; rec["t_exec_r2_s"] = r2["duration_s"]
-            rec["solved_r2"] = bool(r2["valid"] and rec["t_ready_r2_s"] <= setup.budget_s)
-        if not rec["solved_r2"]:
-            if not in_budget and (r1["valid"] or (rec.get("R2") or {}).get("valid")):
-                rec["why"] = "over budget"
-            else:
-                rec["why"] = ", ".join((rec.get("R2") or r1)["reasons"])
-        # every measure is taken on the trajectory that would be executed: slowed down if that is what passed
-        rec["metrics"] = metrics.trajectory_metrics(setup.robot, q.scene, executed, setup.limits, ee)
-        if rec["solved_r2"]:
-            paths.setdefault(q.name, []).append((rec["t_ready_r2_s"], rec["metrics"]["joint_length_rad"], metrics.resample(executed.q, n=64)))
+    for rec, p in done:
         recs.append(rec)
+        if p is not None:
+            paths.setdefault(rec["query"], []).append(p)
     out["records"] = recs
     out["repeat"] = {name: metrics.repeatability([p[0] for p in ps], [p[1] for p in ps], [p[2] for p in ps]) for name, ps in paths.items()}
     return out
-
-
-def _gate_job(args):
-    setup_path, subset, pdir, limit, cache = args
-    return gate_planner(load_setup(setup_path, subset), Path(pdir), limit, cache)
 
 
 def best_known(res):
@@ -152,26 +200,31 @@ def best_known(res):
     return res
 
 
-def collect(setup_path, names, out, limit=0, note=None, cache=False, subset=None, jobs=1):
+def collect(setup_path, names, out, limit=0, note=None, cache=False, subset=None, jobs=1, drop=False, keep_every=0):
     """Gate and measure the worker output already in `out` (no planning), and write results.json.
-    jobs > 1 measures that many planners at once (measuring is not timed; never do it while a planner is being timed)."""
+    jobs > 1 measures that many trajectories at once (measuring is not timed; never do it while a planner is being
+    timed). drop, keep_every: see gate_planner."""
     setup_path = Path(setup_path).resolve(); setup = load_setup(setup_path, subset); out = Path(out)
     qs = setup.queries[: limit or None]
-    res = {"setup": str(setup_path), "setup_version": setup.raw.get("version"), "robot": setup.robot_cfg.get("urdf"), "dof": setup.robot.dof,
-           "budget_s": setup.budget_s, "gate": {"tolerance": gate.TOL, "rate_hz": 1000, "end_tolerance": gate.END_TOL},
+    res = {"setup": str(setup_path), "setup_version": setup.raw.get("version"), "robot": Path(setup.robot_cfg.get("urdf")).name, "dof": setup.robot.dof,
+           "budget_s": setup.budget_s,
+           "gate": {"tolerance": gate.TOL, "rate_hz": 1000, "end_tolerance": gate.END_TOL, "penetration_tolerance_m": gate.PEN_TOL,
+                    "verdicts": "solved_r1, solved_r2: penetrations up to penetration_tolerance_m accepted; solved_r1_zero, solved_r2_zero: none accepted"},
            "limits": {k: v.tolist() for k, v in setup.limits.items()},
            "queries": len(qs), "query_names": [q.name for q in qs], "subset": setup.subset, "queries_in_set": setup.queries_in_set,
            "scenes": {q.scene_name: {"obstacles": len(q.scene.shapes)} for q in qs}, "planners": {}}
     if note:
         res["note"] = note
-    if jobs > 1 and len(names) > 1:
+    pool = None
+    if jobs > 1:
         from concurrent.futures import ProcessPoolExecutor
-        with ProcessPoolExecutor(jobs) as ex:
-            done = list(ex.map(_gate_job, [(str(setup_path), subset, str(out / n), limit, cache) for n in names]))
-        res["planners"].update(zip(names, done))
-    else:
+        pool = ProcessPoolExecutor(jobs, initializer=_pool_init, initargs=(str(setup_path), subset, limit))
+    try:
         for name in names:
-            res["planners"][name] = gate_planner(setup, out / name, limit, cache)
+            res["planners"][name] = gate_planner(setup, out / name, limit, cache, pool, drop, keep_every)
+    finally:
+        if pool is not None:
+            pool.shutdown()
     best_known(res)
     (out / "results.json").write_text(json.dumps(res, indent=1, default=float))
     return res

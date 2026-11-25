@@ -117,13 +117,16 @@ def bench(a):
         have = [n for n in cfg if (out / n / "timings.json").exists()]
         have += sorted(d.name for d in out.iterdir() if d.is_dir() and (d / "timings.json").exists() and d.name not in cfg)
         res = runner.collect(setup_path, have, out, a.limit, note=f"planner-bench bench, problem set {st}", cache=not a.no_cache,
-                             subset=subset, jobs=a.jobs)
+                             subset=subset, jobs=a.jobs, drop=a.drop_trajectories, keep_every=a.keep_every)
         for n, p in res["planners"].items():
             if (cfg.get(n) or {}).get("label"):
                 p["label"] = cfg[n]["label"]
         res["setup"] = f"src/planner_bench/{'sets' if st in SETS else 'examples'}/{st}/setup.yaml"; res["problem_set"] = st
         res["tier"] = "full" if st in SETS else "demo"
         import json
+        from .paths import relativise
+        import os
+        res = relativise(res, os.environ.get("PLANNER_BENCH_ROOT") or Path.cwd())   # no machine paths in a results file
         (Path(a.results) / f"{st}.json").write_text(json.dumps(res, indent=1, default=float))
         print(f"{st}: {len(have)} planners -> {a.results}/{st}.json")
     return 0
@@ -141,6 +144,8 @@ def report_all(a):
     made = plots.write_all(results, Path(a.results) / "figures")
     if tables.update_readme(results):
         print("updated the results table in README.md")
+    if tables.update_block("docs/planners.md", tables.ENTRIES_START, tables.ENTRIES_END, tables.entries_table(results)):
+        print("updated the entries table in docs/planners.md")
     print(f"wrote {a.doc}, {a.results}/summary.json and {len(made)} figures in {a.results}/figures/")
     return 0
 
@@ -174,7 +179,9 @@ def main(argv=None):
     b.add_argument("--planners", help="comma-separated (default: every planner in the file)")
     b.add_argument("--sets", default="demo", help=f"demo (the examples: {','.join(EXAMPLES)}), full ({','.join(SETS)}), all, or a comma-separated list")
     b.add_argument("--subset", help="run only this pre-registered subsample (subsets.json in the set's directory)")
-    b.add_argument("--jobs", type=int, default=1, help="measure this many planners at once, after planning (default 1)")
+    b.add_argument("--jobs", type=int, default=1, help="measure this many trajectories at once, after planning (default 1)")
+    b.add_argument("--drop-trajectories", action="store_true", help="delete each trajectory once it is measured (the measures are then the record of the run)")
+    b.add_argument("--keep-every", type=int, default=0, help="with --drop-trajectories: keep the trajectories of every N-th query of the run")
     b.add_argument("--seeds", type=int, default=5); b.add_argument("--runs", default="runs"); b.add_argument("--results", default="results")
     b.add_argument("--python", action="append", metavar="PLANNER=PYTHON"); b.add_argument("--limit", type=int, default=0)
     b.add_argument("--no-cache", action="store_true", help="measure every planner's stored trajectories again")

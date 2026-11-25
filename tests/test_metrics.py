@@ -184,3 +184,15 @@ def test_results_carry_the_measures_and_the_best_known_length(tmp_path):
     assert p["repeat"]["free"]["runs"] == 2 and p["repeat"]["free"]["path_dispersion_rad"] == pytest.approx(0.0, abs=1e-9)
     assert p["board"]["peak_rss_mb"] > 10 and "reliable" in p["board"]["energy"]
     assert res["scenes"]["wall"]["obstacles"] == 1
+
+
+def test_recheck_windows_see_a_velocity_step_shrink_with_the_window():
+    """Positions that are linear between knots 50 ms apart: a velocity step of 0.1 rad/s at a knot is 0.1 / (w/2) of
+    acceleration over a w ms window, whatever the true motion was."""
+    from planner_bench.metrics import recheck_windows
+    t = np.arange(0, 0.2 + 1e-9, 1e-3); v = np.where(t < 0.1, 0.5, 0.6)
+    q = (np.concatenate([[0], np.cumsum(v[:-1]) * 1e-3]))[:, None]
+    w = recheck_windows(q, {"acceleration": np.array([1.0])})
+    for ms in (2, 4, 10, 20, 50, 100):
+        assert abs(w[str(ms)] - 0.1 / (ms / 2 * 1e-3)) < 1e-6, ms
+    assert recheck_windows(q[:30], {"acceleration": np.array([1.0])})["100"] is None

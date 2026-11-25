@@ -79,9 +79,9 @@ class CuRoboV2(Planner):
             res = self.mp.plan_cspace(goal, start, max_attempts=1, enable_graph_attempt=0 if att >= 1 else 1)
             if res is not None and bool(res.success.view(-1)[0].item()):
                 break
-        torch.cuda.synchronize()
+        torch.cuda.synchronize(); t_plan = time.perf_counter() - t0      # cuRoboV2's own work, its interpolation included
         if res is None or not bool(res.success.view(-1)[0].item()):
-            return None, {"status": "no result" if res is None else "failed", "attempts": att + 1}
+            return None, {"status": "no result" if res is None else "failed", "attempts": att + 1, "t_plan_s": t_plan}
         tr = res.get_interpolated_plan(); n = self.setup.robot.dof
         dt = getattr(tr, "dt", None)
         dt = float(dt.view(-1)[0].item()) if dt is not None and hasattr(dt, "view") else float(self.mp.trajopt_solver.config.interpolation_dt)
@@ -90,4 +90,4 @@ class CuRoboV2(Planner):
         order = [list(self.mp.joint_names).index(j) for j in self.setup.robot.dof_names]
         f = lambda x: x.view(-1, n).cpu().numpy().astype(float)[:, order]
         from ..traj import Trajectory
-        return Trajectory(f(tr.position), f(tr.velocity), f(tr.acceleration)), {"status": "ok", "attempts": att + 1}
+        return Trajectory(f(tr.position), f(tr.velocity), f(tr.acceleration)), {"status": "ok", "attempts": att + 1, "t_plan_s": t_plan}

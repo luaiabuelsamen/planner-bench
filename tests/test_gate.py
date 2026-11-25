@@ -77,3 +77,38 @@ def test_ruckig_segments_stay_on_the_straight_line_when_joints_have_different_li
         assert (np.abs(tr.qd) <= v * (1 + 1e-9)).all() and (np.abs(tr.qdd) <= a * (1 + 1e-9)).all()
         assert np.abs(np.diff(tr.qdd, axis=0) / DT).max(axis=0).max() <= (j * (1 + 1e-6)).max()
         assert (np.abs(np.diff(tr.qdd, axis=0) / DT) <= j * (1 + 1e-6)).all()
+
+
+def _resting(two_link, depth):
+    """The robot at rest at S, and a small sphere that its outermost sphere enters by `depth` metres."""
+    from planner_bench.scene import Sphere
+    q = np.repeat(S[None], 5, axis=0); tr = Trajectory(q, np.zeros_like(q), np.zeros_like(q))
+    c = two_link.spheres(S[None])[0]; r = two_link.sphere_radius; i = int(np.argmax(c[:, 0] + r))
+    return tr, Scene(spheres=[Sphere(c[i] + np.array([r[i] + 0.01 - depth, 0.0, 0.0]), 0.01)])
+
+
+def test_a_graze_is_reported_with_its_depth_and_judged_at_both_tolerances(two_link):
+    for depth, passes_at_tolerance in ((0.5e-4, True), (2e-4, False)):
+        tr, scene = _resting(two_link, depth)
+        r = gate.check(two_link, scene, tr, LIM, S, S)
+        assert not r["valid"] and r["reasons"] == ["collision"], "zero tolerance rejects any penetration"
+        assert abs(r["penetration_m"] - depth) < 1e-9
+        assert r["valid_tol"] is passes_at_tolerance
+        assert r["reasons_tol"] == ([] if passes_at_tolerance else ["collision"])
+
+
+def test_the_tolerance_is_only_about_penetration(two_link):
+    tr, scene = _resting(two_link, -0.01)                    # clear of the obstacle by 1 cm
+    r = gate.check(two_link, scene, tr, LIM, S, S + 0.01)    # ...but it does not end at the goal
+    assert r["penetration_m"] == 0.0 and r["reasons"] == r["reasons_tol"] == ["goal"] and not r["valid_tol"]
+
+
+def test_a_graze_that_is_also_too_fast_is_slowed_down_only_under_the_tolerance(two_link):
+    t = np.linspace(0, 0.3, 7); tr = spline_through(t, np.linspace(S, G, 7))
+    c = two_link.spheres(tr.q); rad = two_link.sphere_radius
+    from planner_bench.scene import Sphere
+    k, i = np.unravel_index(np.argmax(c[:, :, 0] + rad), c.shape[:2])     # the sample and sphere that reach furthest along x
+    scene = Scene(spheres=[Sphere(c[k, i] + np.array([rad[i] + 0.01 - 0.5e-4, 0.0, 0.0]), 0.01)])
+    r = gate.check(two_link, scene, tr, LIM, S, G)
+    assert "collision" in r["reasons"] and 0 < r["penetration_m"] <= gate.PEN_TOL
+    assert gate.slow_down_factor(r) is None and gate.slow_down_factor(r, tol=True) > 1

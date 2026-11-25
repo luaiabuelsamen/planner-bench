@@ -170,6 +170,15 @@ def recheck(robot, scene, tr: Trajectory, limits, step=RECHECK_STEP):
         out["self_collision"] += int((robot.self_distance(c) < 0).sum())
         out["joint_limit"] += int(((c < robot.lower - 1e-5) | (c > robot.upper + 1e-5)).any(axis=1).sum())
     out["max_penetration_m"] = float(-worst)
+    out.update(recheck_limits(q, limits))
+    out["violations"] = [k for k in ("collision", "self_collision", "joint_limit", "velocity", "acceleration", "jerk") if out[k]]
+    return out
+
+
+def recheck_limits(q, limits):
+    """The kinematic part of the re-check, from positions alone: samples over the limit and the worst ratio, with
+    velocity differenced over 2 ms, acceleration over 4 ms and jerk over 8 ms (central differences)."""
+    q = np.asarray(q, float); out = {"velocity": 0, "acceleration": 0, "jerk": 0}
     vmax, amax, jmax = (np.asarray(limits[k], float) for k in ("velocity", "acceleration", "jerk"))
     if len(q) > 16:
         v, _ = _fd(q, 1)
@@ -180,7 +189,23 @@ def recheck(robot, scene, tr: Trajectory, limits, step=RECHECK_STEP):
         out["jerk"] = int((np.abs(j) > RECHECK_TOL_FD * jmax).any(axis=1).sum())
         out["max_vel_ratio"] = float((np.abs(v) / vmax).max()); out["max_acc_ratio"] = float((np.abs(a) / amax).max())
         out["max_jerk_ratio"] = float((np.abs(j) / jmax).max())
-    out["violations"] = [k for k in ("collision", "self_collision", "joint_limit", "velocity", "acceleration", "jerk") if out[k]]
+    return out
+
+
+RECHECK_WINDOWS_MS = (2, 4, 10, 20, 50, 100)
+
+
+def recheck_windows(q, limits, windows_ms=RECHECK_WINDOWS_MS):
+    """Peak acceleration / limit implied by the positions alone, by central second differences over several windows.
+
+    A window of w ms is the footprint of the difference: q(t - w/2) - 2 q(t) + q(t + w/2), over (w/2)^2. The re-check
+    itself uses 4 ms. A short window sees a velocity step between two samples as a large acceleration; a long one
+    averages over it (and over real peaks shorter than the window). {"4": ratio, ...}; None if the trajectory is
+    shorter than the window."""
+    q = np.asarray(q, float); amax = np.asarray(limits["acceleration"], float); out = {}
+    for w in windows_ms:
+        h = w // 2
+        out[str(w)] = float((np.abs(_fd(q, h)[1]) / amax).max()) if len(q) > 2 * h else None
     return out
 
 

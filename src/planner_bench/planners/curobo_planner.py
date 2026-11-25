@@ -6,6 +6,10 @@ ignored). Its acceleration and jerk limits are the shared ones; velocity comes f
 shared velocity limits. Obstacles: boxes as cuboids; spheres and cylinders as their bounding boxes
 (conservative), because cuRobo's PRIMITIVE checker loads cuboids only. Output is interpolated at 1 ms (interpolation_dt 0.001).
 
+`interpolation_type:` picks how cuRobo turns its optimised knots into the 1 ms output: linear_cuda, linear, cubic, quintic
+or kunz_stilman_optimal (curobo.util.trajectory.InterpolateType). Left out, cuRobo's own default applies (linear_cuda in
+v0.7.7), and that is what the benchmark's `curobo` entries use. docs/runs.md, D3, compares the options.
+
 Tested with cuRobo v0.7.7 (ebb7170) on a Jetson Orin NX (docs/results_gpu.json).
 """
 import os
@@ -68,13 +72,18 @@ class CuRobo(Planner):
         self.torch, self.JointState, self.WorldConfig = torch, JointState, WorldConfig
         fd, self.urdf = tempfile.mkstemp(suffix=".urdf"); os.write(fd, shared_urdf_text(setup).encode()); os.close(fd)
         n_obb = max(1, max(len(q.scene.boxes) + len(q.scene.cylinders) + len(q.scene.spheres) for q in setup.queries))
+        extra = {}
+        self.interpolation = self.options.get("interpolation_type")
+        if self.interpolation:
+            from curobo.util.trajectory import InterpolateType
+            extra["interpolation_type"] = InterpolateType(self.interpolation)
         cfg = MotionGenConfig.load_from_robot_config(
             robot_cfg(setup, self.urdf), WorldConfig.from_dict(world_cfg(setup.queries[0].scene)),
             collision_checker_type=CollisionCheckerType.PRIMITIVE, collision_cache={"obb": n_obb},
             use_cuda_graph=bool(self.options.get("use_cuda_graph", True)), interpolation_dt=0.001,
             interpolation_steps=int(self.options.get("interpolation_steps", 20000)),
             num_trajopt_seeds=int(self.options.get("num_trajopt_seeds", 12)), num_graph_seeds=int(self.options.get("num_graph_seeds", 12)),
-            maximum_trajectory_dt=self.options.get("maximum_trajectory_dt"))  # None: cuRobo's default (0.15 s)
+            maximum_trajectory_dt=self.options.get("maximum_trajectory_dt"), **extra)  # None: cuRobo's default (0.15 s)
         self.mg = MotionGen(cfg); self.mg.warmup(enable_graph=True, warmup_js_trajopt=True)
         self.pc = MotionGenPlanConfig(max_attempts=int(self.options.get("max_attempts", 20)), enable_graph_attempt=1,
                                       enable_finetune_trajopt=True, timeout=setup.budget_s)
@@ -84,18 +93,29 @@ class CuRobo(Planner):
         return f"curobo {getattr(curobo, '__version__', '')} MotionGen.plan_single_js"
 
     def plan(self, query):
-        torch = self.torch
+        torch = self.torch; t0 = time.perf_counter()
         self.mg.world_coll_checker.clear_cache()
         self.mg.update_world(self.WorldConfig.from_dict(world_cfg(query.scene)))
         dev = self.mg.tensor_args.to_device
         st = self.JointState.from_position(dev([query.start.tolist()]), joint_names=self.setup.robot.dof_names)
         gl = self.JointState.from_position(dev([query.goal.tolist()]), joint_names=self.setup.robot.dof_names)
         res = self.mg.plan_single_js(st, gl, self.pc.clone()); torch.cuda.synchronize()
+        t_plan = time.perf_counter() - t0                  # cuRobo's own work, its interpolation to 1 ms included
         if not bool(res.success.item()):
-            return None, {"status": str(res.status)}
+            return None, {"status": str(res.status), "t_plan_s": t_plan}
         tr = res.get_interpolated_plan()
+        info = {"status": "ok", "t_plan_s": t_plan, "interpolation": self.interpolation or "default"}
+        try:                                                 # the spacing of the optimiser's knots, which the output is interpolated between
+            info["optimized_dt_s"] = float(res.optimized_dt.view(-1)[0].item()); info["knots"] = int(res.optimized_plan.position.shape[-2])
+        except Exception:
+            pass
         if abs(float(res.interpolation_dt) - 0.001) > 1e-9:
             raise RuntimeError(f"cuRobo interpolation dt {res.interpolation_dt} != 0.001")
         from ..traj import Trajectory
-        return Trajectory(tr.position.cpu().numpy().astype(float), tr.velocity.cpu().numpy().astype(float),
-                          tr.acceleration.cpu().numpy().astype(float)), {"status": "ok"}
+        q, qd, qdd = (x.cpu().numpy().astype(float) for x in (tr.position, tr.velocity, tr.acceleration))
+        # cuRobo's CPU interpolations (linear, cubic) fill positions only and leave velocity and acceleration at zero.
+        # Zeros are not derivatives: they are then not passed on, and the gate differences the positions instead.
+        info["supplies_derivatives"] = bool(np.abs(qd).max() > 0 or np.abs(q[-1] - q[0]).max() < 1e-9)
+        if not info["supplies_derivatives"]:
+            qd = qdd = None
+        return Trajectory(q, qd, qdd), info

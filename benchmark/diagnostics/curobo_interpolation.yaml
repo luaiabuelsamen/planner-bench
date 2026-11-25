@@ -1,0 +1,10 @@
+# Diagnostic D3 (docs/runs.md): stock cuRobo v0.7.7 with each output interpolation its API offers.
+# Everything else is the `curobo` entry of benchmark/planners.yaml. One run per query.
+#   planner-bench bench --planners-file benchmark/diagnostics/curobo_interpolation.yaml --sets full --subset r9 --seeds 1 --runs runs/d3 --results runs/d3/results
+#   python scripts/curobo_interpolation.py          ->  results/diagnostics/curobo_interpolation.json
+# Not listed: quintic (cuRobo v0.7.7 raises "Unknown interpolation type" for it) and kunz_stilman_optimal (it needs the
+# trajectory_smoothing package, which is not in the environment here).
+planners:
+  curobo-linear_cuda: {planner: curobo, interpolation_type: linear_cuda, label: "cuRobo v0.7, linear_cuda (its default)", python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_SRC}"}}
+  curobo-linear: {planner: curobo, interpolation_type: linear, label: "cuRobo v0.7, linear", python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_SRC}"}}
+  curobo-cubic: {planner: curobo, interpolation_type: cubic, label: "cuRobo v0.7, cubic", python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_SRC}"}}
