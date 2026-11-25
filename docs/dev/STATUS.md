@@ -59,7 +59,7 @@ Two things to check in vamp-bench before archiving (inferred from what was found
 - Its `bench/v2_timing.py` times VAMP's paths with the same Ruckig call that bent segments here. Its held-out set is a UR5e on a rail, whose rail joint has other limits than the arm joints, so VAMP's success there may be understated.
 - Its statement that cuRobo v1's trajectories are smoother than VAMP's rests on the velocity and acceleration cuRobo reports. Its 1 ms positions were linear between knots in every run here.
 
-Before publishing planner-bench: the outside-work policy check noted in the previous status, and a decision on the cuRobo question below.
+Before publishing planner-bench: the owner's check that publishing is in order, noted in the previous status, and a decision on the cuRobo question below.
 
 ## Second job (started 2026-11-23 22:44): full problem sets, TrajOpt and STOMP
 
@@ -70,7 +70,7 @@ Before publishing planner-bench: the outside-work policy check noted in the prev
 | G1b | Run R9: all 23 planner entries on a pre-registered subsample of 230 problems | **done** (2026-11-24 08:38, 9 h, no crash, nothing skipped) |
 | G1c | Results, tables and figures regenerated from R9 | **done** (2026-11-24) |
 
-- **Sets:** `src/planner_bench/sets/` (`mbm_panda` 699, `mbm_ur5` 689, `rail_pillars`, `rail_free`, `ur5e_pillars` 103 each). The request said 699 problems across five sets; 699 is the Panda set alone.
+- **Sets:** `src/planner_bench/sets/` (`mbm_panda` 699, `mbm_ur5` 689, `rail_pillars`, `rail_free`, `ur5e_pillars` 103 each). The figure of 699 problems sometimes quoted for the five sets is the Panda set alone.
 - **Subsample, not the whole:** the whole would need on the order of 60 GB and over 100 hours (inferred). R9 runs 230 problems, stratified by scene family, drawn before any planner ran (`docs/runs.md`, R9).
 - **STOMP:** image `planner-bench/stomp:latest` (0.2 MB on top of `ros:humble-ros-base`). The stomp library is built from source; stomp_moveit does not exist for Humble, so its task is re-implemented on the shared collision model.
 - **TrajOpt:** image `planner-bench/trajopt:latest` (21 MB on top of the base), tesseract core and trajopt 0.35.0 from source. Two entries: upstream defaults, and the settings of an upstream example.
@@ -133,11 +133,33 @@ One track per item of `docs/ROADMAP.md`, each behind the existing robot model, g
 - **The last seven entries** ran on 2026-11-24 after the reboot: cuRobo v0.7, which keeps 11 mm clear, collides with the true scene in 0 of 22 solved runs at 2 and 5 mm and 5 of 21 at 20 mm; cuRobo V2, which passes 2 mm from obstacles, in 4 of 25 at 2 mm and 12 of 19 at 20 mm.
 - **Limits:** translations only; no rotation, size error, missing obstacle or sensor noise.
 
+## Fifth job (started 2026-11-24 15:49): fixes after an outside review
+
+An outside review found the benchmark not ready to show to the planners' authors. Its nine items (0 to 8), each planned in `docs/runs.md` before anything ran (D3, G1, R10, D4, S1):
+
+| | Item | State |
+|---|---|---|
+| 0 | Finish tracks 4 and 5 after the reboot | **done** (4ca1f58) |
+| 1 | cuRobo v0.7: the release in the figures; what its positions imply, per output setting and window (D3) | **done** |
+| 2 | One penetration rule for every planner: depth for every run, counts at 0 and at 0.1 mm (G1) | **done** |
+| 3 | Statistics: five runs per problem on the CPU, three on the GPU (R10); intervals; ring rule; spreads need five | **R10 running** (started 2026-11-24 22:47; about 19 h estimated) |
+| 4 | Time: planning time split from harness time (R10), OMPL's Python overhead measured (D4), one budget table, build and warm-up column, Panda re-timed on an idle board (R10) | D4, the budget table and the column **done**; the split and the re-timing come with R10 |
+| 5 | Entries named for what they are; planners counted without baselines | **done** |
+| 6 | Trajectory duration replaces jerk in the main figure; jerk only for self-timed entries, in the tables | **done**; no pass-through-waypoints law (below) |
+| 7 | Figures: names and counts read from files; one line per family in the time figure; hollow small scene columns; arrowheads; sample and runs in every caption | **done** |
+| 8 | Licence (S1), working log moved, wording, relative paths, link test, OMPL log export, CI | **done**, except the licence switch, which the rule leaves to the owner (below) |
+
+### Decisions for the owner
+
+- **UR5e sphere models (S1).** Spheres fitted to Universal Robots' meshes (BSD-3) change the gate's verdict on 35% of the stored UR5e trajectories (1,073 of 3,024, all from pass to fail), far above the 1% the review set. So both models are in the repository, every result still uses the cuRobo-derived one (NVIDIA, non-commercial), and the NOTICE entry stays. Options: publish with the non-commercial files and say so; refit with a smaller margin than 30 mm and test again (a new plan); or switch and re-run the three UR5e sets (about 3 hours of board time, and every UR5e number changes).
+- **No common time law that passes through waypoints.** The Ruckig installed (community edition 0.19.4) computes trajectories through intermediate waypoints only by sending them to Ruckig's remote service; checking this sent one test query (one joint, numbers only) to that service. TOPP-RA is not installed, and installing it was outside this job. The main figure therefore shows duration as executed, and the docs say the sampling planners' durations are upper bounds because the harness stops at every waypoint.
+- **OMPL's speed.** OMPL's times are upper bounds, about 3.4 times a compiled OMPL with the same checker (D4). A fair speed comparison with VAMP would need the OMPL entries moved to the compiled driver, which links OMPL 1.6 rather than the 2.0.1 bindings the entries use.
+
 ## Running now
 
-Nothing. No container of this job is left running.
+R10 (`scripts/run_r10.sh`, log `runs/logs/R10.log`), from a frozen copy of the code in `.scratch/r10_code`. No container of this job is running.
 
-## What the third job needs from Luai
+## What the third job needs from the owner
 
 - **Done since:** the board was rebooted and tracks 4 and 5 were finished for the seven entries that could not run (2026-11-24, fourth job).
 - **Track 3's open question** (is the controller's lag on fast plans the controller's own, or the streaming client's) needs the second mode, which needs the simulator again; decide whether it is worth another memory leak per start, or a machine with an x86 processor.
@@ -147,15 +169,15 @@ Nothing. No container of this job is left running.
 ## R9 in brief (numbers: `docs/results.md`, `docs/runs.md`)
 
 - Solved runs over the five sets: VAMP RRT-Connect 441/460, OMPL RRT-Connect 445/460 (458/460 with the fine edge check), cuRoboV2 184/230, cuRobo v0.7 165/230, CHOMP without stochastic descent 159/230, TrajOpt with example settings 151/230, STOMP 211/460, PyRoki 62/230, TrajOpt with defaults 54/230 (the straight line's count).
-- The README has no table: another session changed it to figures only during the run and added a test for that. The headline table is the first table of each set in `docs/results.md`, and `planner_bench.tables.readme_table` still builds the one-table summary.
-- `docs/figs/` (that session's figure set) was redrawn from R9 with `scripts/figs.py`, extended to five sets and the three new entries.
+- The README has no table: a separate job changed it to figures only during the run and added a test for that. The headline table is the first table of each set in `docs/results.md`, and `planner_bench.tables.readme_table` still builds the one-table summary.
+- `docs/figs/` (that job's figure set) was redrawn from R9 with `scripts/figs.py`, extended to five sets and the three new entries.
 - Stored trajectories: 4.0 GB in `runs/` (not committed). Free disk: 12 GB.
 
 ## Failed or blocked
 
 - Nothing failed to build. Nothing is blocked.
 
-## Open, for Luai
+## Open, for the owner
 
 - **cuRobo v0.7's 1 ms positions** are linear between its optimisation knots, so they imply velocity steps (up to 23 times the acceleration limit over 4 ms) while the acceleration it reports is within limits. The gate uses the reported values and passes them; the positions-only re-check fails every one. Decide whether the gate should use positions only, or the adapter should ask cuRobo for another interpolation. cuRoboV2's output does not have this.
 - **OMPL's times include a Python call per collision check.** A C++ harness would be needed for a fair speed comparison with VAMP.

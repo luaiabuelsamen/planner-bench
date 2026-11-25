@@ -1,0 +1,24 @@
+# The tests that need no GPU, no ROS and no Docker: the gate, the measures, the statistics, the trajectory code, the
+# problem sets, the tracks' known-answer tests, the documents and the generated tables. Tests of a planner that is not
+# installed on the runner (VAMP, CHOMP, STOMP, TrajOpt, the GPU planners) skip themselves.
+name: tests
+on:
+  push:
+  pull_request:
+jobs:
+  tests:
+    runs-on: ubuntu-22.04
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test,ompl,torque]"
+      - name: Test
+        run: python -m pytest -q -p no:cacheprovider

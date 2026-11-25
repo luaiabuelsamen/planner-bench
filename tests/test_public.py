@@ -1,0 +1,85 @@
+"""What a public repository must not carry, and what its documents must keep true."""
+import re
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+BINARY = {".png", ".pdf", ".svg", ".npz", ".stl", ".pkl", ".ico"}
+
+
+def tracked():
+    r = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True)
+    if r.returncode:
+        pytest.skip("not a git checkout")
+    return [ROOT / f for f in r.stdout.splitlines() if (ROOT / f).is_file()]
+
+
+def text_files():
+    for f in tracked():
+        if f.suffix.lower() in BINARY or f == Path(__file__).resolve():
+            continue
+        try:
+            yield f, f.read_text()
+        except UnicodeDecodeError:
+            continue
+
+
+def test_no_tracked_file_contains_an_absolute_home_path():
+    bad = [str(f.relative_to(ROOT)) for f, s in text_files() if "/home/" in s]
+    assert not bad, f"absolute paths under /home in: {bad} (results: python scripts/relative_paths.py)"
+
+
+# where the author's name is authorship, not working-log wording: the copyright line, the citation and the package metadata
+AUTHORSHIP = {"LICENSE", "CITATION.cff", "pyproject.toml"}
+
+
+def test_no_tracked_file_carries_working_log_wording():
+    words = ["Luai", "another session", "the request said", "the brief", "policy check"]
+    bad = {}
+    for f, s in text_files():
+        hit = [w for w in words if re.search(r"\b" + re.escape(w) + r"\b", s, re.I if w != "Luai" else 0)
+               and not (w == "Luai" and str(f.relative_to(ROOT)) in AUTHORSHIP)]
+        if hit:
+            bad[str(f.relative_to(ROOT))] = hit
+    assert not bad, bad
+
+
+def test_every_relative_link_in_the_readme_and_docs_resolves():
+    bad = []
+    for f in [ROOT / "README.md", ROOT / "CHANGELOG.md", *sorted((ROOT / "docs").rglob("*.md"))]:
+        s = re.sub(r"```.*?```", "", f.read_text(), flags=re.S)
+        for target in re.findall(r"\]\(([^)\s]+)\)", s):
+            if re.match(r"[a-z]+://|mailto:|#", target):
+                continue
+            p = (f.parent / target.split("#")[0]).resolve()
+            if not p.exists():
+                bad.append(f"{f.relative_to(ROOT)}: {target}")
+    assert not bad, bad
+
+
+def test_the_readme_example_uses_the_seed_count_of_the_results():
+    import json
+    seeds = set()
+    for f in sorted((ROOT / "results").glob("*.json")):
+        d = json.loads(f.read_text())
+        if isinstance(d, dict) and d.get("tier") == "full":
+            seeds |= {p.get("seeds") for k, p in d["planners"].items() if p.get("seeded")}
+    if not seeds:
+        pytest.skip("no full-set results")
+    m = re.search(r"planner-bench bench [^\n]*--sets full[^\n]*", (ROOT / "README.md").read_text())
+    assert m, "the README shows the command that produced the figures"
+    assert f"--seeds {max(seeds)}" in m.group(0), (m.group(0), seeds)
+
+
+def test_counts_in_the_readme_and_roadmap_follow_the_planners_file():
+    from planner_bench import entries
+    c = entries.counts()
+    want = f"{c['planner_entries']} planner entries"
+    for doc in ("README.md", "docs/ROADMAP.md"):
+        s = (ROOT / doc).read_text()
+        for n, what in re.findall(r"(\d+) (planner entries|planners|baselines)\b", s):
+            ok = {"planner entries": c["planner_entries"], "planners": c["planners"], "baselines": c["baselines"]}[what]
+            assert int(n) == ok, f"{doc}: '{n} {what}', the planners file has {ok}"
+    assert want in (ROOT / "README.md").read_text()

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.0 (2026-11-25, local; runs D3, G1, R10, D4, S1)
+
+Changes made after an outside review of the results. Plans and results of each run: `docs/runs.md`.
+
+- **One penetration rule.** Every run carries its penetration depth and two verdicts: with penetrations of at most 0.1 mm accepted (the arms' pose repeatability; what the figures show) and at zero tolerance. Tables give both.
+- **Five runs per problem** for the CPU entries and three for the GPU entries on the same 230 problems. Trajectories are measured and deleted (`bench --drop-trajectories --keep-every 10`); every tenth problem's are kept.
+- **Intervals.** `src/planner_bench/stats.py`: Wilson intervals on runs and a bootstrap over problems for shares, a bootstrap over problems for medians. Tables give n and the 95% interval; the Solved column draws it.
+- **The ring** in a figure marks a best value only where its interval is clear of the runner-up's, and never an entry that runs to a fixed time or iteration count for its time spread. Spread measures need five repeats.
+- **Time, split.** Planning time (the planner's own work) and harness time (time-parameterisation and rescaling in Python) are separate columns; build and warm-up time is a column of the cost figure. Every entry's stopping rule is in one table in `docs/planners.md`.
+- **OMPL's Python call per collision check, measured** against a compiled driver on the same checker (`scripts/ompl_driver`, `scripts/ompl_overhead.py`).
+- **cuRobo v0.7.** The figures show the release; the patched build is in the tables. What its 1 ms positions imply is reported per output interpolation and per differencing window (`scripts/curobo_interpolation.py`).
+- **Entries named for what they are** (`about:` in `benchmark/planners.yaml`, `src/planner_bench/entries.py`): CHOMP and "CHOMP, deterministic"; "STOMP (library optimiser, task re-implemented)", STOMP\* in figures; baselines are not counted as planners.
+- **Trajectory duration replaces jerk** in the main figure; jerk stays in the tables for the entries that time their own trajectory.
+- **Figures** (`scripts/figs.py`, `scripts/fig_system.py`): names and counts come from the planners file and the result files; one labelled line per family in the time figure; hollow dots for scene families with fewer than five problems; arrowheads where a bar is cut at the axis; the gallery `docs/figs/README.md` is generated.
+- **UR5e sphere models fitted to Universal Robots' meshes** (`scripts/make_ur5e_set_spheres.py`, BSD-3-Clause) are included beside the cuRobo-derived ones; they are not used yet (`docs/runs.md`, S1).
+- **Repository hygiene:** result files carry no machine paths (`scripts/relative_paths.py`); tests for that, for links and for counts (`tests/test_public.py`); a CI workflow for the tests that need no GPU, ROS or Docker; the working log moved to `docs/dev/STATUS.md`.
+
 ## 0.4.0 (2026-11-24, local; runs T1 to T5)
 
 Five tracks beyond point-to-point planning, the order of `docs/ROADMAP.md`. Each lives in `src/planner_bench/tracks/`, runs with `planner-bench track NAME`, writes `results/tracks/NAME.json`, and has a section at the end of `docs/results.md` and a figure in `docs/figs/`.
