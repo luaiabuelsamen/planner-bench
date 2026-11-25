@@ -106,13 +106,27 @@ def _pct(x, q):
     return float(np.percentile(x, q)) if x else None
 
 
+def _depth(r):
+    """Deepest penetration (of an obstacle or of a checked sphere pair) of the trajectory the gate judged last; None
+    if the run returned no trajectory or touched nothing."""
+    g = r.get("R2") or r.get("R1")
+    if not g:
+        return None
+    d = max(g.get("penetration_m", max(0.0, -(g.get("min_clearance_m") or 0.0)) if g.get("colliding_samples") else 0.0),
+            g.get("self_penetration_m", 0.0))
+    return d or None
+
+
+MIN_REPEATS = 5        # a spread over fewer repeats of a query is not reported
+
+
 RECHECK_TYPES = ("collision", "self_collision", "joint_limit", "velocity", "acceleration", "jerk")
 
 
 def measures(res):
     """One row per planner with every measure of metrics.py, aggregated over the runs that passed the gate
     (medians unless named otherwise). `runs` is queries x seeds."""
-    from . import metrics as M
+    from . import metrics as M, stats
     rows = []
     for name, p in res["planners"].items():
         recs = p.get("records") or []; seeds = p.get("seeds") or 1; n = res["queries"] * seeds
@@ -122,13 +136,33 @@ def measures(res):
         by_q = {}
         for r in recs:
             by_q.setdefault(r["query"], []).append(r["solved_r2"])
-        rep = [v for v in (p.get("repeat") or {}).values() if v["runs"] >= 2]
+        # spread over repeats: only with five runs per query, over the queries solved on all five (docs/measures.md)
+        rep = [v for v in (p.get("repeat") or {}).values() if seeds >= MIN_REPEATS and v["runs"] >= MIN_REPEATS]
+        recs_q = {}
+        for r in recs:
+            recs_q.setdefault(r["query"], []).append(r)
+        groups = lambda f: [[x for x in (f(r) for r in rq if r["solved_r2"]) if x is not None] for rq in recs_q.values()]
+        ci = lambda f: stats.cluster_bootstrap(groups(f))
+        share = stats.share_interval([[bool(r["solved_r2"]) for r in rq] + [False] * max(0, seeds - len(rq)) for rq in recs_q.values()]
+                                     + [[False] * seeds] * max(0, res["queries"] - len(recs_q)))
         returned = [r for r in recs if "metrics" in r]
         row = {
             "planner": name, "label": p.get("label") or name, "error": p.get("error"), "version": p.get("version"),
             "seeds": seeds, "seeded": p.get("seeded"), "anytime": p.get("anytime"),
             "runs": n, "solved": len(ok), "solved_as_returned": sum(r["solved_r1"] for r in recs),
+            # the same two counts with no penetration accepted at all (gate.PEN_TOL; older files have one verdict only)
+            "solved_zero": sum(r.get("solved_r2_zero", r["solved_r2"]) for r in recs),
+            "solved_as_returned_zero": sum(r.get("solved_r1_zero", r["solved_r1"]) for r in recs),
+            "penetration_tolerance_m": (res.get("gate") or {}).get("penetration_tolerance_m", 0.0),
             "success": len(ok) / n if n else None,
+            # 95% intervals: Wilson on runs, percentile bootstrap over problems, and the wider of the two (stats.py)
+            "success_wilson": share["wilson"], "success_bootstrap": share["bootstrap"], "success_interval": share["interval"],
+            "problems": res["queries"],
+            "ci": {"t_ready_s": ci(lambda r: r["t_ready_r2_s"]), "t_plan_s": ci(lambda r: (r.get("info") or {}).get("t_plan_s")),
+                   "t_exec_s": ci(lambda r: r["t_exec_r2_s"]),
+                   "length_ratio_best": ci(lambda r: r["metrics"].get("length_ratio_best")),
+                   "clearance_min_m": ci(lambda r: r["metrics"].get("clearance_min_m")),
+                   "common_duration_s": ci(lambda r: r["metrics"].get("common_duration_s"))},
             "queries": res["queries"], "queries_solved_every_seed": sum(all(v) and len(v) == seeds for v in by_q.values()),
             "queries_solved_any_seed": sum(any(v) for v in by_q.values()),
             "success_vs_budget": M.success_vs_budget([r["t_ready_r2_s"] for r in ok], n),
@@ -136,6 +170,9 @@ def measures(res):
             "t_ready_s": _med([r["t_ready_r2_s"] for r in ok]), "t_ready_p25_s": _pct([r["t_ready_r2_s"] for r in ok], 25),
             "t_ready_p75_s": _pct([r["t_ready_r2_s"] for r in ok], 75),
             "t_plan_s": _med([(r.get("info") or {}).get("t_plan_s") for r in ok]),
+            # the harness's own share of the time to trajectory: turning the planner's output into 1 kHz samples, and the
+            # rescaling when the gate slowed the trajectory down (None for adapters that do not report t_plan_s)
+            "t_harness_s": _med([r["t_ready_r2_s"] - r["info"]["t_plan_s"] for r in ok if (r.get("info") or {}).get("t_plan_s") is not None]),
             "t_exec_s": _med([r["t_exec_r2_s"] for r in ok]),
             "joint_length_rad": _med(g("joint_length_rad")), "cartesian_length_m": _med(g("cartesian_length_m")),
             "length_ratio_best": _med(g("length_ratio_best")), "length_ratio_best_p90": _pct(g("length_ratio_best"), 90),
@@ -153,9 +190,8 @@ def measures(res):
             "recheck_worst_acc_ratio": max([x["recheck"].get("max_acc_ratio", 0) for x in m], default=None),
             "recheck_worst_jerk_ratio": max([x["recheck"].get("max_jerk_ratio", 0) for x in m], default=None),
             "gate_worst_acc_ratio": max([(r.get("R2") or r["R1"])["max_acc_ratio"] for r in ok], default=None),
-            # runs the gate rejected for collision with an obstacle: how deep the worst sample was
-            "collision_fail_depths_m": sorted(-r["R1"]["min_clearance_m"] for r in recs
-                                              if not r["solved_r2"] and "R1" in r and r["R1"]["colliding_samples"]),
+            # every run rejected at zero tolerance whose trajectory enters an obstacle or overlaps itself: how deep
+            "penetration_depths_m": sorted(d for d in (_depth(r) for r in recs if not r.get("solved_r2_zero", r["solved_r2"])) if d),
             "repeat_queries": len(rep),
             "repeat_time_cv": _med([v["time_s"]["cv"] for v in rep]), "repeat_length_cv": _med([v["length_rad"]["cv"] for v in rep]),
             "repeat_path_dispersion_rad": _med([v["path_dispersion_rad"] for v in rep]),

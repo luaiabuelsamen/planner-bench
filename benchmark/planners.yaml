@@ -49,3 +49,37 @@ planners:
   curobo: {python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_SRC}"}, by_set: *one}
   curobo-patched: {planner: curobo, label: "cuRobo (patched)", python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_PATCHED_SRC}"}, by_set: *one}
   curobo-v2: {seeds: 3, python: "${CUROBO_V2_PYTHON}", by_set: *one}   # cuRoboV2 (v0.8): a different library under the same import name
+
+# What each entry is, for tables and figures: read by src/planner_bench/entries.py, never passed to a planner.
+#   kind:    baseline (does not plan around obstacles; not counted as a planner) or planner
+#   family:  the figure's three groups (vamp, ompl, optimisation); baselines have none
+#   name:    in tables and docs      fig: in figures      runs_on: CPU or GPU
+#   of:      this entry is a second setting or build of that entry, not another planner
+#   figure:  false if the entry is not a row of the figures (it is in the tables of docs/results.md)
+#   stops:   when the entry stops planning one query, besides the 30 s budget every entry has (docs/planners.md)
+#   fixed_effort: true if it always runs to a fixed time or iteration count (so a small time spread says nothing)
+#   own_timing: true if the 1 kHz trajectory's timing is the planner's own (the others are timed by the harness)
+about:
+  straight-line: {kind: baseline, name: "Straight line (baseline)", runs_on: CPU, stops: "nothing to stop: one profile"}
+  ptp: {kind: baseline, name: "PTP, trapezoidal (baseline)", runs_on: CPU, stops: "nothing to stop: one profile", own_timing: true}
+  lin: {kind: baseline, name: "LIN, trapezoidal (baseline)", runs_on: CPU, stops: "at the end of the line, a singularity or a joint limit", own_timing: true}
+  vamp: {kind: planner, family: vamp, name: "VAMP RRT-Connect", fig: "RRT-Connect", runs_on: CPU, stops: "first solution, or VAMP's default cap of {vamp_rrtc_cap} iterations"}
+  vamp-prm: {kind: planner, family: vamp, name: "VAMP PRM", fig: "PRM", runs_on: CPU, stops: "first solution, or 10,000 iterations (set here: VAMP has no time limit)"}
+  vamp-fcit: {kind: planner, family: vamp, name: "VAMP FCIT*", fig: "FCIT*", runs_on: CPU, stops: "10,000 iterations, always", fixed_effort: true}
+  vamp-aorrtc: {kind: planner, family: vamp, name: "VAMP AORRTC", fig: "AORRTC", runs_on: CPU, stops: "10,000 iterations, always", fixed_effort: true}
+  vamp-grrtstar: {kind: planner, family: vamp, name: "VAMP RRT*", fig: "RRT*", runs_on: CPU, stops: "10,000 iterations, always", fixed_effort: true}
+  ompl-rrtconnect: {kind: planner, family: ompl, name: "OMPL RRT-Connect", fig: "RRT-Connect", runs_on: CPU, stops: "first solution, or 30 s"}
+  ompl-rrtconnect-fine: {kind: planner, family: ompl, name: "OMPL RRT-Connect, fine edge check", fig: "RRT-Connect, fine edge check", figure: false, runs_on: CPU, of: ompl-rrtconnect, stops: "first solution, or 30 s"}
+  ompl-prm: {kind: planner, family: ompl, name: "OMPL PRM", fig: "PRM", runs_on: CPU, stops: "first solution, or 30 s"}
+  ompl-kpiece: {kind: planner, family: ompl, name: "OMPL KPIECE", fig: "KPIECE", runs_on: CPU, stops: "first solution, or 30 s"}
+  ompl-rrtstar: {kind: planner, family: ompl, name: "OMPL RRT*, 1 s", fig: "RRT*, 1 s", runs_on: CPU, stops: "1 s, always", fixed_effort: true}
+  ompl-bitstar: {kind: planner, family: ompl, name: "OMPL BIT*, 1 s", fig: "BIT*, 1 s", runs_on: CPU, stops: "1 s, always", fixed_effort: true}
+  chomp: {kind: planner, family: optimisation, name: "CHOMP", fig: "CHOMP", runs_on: CPU, stops: "200 iterations per attempt, up to 5 recovery attempts, 10 s per attempt"}
+  chomp-det: {kind: planner, family: optimisation, name: "CHOMP, deterministic", fig: "CHOMP, deterministic", runs_on: CPU, of: chomp, stops: "200 iterations per attempt, up to 5 recovery attempts, 10 s per attempt"}
+  stomp: {kind: planner, family: optimisation, name: "STOMP (library optimiser, task re-implemented)", fig: "STOMP*", runs_on: CPU, stops: "first valid trajectory, 1,000 iterations or 10 s"}
+  trajopt: {kind: planner, family: optimisation, name: "TrajOpt, defaults", fig: "TrajOpt, defaults", runs_on: CPU, stops: "convergence or 50 iterations"}
+  trajopt-margin: {kind: planner, family: optimisation, name: "TrajOpt, example settings", fig: "TrajOpt, example settings", runs_on: CPU, of: trajopt, stops: "convergence or 200 iterations"}
+  pyroki: {kind: planner, family: optimisation, name: "PyRoki", fig: "PyRoki", runs_on: GPU, stops: "its own check passes, 4 attempts or 30 s", own_timing: true}
+  curobo: {kind: planner, family: optimisation, name: "cuRobo v0.7", fig: "cuRobo v0.7", runs_on: GPU, stops: "success, 20 attempts or 30 s", own_timing: true}
+  curobo-patched: {kind: planner, family: optimisation, name: "cuRobo v0.7, patched optimiser", fig: "cuRobo v0.7, patched", figure: false, runs_on: GPU, of: curobo, stops: "success, 20 attempts or 30 s", own_timing: true}
+  curobo-v2: {kind: planner, family: optimisation, name: "cuRobo V2", fig: "cuRobo V2", runs_on: GPU, stops: "success, 20 attempts or 30 s", own_timing: true}

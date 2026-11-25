@@ -44,36 +44,65 @@ All drawn by the same command from the same files (`src/planner_bench/plots.py`)
 
 ## Panda, MotionBenchMaker (`mbm_panda`)
 
-70 queries, a pre-registered stratified subsample (`r9`) of the set's 699; 7 joints, 30 s budget. A run is one query planned once; each planner planned every query 1 or 2 times. Medians are over runs that passed the gate.
+70 queries, a pre-registered stratified subsample (`r9`) of the set's 699; 7 joints, 30 s budget. A run is one query planned once; each planner planned every query 1 or 2 times. Medians are over runs that passed the gate with penetrations of at most 0 mm accepted (the stated tolerance, [gate.md](gate.md)); the zero-tolerance count is beside it.
 
 
-### Success and time
+### Success
 
-| Planner | Runs solved | as returned | Queries solved on every seed | Time to trajectory, median (quartiles) | of which planning | Execution time | Not solved, why |
-|---|---|---|---|---|---|---|---|
-| straight line | 5/70 | 5/70 | 5/70 | 2.4 ms (2.3 ms–2.6 ms) | 0 µs | 1.20 s | collision (65) |
-| PTP (trapezoidal) | 5/70 | 0/70 | 5/70 | 2.3 ms (2.2 ms–2.3 ms) | 0 µs | 1.51 s | collision, jerk (65) |
-| LIN (trapezoidal) | 0/70 | 0/70 | 0/70 | – | – | – | no trajectory (30); jerk, goal (19); collision, jerk, goal (14); collision, goal (5); goal (2) |
-| VAMP | 134/140 | 134/140 | 64/70 | 8.1 ms (7.0 ms–9.6 ms) | 2.5 ms | 2.70 s | collision (6) |
-| VAMP PRM | 107/140 | 107/140 | 49/70 | 16.4 ms (8.8 ms–107.1 ms) | 10.1 ms | 2.35 s | no trajectory (29); collision (4) |
-| VAMP FCIT* | 134/140 | 134/140 | 65/70 | 53.4 ms (41.4 ms–110.7 ms) | 47.5 ms | 2.35 s | collision (5); no trajectory (1) |
-| VAMP AORRTC | 116/140 | 116/140 | 49/70 | 54.0 ms (21.3 ms–181.6 ms) | 47.5 ms | 2.31 s | collision (24) |
-| VAMP RRT* | 136/140 | 136/140 | 66/70 | 33.3 ms (22.5 ms–64.6 ms) | 27.9 ms | 2.34 s | collision (4) |
-| OMPL RRT-Connect | 131/140 | 131/140 | 61/70 | 64.6 ms (41.9 ms–127.8 ms) | 58.1 ms | 2.25 s | collision (9) |
-| OMPL RRT-Connect (fine edge check) | 138/140 | 138/140 | 68/70 | 208.6 ms (132.3 ms–482.6 ms) | 203.3 ms | 2.26 s | collision (2) |
-| OMPL PRM | 122/140 | 122/140 | 57/70 | 464.3 ms (104.2 ms–1.45 s) | 459.7 ms | 2.23 s | no trajectory (14); collision (4) |
-| OMPL KPIECE | 93/140 | 93/140 | 40/70 | 415.7 ms (153.1 ms–1.11 s) | 411.8 ms | 2.13 s | no trajectory (43); collision (4) |
-| OMPL RRT* | 20/140 | 20/140 | 3/70 | 1.03 s (1.02 s–1.04 s) | 1.03 s | 2.04 s | no trajectory (118); collision (2) |
-| OMPL BIT* | 90/140 | 90/140 | 36/70 | 1.03 s (1.03 s–1.04 s) | 1.03 s | 1.90 s | no trajectory (39); collision (11) |
-| CHOMP (MoveIt) | 12/140 | 12/140 | 6/70 | 449.6 ms (441.6 ms–562.6 ms) | 446.6 ms | 1.88 s | collision (92); no trajectory (36) |
-| CHOMP (MoveIt, deterministic) | 48/70 | 48/70 | 48/70 | 624.8 ms (522.0 ms–674.1 ms) | 622.2 ms | 2.26 s | no trajectory (11); collision (9); joint limits, collision (2) |
-| STOMP | 61/140 | 61/140 | 27/70 | 349.1 ms (113.0 ms–940.8 ms) | 349.1 ms | 6.11 s | no trajectory (70); collision (7); joint limits (1); joint limits, collision (1) |
-| TrajOpt | 5/70 | 5/70 | 5/70 | 22.5 ms (21.6 ms–23.6 ms) | 22.5 ms | 2.52 s | collision (52); no trajectory (13) |
-| TrajOpt (car-seat example settings) | 51/70 | 51/70 | 51/70 | 757.7 ms (384.9 ms–1.38 s) | 757.7 ms | 3.18 s | no trajectory (18); collision (1) |
-| PyRoki | 9/70 | 3/70 | 9/70 | 2.63 s (1.74 s–12.25 s) | – | 4.75 s | no trajectory (51); collision, acceleration (9); collision (1) |
-| cuRobo | 66/70 | 66/70 | 66/70 | 189.2 ms (176.0 ms–207.9 ms) | – | 1.92 s | no trajectory (4) |
-| cuRobo (patched) | 66/70 | 66/70 | 66/70 | 190.7 ms (180.3 ms–213.1 ms) | – | 1.92 s | no trajectory (4) |
-| cuRoboV2 | 63/70 | 63/70 | 63/70 | 1.50 s (1.01 s–1.90 s) | – | 1.96 s | no trajectory (7) |
+| Planner | Runs solved (n), penetration up to 0 mm accepted | share | 95% interval: Wilson, on runs | bootstrap over problems | at zero tolerance | as returned (0 mm) | as returned (zero) | Queries solved on every run | Not solved (0 mm), why |
+|---|---|---|---|---|---|---|---|---|---|
+| straight line | 5/70 | 7.1% | 3.1 to 15.7% | 1.4 to 14.3% | 5/70 | 5/70 | 5/70 | 5/70 | collision (65) |
+| PTP (trapezoidal) | 5/70 | 7.1% | 3.1 to 15.7% | 1.4 to 14.3% | 5/70 | 0/70 | 0/70 | 5/70 | collision, jerk (65) |
+| LIN (trapezoidal) | 0/70 | 0.0% | 0.0 to 5.2% | 0.0 to 0.0% | 0/70 | 0/70 | 0/70 | 0/70 | no trajectory (30); jerk, goal (19); collision, jerk, goal (14); collision, goal (5); goal (2) |
+| VAMP | 134/140 | 95.7% | 91.0 to 98.0% | 92.1 to 98.6% | 134/140 | 134/140 | 134/140 | 64/70 | collision (6) |
+| VAMP PRM | 107/140 | 76.4% | 68.8 to 82.7% | 67.8 to 85.0% | 107/140 | 107/140 | 107/140 | 49/70 | no trajectory (29); collision (4) |
+| VAMP FCIT* | 134/140 | 95.7% | 91.0 to 98.0% | 91.4 to 98.6% | 134/140 | 134/140 | 134/140 | 65/70 | collision (5); no trajectory (1) |
+| VAMP AORRTC | 116/140 | 82.9% | 75.8 to 88.2% | 75.7 to 89.3% | 116/140 | 116/140 | 116/140 | 49/70 | collision (24) |
+| VAMP RRT* | 136/140 | 97.1% | 92.9 to 98.9% | 94.3 to 99.3% | 136/140 | 136/140 | 136/140 | 66/70 | collision (4) |
+| OMPL RRT-Connect | 131/140 | 93.6% | 88.2 to 96.6% | 89.3 to 97.1% | 131/140 | 131/140 | 131/140 | 61/70 | collision (9) |
+| OMPL RRT-Connect (fine edge check) | 138/140 | 98.6% | 94.9 to 99.6% | 96.4 to 100.0% | 138/140 | 138/140 | 138/140 | 68/70 | collision (2) |
+| OMPL PRM | 122/140 | 87.1% | 80.6 to 91.7% | 80.0 to 93.6% | 122/140 | 122/140 | 122/140 | 57/70 | no trajectory (14); collision (4) |
+| OMPL KPIECE | 93/140 | 66.4% | 58.3 to 73.7% | 56.4 to 76.4% | 93/140 | 93/140 | 93/140 | 40/70 | no trajectory (43); collision (4) |
+| OMPL RRT* | 20/140 | 14.3% | 9.4 to 21.0% | 7.9 to 20.7% | 20/140 | 20/140 | 20/140 | 3/70 | no trajectory (118); collision (2) |
+| OMPL BIT* | 90/140 | 64.3% | 56.1 to 71.7% | 54.3 to 73.6% | 90/140 | 90/140 | 90/140 | 36/70 | no trajectory (39); collision (11) |
+| CHOMP (MoveIt) | 12/140 | 8.6% | 5.0 to 14.4% | 2.9 to 15.7% | 12/140 | 12/140 | 12/140 | 6/70 | collision (92); no trajectory (36) |
+| CHOMP (MoveIt, deterministic) | 48/70 | 68.6% | 57.0 to 78.2% | 58.6 to 78.6% | 48/70 | 48/70 | 48/70 | 48/70 | no trajectory (11); collision (9); joint limits, collision (2) |
+| STOMP | 61/140 | 43.6% | 35.6 to 51.8% | 32.9 to 54.3% | 61/140 | 61/140 | 61/140 | 27/70 | no trajectory (70); collision (7); joint limits (1); joint limits, collision (1) |
+| TrajOpt | 5/70 | 7.1% | 3.1 to 15.7% | 1.4 to 14.3% | 5/70 | 5/70 | 5/70 | 5/70 | collision (52); no trajectory (13) |
+| TrajOpt (car-seat example settings) | 51/70 | 72.9% | 61.5 to 81.9% | 62.9 to 82.9% | 51/70 | 51/70 | 51/70 | 51/70 | no trajectory (18); collision (1) |
+| PyRoki | 9/70 | 12.9% | 6.9 to 22.7% | 5.7 to 21.4% | 9/70 | 3/70 | 3/70 | 9/70 | no trajectory (51); collision, acceleration (9); collision (1) |
+| cuRobo | 66/70 | 94.3% | 86.2 to 97.8% | 88.6 to 98.6% | 66/70 | 66/70 | 66/70 | 66/70 | no trajectory (4) |
+| cuRobo (patched) | 66/70 | 94.3% | 86.2 to 97.8% | 88.6 to 98.6% | 66/70 | 66/70 | 66/70 | 66/70 | no trajectory (4) |
+| cuRoboV2 | 63/70 | 90.0% | 80.8 to 95.1% | 82.9 to 95.7% | 63/70 | 63/70 | 63/70 | 63/70 | no trajectory (7) |
+
+
+### Time
+
+| Planner | Solved runs (n) | Planning time, median [95% interval] | Harness time (to 1 kHz, rescaling), median | Time to trajectory, median [95% interval] | quartiles | Motion time as executed, median [95% interval] |
+|---|---|---|---|---|---|---|
+| straight line | 5 | 0 µs [0 µs to 0 µs] | 2.4 ms | 2.4 ms [2.2 ms to 3.1 ms] | 2.3 ms to 2.6 ms | 1.20 s [1.12 s to 1.54 s] |
+| PTP (trapezoidal) | 5 | 0 µs [0 µs to 0 µs] | 2.3 ms | 2.3 ms [2.1 ms to 2.4 ms] | 2.2 ms to 2.3 ms | 1.51 s [1.41 s to 1.94 s] |
+| LIN (trapezoidal) | 0 | – | – | – | – | – |
+| VAMP | 134 | 2.5 ms [2.4 ms to 2.6 ms] | 5.6 ms | 8.1 ms [7.7 ms to 8.7 ms] | 7.0 ms to 9.6 ms | 2.70 s [2.42 s to 2.82 s] |
+| VAMP PRM | 107 | 10.1 ms [4.8 ms to 30.4 ms] | 5.0 ms | 16.4 ms [10.9 ms to 35.7 ms] | 8.8 ms to 107.1 ms | 2.35 s [2.27 s to 2.69 s] |
+| VAMP FCIT* | 134 | 47.5 ms [40.7 ms to 63.1 ms] | 5.4 ms | 53.4 ms [46.4 ms to 72.4 ms] | 41.4 ms to 110.7 ms | 2.35 s [2.20 s to 2.59 s] |
+| VAMP AORRTC | 116 | 47.5 ms [20.2 ms to 73.3 ms] | 5.1 ms | 54.0 ms [25.3 ms to 79.1 ms] | 21.3 ms to 181.6 ms | 2.31 s [2.20 s to 2.51 s] |
+| VAMP RRT* | 136 | 27.9 ms [23.1 ms to 32.8 ms] | 5.0 ms | 33.3 ms [28.0 ms to 37.4 ms] | 22.5 ms to 64.6 ms | 2.34 s [2.21 s to 2.55 s] |
+| OMPL RRT-Connect | 131 | 58.1 ms [42.5 ms to 70.0 ms] | 4.8 ms | 64.6 ms [46.2 ms to 75.6 ms] | 41.9 ms to 127.8 ms | 2.25 s [2.01 s to 2.43 s] |
+| OMPL RRT-Connect (fine edge check) | 138 | 203.3 ms [151.8 ms to 255.2 ms] | 4.9 ms | 208.6 ms [155.7 ms to 259.8 ms] | 132.3 ms to 482.6 ms | 2.26 s [2.04 s to 2.43 s] |
+| OMPL PRM | 122 | 459.7 ms [226.3 ms to 578.1 ms] | 4.9 ms | 464.3 ms [231.6 ms to 583.4 ms] | 104.2 ms to 1.45 s | 2.23 s [2.02 s to 2.37 s] |
+| OMPL KPIECE | 93 | 411.8 ms [309.6 ms to 602.8 ms] | 5.0 ms | 415.7 ms [313.7 ms to 605.6 ms] | 153.1 ms to 1.11 s | 2.13 s [1.92 s to 2.39 s] |
+| OMPL RRT* | 20 | 1.03 s [1.02 s to 1.04 s] | 4.7 ms | 1.03 s [1.02 s to 1.04 s] | 1.02 s to 1.04 s | 2.04 s [1.61 s to 2.27 s] |
+| OMPL BIT* | 90 | 1.03 s [1.03 s to 1.03 s] | 5.4 ms | 1.03 s [1.03 s to 1.04 s] | 1.03 s to 1.04 s | 1.90 s [1.77 s to 2.07 s] |
+| CHOMP (MoveIt) | 12 | 446.6 ms [428.7 ms to 629.4 ms] | 2.7 ms | 449.6 ms [431.5 ms to 632.5 ms] | 441.6 ms to 562.6 ms | 1.88 s [1.72 s to 2.56 s] |
+| CHOMP (MoveIt, deterministic) | 48 | 622.2 ms [548.5 ms to 636.1 ms] | 2.6 ms | 624.8 ms [551.8 ms to 638.6 ms] | 522.0 ms to 674.1 ms | 2.26 s [2.13 s to 2.44 s] |
+| STOMP | 61 | 349.1 ms [195.2 ms to 697.0 ms] | 14 µs | 349.1 ms [195.2 ms to 697.0 ms] | 113.0 ms to 940.8 ms | 6.11 s [5.83 s to 6.74 s] |
+| TrajOpt | 5 | 22.5 ms [18.9 ms to 26.3 ms] | 16 µs | 22.5 ms [19.0 ms to 26.4 ms] | 21.6 ms to 23.6 ms | 2.52 s [2.25 s to 3.12 s] |
+| TrajOpt (car-seat example settings) | 51 | 757.7 ms [499.6 ms to 1.10 s] | 19 µs | 757.7 ms [499.6 ms to 1.10 s] | 384.9 ms to 1.38 s | 3.18 s [3.07 s to 3.37 s] |
+| PyRoki | 9 | – | – | 2.63 s [1.43 s to 12.79 s] | 1.74 s to 12.25 s | 4.75 s [3.86 s to 5.06 s] |
+| cuRobo | 66 | – | – | 189.2 ms [183.3 ms to 195.0 ms] | 176.0 ms to 207.9 ms | 1.92 s [1.89 s to 2.00 s] |
+| cuRobo (patched) | 66 | – | – | 190.7 ms [185.8 ms to 197.2 ms] | 180.3 ms to 213.1 ms | 1.92 s [1.89 s to 2.00 s] |
+| cuRoboV2 | 63 | – | – | 1.50 s [1.43 s to 1.88 s] | 1.01 s to 1.90 s | 1.96 s [1.84 s to 2.00 s] |
 
 
 ### Share of runs solved within a time budget
@@ -136,60 +165,74 @@ All drawn by the same command from the same files (`src/planner_bench/plots.py`)
 
 ### Path length and clearance
 
-| Planner | Length ÷ best known, median (90th pct.) | Length ÷ straight line | Joint length | Tool path length | Closest approach, median (worst) | Mean clearance |
+| Planner | Length ÷ best known, median [95% interval] (90th pct.) | Length ÷ straight line | Joint length | Tool path length | Closest approach, median [95% interval] (worst) | Mean clearance |
 |---|---|---|---|---|---|---|
-| straight line | 1.00 (1.00) | 1.00 | 4.10 rad | 0.90 m | 16.4 mm (5.4 mm) | 129.8 mm |
-| PTP (trapezoidal) | 1.00 (1.00) | 1.00 | 4.10 rad | 0.90 m | 16.4 mm (5.4 mm) | 129.8 mm |
+| straight line | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.10 rad | 0.90 m | 16.4 mm [5.4 to 20.3] (5.4 mm) | 129.8 mm |
+| PTP (trapezoidal) | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.10 rad | 0.90 m | 16.4 mm [5.4 to 20.3] (5.4 mm) | 129.8 mm |
 | LIN (trapezoidal) | none solved |  |  |  |  |  |
-| VAMP | 1.10 (1.73) | 1.13 | 4.89 rad | 1.07 m | 2.0 mm (0.0 mm) | 77.0 mm |
-| VAMP PRM | 1.09 (1.71) | 1.12 | 4.94 rad | 1.13 m | 3.8 mm (0.0 mm) | 100.8 mm |
-| VAMP FCIT* | 1.07 (1.55) | 1.10 | 4.76 rad | 1.02 m | 2.3 mm (0.0 mm) | 84.8 mm |
-| VAMP AORRTC | 1.01 (1.04) | 1.02 | 4.40 rad | 0.96 m | 1.6 mm (0.0 mm) | 84.6 mm |
-| VAMP RRT* | 1.02 (1.12) | 1.04 | 4.50 rad | 1.01 m | 2.4 mm (0.0 mm) | 82.3 mm |
-| OMPL RRT-Connect | 1.25 (2.08) | 1.28 | 5.31 rad | 1.22 m | 2.1 mm (0.0 mm) | 103.7 mm |
-| OMPL RRT-Connect (fine edge check) | 1.25 (2.09) | 1.28 | 5.37 rad | 1.22 m | 2.1 mm (0.0 mm) | 100.5 mm |
-| OMPL PRM | 1.26 (2.00) | 1.28 | 5.58 rad | 1.32 m | 2.6 mm (0.0 mm) | 110.0 mm |
-| OMPL KPIECE | 1.20 (2.40) | 1.23 | 5.26 rad | 1.31 m | 1.4 mm (0.0 mm) | 111.8 mm |
-| OMPL RRT* | 1.09 (1.22) | 1.13 | 4.97 rad | 1.34 m | 3.9 mm (0.2 mm) | 176.3 mm |
-| OMPL BIT* | 1.09 (1.48) | 1.11 | 4.63 rad | 1.11 m | 1.6 mm (0.0 mm) | 103.7 mm |
-| CHOMP (MoveIt) | 1.00 (1.00) | 1.00 | 4.19 rad | 0.85 m | 12.9 mm (0.6 mm) | 136.6 mm |
-| CHOMP (MoveIt, deterministic) | 1.09 (3.79) | 1.12 | 4.87 rad | 0.97 m | 15.0 mm (0.7 mm) | 147.8 mm |
-| STOMP | 1.00 (1.03) | 1.01 | 4.24 rad | 0.85 m | 3.4 mm (0.2 mm) | 103.0 mm |
-| TrajOpt | 1.00 (1.00) | 1.00 | 4.10 rad | 0.90 m | 16.4 mm (5.4 mm) | 129.8 mm |
-| TrajOpt (car-seat example settings) | 1.01 (1.10) | 1.02 | 4.45 rad | 0.99 m | 5.8 mm (0.8 mm) | 111.3 mm |
-| PyRoki | 1.01 (1.03) | 1.01 | 4.12 rad | 0.91 m | 5.4 mm (0.1 mm) | 130.2 mm |
-| cuRobo | 1.00 (1.02) | 1.02 | 4.35 rad | 0.98 m | 14.6 mm (5.1 mm) | 85.9 mm |
-| cuRobo (patched) | 1.00 (1.02) | 1.02 | 4.35 rad | 0.98 m | 14.6 mm (4.5 mm) | 87.6 mm |
-| cuRoboV2 | 1.00 (1.00) | 1.01 | 4.43 rad | 0.97 m | 2.2 mm (0.3 mm) | 85.9 mm |
+| VAMP | 1.10 [1.06 to 1.16] (1.73) | 1.13 | 4.89 rad | 1.07 m | 2.0 mm [1.2 to 3.7] (0.0 mm) | 77.0 mm |
+| VAMP PRM | 1.09 [1.06 to 1.17] (1.71) | 1.12 | 4.94 rad | 1.13 m | 3.8 mm [2.4 to 5.6] (0.0 mm) | 100.8 mm |
+| VAMP FCIT* | 1.07 [1.05 to 1.11] (1.55) | 1.10 | 4.76 rad | 1.02 m | 2.3 mm [1.5 to 4.8] (0.0 mm) | 84.8 mm |
+| VAMP AORRTC | 1.01 [1.00 to 1.01] (1.04) | 1.02 | 4.40 rad | 0.96 m | 1.6 mm [1.0 to 2.6] (0.0 mm) | 84.6 mm |
+| VAMP RRT* | 1.02 [1.01 to 1.03] (1.12) | 1.04 | 4.50 rad | 1.01 m | 2.4 mm [1.6 to 4.0] (0.0 mm) | 82.3 mm |
+| OMPL RRT-Connect | 1.25 [1.14 to 1.35] (2.08) | 1.28 | 5.31 rad | 1.22 m | 2.1 mm [0.9 to 3.3] (0.0 mm) | 103.7 mm |
+| OMPL RRT-Connect (fine edge check) | 1.25 [1.16 to 1.35] (2.09) | 1.28 | 5.37 rad | 1.22 m | 2.1 mm [0.8 to 3.1] (0.0 mm) | 100.5 mm |
+| OMPL PRM | 1.26 [1.19 to 1.33] (2.00) | 1.28 | 5.58 rad | 1.32 m | 2.6 mm [1.6 to 4.9] (0.0 mm) | 110.0 mm |
+| OMPL KPIECE | 1.20 [1.12 to 1.33] (2.40) | 1.23 | 5.26 rad | 1.31 m | 1.4 mm [0.9 to 2.8] (0.0 mm) | 111.8 mm |
+| OMPL RRT* | 1.09 [1.02 to 1.18] (1.22) | 1.13 | 4.97 rad | 1.34 m | 3.9 mm [1.4 to 11.9] (0.2 mm) | 176.3 mm |
+| OMPL BIT* | 1.09 [1.06 to 1.12] (1.48) | 1.11 | 4.63 rad | 1.11 m | 1.6 mm [0.9 to 2.6] (0.0 mm) | 103.7 mm |
+| CHOMP (MoveIt) | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.19 rad | 0.85 m | 12.9 mm [3.0 to 20.0] (0.6 mm) | 136.6 mm |
+| CHOMP (MoveIt, deterministic) | 1.09 [1.07 to 1.13] (3.79) | 1.12 | 4.87 rad | 0.97 m | 15.0 mm [13.0 to 16.1] (0.7 mm) | 147.8 mm |
+| STOMP | 1.00 [1.00 to 1.01] (1.03) | 1.01 | 4.24 rad | 0.85 m | 3.4 mm [2.2 to 5.2] (0.2 mm) | 103.0 mm |
+| TrajOpt | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.10 rad | 0.90 m | 16.4 mm [5.4 to 20.3] (5.4 mm) | 129.8 mm |
+| TrajOpt (car-seat example settings) | 1.01 [1.00 to 1.02] (1.10) | 1.02 | 4.45 rad | 0.99 m | 5.8 mm [5.2 to 6.3] (0.8 mm) | 111.3 mm |
+| PyRoki | 1.01 [1.01 to 1.02] (1.03) | 1.01 | 4.12 rad | 0.91 m | 5.4 mm [0.1 to 18.0] (0.1 mm) | 130.2 mm |
+| cuRobo | 1.00 [1.00 to 1.01] (1.02) | 1.02 | 4.35 rad | 0.98 m | 14.6 mm [13.4 to 15.8] (5.1 mm) | 85.9 mm |
+| cuRobo (patched) | 1.00 [1.00 to 1.01] (1.02) | 1.02 | 4.35 rad | 0.98 m | 14.6 mm [13.4 to 15.7] (4.5 mm) | 87.6 mm |
+| cuRoboV2 | 1.00 [1.00 to 1.00] (1.00) | 1.01 | 4.43 rad | 0.97 m | 2.2 mm [1.9 to 2.4] (0.3 mm) | 85.9 mm |
 
 
-### Smoothness
+### Trajectory duration
 
-| Planner | As executed: ∫jerk² (rad²/s⁵) | peak jerk (rad/s³) | Common time law: duration | ∫jerk² (rad²/s⁵) | peak jerk (rad/s³) | dimensionless jerk (720 = straight line) |
-|---|---|---|---|---|---|---|
-| straight line | 9.4e5 | 6963 | 1.87 s | 534 | 24 | 720 |
-| PTP (trapezoidal) | 3.0e5 | 4725 | 1.87 s | 534 | 24 | 720 |
-| LIN (trapezoidal) | none solved |  |  |  |  |  |
-| VAMP | 2.8e6 | 7500 | 7.91 s | 2.3e4 | 300 | 3.1e7 |
-| VAMP PRM | 2.3e6 | 7500 | 6.92 s | 2.3e4 | 313 | 2.7e7 |
-| VAMP FCIT* | 2.3e6 | 7500 | 7.48 s | 2.3e4 | 319 | 2.8e7 |
-| VAMP AORRTC | 2.7e6 | 7097 | 5.01 s | 1.9e4 | 369 | 3.6e6 |
-| VAMP RRT* | 2.6e6 | 7300 | 5.85 s | 1.9e4 | 352 | 8.4e6 |
-| OMPL RRT-Connect | 1.5e6 | 7500 | 10.95 s | 2.2e4 | 283 | 1.2e8 |
-| OMPL RRT-Connect (fine edge check) | 1.6e6 | 7500 | 11.15 s | 2.1e4 | 276 | 1.2e8 |
-| OMPL PRM | 1.6e6 | 7500 | 11.73 s | 2.1e4 | 274 | 1.4e8 |
-| OMPL KPIECE | 1.6e6 | 7500 | 10.77 s | 2.1e4 | 264 | 1.1e8 |
-| OMPL RRT* | 1.2e6 | 7232 | 8.50 s | 1.4e4 | 250 | 4.1e7 |
-| OMPL BIT* | 1.3e6 | 7500 | 7.06 s | 2.2e4 | 302 | 2.3e7 |
-| CHOMP (MoveIt) | 493 | 21 | 1.87 s | 493 | 22 | 720 |
-| CHOMP (MoveIt, deterministic) | 4845 | 229 | 2.44 s | 786 | 43 | 3084 |
-| STOMP | 5981 | 81 | 2.22 s | 518 | 31 | 1055 |
-| TrajOpt | 8484 | 72 | 1.87 s | 534 | 24 | 720 |
-| TrajOpt (car-seat example settings) | 2868 | 47 | 2.37 s | 2378 | 77 | 5270 |
-| PyRoki | 1.7e4 | 167 | 2.10 s | 2704 | 112 | 4234 |
-| cuRobo | 3095 | 103 | 2.49 s | 1.1e5 | 662 | 7.6e5 |
-| cuRobo (patched) | 3095 | 103 | 2.48 s | 1.0e5 | 647 | 7.3e5 |
-| cuRoboV2 | 5647 | 98 | 2.16 s | 511 | 23 | 1015 |
+| Planner | Motion time as executed, median [95% interval] | who timed it | Under the common time law, median [95% interval] |
+|---|---|---|---|
+| straight line | 1.20 s [1.12 s to 1.54 s] | the harness | 1.87 s [1.70 s to 2.64 s] |
+| PTP (trapezoidal) | 1.51 s [1.41 s to 1.94 s] | the planner | 1.87 s [1.70 s to 2.64 s] |
+| LIN (trapezoidal) | none solved |  |  |
+| VAMP | 2.70 s [2.42 s to 2.82 s] | the harness | 7.91 s [6.87 s to 8.95 s] |
+| VAMP PRM | 2.35 s [2.27 s to 2.69 s] | the harness | 6.92 s [5.93 s to 9.33 s] |
+| VAMP FCIT* | 2.35 s [2.20 s to 2.59 s] | the harness | 7.48 s [6.31 s to 8.33 s] |
+| VAMP AORRTC | 2.31 s [2.20 s to 2.51 s] | the harness | 5.01 s [4.24 s to 5.45 s] |
+| VAMP RRT* | 2.34 s [2.21 s to 2.55 s] | the harness | 5.85 s [5.07 s to 6.64 s] |
+| OMPL RRT-Connect | 2.25 s [2.01 s to 2.43 s] | the harness | 10.95 s [9.41 s to 12.56 s] |
+| OMPL RRT-Connect (fine edge check) | 2.26 s [2.04 s to 2.43 s] | the harness | 11.15 s [9.46 s to 12.61 s] |
+| OMPL PRM | 2.23 s [2.02 s to 2.37 s] | the harness | 11.73 s [10.12 s to 12.74 s] |
+| OMPL KPIECE | 2.13 s [1.92 s to 2.39 s] | the harness | 10.77 s [8.54 s to 13.39 s] |
+| OMPL RRT* | 2.04 s [1.61 s to 2.27 s] | the harness | 8.50 s [2.77 s to 9.59 s] |
+| OMPL BIT* | 1.90 s [1.77 s to 2.07 s] | the harness | 7.06 s [6.26 s to 8.36 s] |
+| CHOMP (MoveIt) | 1.88 s [1.72 s to 2.56 s] | the harness | 1.87 s [1.72 s to 2.57 s] |
+| CHOMP (MoveIt, deterministic) | 2.26 s [2.13 s to 2.44 s] | the harness | 2.44 s [2.31 s to 2.61 s] |
+| STOMP | 6.11 s [5.83 s to 6.74 s] | the harness | 2.22 s [2.12 s to 2.32 s] |
+| TrajOpt | 2.52 s [2.25 s to 3.12 s] | the harness | 1.87 s [1.70 s to 2.64 s] |
+| TrajOpt (car-seat example settings) | 3.18 s [3.07 s to 3.37 s] | the harness | 2.37 s [2.26 s to 2.50 s] |
+| PyRoki | 4.75 s [3.86 s to 5.06 s] | the planner | 2.10 s [1.80 s to 2.48 s] |
+| cuRobo | 1.92 s [1.89 s to 2.00 s] | the planner | 2.49 s [2.36 s to 2.65 s] |
+| cuRobo (patched) | 1.92 s [1.89 s to 2.00 s] | the planner | 2.48 s [2.36 s to 2.65 s] |
+| cuRoboV2 | 1.96 s [1.84 s to 2.00 s] | the planner | 2.16 s [2.11 s to 2.23 s] |
+
+
+### Jerk, for the entries that time their own trajectory
+
+The other entries return positions without times, or a path; their jerk would be the harness's time law's.
+
+
+| Planner | ∫jerk² as executed (rad²/s⁵) | peak jerk (rad/s³) |
+|---|---|---|
+| PTP (trapezoidal) | 3.0e5 | 4725 |
+| PyRoki | 1.7e4 | 167 |
+| cuRobo | 3095 | 103 |
+| cuRobo (patched) | 3095 | 103 |
+| cuRoboV2 | 5647 | 98 |
 
 
 ### Re-check between the 1 kHz samples, from positions only (runs with a violation)
@@ -223,57 +266,60 @@ All drawn by the same command from the same files (`src/planner_bench/plots.py`)
 
 ### Repeatability over repeated runs of the same query
 
-| Planner | Uses the seed | Queries with 2+ solved runs | Time spread (std ÷ mean) | Length spread (std ÷ mean) | Distance between repeated paths | ÷ path length |
+| Planner | Uses the seed | Queries solved on all of 5 or more runs | Time spread (std ÷ mean) | Length spread (std ÷ mean) | Distance between repeated paths | ÷ path length |
 |---|---|---|---|---|---|---|
-| straight line | no | 0 | – | – | – | – |
-| PTP (trapezoidal) | no | 0 | – | – | – | – |
-| LIN (trapezoidal) | no | 0 | – | – | – | – |
-| VAMP | yes | 64 | 7.4% | 3.9% | 0.612 rad | 11.8% |
-| VAMP PRM | yes | 49 | 61.5% | 3.6% | 0.554 rad | 11.6% |
-| VAMP FCIT* | yes | 65 | 9.9% | 2.5% | 0.430 rad | 9.8% |
-| VAMP AORRTC | yes | 49 | 8.7% | 0.1% | 0.103 rad | 2.4% |
-| VAMP RRT* | yes | 66 | 21.8% | 1.1% | 0.232 rad | 5.5% |
-| OMPL RRT-Connect | yes | 61 | 30.2% | 6.3% | 0.889 rad | 15.5% |
-| OMPL RRT-Connect (fine edge check) | yes | 68 | 30.7% | 6.3% | 0.884 rad | 15.6% |
-| OMPL PRM | yes | 57 | 55.0% | 10.4% | 1.000 rad | 18.3% |
-| OMPL KPIECE | yes | 40 | 72.4% | 4.4% | 0.767 rad | 14.2% |
-| OMPL RRT* | yes | 3 | 1.2% | 0.4% | 0.074 rad | 1.7% |
-| OMPL BIT* | yes | 36 | 0.4% | 3.3% | 0.538 rad | 10.8% |
-| CHOMP (MoveIt) | no | 6 | 0.2% | 0.0% | 0.000 rad | 0.0% |
-| CHOMP (MoveIt, deterministic) | no | 0 | – | – | – | – |
-| STOMP | yes | 27 | 13.2% | 0.2% | 0.108 rad | 2.3% |
-| TrajOpt | no | 0 | – | – | – | – |
-| TrajOpt (car-seat example settings) | no | 0 | – | – | – | – |
-| PyRoki | no | 0 | – | – | – | – |
-| cuRobo | no | 0 | – | – | – | – |
-| cuRobo (patched) | no | 0 | – | – | – | – |
-| cuRoboV2 | no | 0 | – | – | – | – |
+| straight line | no | fewer than 5 runs per query |  |  |  |  |
+| PTP (trapezoidal) | no | fewer than 5 runs per query |  |  |  |  |
+| LIN (trapezoidal) | no | fewer than 5 runs per query |  |  |  |  |
+| VAMP | yes | fewer than 5 runs per query |  |  |  |  |
+| VAMP PRM | yes | fewer than 5 runs per query |  |  |  |  |
+| VAMP FCIT* | yes | fewer than 5 runs per query |  |  |  |  |
+| VAMP AORRTC | yes | fewer than 5 runs per query |  |  |  |  |
+| VAMP RRT* | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL RRT-Connect | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL RRT-Connect (fine edge check) | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL PRM | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL KPIECE | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL RRT* | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL BIT* | yes | fewer than 5 runs per query |  |  |  |  |
+| CHOMP (MoveIt) | no | fewer than 5 runs per query |  |  |  |  |
+| CHOMP (MoveIt, deterministic) | no | fewer than 5 runs per query |  |  |  |  |
+| STOMP | yes | fewer than 5 runs per query |  |  |  |  |
+| TrajOpt | no | fewer than 5 runs per query |  |  |  |  |
+| TrajOpt (car-seat example settings) | no | fewer than 5 runs per query |  |  |  |  |
+| PyRoki | no | fewer than 5 runs per query |  |  |  |  |
+| cuRobo | no | fewer than 5 runs per query |  |  |  |  |
+| cuRobo (patched) | no | fewer than 5 runs per query |  |  |  |  |
+| cuRoboV2 | no | fewer than 5 runs per query |  |  |  |  |
 
 
-### Trajectories rejected for collision: how deep
+### Penetration depth of every rejected run that touches an obstacle or itself
 
-| Planner | Runs rejected for collision with an obstacle | Deepest penetration: median | smallest | largest |
-|---|---|---|---|---|
-| straight line | 65/70 | 61.8 mm | 1.62 mm | 80.6 mm |
-| PTP (trapezoidal) | 65/70 | 61.8 mm | 1.62 mm | 80.6 mm |
-| LIN (trapezoidal) | 19/70 | 52.9 mm | 8.08 mm | 80.0 mm |
-| VAMP | 6/140 | 0.0 mm | 0.01 mm | 0.5 mm |
-| VAMP PRM | 4/140 | 0.1 mm | 0.04 mm | 0.2 mm |
-| VAMP FCIT* | 5/140 | 0.5 mm | 0.30 mm | 2.0 mm |
-| VAMP AORRTC | 24/140 | 0.3 mm | 0.00 mm | 2.3 mm |
-| VAMP RRT* | 4/140 | 0.3 mm | 0.09 mm | 0.5 mm |
-| OMPL RRT-Connect | 9/140 | 0.0 mm | 0.01 mm | 1.4 mm |
-| OMPL RRT-Connect (fine edge check) | 2/140 | 0.0 mm | 0.00 mm | 0.0 mm |
-| OMPL PRM | 4/140 | 0.1 mm | 0.00 mm | 0.7 mm |
-| OMPL KPIECE | 4/140 | 0.1 mm | 0.01 mm | 0.6 mm |
-| OMPL RRT* | 2/140 | 0.1 mm | 0.05 mm | 0.1 mm |
-| OMPL BIT* | 11/140 | 0.9 mm | 0.00 mm | 1.8 mm |
-| CHOMP (MoveIt) | 92/140 | 69.7 mm | 1.62 mm | 119.4 mm |
-| CHOMP (MoveIt, deterministic) | 11/70 | 48.0 mm | 1.09 mm | 79.9 mm |
-| STOMP | 8/140 | 1.4 mm | 0.29 mm | 5.5 mm |
-| TrajOpt | 52/70 | 31.1 mm | 0.88 mm | 79.9 mm |
-| TrajOpt (car-seat example settings) | 1/70 | 2.3 mm | 2.26 mm | 2.3 mm |
-| PyRoki | 10/70 | 0.9 mm | 0.03 mm | 14.8 mm |
+A run counted in the last two columns can still be rejected for another reason (a limit, the goal).
+
+
+| Planner | Runs rejected at zero tolerance that touch something | Depth: median | smallest | largest | of them, at most 0 mm deep | at most 1 mm deep | Solved at zero → at 0 mm |
+|---|---|---|---|---|---|---|---|
+| straight line | 65/70 | 61.78 mm | 1.619 mm | 80.6 mm | 0 | 0 | 5 → 5 |
+| PTP (trapezoidal) | 65/70 | 61.78 mm | 1.619 mm | 80.6 mm | 0 | 0 | 5 → 5 |
+| LIN (trapezoidal) | 19/70 | 52.86 mm | 8.081 mm | 80.0 mm | 0 | 0 | 0 → 0 |
+| VAMP | 6/140 | 0.04 mm | 0.012 mm | 0.5 mm | 0 | 6 | 134 → 134 |
+| VAMP PRM | 4/140 | 0.12 mm | 0.038 mm | 0.2 mm | 0 | 4 | 107 → 107 |
+| VAMP FCIT* | 5/140 | 0.54 mm | 0.301 mm | 2.0 mm | 0 | 3 | 134 → 134 |
+| VAMP AORRTC | 24/140 | 0.30 mm | 0.001 mm | 2.3 mm | 0 | 20 | 116 → 116 |
+| VAMP RRT* | 4/140 | 0.31 mm | 0.086 mm | 0.5 mm | 0 | 4 | 136 → 136 |
+| OMPL RRT-Connect | 9/140 | 0.02 mm | 0.008 mm | 1.4 mm | 0 | 8 | 131 → 131 |
+| OMPL RRT-Connect (fine edge check) | 2/140 | 0.01 mm | 0.002 mm | 0.0 mm | 0 | 2 | 138 → 138 |
+| OMPL PRM | 4/140 | 0.07 mm | 0.002 mm | 0.7 mm | 0 | 4 | 122 → 122 |
+| OMPL KPIECE | 4/140 | 0.08 mm | 0.012 mm | 0.6 mm | 0 | 4 | 93 → 93 |
+| OMPL RRT* | 2/140 | 0.08 mm | 0.050 mm | 0.1 mm | 0 | 2 | 20 → 20 |
+| OMPL BIT* | 11/140 | 0.86 mm | 0.001 mm | 1.8 mm | 0 | 6 | 90 → 90 |
+| CHOMP (MoveIt) | 92/140 | 69.75 mm | 1.622 mm | 119.4 mm | 0 | 0 | 12 → 12 |
+| CHOMP (MoveIt, deterministic) | 11/70 | 47.99 mm | 1.088 mm | 79.9 mm | 0 | 0 | 48 → 48 |
+| STOMP | 8/140 | 1.37 mm | 0.293 mm | 5.5 mm | 0 | 3 | 61 → 61 |
+| TrajOpt | 52/70 | 31.12 mm | 0.879 mm | 79.9 mm | 0 | 1 | 5 → 5 |
+| TrajOpt (car-seat example settings) | 1/70 | 2.26 mm | 2.263 mm | 2.3 mm | 0 | 0 | 51 → 51 |
+| PyRoki | 10/70 | 0.87 mm | 0.026 mm | 14.8 mm | 0 | 5 | 9 → 9 |
 
 
 ### Improving planners: path cost ÷ best known length, by planning time (runs with a solution)
@@ -318,36 +364,65 @@ All drawn by the same command from the same files (`src/planner_bench/plots.py`)
 
 ## UR5, MotionBenchMaker (`mbm_ur5`)
 
-70 queries, a pre-registered stratified subsample (`r9`) of the set's 689; 6 joints, 30 s budget. A run is one query planned once; each planner planned every query 1 or 2 times. Medians are over runs that passed the gate.
+70 queries, a pre-registered stratified subsample (`r9`) of the set's 689; 6 joints, 30 s budget. A run is one query planned once; each planner planned every query 1 or 2 times. Medians are over runs that passed the gate with penetrations of at most 0 mm accepted (the stated tolerance, [gate.md](gate.md)); the zero-tolerance count is beside it.
 
 
-### Success and time
+### Success
 
-| Planner | Runs solved | as returned | Queries solved on every seed | Time to trajectory, median (quartiles) | of which planning | Execution time | Not solved, why |
-|---|---|---|---|---|---|---|---|
-| straight line | 1/70 | 1/70 | 1/70 | 4.3 ms (4.3 ms–4.3 ms) | 0 µs | 2.28 s | collision (60); collision, self-collision (8); self-collision (1) |
-| PTP (trapezoidal) | 1/70 | 0/70 | 1/70 | 4.2 ms (4.2 ms–4.2 ms) | 0 µs | 6.52 s | collision, jerk (60); collision, self-collision, jerk (8); self-collision, jerk (1) |
-| LIN (trapezoidal) | 0/70 | 0/70 | 0/70 | – | – | – | no trajectory (61); collision, jerk (5); collision, jerk, goal (4) |
-| VAMP | 132/140 | 132/140 | 62/70 | 8.8 ms (7.4 ms–10.9 ms) | 2.6 ms | 2.99 s | collision (8) |
-| VAMP PRM | 106/140 | 106/140 | 48/70 | 16.6 ms (8.5 ms–94.4 ms) | 9.6 ms | 2.93 s | no trajectory (28); collision (6) |
-| VAMP FCIT* | 127/140 | 127/140 | 57/70 | 86.4 ms (59.5 ms–348.8 ms) | 79.7 ms | 2.63 s | collision (7); over budget (6) |
-| VAMP AORRTC | 109/140 | 109/140 | 43/70 | 26.1 ms (21.8 ms–61.7 ms) | 20.6 ms | 2.89 s | collision (28); no trajectory (3) |
-| VAMP RRT* | 129/140 | 129/140 | 60/70 | 38.1 ms (28.2 ms–51.6 ms) | 31.7 ms | 2.76 s | collision (8); no trajectory (3) |
-| OMPL RRT-Connect | 135/140 | 135/140 | 65/70 | 73.9 ms (52.2 ms–144.2 ms) | 69.0 ms | 2.56 s | collision (5) |
-| OMPL RRT-Connect (fine edge check) | 140/140 | 140/140 | 70/70 | 226.2 ms (168.8 ms–473.6 ms) | 220.2 ms | 2.58 s | – |
-| OMPL PRM | 119/140 | 119/140 | 54/70 | 314.4 ms (93.2 ms–1.50 s) | 309.3 ms | 2.57 s | no trajectory (20); collision (1) |
-| OMPL KPIECE | 101/140 | 101/140 | 46/70 | 333.2 ms (139.1 ms–712.9 ms) | 326.3 ms | 2.49 s | no trajectory (36); collision (3) |
-| OMPL RRT* | 29/140 | 29/140 | 7/70 | 1.04 s (1.03 s–1.04 s) | 1.03 s | 2.37 s | no trajectory (109); collision (2) |
-| OMPL BIT* | 98/140 | 98/140 | 45/70 | 1.04 s (1.03 s–1.05 s) | 1.03 s | 2.11 s | no trajectory (37); collision (5) |
-| CHOMP (MoveIt) | 6/140 | 6/140 | 3/70 | 2.17 s (853.7 ms–2.32 s) | 2.16 s | 24.15 s | no trajectory (78); collision (54); collision, self-collision (2) |
-| CHOMP (MoveIt, deterministic) | 38/70 | 38/70 | 38/70 | 677.5 ms (557.7 ms–1.14 s) | 675.0 ms | 3.75 s | no trajectory (13); collision (11); joint limits (5); joint limits, collision (2); collision, self-collision (1) |
-| STOMP | 23/140 | 23/140 | 7/70 | 320.7 ms (176.4 ms–1.15 s) | 320.7 ms | 8.16 s | no trajectory (81); collision (30); joint limits (4); joint limits, collision (2) |
-| TrajOpt | 1/70 | 1/70 | 1/70 | 32.3 ms (32.3 ms–32.3 ms) | 32.3 ms | 4.26 s | collision (48); no trajectory (12); collision, self-collision (7); joint limits, collision (1); self-collision (1) |
-| TrajOpt (car-seat example settings) | 38/70 | 38/70 | 38/70 | 823.4 ms (377.8 ms–1.32 s) | 823.4 ms | 3.19 s | no trajectory (25); collision (4); joint limits (3) |
-| PyRoki | 1/70 | 0/70 | 1/70 | 10.23 s (10.23 s–10.23 s) | – | 3.22 s | no trajectory (58); joint limits, collision, acceleration, jerk (4); joint limits, acceleration, jerk (4); joint limits (2); collision, acceleration (1) |
-| cuRobo | 18/70 | 18/70 | 18/70 | 258.5 ms (161.8 ms–413.2 ms) | – | 1.72 s | no trajectory (52) |
-| cuRobo (patched) | 18/70 | 18/70 | 18/70 | 256.0 ms (163.0 ms–426.0 ms) | – | 1.72 s | no trajectory (52) |
-| cuRoboV2 | 32/70 | 32/70 | 32/70 | 1.10 s (659.3 ms–1.28 s) | – | 1.81 s | no trajectory (38) |
+| Planner | Runs solved (n), penetration up to 0 mm accepted | share | 95% interval: Wilson, on runs | bootstrap over problems | at zero tolerance | as returned (0 mm) | as returned (zero) | Queries solved on every run | Not solved (0 mm), why |
+|---|---|---|---|---|---|---|---|---|---|
+| straight line | 1/70 | 1.4% | 0.3 to 7.7% | 0.0 to 4.3% | 1/70 | 1/70 | 1/70 | 1/70 | collision (60); collision, self-collision (8); self-collision (1) |
+| PTP (trapezoidal) | 1/70 | 1.4% | 0.3 to 7.7% | 0.0 to 4.3% | 1/70 | 0/70 | 0/70 | 1/70 | collision, jerk (60); collision, self-collision, jerk (8); self-collision, jerk (1) |
+| LIN (trapezoidal) | 0/70 | 0.0% | 0.0 to 5.2% | 0.0 to 0.0% | 0/70 | 0/70 | 0/70 | 0/70 | no trajectory (61); collision, jerk (5); collision, jerk, goal (4) |
+| VAMP | 132/140 | 94.3% | 89.1 to 97.1% | 90.7 to 97.9% | 132/140 | 132/140 | 132/140 | 62/70 | collision (8) |
+| VAMP PRM | 106/140 | 75.7% | 68.0 to 82.1% | 66.4 to 84.3% | 106/140 | 106/140 | 106/140 | 48/70 | no trajectory (28); collision (6) |
+| VAMP FCIT* | 127/140 | 90.7% | 84.8 to 94.5% | 86.4 to 95.0% | 127/140 | 127/140 | 127/140 | 57/70 | collision (7); over budget (6) |
+| VAMP AORRTC | 109/140 | 77.9% | 70.3 to 83.9% | 70.7 to 85.0% | 109/140 | 109/140 | 109/140 | 43/70 | collision (28); no trajectory (3) |
+| VAMP RRT* | 129/140 | 92.1% | 86.5 to 95.6% | 87.1 to 96.4% | 129/140 | 129/140 | 129/140 | 60/70 | collision (8); no trajectory (3) |
+| OMPL RRT-Connect | 135/140 | 96.4% | 91.9 to 98.5% | 92.9 to 99.3% | 135/140 | 135/140 | 135/140 | 65/70 | collision (5) |
+| OMPL RRT-Connect (fine edge check) | 140/140 | 100.0% | 97.3 to 100.0% | 100.0 to 100.0% | 140/140 | 140/140 | 140/140 | 70/70 | – |
+| OMPL PRM | 119/140 | 85.0% | 78.2 to 90.0% | 77.9 to 91.4% | 119/140 | 119/140 | 119/140 | 54/70 | no trajectory (20); collision (1) |
+| OMPL KPIECE | 101/140 | 72.1% | 64.2 to 78.9% | 62.1 to 81.4% | 101/140 | 101/140 | 101/140 | 46/70 | no trajectory (36); collision (3) |
+| OMPL RRT* | 29/140 | 20.7% | 14.8 to 28.2% | 13.6 to 28.6% | 29/140 | 29/140 | 29/140 | 7/70 | no trajectory (109); collision (2) |
+| OMPL BIT* | 98/140 | 70.0% | 62.0 to 77.0% | 59.3 to 79.3% | 98/140 | 98/140 | 98/140 | 45/70 | no trajectory (37); collision (5) |
+| CHOMP (MoveIt) | 6/140 | 4.3% | 2.0 to 9.0% | 0.0 to 10.0% | 6/140 | 6/140 | 6/140 | 3/70 | no trajectory (78); collision (54); collision, self-collision (2) |
+| CHOMP (MoveIt, deterministic) | 38/70 | 54.3% | 42.7 to 65.4% | 42.9 to 65.7% | 38/70 | 38/70 | 38/70 | 38/70 | no trajectory (13); collision (11); joint limits (5); joint limits, collision (2); collision, self-collision (1) |
+| STOMP | 23/140 | 16.4% | 11.2 to 23.4% | 9.3 to 24.3% | 23/140 | 23/140 | 23/140 | 7/70 | no trajectory (81); collision (30); joint limits (4); joint limits, collision (2) |
+| TrajOpt | 1/70 | 1.4% | 0.3 to 7.7% | 0.0 to 4.3% | 1/70 | 1/70 | 1/70 | 1/70 | collision (48); no trajectory (12); collision, self-collision (7); joint limits, collision (1); self-collision (1) |
+| TrajOpt (car-seat example settings) | 38/70 | 54.3% | 42.7 to 65.4% | 42.9 to 65.7% | 38/70 | 38/70 | 38/70 | 38/70 | no trajectory (25); collision (4); joint limits (3) |
+| PyRoki | 1/70 | 1.4% | 0.3 to 7.7% | 0.0 to 4.3% | 1/70 | 0/70 | 0/70 | 1/70 | no trajectory (58); joint limits, collision, acceleration, jerk (4); joint limits, acceleration, jerk (4); joint limits (2); collision, acceleration (1) |
+| cuRobo | 18/70 | 25.7% | 16.9 to 37.0% | 15.7 to 37.1% | 18/70 | 18/70 | 18/70 | 18/70 | no trajectory (52) |
+| cuRobo (patched) | 18/70 | 25.7% | 16.9 to 37.0% | 15.7 to 37.1% | 18/70 | 18/70 | 18/70 | 18/70 | no trajectory (52) |
+| cuRoboV2 | 32/70 | 45.7% | 34.6 to 57.3% | 34.3 to 57.1% | 32/70 | 32/70 | 32/70 | 32/70 | no trajectory (38) |
+
+
+### Time
+
+| Planner | Solved runs (n) | Planning time, median [95% interval] | Harness time (to 1 kHz, rescaling), median | Time to trajectory, median [95% interval] | quartiles | Motion time as executed, median [95% interval] |
+|---|---|---|---|---|---|---|
+| straight line | 1 | 0 µs [0 µs to 0 µs] | 4.3 ms | 4.3 ms [4.3 ms to 4.3 ms] | 4.3 ms to 4.3 ms | 2.28 s [2.28 s to 2.28 s] |
+| PTP (trapezoidal) | 1 | 0 µs [0 µs to 0 µs] | 4.2 ms | 4.2 ms [4.2 ms to 4.2 ms] | 4.2 ms to 4.2 ms | 6.52 s [6.52 s to 6.52 s] |
+| LIN (trapezoidal) | 0 | – | – | – | – | – |
+| VAMP | 132 | 2.6 ms [2.4 ms to 3.0 ms] | 6.1 ms | 8.8 ms [8.3 ms to 9.5 ms] | 7.4 ms to 10.9 ms | 2.99 s [2.70 s to 3.14 s] |
+| VAMP PRM | 106 | 9.6 ms [4.7 ms to 27.8 ms] | 5.9 ms | 16.6 ms [13.2 ms to 44.3 ms] | 8.5 ms to 94.4 ms | 2.93 s [2.63 s to 3.10 s] |
+| VAMP FCIT* | 127 | 79.7 ms [64.4 ms to 125.0 ms] | 5.8 ms | 86.4 ms [70.8 ms to 130.0 ms] | 59.5 ms to 348.8 ms | 2.63 s [2.48 s to 2.88 s] |
+| VAMP AORRTC | 109 | 20.6 ms [17.9 ms to 26.2 ms] | 5.9 ms | 26.1 ms [23.7 ms to 31.3 ms] | 21.8 ms to 61.7 ms | 2.89 s [2.51 s to 3.07 s] |
+| VAMP RRT* | 129 | 31.7 ms [28.3 ms to 34.1 ms] | 5.8 ms | 38.1 ms [33.9 ms to 40.4 ms] | 28.2 ms to 51.6 ms | 2.76 s [2.57 s to 2.93 s] |
+| OMPL RRT-Connect | 135 | 69.0 ms [55.6 ms to 77.4 ms] | 5.2 ms | 73.9 ms [60.8 ms to 83.0 ms] | 52.2 ms to 144.2 ms | 2.56 s [2.34 s to 2.75 s] |
+| OMPL RRT-Connect (fine edge check) | 140 | 220.2 ms [188.3 ms to 275.0 ms] | 5.5 ms | 226.2 ms [195.0 ms to 280.7 ms] | 168.8 ms to 473.6 ms | 2.58 s [2.48 s to 2.81 s] |
+| OMPL PRM | 119 | 309.3 ms [194.6 ms to 596.2 ms] | 5.6 ms | 314.4 ms [199.8 ms to 602.5 ms] | 93.2 ms to 1.50 s | 2.57 s [2.36 s to 2.67 s] |
+| OMPL KPIECE | 101 | 326.3 ms [248.1 ms to 432.3 ms] | 5.4 ms | 333.2 ms [254.7 ms to 436.5 ms] | 139.1 ms to 712.9 ms | 2.49 s [2.34 s to 2.67 s] |
+| OMPL RRT* | 29 | 1.03 s [1.03 s to 1.04 s] | 5.5 ms | 1.04 s [1.03 s to 1.04 s] | 1.03 s to 1.04 s | 2.37 s [2.04 s to 2.57 s] |
+| OMPL BIT* | 98 | 1.03 s [1.03 s to 1.04 s] | 5.5 ms | 1.04 s [1.03 s to 1.04 s] | 1.03 s to 1.05 s | 2.11 s [1.92 s to 2.28 s] |
+| CHOMP (MoveIt) | 6 | 2.16 s [412.3 ms to 2.37 s] | 7.3 ms | 2.17 s [414.9 ms to 2.38 s] | 853.7 ms to 2.32 s | 24.15 s [3.75 s to 33.09 s] |
+| CHOMP (MoveIt, deterministic) | 38 | 675.0 ms [633.2 ms to 760.6 ms] | 2.7 ms | 677.5 ms [635.7 ms to 763.1 ms] | 557.7 ms to 1.14 s | 3.75 s [2.95 s to 3.83 s] |
+| STOMP | 23 | 320.7 ms [185.1 ms to 1.15 s] | 14 µs | 320.7 ms [185.1 ms to 1.15 s] | 176.4 ms to 1.15 s | 8.16 s [6.15 s to 8.50 s] |
+| TrajOpt | 1 | 32.3 ms [32.3 ms to 32.3 ms] | 15 µs | 32.3 ms [32.3 ms to 32.3 ms] | 32.3 ms to 32.3 ms | 4.26 s [4.26 s to 4.26 s] |
+| TrajOpt (car-seat example settings) | 38 | 823.4 ms [513.6 ms to 1.08 s] | 19 µs | 823.4 ms [513.6 ms to 1.08 s] | 377.8 ms to 1.32 s | 3.19 s [3.08 s to 3.72 s] |
+| PyRoki | 1 | – | – | 10.23 s [10.23 s to 10.23 s] | 10.23 s to 10.23 s | 3.22 s [3.22 s to 3.22 s] |
+| cuRobo | 18 | – | – | 258.5 ms [162.3 ms to 395.9 ms] | 161.8 ms to 413.2 ms | 1.72 s [1.63 s to 1.87 s] |
+| cuRobo (patched) | 18 | – | – | 256.0 ms [163.1 ms to 398.7 ms] | 163.0 ms to 426.0 ms | 1.72 s [1.63 s to 1.83 s] |
+| cuRoboV2 | 32 | – | – | 1.10 s [662.2 ms to 1.26 s] | 659.3 ms to 1.28 s | 1.81 s [1.74 s to 1.98 s] |
 
 
 ### Share of runs solved within a time budget
@@ -410,60 +485,74 @@ All drawn by the same command from the same files (`src/planner_bench/plots.py`)
 
 ### Path length and clearance
 
-| Planner | Length ÷ best known, median (90th pct.) | Length ÷ straight line | Joint length | Tool path length | Closest approach, median (worst) | Mean clearance |
+| Planner | Length ÷ best known, median [95% interval] (90th pct.) | Length ÷ straight line | Joint length | Tool path length | Closest approach, median [95% interval] (worst) | Mean clearance |
 |---|---|---|---|---|---|---|
-| straight line | 1.00 (1.00) | 1.00 | 7.54 rad | 0.55 m | 5.6 mm (5.6 mm) | 170.7 mm |
-| PTP (trapezoidal) | 1.00 (1.00) | 1.00 | 7.54 rad | 0.55 m | 5.6 mm (5.6 mm) | 170.7 mm |
+| straight line | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 7.54 rad | 0.55 m | 5.6 mm [5.6 to 5.6] (5.6 mm) | 170.7 mm |
+| PTP (trapezoidal) | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 7.54 rad | 0.55 m | 5.6 mm [5.6 to 5.6] (5.6 mm) | 170.7 mm |
 | LIN (trapezoidal) | none solved |  |  |  |  |  |
-| VAMP | 1.17 (1.54) | 1.25 | 6.22 rad | 1.71 m | 2.2 mm (0.1 mm) | 188.5 mm |
-| VAMP PRM | 1.23 (1.80) | 1.30 | 6.42 rad | 1.70 m | 3.2 mm (0.0 mm) | 197.0 mm |
-| VAMP FCIT* | 1.06 (1.29) | 1.11 | 5.85 rad | 1.57 m | 2.4 mm (0.0 mm) | 183.6 mm |
-| VAMP AORRTC | 1.00 (1.10) | 1.05 | 5.61 rad | 1.64 m | 1.0 mm (0.0 mm) | 181.6 mm |
-| VAMP RRT* | 1.02 (1.08) | 1.06 | 5.50 rad | 1.58 m | 1.5 mm (0.0 mm) | 185.5 mm |
-| OMPL RRT-Connect | 1.26 (1.91) | 1.36 | 7.02 rad | 1.72 m | 1.0 mm (0.0 mm) | 188.8 mm |
-| OMPL RRT-Connect (fine edge check) | 1.29 (1.87) | 1.43 | 7.34 rad | 1.73 m | 1.0 mm (0.0 mm) | 195.7 mm |
-| OMPL PRM | 1.27 (2.09) | 1.36 | 6.96 rad | 1.72 m | 1.5 mm (0.0 mm) | 200.9 mm |
-| OMPL KPIECE | 1.30 (1.99) | 1.34 | 6.82 rad | 1.86 m | 1.1 mm (0.0 mm) | 202.0 mm |
-| OMPL RRT* | 1.09 (1.32) | 1.11 | 6.07 rad | 1.38 m | 1.0 mm (0.0 mm) | 210.2 mm |
-| OMPL BIT* | 1.06 (1.20) | 1.12 | 5.35 rad | 1.50 m | 0.8 mm (0.0 mm) | 203.6 mm |
-| CHOMP (MoveIt) | 1.10 (1.23) | 1.10 | 8.60 rad | 0.96 m | 5.6 mm (5.2 mm) | 178.9 mm |
-| CHOMP (MoveIt, deterministic) | 1.17 (1.79) | 1.24 | 6.84 rad | 1.53 m | 5.6 mm (0.5 mm) | 258.6 mm |
-| STOMP | 1.01 (1.08) | 1.01 | 6.18 rad | 1.33 m | 1.1 mm (0.1 mm) | 232.7 mm |
-| TrajOpt | 1.00 (1.00) | 1.00 | 7.54 rad | 0.55 m | 5.6 mm (5.6 mm) | 170.7 mm |
-| TrajOpt (car-seat example settings) | 1.00 (1.03) | 1.02 | 5.02 rad | 1.48 m | 4.5 mm (0.3 mm) | 233.7 mm |
-| PyRoki | 1.00 (1.00) | 1.01 | 1.97 rad | 1.66 m | 0.9 mm (0.9 mm) | 262.7 mm |
-| cuRobo | 1.01 (1.11) | 1.03 | 4.16 rad | 1.67 m | 7.2 mm (3.1 mm) | 194.7 mm |
-| cuRobo (patched) | 1.01 (1.11) | 1.03 | 4.16 rad | 1.67 m | 7.2 mm (3.1 mm) | 194.7 mm |
-| cuRoboV2 | 1.00 (1.04) | 1.04 | 4.31 rad | 1.55 m | 1.5 mm (0.1 mm) | 187.1 mm |
+| VAMP | 1.17 [1.12 to 1.24] (1.54) | 1.25 | 6.22 rad | 1.71 m | 2.2 mm [1.8 to 3.0] (0.1 mm) | 188.5 mm |
+| VAMP PRM | 1.23 [1.11 to 1.31] (1.80) | 1.30 | 6.42 rad | 1.70 m | 3.2 mm [2.6 to 4.2] (0.0 mm) | 197.0 mm |
+| VAMP FCIT* | 1.06 [1.03 to 1.09] (1.29) | 1.11 | 5.85 rad | 1.57 m | 2.4 mm [1.8 to 2.9] (0.0 mm) | 183.6 mm |
+| VAMP AORRTC | 1.00 [1.00 to 1.01] (1.10) | 1.05 | 5.61 rad | 1.64 m | 1.0 mm [0.7 to 1.6] (0.0 mm) | 181.6 mm |
+| VAMP RRT* | 1.02 [1.01 to 1.03] (1.08) | 1.06 | 5.50 rad | 1.58 m | 1.5 mm [1.1 to 1.8] (0.0 mm) | 185.5 mm |
+| OMPL RRT-Connect | 1.26 [1.15 to 1.41] (1.91) | 1.36 | 7.02 rad | 1.72 m | 1.0 mm [0.6 to 1.3] (0.0 mm) | 188.8 mm |
+| OMPL RRT-Connect (fine edge check) | 1.29 [1.20 to 1.41] (1.87) | 1.43 | 7.34 rad | 1.73 m | 1.0 mm [0.7 to 1.4] (0.0 mm) | 195.7 mm |
+| OMPL PRM | 1.27 [1.19 to 1.34] (2.09) | 1.36 | 6.96 rad | 1.72 m | 1.5 mm [1.1 to 2.3] (0.0 mm) | 200.9 mm |
+| OMPL KPIECE | 1.30 [1.19 to 1.38] (1.99) | 1.34 | 6.82 rad | 1.86 m | 1.1 mm [0.9 to 1.5] (0.0 mm) | 202.0 mm |
+| OMPL RRT* | 1.09 [1.04 to 1.14] (1.32) | 1.11 | 6.07 rad | 1.38 m | 1.0 mm [0.5 to 1.8] (0.0 mm) | 210.2 mm |
+| OMPL BIT* | 1.06 [1.04 to 1.09] (1.20) | 1.12 | 5.35 rad | 1.50 m | 0.8 mm [0.6 to 1.0] (0.0 mm) | 203.6 mm |
+| CHOMP (MoveIt) | 1.10 [1.00 to 1.23] (1.23) | 1.10 | 8.60 rad | 0.96 m | 5.6 mm [5.2 to 7.9] (5.2 mm) | 178.9 mm |
+| CHOMP (MoveIt, deterministic) | 1.17 [1.09 to 1.37] (1.79) | 1.24 | 6.84 rad | 1.53 m | 5.6 mm [4.9 to 6.8] (0.5 mm) | 258.6 mm |
+| STOMP | 1.01 [1.00 to 1.02] (1.08) | 1.01 | 6.18 rad | 1.33 m | 1.1 mm [0.3 to 2.5] (0.1 mm) | 232.7 mm |
+| TrajOpt | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 7.54 rad | 0.55 m | 5.6 mm [5.6 to 5.6] (5.6 mm) | 170.7 mm |
+| TrajOpt (car-seat example settings) | 1.00 [1.00 to 1.00] (1.03) | 1.02 | 5.02 rad | 1.48 m | 4.5 mm [4.0 to 5.2] (0.3 mm) | 233.7 mm |
+| PyRoki | 1.00 [1.00 to 1.00] (1.00) | 1.01 | 1.97 rad | 1.66 m | 0.9 mm [0.9 to 0.9] (0.9 mm) | 262.7 mm |
+| cuRobo | 1.01 [1.01 to 1.04] (1.11) | 1.03 | 4.16 rad | 1.67 m | 7.2 mm [4.8 to 10.4] (3.1 mm) | 194.7 mm |
+| cuRobo (patched) | 1.01 [1.01 to 1.04] (1.11) | 1.03 | 4.16 rad | 1.67 m | 7.2 mm [4.8 to 10.3] (3.1 mm) | 194.7 mm |
+| cuRoboV2 | 1.00 [1.00 to 1.00] (1.04) | 1.04 | 4.31 rad | 1.55 m | 1.5 mm [1.2 to 2.3] (0.1 mm) | 187.1 mm |
 
 
-### Smoothness
+### Trajectory duration
 
-| Planner | As executed: ∫jerk² (rad²/s⁵) | peak jerk (rad/s³) | Common time law: duration | ∫jerk² (rad²/s⁵) | peak jerk (rad/s³) | dimensionless jerk (720 = straight line) |
-|---|---|---|---|---|---|---|
-| straight line | 3.4e4 | 500 | 3.75 s | 55 | 7.2 | 720 |
-| PTP (trapezoidal) | 2382 | 500 | 3.75 s | 55 | 7.2 | 720 |
-| LIN (trapezoidal) | none solved |  |  |  |  |  |
-| VAMP | 2.9e5 | 500 | 11.29 s | 1.6e4 | 238 | 7.7e7 |
-| VAMP PRM | 2.3e5 | 500 | 11.21 s | 1.5e4 | 259 | 8.9e7 |
-| VAMP FCIT* | 2.4e5 | 500 | 8.73 s | 1.8e4 | 280 | 3.3e7 |
-| VAMP AORRTC | 2.8e5 | 500 | 7.13 s | 1.8e4 | 338 | 1.2e7 |
-| VAMP RRT* | 2.9e5 | 500 | 7.27 s | 1.7e4 | 308 | 1.3e7 |
-| OMPL RRT-Connect | 1.7e5 | 500 | 13.85 s | 1.6e4 | 248 | 1.7e8 |
-| OMPL RRT-Connect (fine edge check) | 1.6e5 | 500 | 14.37 s | 1.8e4 | 250 | 2.4e8 |
-| OMPL PRM | 1.4e5 | 500 | 14.19 s | 1.6e4 | 248 | 2.2e8 |
-| OMPL KPIECE | 1.5e5 | 500 | 13.25 s | 1.5e4 | 248 | 1.3e8 |
-| OMPL RRT* | 1.5e5 | 500 | 9.45 s | 2.0e4 | 282 | 6.4e7 |
-| OMPL BIT* | 1.5e5 | 500 | 8.42 s | 2.0e4 | 312 | 3.7e7 |
-| CHOMP (MoveIt) | 4247 | 49 | 17.59 s | 3.2e4 | 203 | 6.3e8 |
-| CHOMP (MoveIt, deterministic) | 5479 | 222 | 3.53 s | 1944 | 53 | 4702 |
-| STOMP | 3486 | 75 | 2.67 s | 657 | 31 | 1146 |
-| TrajOpt | 1691 | 36 | 3.75 s | 55 | 7.2 | 720 |
-| TrajOpt (car-seat example settings) | 2691 | 48 | 2.37 s | 4317 | 144 | 6882 |
-| PyRoki | 3.0e4 | 274 | 902.5 ms | 9104 | 276 | 1409 |
-| cuRobo | 7013 | 196 | 3.05 s | 7.5e4 | 500 | 1.2e6 |
-| cuRobo (patched) | 7281 | 199 | 2.94 s | 7.8e4 | 500 | 8.3e5 |
-| cuRoboV2 | 7757 | 132 | 2.07 s | 2586 | 88 | 2592 |
+| Planner | Motion time as executed, median [95% interval] | who timed it | Under the common time law, median [95% interval] |
+|---|---|---|---|
+| straight line | 2.28 s [2.28 s to 2.28 s] | the harness | 3.75 s [3.75 s to 3.75 s] |
+| PTP (trapezoidal) | 6.52 s [6.52 s to 6.52 s] | the planner | 3.75 s [3.75 s to 3.75 s] |
+| LIN (trapezoidal) | none solved |  |  |
+| VAMP | 2.99 s [2.70 s to 3.14 s] | the harness | 11.29 s [10.40 s to 12.26 s] |
+| VAMP PRM | 2.93 s [2.63 s to 3.10 s] | the harness | 11.21 s [8.30 s to 13.58 s] |
+| VAMP FCIT* | 2.63 s [2.48 s to 2.88 s] | the harness | 8.73 s [7.70 s to 9.56 s] |
+| VAMP AORRTC | 2.89 s [2.51 s to 3.07 s] | the harness | 7.13 s [6.29 s to 8.18 s] |
+| VAMP RRT* | 2.76 s [2.57 s to 2.93 s] | the harness | 7.27 s [6.54 s to 7.87 s] |
+| OMPL RRT-Connect | 2.56 s [2.34 s to 2.75 s] | the harness | 13.85 s [12.56 s to 15.32 s] |
+| OMPL RRT-Connect (fine edge check) | 2.58 s [2.48 s to 2.81 s] | the harness | 14.37 s [11.61 s to 16.85 s] |
+| OMPL PRM | 2.57 s [2.36 s to 2.67 s] | the harness | 14.19 s [13.14 s to 15.75 s] |
+| OMPL KPIECE | 2.49 s [2.34 s to 2.67 s] | the harness | 13.25 s [11.21 s to 15.43 s] |
+| OMPL RRT* | 2.37 s [2.04 s to 2.57 s] | the harness | 9.45 s [6.46 s to 11.34 s] |
+| OMPL BIT* | 2.11 s [1.92 s to 2.28 s] | the harness | 8.42 s [7.36 s to 9.96 s] |
+| CHOMP (MoveIt) | 24.15 s [3.75 s to 33.09 s] | the harness | 17.59 s [3.75 s to 20.23 s] |
+| CHOMP (MoveIt, deterministic) | 3.75 s [2.95 s to 3.83 s] | the harness | 3.53 s [2.81 s to 3.92 s] |
+| STOMP | 8.16 s [6.15 s to 8.50 s] | the harness | 2.67 s [1.91 s to 3.75 s] |
+| TrajOpt | 4.26 s [4.26 s to 4.26 s] | the harness | 3.75 s [3.75 s to 3.75 s] |
+| TrajOpt (car-seat example settings) | 3.19 s [3.08 s to 3.72 s] | the harness | 2.37 s [2.10 s to 2.85 s] |
+| PyRoki | 3.22 s [3.22 s to 3.22 s] | the planner | 902.5 ms [902.5 ms to 902.5 ms] |
+| cuRobo | 1.72 s [1.63 s to 1.87 s] | the planner | 3.05 s [2.54 s to 4.65 s] |
+| cuRobo (patched) | 1.72 s [1.63 s to 1.83 s] | the planner | 2.94 s [2.54 s to 3.83 s] |
+| cuRoboV2 | 1.81 s [1.74 s to 1.98 s] | the planner | 2.07 s [1.87 s to 2.50 s] |
+
+
+### Jerk, for the entries that time their own trajectory
+
+The other entries return positions without times, or a path; their jerk would be the harness's time law's.
+
+
+| Planner | ∫jerk² as executed (rad²/s⁵) | peak jerk (rad/s³) |
+|---|---|---|
+| PTP (trapezoidal) | 2382 | 500 |
+| PyRoki | 3.0e4 | 274 |
+| cuRobo | 7013 | 196 |
+| cuRobo (patched) | 7281 | 199 |
+| cuRoboV2 | 7757 | 132 |
 
 
 ### Re-check between the 1 kHz samples, from positions only (runs with a violation)
@@ -497,56 +586,59 @@ All drawn by the same command from the same files (`src/planner_bench/plots.py`)
 
 ### Repeatability over repeated runs of the same query
 
-| Planner | Uses the seed | Queries with 2+ solved runs | Time spread (std ÷ mean) | Length spread (std ÷ mean) | Distance between repeated paths | ÷ path length |
+| Planner | Uses the seed | Queries solved on all of 5 or more runs | Time spread (std ÷ mean) | Length spread (std ÷ mean) | Distance between repeated paths | ÷ path length |
 |---|---|---|---|---|---|---|
-| straight line | no | 0 | – | – | – | – |
-| PTP (trapezoidal) | no | 0 | – | – | – | – |
-| LIN (trapezoidal) | no | 0 | – | – | – | – |
-| VAMP | yes | 62 | 5.3% | 6.4% | 0.685 rad | 11.1% |
-| VAMP PRM | yes | 48 | 45.6% | 8.6% | 0.797 rad | 13.3% |
-| VAMP FCIT* | yes | 57 | 12.9% | 3.3% | 0.374 rad | 7.8% |
-| VAMP AORRTC | yes | 43 | 10.2% | 0.6% | 0.140 rad | 2.8% |
-| VAMP RRT* | yes | 60 | 19.1% | 1.5% | 0.229 rad | 4.5% |
-| OMPL RRT-Connect | yes | 65 | 17.4% | 6.7% | 0.776 rad | 12.1% |
-| OMPL RRT-Connect (fine edge check) | yes | 70 | 23.0% | 8.2% | 0.905 rad | 12.9% |
-| OMPL PRM | yes | 54 | 57.0% | 11.1% | 1.096 rad | 16.1% |
-| OMPL KPIECE | yes | 46 | 68.7% | 9.8% | 0.937 rad | 15.0% |
-| OMPL RRT* | yes | 7 | 0.5% | 2.2% | 0.477 rad | 8.7% |
-| OMPL BIT* | yes | 45 | 0.3% | 2.2% | 0.551 rad | 9.3% |
-| CHOMP (MoveIt) | no | 3 | 0.3% | 0.0% | 0.000 rad | 0.0% |
-| CHOMP (MoveIt, deterministic) | no | 0 | – | – | – | – |
-| STOMP | yes | 7 | 9.8% | 0.0% | 0.084 rad | 1.3% |
-| TrajOpt | no | 0 | – | – | – | – |
-| TrajOpt (car-seat example settings) | no | 0 | – | – | – | – |
-| PyRoki | no | 0 | – | – | – | – |
-| cuRobo | no | 0 | – | – | – | – |
-| cuRobo (patched) | no | 0 | – | – | – | – |
-| cuRoboV2 | no | 0 | – | – | – | – |
+| straight line | no | fewer than 5 runs per query |  |  |  |  |
+| PTP (trapezoidal) | no | fewer than 5 runs per query |  |  |  |  |
+| LIN (trapezoidal) | no | fewer than 5 runs per query |  |  |  |  |
+| VAMP | yes | fewer than 5 runs per query |  |  |  |  |
+| VAMP PRM | yes | fewer than 5 runs per query |  |  |  |  |
+| VAMP FCIT* | yes | fewer than 5 runs per query |  |  |  |  |
+| VAMP AORRTC | yes | fewer than 5 runs per query |  |  |  |  |
+| VAMP RRT* | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL RRT-Connect | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL RRT-Connect (fine edge check) | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL PRM | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL KPIECE | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL RRT* | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL BIT* | yes | fewer than 5 runs per query |  |  |  |  |
+| CHOMP (MoveIt) | no | fewer than 5 runs per query |  |  |  |  |
+| CHOMP (MoveIt, deterministic) | no | fewer than 5 runs per query |  |  |  |  |
+| STOMP | yes | fewer than 5 runs per query |  |  |  |  |
+| TrajOpt | no | fewer than 5 runs per query |  |  |  |  |
+| TrajOpt (car-seat example settings) | no | fewer than 5 runs per query |  |  |  |  |
+| PyRoki | no | fewer than 5 runs per query |  |  |  |  |
+| cuRobo | no | fewer than 5 runs per query |  |  |  |  |
+| cuRobo (patched) | no | fewer than 5 runs per query |  |  |  |  |
+| cuRoboV2 | no | fewer than 5 runs per query |  |  |  |  |
 
 
-### Trajectories rejected for collision: how deep
+### Penetration depth of every rejected run that touches an obstacle or itself
 
-| Planner | Runs rejected for collision with an obstacle | Deepest penetration: median | smallest | largest |
-|---|---|---|---|---|
-| straight line | 68/70 | 59.9 mm | 2.73 mm | 123.1 mm |
-| PTP (trapezoidal) | 68/70 | 59.8 mm | 2.72 mm | 123.1 mm |
-| LIN (trapezoidal) | 9/70 | 60.0 mm | 59.84 mm | 60.0 mm |
-| VAMP | 8/140 | 0.2 mm | 0.04 mm | 0.8 mm |
-| VAMP PRM | 6/140 | 0.2 mm | 0.06 mm | 0.4 mm |
-| VAMP FCIT* | 7/140 | 0.1 mm | 0.00 mm | 1.2 mm |
-| VAMP AORRTC | 28/140 | 0.4 mm | 0.01 mm | 1.5 mm |
-| VAMP RRT* | 8/140 | 0.1 mm | 0.02 mm | 0.2 mm |
-| OMPL RRT-Connect | 5/140 | 0.1 mm | 0.01 mm | 0.2 mm |
-| OMPL PRM | 1/140 | 0.1 mm | 0.05 mm | 0.1 mm |
-| OMPL KPIECE | 3/140 | 0.0 mm | 0.03 mm | 0.3 mm |
-| OMPL RRT* | 2/140 | 0.0 mm | 0.02 mm | 0.1 mm |
-| OMPL BIT* | 5/140 | 0.1 mm | 0.02 mm | 0.3 mm |
-| CHOMP (MoveIt) | 56/140 | 60.0 mm | 3.50 mm | 133.6 mm |
-| CHOMP (MoveIt, deterministic) | 14/70 | 44.2 mm | 0.10 mm | 65.0 mm |
-| STOMP | 32/140 | 1.6 mm | 0.07 mm | 9.0 mm |
-| TrajOpt | 56/70 | 49.9 mm | 2.73 mm | 67.6 mm |
-| TrajOpt (car-seat example settings) | 4/70 | 3.3 mm | 1.16 mm | 3.5 mm |
-| PyRoki | 5/70 | 0.8 mm | 0.11 mm | 29.8 mm |
+A run counted in the last two columns can still be rejected for another reason (a limit, the goal).
+
+
+| Planner | Runs rejected at zero tolerance that touch something | Depth: median | smallest | largest | of them, at most 0 mm deep | at most 1 mm deep | Solved at zero → at 0 mm |
+|---|---|---|---|---|---|---|---|
+| straight line | 68/70 | 59.89 mm | 2.732 mm | 123.1 mm | 0 | 0 | 1 → 1 |
+| PTP (trapezoidal) | 68/70 | 59.79 mm | 2.724 mm | 123.1 mm | 0 | 0 | 1 → 1 |
+| LIN (trapezoidal) | 9/70 | 59.96 mm | 59.843 mm | 60.0 mm | 0 | 0 | 0 → 0 |
+| VAMP | 8/140 | 0.19 mm | 0.035 mm | 0.8 mm | 0 | 8 | 132 → 132 |
+| VAMP PRM | 6/140 | 0.24 mm | 0.063 mm | 0.4 mm | 0 | 6 | 106 → 106 |
+| VAMP FCIT* | 7/140 | 0.08 mm | 0.000 mm | 1.2 mm | 0 | 6 | 127 → 127 |
+| VAMP AORRTC | 28/140 | 0.36 mm | 0.009 mm | 1.5 mm | 0 | 24 | 109 → 109 |
+| VAMP RRT* | 8/140 | 0.10 mm | 0.022 mm | 0.2 mm | 0 | 8 | 129 → 129 |
+| OMPL RRT-Connect | 5/140 | 0.06 mm | 0.007 mm | 0.2 mm | 0 | 5 | 135 → 135 |
+| OMPL PRM | 1/140 | 0.05 mm | 0.052 mm | 0.1 mm | 0 | 1 | 119 → 119 |
+| OMPL KPIECE | 3/140 | 0.03 mm | 0.027 mm | 0.3 mm | 0 | 3 | 101 → 101 |
+| OMPL RRT* | 2/140 | 0.05 mm | 0.021 mm | 0.1 mm | 0 | 2 | 29 → 29 |
+| OMPL BIT* | 5/140 | 0.07 mm | 0.022 mm | 0.3 mm | 0 | 5 | 98 → 98 |
+| CHOMP (MoveIt) | 56/140 | 59.98 mm | 3.504 mm | 133.6 mm | 0 | 0 | 6 → 6 |
+| CHOMP (MoveIt, deterministic) | 14/70 | 44.17 mm | 0.097 mm | 65.0 mm | 0 | 2 | 38 → 38 |
+| STOMP | 32/140 | 1.60 mm | 0.074 mm | 9.0 mm | 0 | 13 | 23 → 23 |
+| TrajOpt | 56/70 | 49.94 mm | 2.734 mm | 67.6 mm | 0 | 0 | 1 → 1 |
+| TrajOpt (car-seat example settings) | 4/70 | 3.28 mm | 1.163 mm | 3.5 mm | 0 | 0 | 38 → 38 |
+| PyRoki | 5/70 | 0.83 mm | 0.111 mm | 29.8 mm | 0 | 3 | 1 → 1 |
 
 
 ### Improving planners: path cost ÷ best known length, by planning time (runs with a solution)
@@ -591,36 +683,65 @@ All drawn by the same command from the same files (`src/planner_bench/plots.py`)
 
 ## UR5e on a rail, two pillars (`rail_pillars`)
 
-30 queries, a pre-registered stratified subsample (`r9`) of the set's 103; 7 joints, 30 s budget. A run is one query planned once; each planner planned every query 1 or 2 times. Medians are over runs that passed the gate.
+30 queries, a pre-registered stratified subsample (`r9`) of the set's 103; 7 joints, 30 s budget. A run is one query planned once; each planner planned every query 1 or 2 times. Medians are over runs that passed the gate with penetrations of at most 0 mm accepted (the stated tolerance, [gate.md](gate.md)); the zero-tolerance count is beside it.
 
 
-### Success and time
+### Success
 
-| Planner | Runs solved | as returned | Queries solved on every seed | Time to trajectory, median (quartiles) | of which planning | Execution time | Not solved, why |
-|---|---|---|---|---|---|---|---|
-| straight line | 7/30 | 7/30 | 7/30 | 2.6 ms (2.6 ms–3.2 ms) | 0 µs | 1.36 s | collision (23) |
-| PTP (trapezoidal) | 7/30 | 0/30 | 7/30 | 2.8 ms (2.7 ms–3.4 ms) | 0 µs | 3.87 s | collision, jerk (23) |
-| LIN (trapezoidal) | 0/30 | 0/30 | 0/30 | – | – | – | no trajectory (13); jerk, goal (13); self-collision, jerk, goal (2); collision, jerk, goal (2) |
-| VAMP | 56/60 | 56/60 | 27/30 | 6.2 ms (5.4 ms–7.0 ms) | 1.3 ms | 2.25 s | collision (4) |
-| VAMP PRM | 58/60 | 58/60 | 28/30 | 7.0 ms (5.0 ms–7.7 ms) | 1.1 ms | 2.99 s | collision (2) |
-| VAMP FCIT* | 59/60 | 59/60 | 29/30 | 29.5 ms (27.9 ms–30.5 ms) | 24.3 ms | 2.24 s | collision (1) |
-| VAMP AORRTC | 57/60 | 57/60 | 27/30 | 49.5 ms (21.6 ms–103.3 ms) | 43.3 ms | 2.06 s | collision (3) |
-| VAMP RRT* | 59/60 | 59/60 | 29/30 | 19.0 ms (14.5 ms–23.3 ms) | 14.4 ms | 2.11 s | collision (1) |
-| OMPL RRT-Connect | 59/60 | 59/60 | 29/30 | 33.2 ms (27.0 ms–46.0 ms) | 28.6 ms | 2.30 s | collision (1) |
-| OMPL RRT-Connect (fine edge check) | 60/60 | 60/60 | 30/30 | 109.9 ms (87.4 ms–157.9 ms) | 106.3 ms | 2.28 s | – |
-| OMPL PRM | 60/60 | 60/60 | 30/30 | 42.0 ms (29.6 ms–73.3 ms) | 36.1 ms | 2.64 s | – |
-| OMPL KPIECE | 59/60 | 59/60 | 29/30 | 65.3 ms (43.0 ms–98.5 ms) | 61.8 ms | 2.15 s | collision (1) |
-| OMPL RRT* | 52/60 | 52/60 | 24/30 | 1.02 s (1.01 s–1.02 s) | 1.01 s | 2.02 s | no trajectory (8) |
-| OMPL BIT* | 57/60 | 57/60 | 27/30 | 1.02 s (1.01 s–1.03 s) | 1.02 s | 1.82 s | collision (3) |
-| CHOMP (MoveIt) | 24/60 | 24/60 | 12/30 | 680.2 ms (671.7 ms–2.07 s) | 677.5 ms | 2.61 s | collision (22); no trajectory (14) |
-| CHOMP (MoveIt, deterministic) | 25/30 | 25/30 | 25/30 | 738.8 ms (688.3 ms–743.9 ms) | 736.3 ms | 2.61 s | collision (2); joint limits (2); joint limits, collision (1) |
-| STOMP | 37/60 | 37/60 | 17/30 | 30.1 ms (20.8 ms–89.2 ms) | 30.1 ms | 5.98 s | no trajectory (21); collision (2) |
-| TrajOpt | 7/30 | 7/30 | 7/30 | 18.0 ms (16.9 ms–18.8 ms) | 18.0 ms | 3.13 s | collision (23) |
-| TrajOpt (car-seat example settings) | 21/30 | 21/30 | 21/30 | 43.8 ms (26.3 ms–74.9 ms) | 43.8 ms | 3.01 s | no trajectory (9) |
-| PyRoki | 10/30 | 1/30 | 10/30 | 1.84 s (1.51 s–4.11 s) | – | 5.15 s | no trajectory (14); collision, acceleration, jerk (4); collision, acceleration (2) |
-| cuRobo | 22/30 | 22/30 | 22/30 | 142.6 ms (137.0 ms–280.4 ms) | – | 1.79 s | no trajectory (8) |
-| cuRobo (patched) | 23/30 | 23/30 | 23/30 | 143.6 ms (135.4 ms–316.2 ms) | – | 1.75 s | no trajectory (7) |
-| cuRoboV2 | 29/30 | 29/30 | 29/30 | 345.9 ms (248.3 ms–561.0 ms) | – | 2.06 s | no trajectory (1) |
+| Planner | Runs solved (n), penetration up to 0 mm accepted | share | 95% interval: Wilson, on runs | bootstrap over problems | at zero tolerance | as returned (0 mm) | as returned (zero) | Queries solved on every run | Not solved (0 mm), why |
+|---|---|---|---|---|---|---|---|---|---|
+| straight line | 7/30 | 23.3% | 11.8 to 40.9% | 10.0 to 40.0% | 7/30 | 7/30 | 7/30 | 7/30 | collision (23) |
+| PTP (trapezoidal) | 7/30 | 23.3% | 11.8 to 40.9% | 10.0 to 40.0% | 7/30 | 0/30 | 0/30 | 7/30 | collision, jerk (23) |
+| LIN (trapezoidal) | 0/30 | 0.0% | 0.0 to 11.4% | 0.0 to 0.0% | 0/30 | 0/30 | 0/30 | 0/30 | no trajectory (13); jerk, goal (13); self-collision, jerk, goal (2); collision, jerk, goal (2) |
+| VAMP | 56/60 | 93.3% | 84.1 to 97.4% | 85.0 to 100.0% | 56/60 | 56/60 | 56/60 | 27/30 | collision (4) |
+| VAMP PRM | 58/60 | 96.7% | 88.6 to 99.1% | 91.7 to 100.0% | 58/60 | 58/60 | 58/60 | 28/30 | collision (2) |
+| VAMP FCIT* | 59/60 | 98.3% | 91.1 to 99.7% | 95.0 to 100.0% | 59/60 | 59/60 | 59/60 | 29/30 | collision (1) |
+| VAMP AORRTC | 57/60 | 95.0% | 86.3 to 98.3% | 88.3 to 100.0% | 57/60 | 57/60 | 57/60 | 27/30 | collision (3) |
+| VAMP RRT* | 59/60 | 98.3% | 91.1 to 99.7% | 95.0 to 100.0% | 59/60 | 59/60 | 59/60 | 29/30 | collision (1) |
+| OMPL RRT-Connect | 59/60 | 98.3% | 91.1 to 99.7% | 95.0 to 100.0% | 59/60 | 59/60 | 59/60 | 29/30 | collision (1) |
+| OMPL RRT-Connect (fine edge check) | 60/60 | 100.0% | 94.0 to 100.0% | 100.0 to 100.0% | 60/60 | 60/60 | 60/60 | 30/30 | – |
+| OMPL PRM | 60/60 | 100.0% | 94.0 to 100.0% | 100.0 to 100.0% | 60/60 | 60/60 | 60/60 | 30/30 | – |
+| OMPL KPIECE | 59/60 | 98.3% | 91.1 to 99.7% | 95.0 to 100.0% | 59/60 | 59/60 | 59/60 | 29/30 | collision (1) |
+| OMPL RRT* | 52/60 | 86.7% | 75.8 to 93.1% | 75.0 to 95.0% | 52/60 | 52/60 | 52/60 | 24/30 | no trajectory (8) |
+| OMPL BIT* | 57/60 | 95.0% | 86.3 to 98.3% | 88.3 to 100.0% | 57/60 | 57/60 | 57/60 | 27/30 | collision (3) |
+| CHOMP (MoveIt) | 24/60 | 40.0% | 28.6 to 52.6% | 23.3 to 56.7% | 24/60 | 24/60 | 24/60 | 12/30 | collision (22); no trajectory (14) |
+| CHOMP (MoveIt, deterministic) | 25/30 | 83.3% | 66.4 to 92.7% | 70.0 to 96.7% | 25/30 | 25/30 | 25/30 | 25/30 | collision (2); joint limits (2); joint limits, collision (1) |
+| STOMP | 37/60 | 61.7% | 49.0 to 72.9% | 45.0 to 78.3% | 37/60 | 37/60 | 37/60 | 17/30 | no trajectory (21); collision (2) |
+| TrajOpt | 7/30 | 23.3% | 11.8 to 40.9% | 10.0 to 40.0% | 7/30 | 7/30 | 7/30 | 7/30 | collision (23) |
+| TrajOpt (car-seat example settings) | 21/30 | 70.0% | 52.1 to 83.3% | 53.3 to 86.7% | 21/30 | 21/30 | 21/30 | 21/30 | no trajectory (9) |
+| PyRoki | 10/30 | 33.3% | 19.2 to 51.2% | 16.7 to 50.0% | 10/30 | 1/30 | 1/30 | 10/30 | no trajectory (14); collision, acceleration, jerk (4); collision, acceleration (2) |
+| cuRobo | 22/30 | 73.3% | 55.6 to 85.8% | 56.7 to 86.7% | 22/30 | 22/30 | 22/30 | 22/30 | no trajectory (8) |
+| cuRobo (patched) | 23/30 | 76.7% | 59.1 to 88.2% | 60.0 to 90.0% | 23/30 | 23/30 | 23/30 | 23/30 | no trajectory (7) |
+| cuRoboV2 | 29/30 | 96.7% | 83.3 to 99.4% | 90.0 to 100.0% | 29/30 | 29/30 | 29/30 | 29/30 | no trajectory (1) |
+
+
+### Time
+
+| Planner | Solved runs (n) | Planning time, median [95% interval] | Harness time (to 1 kHz, rescaling), median | Time to trajectory, median [95% interval] | quartiles | Motion time as executed, median [95% interval] |
+|---|---|---|---|---|---|---|
+| straight line | 7 | 0 µs [0 µs to 0 µs] | 2.6 ms | 2.6 ms [2.6 ms to 3.5 ms] | 2.6 ms to 3.2 ms | 1.36 s [1.29 s to 1.79 s] |
+| PTP (trapezoidal) | 7 | 0 µs [0 µs to 0 µs] | 2.8 ms | 2.8 ms [2.7 ms to 3.9 ms] | 2.7 ms to 3.4 ms | 3.87 s [3.64 s to 5.08 s] |
+| LIN (trapezoidal) | 0 | – | – | – | – | – |
+| VAMP | 56 | 1.3 ms [1.2 ms to 1.4 ms] | 4.6 ms | 6.2 ms [5.6 ms to 6.7 ms] | 5.4 ms to 7.0 ms | 2.25 s [2.08 s to 2.57 s] |
+| VAMP PRM | 58 | 1.1 ms [1.1 ms to 1.1 ms] | 5.9 ms | 7.0 ms [5.4 ms to 7.6 ms] | 5.0 ms to 7.7 ms | 2.99 s [2.15 s to 3.30 s] |
+| VAMP FCIT* | 59 | 24.3 ms [24.0 ms to 24.6 ms] | 4.8 ms | 29.5 ms [28.7 ms to 30.0 ms] | 27.9 ms to 30.5 ms | 2.24 s [2.05 s to 2.43 s] |
+| VAMP AORRTC | 57 | 43.3 ms [22.9 ms to 84.5 ms] | 4.4 ms | 49.5 ms [28.0 ms to 88.7 ms] | 21.6 ms to 103.3 ms | 2.06 s [1.97 s to 2.24 s] |
+| VAMP RRT* | 59 | 14.4 ms [12.1 ms to 16.9 ms] | 4.5 ms | 19.0 ms [15.7 ms to 21.0 ms] | 14.5 ms to 23.3 ms | 2.11 s [2.04 s to 2.30 s] |
+| OMPL RRT-Connect | 59 | 28.6 ms [26.4 ms to 34.1 ms] | 4.6 ms | 33.2 ms [30.4 ms to 38.7 ms] | 27.0 ms to 46.0 ms | 2.30 s [1.98 s to 2.49 s] |
+| OMPL RRT-Connect (fine edge check) | 60 | 106.3 ms [98.1 ms to 123.4 ms] | 4.6 ms | 109.9 ms [102.9 ms to 127.9 ms] | 87.4 ms to 157.9 ms | 2.28 s [2.06 s to 2.49 s] |
+| OMPL PRM | 60 | 36.1 ms [30.2 ms to 46.5 ms] | 5.2 ms | 42.0 ms [35.0 ms to 52.4 ms] | 29.6 ms to 73.3 ms | 2.64 s [2.10 s to 3.10 s] |
+| OMPL KPIECE | 59 | 61.8 ms [48.6 ms to 70.3 ms] | 4.6 ms | 65.3 ms [52.0 ms to 76.1 ms] | 43.0 ms to 98.5 ms | 2.15 s [1.91 s to 2.44 s] |
+| OMPL RRT* | 52 | 1.01 s [1.01 s to 1.02 s] | 4.4 ms | 1.02 s [1.02 s to 1.02 s] | 1.01 s to 1.02 s | 2.02 s [1.79 s to 2.12 s] |
+| OMPL BIT* | 57 | 1.02 s [1.01 s to 1.02 s] | 5.5 ms | 1.02 s [1.02 s to 1.03 s] | 1.01 s to 1.03 s | 1.82 s [1.68 s to 2.06 s] |
+| CHOMP (MoveIt) | 24 | 677.5 ms [669.7 ms to 2.07 s] | 2.9 ms | 680.2 ms [672.5 ms to 2.08 s] | 671.7 ms to 2.07 s | 2.61 s [1.88 s to 29.82 s] |
+| CHOMP (MoveIt, deterministic) | 25 | 736.3 ms [733.1 ms to 739.1 ms] | 2.7 ms | 738.8 ms [735.7 ms to 741.7 ms] | 688.3 ms to 743.9 ms | 2.61 s [2.20 s to 3.23 s] |
+| STOMP | 37 | 30.1 ms [23.0 ms to 74.7 ms] | 12 µs | 30.1 ms [23.0 ms to 74.7 ms] | 20.8 ms to 89.2 ms | 5.98 s [5.46 s to 6.18 s] |
+| TrajOpt | 7 | 18.0 ms [16.3 ms to 19.2 ms] | 15 µs | 18.0 ms [16.3 ms to 19.2 ms] | 16.9 ms to 18.8 ms | 3.13 s [3.01 s to 3.69 s] |
+| TrajOpt (car-seat example settings) | 21 | 43.8 ms [27.1 ms to 66.3 ms] | 15 µs | 43.8 ms [27.2 ms to 66.3 ms] | 26.3 ms to 74.9 ms | 3.01 s [2.79 s to 3.12 s] |
+| PyRoki | 10 | – | – | 1.84 s [1.16 s to 4.83 s] | 1.51 s to 4.11 s | 5.15 s [4.80 s to 6.34 s] |
+| cuRobo | 22 | – | – | 142.6 ms [137.3 ms to 176.7 ms] | 137.0 ms to 280.4 ms | 1.79 s [1.66 s to 2.11 s] |
+| cuRobo (patched) | 23 | – | – | 143.6 ms [136.4 ms to 231.9 ms] | 135.4 ms to 316.2 ms | 1.75 s [1.66 s to 2.22 s] |
+| cuRoboV2 | 29 | – | – | 345.9 ms [251.2 ms to 473.0 ms] | 248.3 ms to 561.0 ms | 2.06 s [1.80 s to 2.28 s] |
 
 
 ### Share of runs solved within a time budget
@@ -683,60 +804,74 @@ All drawn by the same command from the same files (`src/planner_bench/plots.py`)
 
 ### Path length and clearance
 
-| Planner | Length ÷ best known, median (90th pct.) | Length ÷ straight line | Joint length | Tool path length | Closest approach, median (worst) | Mean clearance |
+| Planner | Length ÷ best known, median [95% interval] (90th pct.) | Length ÷ straight line | Joint length | Tool path length | Closest approach, median [95% interval] (worst) | Mean clearance |
 |---|---|---|---|---|---|---|
-| straight line | 1.00 (1.00) | 1.00 | 5.35 rad | 2.99 m | 18.8 mm (7.1 mm) | 94.8 mm |
-| PTP (trapezoidal) | 1.00 (1.00) | 1.00 | 5.35 rad | 2.99 m | 18.8 mm (7.1 mm) | 94.8 mm |
+| straight line | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 5.35 rad | 2.99 m | 18.8 mm [10.1 to 29.3] (7.1 mm) | 94.8 mm |
+| PTP (trapezoidal) | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 5.35 rad | 2.99 m | 18.8 mm [10.1 to 29.3] (7.1 mm) | 94.8 mm |
 | LIN (trapezoidal) | none solved |  |  |  |  |  |
-| VAMP | 1.16 (1.43) | 1.18 | 5.35 rad | 2.98 m | 10.0 mm (0.2 mm) | 88.3 mm |
-| VAMP PRM | 1.56 (2.44) | 1.60 | 6.99 rad | 3.16 m | 10.0 mm (0.6 mm) | 85.4 mm |
-| VAMP FCIT* | 1.10 (1.31) | 1.13 | 5.19 rad | 2.68 m | 10.0 mm (0.1 mm) | 85.2 mm |
-| VAMP AORRTC | 1.00 (1.00) | 1.01 | 4.85 rad | 2.18 m | 6.2 mm (0.0 mm) | 77.2 mm |
-| VAMP RRT* | 1.01 (1.05) | 1.02 | 4.91 rad | 2.24 m | 8.7 mm (0.0 mm) | 79.5 mm |
-| OMPL RRT-Connect | 1.58 (2.43) | 1.60 | 7.42 rad | 3.05 m | 11.1 mm (0.6 mm) | 93.4 mm |
-| OMPL RRT-Connect (fine edge check) | 1.60 (2.41) | 1.62 | 7.40 rad | 3.04 m | 11.1 mm (0.6 mm) | 93.2 mm |
-| OMPL PRM | 1.75 (3.16) | 1.80 | 8.49 rad | 3.12 m | 10.1 mm (0.2 mm) | 90.0 mm |
-| OMPL KPIECE | 1.45 (2.10) | 1.48 | 6.47 rad | 3.05 m | 11.1 mm (0.1 mm) | 87.8 mm |
-| OMPL RRT* | 1.21 (1.43) | 1.24 | 5.63 rad | 2.99 m | 15.8 mm (0.0 mm) | 93.0 mm |
-| OMPL BIT* | 1.05 (1.15) | 1.06 | 5.02 rad | 2.59 m | 6.0 mm (0.1 mm) | 81.5 mm |
-| CHOMP (MoveIt) | 1.00 (1.28) | 1.00 | 5.60 rad | 2.99 m | 12.9 mm (0.5 mm) | 85.4 mm |
-| CHOMP (MoveIt, deterministic) | 1.06 (1.32) | 1.07 | 5.02 rad | 2.84 m | 18.8 mm (7.1 mm) | 98.3 mm |
-| STOMP | 1.00 (1.01) | 1.00 | 4.71 rad | 2.63 m | 7.1 mm (0.1 mm) | 80.5 mm |
-| TrajOpt | 1.00 (1.00) | 1.00 | 5.35 rad | 2.99 m | 18.8 mm (7.1 mm) | 94.8 mm |
-| TrajOpt (car-seat example settings) | 1.00 (1.00) | 1.00 | 4.71 rad | 2.62 m | 7.2 mm (5.4 mm) | 79.4 mm |
-| PyRoki | 1.01 (1.02) | 1.01 | 5.20 rad | 2.85 m | 14.1 mm (0.3 mm) | 85.1 mm |
-| cuRobo | 1.00 (1.02) | 1.00 | 4.88 rad | 2.63 m | 10.0 mm (0.9 mm) | 80.5 mm |
-| cuRobo (patched) | 1.00 (1.03) | 1.00 | 4.85 rad | 2.61 m | 10.0 mm (0.9 mm) | 82.8 mm |
-| cuRoboV2 | 1.00 (1.02) | 1.01 | 4.84 rad | 2.41 m | 2.3 mm (0.0 mm) | 79.1 mm |
+| VAMP | 1.16 [1.01 to 1.27] (1.43) | 1.18 | 5.35 rad | 2.98 m | 10.0 mm [7.1 to 12.7] (0.2 mm) | 88.3 mm |
+| VAMP PRM | 1.56 [1.04 to 1.87] (2.44) | 1.60 | 6.99 rad | 3.16 m | 10.0 mm [8.7 to 12.7] (0.6 mm) | 85.4 mm |
+| VAMP FCIT* | 1.10 [1.01 to 1.17] (1.31) | 1.13 | 5.19 rad | 2.68 m | 10.0 mm [7.7 to 18.8] (0.1 mm) | 85.2 mm |
+| VAMP AORRTC | 1.00 [1.00 to 1.00] (1.00) | 1.01 | 4.85 rad | 2.18 m | 6.2 mm [3.6 to 10.0] (0.0 mm) | 77.2 mm |
+| VAMP RRT* | 1.01 [1.00 to 1.01] (1.05) | 1.02 | 4.91 rad | 2.24 m | 8.7 mm [5.0 to 12.9] (0.0 mm) | 79.5 mm |
+| OMPL RRT-Connect | 1.58 [1.35 to 1.78] (2.43) | 1.60 | 7.42 rad | 3.05 m | 11.1 mm [10.0 to 19.0] (0.6 mm) | 93.4 mm |
+| OMPL RRT-Connect (fine edge check) | 1.60 [1.36 to 1.78] (2.41) | 1.62 | 7.40 rad | 3.04 m | 11.1 mm [8.8 to 18.9] (0.6 mm) | 93.2 mm |
+| OMPL PRM | 1.75 [1.33 to 2.38] (3.16) | 1.80 | 8.49 rad | 3.12 m | 10.1 mm [9.8 to 16.5] (0.2 mm) | 90.0 mm |
+| OMPL KPIECE | 1.45 [1.27 to 1.61] (2.10) | 1.48 | 6.47 rad | 3.05 m | 11.1 mm [10.0 to 18.9] (0.1 mm) | 87.8 mm |
+| OMPL RRT* | 1.21 [1.06 to 1.29] (1.43) | 1.24 | 5.63 rad | 2.99 m | 15.8 mm [10.0 to 19.0] (0.0 mm) | 93.0 mm |
+| OMPL BIT* | 1.05 [1.02 to 1.06] (1.15) | 1.06 | 5.02 rad | 2.59 m | 6.0 mm [2.1 to 10.1] (0.1 mm) | 81.5 mm |
+| CHOMP (MoveIt) | 1.00 [1.00 to 1.22] (1.28) | 1.00 | 5.60 rad | 2.99 m | 12.9 mm [5.1 to 19.0] (0.5 mm) | 85.4 mm |
+| CHOMP (MoveIt, deterministic) | 1.06 [1.02 to 1.15] (1.32) | 1.07 | 5.02 rad | 2.84 m | 18.8 mm [10.1 to 23.2] (7.1 mm) | 98.3 mm |
+| STOMP | 1.00 [1.00 to 1.01] (1.01) | 1.00 | 4.71 rad | 2.63 m | 7.1 mm [4.3 to 10.1] (0.1 mm) | 80.5 mm |
+| TrajOpt | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 5.35 rad | 2.99 m | 18.8 mm [10.1 to 29.3] (7.1 mm) | 94.8 mm |
+| TrajOpt (car-seat example settings) | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.71 rad | 2.62 m | 7.2 mm [6.3 to 10.5] (5.4 mm) | 79.4 mm |
+| PyRoki | 1.01 [1.00 to 1.01] (1.02) | 1.01 | 5.20 rad | 2.85 m | 14.1 mm [7.1 to 21.0] (0.3 mm) | 85.1 mm |
+| cuRobo | 1.00 [1.00 to 1.00] (1.02) | 1.00 | 4.88 rad | 2.63 m | 10.0 mm [8.3 to 15.3] (0.9 mm) | 80.5 mm |
+| cuRobo (patched) | 1.00 [1.00 to 1.00] (1.03) | 1.00 | 4.85 rad | 2.61 m | 10.0 mm [8.0 to 14.5] (0.9 mm) | 82.8 mm |
+| cuRoboV2 | 1.00 [1.00 to 1.00] (1.02) | 1.01 | 4.84 rad | 2.41 m | 2.3 mm [1.8 to 2.5] (0.0 mm) | 79.1 mm |
 
 
-### Smoothness
+### Trajectory duration
 
-| Planner | As executed: ∫jerk² (rad²/s⁵) | peak jerk (rad/s³) | Common time law: duration | ∫jerk² (rad²/s⁵) | peak jerk (rad/s³) | dimensionless jerk (720 = straight line) |
-|---|---|---|---|---|---|---|
-| straight line | 4.7e4 | 500 | 2.02 s | 492 | 25 | 720 |
-| PTP (trapezoidal) | 3625 | 500 | 2.02 s | 492 | 25 | 720 |
-| LIN (trapezoidal) | none solved |  |  |  |  |  |
-| VAMP | 2.0e5 | 500 | 8.47 s | 1.3e4 | 227 | 4.3e7 |
-| VAMP PRM | 1.9e5 | 500 | 18.65 s | 1.1e4 | 195 | 4.3e8 |
-| VAMP FCIT* | 2.1e5 | 500 | 8.58 s | 1.7e4 | 268 | 4.2e7 |
-| VAMP AORRTC | 2.0e5 | 500 | 3.66 s | 9309 | 323 | 1.4e6 |
-| VAMP RRT* | 2.1e5 | 500 | 4.73 s | 1.2e4 | 320 | 2.5e6 |
-| OMPL RRT-Connect | 1.0e5 | 500 | 18.59 s | 1.2e4 | 203 | 7.2e8 |
-| OMPL RRT-Connect (fine edge check) | 1.0e5 | 500 | 18.45 s | 1.2e4 | 203 | 7.1e8 |
-| OMPL PRM | 1.0e5 | 500 | 21.29 s | 1.1e4 | 197 | 8.2e8 |
-| OMPL KPIECE | 1.1e5 | 500 | 14.15 s | 1.2e4 | 223 | 2.8e8 |
-| OMPL RRT* | 1.0e5 | 500 | 11.07 s | 1.1e4 | 238 | 8.5e7 |
-| OMPL BIT* | 1.2e5 | 500 | 7.44 s | 1.8e4 | 285 | 2.4e7 |
-| CHOMP (MoveIt) | 890 | 28 | 2.61 s | 888 | 29 | 720 |
-| CHOMP (MoveIt, deterministic) | 1345 | 117 | 2.82 s | 226 | 24 | 2510 |
-| STOMP | 7906 | 99 | 2.22 s | 326 | 27 | 762 |
-| TrajOpt | 3202 | 49 | 2.02 s | 492 | 25 | 720 |
-| TrajOpt (car-seat example settings) | 3331 | 50 | 2.17 s | 569 | 29 | 808 |
-| PyRoki | 1.7e4 | 162 | 2.51 s | 1879 | 114 | 6179 |
-| cuRobo | 3672 | 110 | 2.41 s | 2.2e4 | 315 | 5.9e4 |
-| cuRobo (patched) | 4476 | 116 | 2.41 s | 2.3e4 | 316 | 6.9e4 |
-| cuRoboV2 | 4291 | 98 | 2.29 s | 349 | 21 | 836 |
+| Planner | Motion time as executed, median [95% interval] | who timed it | Under the common time law, median [95% interval] |
+|---|---|---|---|
+| straight line | 1.36 s [1.29 s to 1.79 s] | the harness | 2.02 s [1.87 s to 2.81 s] |
+| PTP (trapezoidal) | 3.87 s [3.64 s to 5.08 s] | the planner | 2.02 s [1.87 s to 2.81 s] |
+| LIN (trapezoidal) | none solved |  |  |
+| VAMP | 2.25 s [2.08 s to 2.57 s] | the harness | 8.47 s [3.85 s to 12.51 s] |
+| VAMP PRM | 2.99 s [2.15 s to 3.30 s] | the harness | 18.65 s [4.80 s to 20.51 s] |
+| VAMP FCIT* | 2.24 s [2.05 s to 2.43 s] | the harness | 8.58 s [4.57 s to 9.66 s] |
+| VAMP AORRTC | 2.06 s [1.97 s to 2.24 s] | the harness | 3.66 s [3.29 s to 6.61 s] |
+| VAMP RRT* | 2.11 s [2.04 s to 2.30 s] | the harness | 4.73 s [3.67 s to 6.88 s] |
+| OMPL RRT-Connect | 2.30 s [1.98 s to 2.49 s] | the harness | 18.59 s [10.82 s to 22.37 s] |
+| OMPL RRT-Connect (fine edge check) | 2.28 s [2.06 s to 2.49 s] | the harness | 18.45 s [12.37 s to 22.37 s] |
+| OMPL PRM | 2.64 s [2.10 s to 3.10 s] | the harness | 21.29 s [14.63 s to 24.92 s] |
+| OMPL KPIECE | 2.15 s [1.91 s to 2.44 s] | the harness | 14.15 s [10.46 s to 17.92 s] |
+| OMPL RRT* | 2.02 s [1.79 s to 2.12 s] | the harness | 11.07 s [6.74 s to 13.43 s] |
+| OMPL BIT* | 1.82 s [1.68 s to 2.06 s] | the harness | 7.44 s [5.10 s to 7.95 s] |
+| CHOMP (MoveIt) | 2.61 s [1.88 s to 29.82 s] | the harness | 2.61 s [1.87 s to 16.58 s] |
+| CHOMP (MoveIt, deterministic) | 2.61 s [2.20 s to 3.23 s] | the harness | 2.82 s [2.28 s to 3.86 s] |
+| STOMP | 5.98 s [5.46 s to 6.18 s] | the harness | 2.22 s [1.90 s to 2.79 s] |
+| TrajOpt | 3.13 s [3.01 s to 3.69 s] | the harness | 2.02 s [1.87 s to 2.81 s] |
+| TrajOpt (car-seat example settings) | 3.01 s [2.79 s to 3.12 s] | the harness | 2.17 s [1.91 s to 2.44 s] |
+| PyRoki | 5.15 s [4.80 s to 6.34 s] | the planner | 2.51 s [1.95 s to 3.10 s] |
+| cuRobo | 1.79 s [1.66 s to 2.11 s] | the planner | 2.41 s [2.12 s to 3.32 s] |
+| cuRobo (patched) | 1.75 s [1.66 s to 2.22 s] | the planner | 2.41 s [2.12 s to 3.51 s] |
+| cuRoboV2 | 2.06 s [1.80 s to 2.28 s] | the planner | 2.29 s [1.98 s to 2.57 s] |
+
+
+### Jerk, for the entries that time their own trajectory
+
+The other entries return positions without times, or a path; their jerk would be the harness's time law's.
+
+
+| Planner | ∫jerk² as executed (rad²/s⁵) | peak jerk (rad/s³) |
+|---|---|---|
+| PTP (trapezoidal) | 3625 | 500 |
+| PyRoki | 1.7e4 | 162 |
+| cuRobo | 3672 | 110 |
+| cuRobo (patched) | 4476 | 116 |
+| cuRoboV2 | 4291 | 98 |
 
 
 ### Re-check between the 1 kHz samples, from positions only (runs with a violation)
@@ -770,53 +905,56 @@ All drawn by the same command from the same files (`src/planner_bench/plots.py`)
 
 ### Repeatability over repeated runs of the same query
 
-| Planner | Uses the seed | Queries with 2+ solved runs | Time spread (std ÷ mean) | Length spread (std ÷ mean) | Distance between repeated paths | ÷ path length |
+| Planner | Uses the seed | Queries solved on all of 5 or more runs | Time spread (std ÷ mean) | Length spread (std ÷ mean) | Distance between repeated paths | ÷ path length |
 |---|---|---|---|---|---|---|
-| straight line | no | 0 | – | – | – | – |
-| PTP (trapezoidal) | no | 0 | – | – | – | – |
-| LIN (trapezoidal) | no | 0 | – | – | – | – |
-| VAMP | yes | 27 | 3.3% | 0.8% | 0.463 rad | 8.6% |
-| VAMP PRM | yes | 28 | 5.9% | 1.8% | 0.904 rad | 12.6% |
-| VAMP FCIT* | yes | 29 | 1.0% | 3.7% | 0.707 rad | 12.7% |
-| VAMP AORRTC | yes | 27 | 10.5% | 0.0% | 0.056 rad | 1.4% |
-| VAMP RRT* | yes | 29 | 19.4% | 0.2% | 0.140 rad | 3.4% |
-| OMPL RRT-Connect | yes | 29 | 28.8% | 10.2% | 1.804 rad | 21.2% |
-| OMPL RRT-Connect (fine edge check) | yes | 30 | 27.9% | 9.6% | 1.761 rad | 23.3% |
-| OMPL PRM | yes | 30 | 19.5% | 12.1% | 1.897 rad | 21.2% |
-| OMPL KPIECE | yes | 29 | 34.4% | 6.0% | 1.305 rad | 17.1% |
-| OMPL RRT* | yes | 24 | 0.5% | 6.5% | 0.861 rad | 15.2% |
-| OMPL BIT* | yes | 27 | 0.4% | 1.7% | 0.432 rad | 9.6% |
-| CHOMP (MoveIt) | no | 12 | 0.5% | 0.0% | 0.000 rad | 0.0% |
-| CHOMP (MoveIt, deterministic) | no | 0 | – | – | – | – |
-| STOMP | yes | 17 | 11.7% | 0.0% | 0.047 rad | 1.2% |
-| TrajOpt | no | 0 | – | – | – | – |
-| TrajOpt (car-seat example settings) | no | 0 | – | – | – | – |
-| PyRoki | no | 0 | – | – | – | – |
-| cuRobo | no | 0 | – | – | – | – |
-| cuRobo (patched) | no | 0 | – | – | – | – |
-| cuRoboV2 | no | 0 | – | – | – | – |
+| straight line | no | fewer than 5 runs per query |  |  |  |  |
+| PTP (trapezoidal) | no | fewer than 5 runs per query |  |  |  |  |
+| LIN (trapezoidal) | no | fewer than 5 runs per query |  |  |  |  |
+| VAMP | yes | fewer than 5 runs per query |  |  |  |  |
+| VAMP PRM | yes | fewer than 5 runs per query |  |  |  |  |
+| VAMP FCIT* | yes | fewer than 5 runs per query |  |  |  |  |
+| VAMP AORRTC | yes | fewer than 5 runs per query |  |  |  |  |
+| VAMP RRT* | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL RRT-Connect | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL RRT-Connect (fine edge check) | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL PRM | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL KPIECE | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL RRT* | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL BIT* | yes | fewer than 5 runs per query |  |  |  |  |
+| CHOMP (MoveIt) | no | fewer than 5 runs per query |  |  |  |  |
+| CHOMP (MoveIt, deterministic) | no | fewer than 5 runs per query |  |  |  |  |
+| STOMP | yes | fewer than 5 runs per query |  |  |  |  |
+| TrajOpt | no | fewer than 5 runs per query |  |  |  |  |
+| TrajOpt (car-seat example settings) | no | fewer than 5 runs per query |  |  |  |  |
+| PyRoki | no | fewer than 5 runs per query |  |  |  |  |
+| cuRobo | no | fewer than 5 runs per query |  |  |  |  |
+| cuRobo (patched) | no | fewer than 5 runs per query |  |  |  |  |
+| cuRoboV2 | no | fewer than 5 runs per query |  |  |  |  |
 
 
-### Trajectories rejected for collision: how deep
+### Penetration depth of every rejected run that touches an obstacle or itself
 
-| Planner | Runs rejected for collision with an obstacle | Deepest penetration: median | smallest | largest |
-|---|---|---|---|---|
-| straight line | 23/30 | 112.4 mm | 12.53 mm | 125.7 mm |
-| PTP (trapezoidal) | 23/30 | 112.4 mm | 12.53 mm | 125.7 mm |
-| LIN (trapezoidal) | 2/30 | 29.1 mm | 15.32 mm | 42.8 mm |
-| VAMP | 4/60 | 0.1 mm | 0.03 mm | 0.4 mm |
-| VAMP PRM | 2/60 | 0.1 mm | 0.06 mm | 0.1 mm |
-| VAMP FCIT* | 1/60 | 0.0 mm | 0.04 mm | 0.0 mm |
-| VAMP AORRTC | 3/60 | 0.3 mm | 0.17 mm | 0.3 mm |
-| VAMP RRT* | 1/60 | 0.0 mm | 0.02 mm | 0.0 mm |
-| OMPL RRT-Connect | 1/60 | 0.2 mm | 0.15 mm | 0.2 mm |
-| OMPL KPIECE | 1/60 | 0.0 mm | 0.04 mm | 0.0 mm |
-| OMPL BIT* | 3/60 | 0.2 mm | 0.15 mm | 0.2 mm |
-| CHOMP (MoveIt) | 22/60 | 116.4 mm | 103.47 mm | 125.7 mm |
-| CHOMP (MoveIt, deterministic) | 3/30 | 108.2 mm | 103.68 mm | 117.3 mm |
-| STOMP | 2/60 | 1.5 mm | 1.40 mm | 1.6 mm |
-| TrajOpt | 23/30 | 76.0 mm | 7.80 mm | 125.0 mm |
-| PyRoki | 6/30 | 0.1 mm | 0.05 mm | 0.5 mm |
+A run counted in the last two columns can still be rejected for another reason (a limit, the goal).
+
+
+| Planner | Runs rejected at zero tolerance that touch something | Depth: median | smallest | largest | of them, at most 0 mm deep | at most 1 mm deep | Solved at zero → at 0 mm |
+|---|---|---|---|---|---|---|---|
+| straight line | 23/30 | 112.40 mm | 12.530 mm | 125.7 mm | 0 | 0 | 7 → 7 |
+| PTP (trapezoidal) | 23/30 | 112.40 mm | 12.530 mm | 125.7 mm | 0 | 0 | 7 → 7 |
+| LIN (trapezoidal) | 2/30 | 29.06 mm | 15.319 mm | 42.8 mm | 0 | 0 | 0 → 0 |
+| VAMP | 4/60 | 0.14 mm | 0.034 mm | 0.4 mm | 0 | 4 | 56 → 56 |
+| VAMP PRM | 2/60 | 0.09 mm | 0.062 mm | 0.1 mm | 0 | 2 | 58 → 58 |
+| VAMP FCIT* | 1/60 | 0.04 mm | 0.037 mm | 0.0 mm | 0 | 1 | 59 → 59 |
+| VAMP AORRTC | 3/60 | 0.25 mm | 0.171 mm | 0.3 mm | 0 | 3 | 57 → 57 |
+| VAMP RRT* | 1/60 | 0.02 mm | 0.015 mm | 0.0 mm | 0 | 1 | 59 → 59 |
+| OMPL RRT-Connect | 1/60 | 0.15 mm | 0.151 mm | 0.2 mm | 0 | 1 | 59 → 59 |
+| OMPL KPIECE | 1/60 | 0.04 mm | 0.045 mm | 0.0 mm | 0 | 1 | 59 → 59 |
+| OMPL BIT* | 3/60 | 0.15 mm | 0.146 mm | 0.2 mm | 0 | 3 | 57 → 57 |
+| CHOMP (MoveIt) | 22/60 | 116.42 mm | 103.471 mm | 125.7 mm | 0 | 0 | 24 → 24 |
+| CHOMP (MoveIt, deterministic) | 3/30 | 108.22 mm | 103.682 mm | 117.3 mm | 0 | 0 | 25 → 25 |
+| STOMP | 2/60 | 1.49 mm | 1.401 mm | 1.6 mm | 0 | 0 | 37 → 37 |
+| TrajOpt | 23/30 | 75.98 mm | 7.803 mm | 125.0 mm | 0 | 0 | 7 → 7 |
+| PyRoki | 6/30 | 0.10 mm | 0.055 mm | 0.5 mm | 0 | 6 | 10 → 10 |
 
 
 ### Improving planners: path cost ÷ best known length, by planning time (runs with a solution)
@@ -861,36 +999,65 @@ All drawn by the same command from the same files (`src/planner_bench/plots.py`)
 
 ## UR5e on a rail, no obstacles (`rail_free`)
 
-30 queries, a pre-registered stratified subsample (`r9`) of the set's 103; 7 joints, 30 s budget. A run is one query planned once; each planner planned every query 1 or 2 times. Medians are over runs that passed the gate.
+30 queries, a pre-registered stratified subsample (`r9`) of the set's 103; 7 joints, 30 s budget. A run is one query planned once; each planner planned every query 1 or 2 times. Medians are over runs that passed the gate with penetrations of at most 0 mm accepted (the stated tolerance, [gate.md](gate.md)); the zero-tolerance count is beside it.
 
 
-### Success and time
+### Success
 
-| Planner | Runs solved | as returned | Queries solved on every seed | Time to trajectory, median (quartiles) | of which planning | Execution time | Not solved, why |
-|---|---|---|---|---|---|---|---|
-| straight line | 30/30 | 30/30 | 30/30 | 2.6 ms (2.4 ms–3.2 ms) | 0 µs | 1.35 s | – |
-| PTP (trapezoidal) | 30/30 | 0/30 | 30/30 | 2.7 ms (2.6 ms–3.3 ms) | 0 µs | 3.83 s | – |
-| LIN (trapezoidal) | 0/30 | 0/30 | 0/30 | – | – | – | no trajectory (14); jerk, goal (13); self-collision, jerk, goal (3) |
-| VAMP | 60/60 | 60/60 | 30/30 | 3.5 ms (3.4 ms–4.2 ms) | 746 µs | 1.35 s | – |
-| VAMP PRM | 60/60 | 60/60 | 30/30 | 2.7 ms (2.5 ms–3.4 ms) | 80 µs | 1.35 s | – |
-| VAMP FCIT* | 60/60 | 60/60 | 30/30 | 14.7 ms (14.5 ms–15.4 ms) | 11.8 ms | 1.35 s | – |
-| VAMP AORRTC | 60/60 | 60/60 | 30/30 | 2.8 ms (2.5 ms–3.3 ms) | 89 µs | 1.35 s | – |
-| VAMP RRT* | 60/60 | 60/60 | 30/30 | 12.4 ms (11.0 ms–13.9 ms) | 9.4 ms | 1.35 s | – |
-| OMPL RRT-Connect | 60/60 | 60/60 | 30/30 | 19.6 ms (16.7 ms–25.8 ms) | 16.7 ms | 1.35 s | – |
-| OMPL RRT-Connect (fine edge check) | 60/60 | 60/60 | 30/30 | 65.9 ms (55.5 ms–89.2 ms) | 63.2 ms | 1.35 s | – |
-| OMPL PRM | 60/60 | 60/60 | 30/30 | 9.4 ms (8.5 ms–10.4 ms) | 6.7 ms | 1.35 s | – |
-| OMPL KPIECE | 60/60 | 60/60 | 30/30 | 75.0 ms (39.9 ms–106.7 ms) | 72.3 ms | 1.35 s | – |
-| OMPL RRT* | 60/60 | 60/60 | 30/30 | 1.01 s (1.00 s–1.01 s) | 1.00 s | 1.35 s | – |
-| OMPL BIT* | 60/60 | 60/60 | 30/30 | 4.1 ms (3.9 ms–4.9 ms) | 1.4 ms | 1.35 s | – |
-| CHOMP (MoveIt) | 60/60 | 60/60 | 30/30 | 278.6 ms (278.3 ms–279.2 ms) | 276.0 ms | 2.00 s | – |
-| CHOMP (MoveIt, deterministic) | 30/30 | 30/30 | 30/30 | 277.6 ms (277.3 ms–277.9 ms) | 275.0 ms | 2.00 s | – |
-| STOMP | 60/60 | 60/60 | 30/30 | 9.8 ms (8.7 ms–14.6 ms) | 9.8 ms | 6.06 s | – |
-| TrajOpt | 30/30 | 30/30 | 30/30 | 15.3 ms (14.1 ms–15.8 ms) | 15.3 ms | 3.06 s | – |
-| TrajOpt (car-seat example settings) | 30/30 | 30/30 | 30/30 | 16.4 ms (14.3 ms–20.0 ms) | 16.4 ms | 3.06 s | – |
-| PyRoki | 30/30 | 0/30 | 30/30 | 1.32 s (914.2 ms–1.36 s) | – | 4.57 s | – |
-| cuRobo | 30/30 | 30/30 | 30/30 | 131.4 ms (127.8 ms–134.0 ms) | – | 1.72 s | – |
-| cuRobo (patched) | 30/30 | 30/30 | 30/30 | 130.9 ms (128.1 ms–132.9 ms) | – | 1.72 s | – |
-| cuRoboV2 | 30/30 | 30/30 | 30/30 | 289.3 ms (226.9 ms–331.6 ms) | – | 1.77 s | – |
+| Planner | Runs solved (n), penetration up to 0 mm accepted | share | 95% interval: Wilson, on runs | bootstrap over problems | at zero tolerance | as returned (0 mm) | as returned (zero) | Queries solved on every run | Not solved (0 mm), why |
+|---|---|---|---|---|---|---|---|---|---|
+| straight line | 30/30 | 100.0% | 88.6 to 100.0% | 100.0 to 100.0% | 30/30 | 30/30 | 30/30 | 30/30 | – |
+| PTP (trapezoidal) | 30/30 | 100.0% | 88.6 to 100.0% | 100.0 to 100.0% | 30/30 | 0/30 | 0/30 | 30/30 | – |
+| LIN (trapezoidal) | 0/30 | 0.0% | 0.0 to 11.4% | 0.0 to 0.0% | 0/30 | 0/30 | 0/30 | 0/30 | no trajectory (14); jerk, goal (13); self-collision, jerk, goal (3) |
+| VAMP | 60/60 | 100.0% | 94.0 to 100.0% | 100.0 to 100.0% | 60/60 | 60/60 | 60/60 | 30/30 | – |
+| VAMP PRM | 60/60 | 100.0% | 94.0 to 100.0% | 100.0 to 100.0% | 60/60 | 60/60 | 60/60 | 30/30 | – |
+| VAMP FCIT* | 60/60 | 100.0% | 94.0 to 100.0% | 100.0 to 100.0% | 60/60 | 60/60 | 60/60 | 30/30 | – |
+| VAMP AORRTC | 60/60 | 100.0% | 94.0 to 100.0% | 100.0 to 100.0% | 60/60 | 60/60 | 60/60 | 30/30 | – |
+| VAMP RRT* | 60/60 | 100.0% | 94.0 to 100.0% | 100.0 to 100.0% | 60/60 | 60/60 | 60/60 | 30/30 | – |
+| OMPL RRT-Connect | 60/60 | 100.0% | 94.0 to 100.0% | 100.0 to 100.0% | 60/60 | 60/60 | 60/60 | 30/30 | – |
+| OMPL RRT-Connect (fine edge check) | 60/60 | 100.0% | 94.0 to 100.0% | 100.0 to 100.0% | 60/60 | 60/60 | 60/60 | 30/30 | – |
+| OMPL PRM | 60/60 | 100.0% | 94.0 to 100.0% | 100.0 to 100.0% | 60/60 | 60/60 | 60/60 | 30/30 | – |
+| OMPL KPIECE | 60/60 | 100.0% | 94.0 to 100.0% | 100.0 to 100.0% | 60/60 | 60/60 | 60/60 | 30/30 | – |
+| OMPL RRT* | 60/60 | 100.0% | 94.0 to 100.0% | 100.0 to 100.0% | 60/60 | 60/60 | 60/60 | 30/30 | – |
+| OMPL BIT* | 60/60 | 100.0% | 94.0 to 100.0% | 100.0 to 100.0% | 60/60 | 60/60 | 60/60 | 30/30 | – |
+| CHOMP (MoveIt) | 60/60 | 100.0% | 94.0 to 100.0% | 100.0 to 100.0% | 60/60 | 60/60 | 60/60 | 30/30 | – |
+| CHOMP (MoveIt, deterministic) | 30/30 | 100.0% | 88.6 to 100.0% | 100.0 to 100.0% | 30/30 | 30/30 | 30/30 | 30/30 | – |
+| STOMP | 60/60 | 100.0% | 94.0 to 100.0% | 100.0 to 100.0% | 60/60 | 60/60 | 60/60 | 30/30 | – |
+| TrajOpt | 30/30 | 100.0% | 88.6 to 100.0% | 100.0 to 100.0% | 30/30 | 30/30 | 30/30 | 30/30 | – |
+| TrajOpt (car-seat example settings) | 30/30 | 100.0% | 88.6 to 100.0% | 100.0 to 100.0% | 30/30 | 30/30 | 30/30 | 30/30 | – |
+| PyRoki | 30/30 | 100.0% | 88.6 to 100.0% | 100.0 to 100.0% | 30/30 | 0/30 | 0/30 | 30/30 | – |
+| cuRobo | 30/30 | 100.0% | 88.6 to 100.0% | 100.0 to 100.0% | 30/30 | 30/30 | 30/30 | 30/30 | – |
+| cuRobo (patched) | 30/30 | 100.0% | 88.6 to 100.0% | 100.0 to 100.0% | 30/30 | 30/30 | 30/30 | 30/30 | – |
+| cuRoboV2 | 30/30 | 100.0% | 88.6 to 100.0% | 100.0 to 100.0% | 30/30 | 30/30 | 30/30 | 30/30 | – |
+
+
+### Time
+
+| Planner | Solved runs (n) | Planning time, median [95% interval] | Harness time (to 1 kHz, rescaling), median | Time to trajectory, median [95% interval] | quartiles | Motion time as executed, median [95% interval] |
+|---|---|---|---|---|---|---|
+| straight line | 30 | 0 µs [0 µs to 0 µs] | 2.6 ms | 2.6 ms [2.5 ms to 2.9 ms] | 2.4 ms to 3.2 ms | 1.35 s [1.30 s to 1.49 s] |
+| PTP (trapezoidal) | 30 | 0 µs [0 µs to 0 µs] | 2.7 ms | 2.7 ms [2.7 ms to 3.2 ms] | 2.6 ms to 3.3 ms | 3.83 s [3.69 s to 4.21 s] |
+| LIN (trapezoidal) | 0 | – | – | – | – | – |
+| VAMP | 60 | 746 µs [742 µs to 750 µs] | 2.7 ms | 3.5 ms [3.4 ms to 3.9 ms] | 3.4 ms to 4.2 ms | 1.35 s [1.30 s to 1.49 s] |
+| VAMP PRM | 60 | 80 µs [78 µs to 85 µs] | 2.6 ms | 2.7 ms [2.6 ms to 3.1 ms] | 2.5 ms to 3.4 ms | 1.35 s [1.30 s to 1.49 s] |
+| VAMP FCIT* | 60 | 11.8 ms [11.7 ms to 11.8 ms] | 3.0 ms | 14.7 ms [14.6 ms to 15.1 ms] | 14.5 ms to 15.4 ms | 1.35 s [1.30 s to 1.49 s] |
+| VAMP AORRTC | 60 | 89 µs [87 µs to 95 µs] | 2.7 ms | 2.8 ms [2.6 ms to 3.1 ms] | 2.5 ms to 3.3 ms | 1.35 s [1.30 s to 1.49 s] |
+| VAMP RRT* | 60 | 9.4 ms [8.7 ms to 10.1 ms] | 2.9 ms | 12.4 ms [11.7 ms to 13.0 ms] | 11.0 ms to 13.9 ms | 1.35 s [1.30 s to 1.49 s] |
+| OMPL RRT-Connect | 60 | 16.7 ms [15.3 ms to 21.1 ms] | 2.7 ms | 19.6 ms [18.3 ms to 23.8 ms] | 16.7 ms to 25.8 ms | 1.35 s [1.30 s to 1.49 s] |
+| OMPL RRT-Connect (fine edge check) | 60 | 63.2 ms [57.6 ms to 80.9 ms] | 2.8 ms | 65.9 ms [61.0 ms to 83.8 ms] | 55.5 ms to 89.2 ms | 1.35 s [1.30 s to 1.49 s] |
+| OMPL PRM | 60 | 6.7 ms [6.7 ms to 6.8 ms] | 2.7 ms | 9.4 ms [9.2 ms to 10.1 ms] | 8.5 ms to 10.4 ms | 1.35 s [1.30 s to 1.49 s] |
+| OMPL KPIECE | 60 | 72.3 ms [59.1 ms to 93.7 ms] | 2.7 ms | 75.0 ms [61.8 ms to 96.6 ms] | 39.9 ms to 106.7 ms | 1.35 s [1.30 s to 1.49 s] |
+| OMPL RRT* | 60 | 1.00 s [1.00 s to 1.01 s] | 3.1 ms | 1.01 s [1.00 s to 1.01 s] | 1.00 s to 1.01 s | 1.35 s [1.30 s to 1.49 s] |
+| OMPL BIT* | 60 | 1.4 ms [1.4 ms to 1.5 ms] | 2.7 ms | 4.1 ms [4.0 ms to 4.5 ms] | 3.9 ms to 4.9 ms | 1.35 s [1.30 s to 1.49 s] |
+| CHOMP (MoveIt) | 60 | 276.0 ms [275.9 ms to 276.2 ms] | 2.4 ms | 278.6 ms [278.4 ms to 278.8 ms] | 278.3 ms to 279.2 ms | 2.00 s [1.91 s to 2.25 s] |
+| CHOMP (MoveIt, deterministic) | 30 | 275.0 ms [274.9 ms to 275.2 ms] | 2.5 ms | 277.6 ms [277.4 ms to 277.8 ms] | 277.3 ms to 277.9 ms | 2.00 s [1.91 s to 2.25 s] |
+| STOMP | 60 | 9.8 ms [8.8 ms to 12.2 ms] | 10 µs | 9.8 ms [8.9 ms to 12.2 ms] | 8.7 ms to 14.6 ms | 6.06 s [5.90 s to 6.14 s] |
+| TrajOpt | 30 | 15.3 ms [14.5 ms to 15.5 ms] | 13 µs | 15.3 ms [14.6 ms to 15.5 ms] | 14.1 ms to 15.8 ms | 3.06 s [2.97 s to 3.11 s] |
+| TrajOpt (car-seat example settings) | 30 | 16.4 ms [14.5 ms to 18.0 ms] | 14 µs | 16.4 ms [14.5 ms to 18.0 ms] | 14.3 ms to 20.0 ms | 3.06 s [2.97 s to 3.11 s] |
+| PyRoki | 30 | – | – | 1.32 s [1.27 s to 1.34 s] | 914.2 ms to 1.36 s | 4.57 s [4.50 s to 4.78 s] |
+| cuRobo | 30 | – | – | 131.4 ms [129.3 ms to 133.1 ms] | 127.8 ms to 134.0 ms | 1.72 s [1.65 s to 1.94 s] |
+| cuRobo (patched) | 30 | – | – | 130.9 ms [128.8 ms to 132.3 ms] | 128.1 ms to 132.9 ms | 1.72 s [1.65 s to 1.94 s] |
+| cuRoboV2 | 30 | – | – | 289.3 ms [229.0 ms to 331.2 ms] | 226.9 ms to 331.6 ms | 1.77 s [1.70 s to 1.97 s] |
 
 
 ### Share of runs solved within a time budget
@@ -953,60 +1120,74 @@ All drawn by the same command from the same files (`src/planner_bench/plots.py`)
 
 ### Path length and clearance
 
-| Planner | Length ÷ best known, median (90th pct.) | Length ÷ straight line | Joint length | Tool path length | Closest approach, median (worst) | Mean clearance |
+| Planner | Length ÷ best known, median [95% interval] (90th pct.) | Length ÷ straight line | Joint length | Tool path length | Closest approach, median [95% interval] (worst) | Mean clearance |
 |---|---|---|---|---|---|---|
-| straight line | 1.00 (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
-| PTP (trapezoidal) | 1.00 (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
+| straight line | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
+| PTP (trapezoidal) | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
 | LIN (trapezoidal) | none solved |  |  |  |  |  |
-| VAMP | 1.00 (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
-| VAMP PRM | 1.00 (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
-| VAMP FCIT* | 1.00 (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
-| VAMP AORRTC | 1.00 (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
-| VAMP RRT* | 1.00 (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
-| OMPL RRT-Connect | 1.00 (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
-| OMPL RRT-Connect (fine edge check) | 1.00 (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
-| OMPL PRM | 1.00 (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
-| OMPL KPIECE | 1.00 (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
-| OMPL RRT* | 1.00 (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
-| OMPL BIT* | 1.00 (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
-| CHOMP (MoveIt) | 1.00 (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
-| CHOMP (MoveIt, deterministic) | 1.00 (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
-| STOMP | 1.00 (1.00) | 1.00 | 4.59 rad | 2.36 m | – (–) | – |
-| TrajOpt | 1.00 (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
-| TrajOpt (car-seat example settings) | 1.00 (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
-| PyRoki | 1.01 (1.01) | 1.01 | 4.60 rad | 2.35 m | – (–) | – |
-| cuRobo | 1.00 (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
-| cuRobo (patched) | 1.00 (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
-| cuRoboV2 | 1.00 (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
+| VAMP | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
+| VAMP PRM | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
+| VAMP FCIT* | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
+| VAMP AORRTC | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
+| VAMP RRT* | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
+| OMPL RRT-Connect | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
+| OMPL RRT-Connect (fine edge check) | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
+| OMPL PRM | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
+| OMPL KPIECE | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
+| OMPL RRT* | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
+| OMPL BIT* | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
+| CHOMP (MoveIt) | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
+| CHOMP (MoveIt, deterministic) | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
+| STOMP | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.59 rad | 2.36 m | – (–) | – |
+| TrajOpt | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
+| TrajOpt (car-seat example settings) | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
+| PyRoki | 1.01 [1.00 to 1.01] (1.01) | 1.01 | 4.60 rad | 2.35 m | – (–) | – |
+| cuRobo | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
+| cuRobo (patched) | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
+| cuRoboV2 | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.59 rad | 2.34 m | – (–) | – |
 
 
-### Smoothness
+### Trajectory duration
 
-| Planner | As executed: ∫jerk² (rad²/s⁵) | peak jerk (rad/s³) | Common time law: duration | ∫jerk² (rad²/s⁵) | peak jerk (rad/s³) | dimensionless jerk (720 = straight line) |
-|---|---|---|---|---|---|---|
-| straight line | 4.7e4 | 500 | 2.00 s | 487 | 25 | 720 |
-| PTP (trapezoidal) | 3439 | 500 | 2.00 s | 487 | 25 | 720 |
-| LIN (trapezoidal) | none solved |  |  |  |  |  |
-| VAMP | 4.7e4 | 500 | 2.00 s | 487 | 25 | 720 |
-| VAMP PRM | 4.7e4 | 500 | 2.00 s | 487 | 25 | 720 |
-| VAMP FCIT* | 4.7e4 | 500 | 2.00 s | 487 | 25 | 720 |
-| VAMP AORRTC | 4.7e4 | 500 | 2.00 s | 487 | 25 | 720 |
-| VAMP RRT* | 4.7e4 | 500 | 2.00 s | 487 | 25 | 720 |
-| OMPL RRT-Connect | 4.7e4 | 500 | 2.00 s | 487 | 25 | 720 |
-| OMPL RRT-Connect (fine edge check) | 4.7e4 | 500 | 2.00 s | 487 | 25 | 720 |
-| OMPL PRM | 4.7e4 | 500 | 2.00 s | 487 | 25 | 720 |
-| OMPL KPIECE | 4.7e4 | 500 | 2.00 s | 487 | 25 | 720 |
-| OMPL RRT* | 4.7e4 | 500 | 2.00 s | 487 | 25 | 720 |
-| OMPL BIT* | 4.7e4 | 500 | 2.00 s | 487 | 25 | 720 |
-| CHOMP (MoveIt) | 483 | 24 | 2.00 s | 487 | 25 | 720 |
-| CHOMP (MoveIt, deterministic) | 483 | 24 | 2.00 s | 487 | 25 | 720 |
-| STOMP | 6357 | 98 | 2.00 s | 489 | 25 | 727 |
-| TrajOpt | 3247 | 50 | 2.00 s | 487 | 25 | 720 |
-| TrajOpt (car-seat example settings) | 3247 | 50 | 2.00 s | 487 | 25 | 720 |
-| PyRoki | 2.1e4 | 180 | 2.00 s | 1224 | 90 | 2127 |
-| cuRobo | 4369 | 138 | 1.99 s | 705 | 31 | 989 |
-| cuRobo (patched) | 4369 | 138 | 1.99 s | 705 | 31 | 989 |
-| cuRoboV2 | 6937 | 127 | 1.99 s | 503 | 25 | 721 |
+| Planner | Motion time as executed, median [95% interval] | who timed it | Under the common time law, median [95% interval] |
+|---|---|---|---|
+| straight line | 1.35 s [1.30 s to 1.49 s] | the harness | 2.00 s [1.91 s to 2.25 s] |
+| PTP (trapezoidal) | 3.83 s [3.69 s to 4.21 s] | the planner | 2.00 s [1.91 s to 2.25 s] |
+| LIN (trapezoidal) | none solved |  |  |
+| VAMP | 1.35 s [1.30 s to 1.49 s] | the harness | 2.00 s [1.91 s to 2.25 s] |
+| VAMP PRM | 1.35 s [1.30 s to 1.49 s] | the harness | 2.00 s [1.91 s to 2.25 s] |
+| VAMP FCIT* | 1.35 s [1.30 s to 1.49 s] | the harness | 2.00 s [1.91 s to 2.25 s] |
+| VAMP AORRTC | 1.35 s [1.30 s to 1.49 s] | the harness | 2.00 s [1.91 s to 2.25 s] |
+| VAMP RRT* | 1.35 s [1.30 s to 1.49 s] | the harness | 2.00 s [1.91 s to 2.25 s] |
+| OMPL RRT-Connect | 1.35 s [1.30 s to 1.49 s] | the harness | 2.00 s [1.91 s to 2.25 s] |
+| OMPL RRT-Connect (fine edge check) | 1.35 s [1.30 s to 1.49 s] | the harness | 2.00 s [1.91 s to 2.25 s] |
+| OMPL PRM | 1.35 s [1.30 s to 1.49 s] | the harness | 2.00 s [1.91 s to 2.25 s] |
+| OMPL KPIECE | 1.35 s [1.30 s to 1.49 s] | the harness | 2.00 s [1.91 s to 2.25 s] |
+| OMPL RRT* | 1.35 s [1.30 s to 1.49 s] | the harness | 2.00 s [1.91 s to 2.25 s] |
+| OMPL BIT* | 1.35 s [1.30 s to 1.49 s] | the harness | 2.00 s [1.91 s to 2.25 s] |
+| CHOMP (MoveIt) | 2.00 s [1.91 s to 2.25 s] | the harness | 2.00 s [1.91 s to 2.25 s] |
+| CHOMP (MoveIt, deterministic) | 2.00 s [1.91 s to 2.25 s] | the harness | 2.00 s [1.91 s to 2.25 s] |
+| STOMP | 6.06 s [5.90 s to 6.14 s] | the harness | 2.00 s [1.91 s to 2.27 s] |
+| TrajOpt | 3.06 s [2.97 s to 3.11 s] | the harness | 2.00 s [1.91 s to 2.25 s] |
+| TrajOpt (car-seat example settings) | 3.06 s [2.97 s to 3.11 s] | the harness | 2.00 s [1.91 s to 2.25 s] |
+| PyRoki | 4.57 s [4.50 s to 4.78 s] | the planner | 2.00 s [1.91 s to 2.25 s] |
+| cuRobo | 1.72 s [1.65 s to 1.94 s] | the planner | 1.99 s [1.91 s to 2.25 s] |
+| cuRobo (patched) | 1.72 s [1.65 s to 1.94 s] | the planner | 1.99 s [1.91 s to 2.25 s] |
+| cuRoboV2 | 1.77 s [1.70 s to 1.97 s] | the planner | 1.99 s [1.91 s to 2.18 s] |
+
+
+### Jerk, for the entries that time their own trajectory
+
+The other entries return positions without times, or a path; their jerk would be the harness's time law's.
+
+
+| Planner | ∫jerk² as executed (rad²/s⁵) | peak jerk (rad/s³) |
+|---|---|---|
+| PTP (trapezoidal) | 3439 | 500 |
+| PyRoki | 2.1e4 | 180 |
+| cuRobo | 4369 | 138 |
+| cuRobo (patched) | 4369 | 138 |
+| cuRoboV2 | 6937 | 127 |
 
 
 ### Re-check between the 1 kHz samples, from positions only (runs with a violation)
@@ -1040,31 +1221,31 @@ All drawn by the same command from the same files (`src/planner_bench/plots.py`)
 
 ### Repeatability over repeated runs of the same query
 
-| Planner | Uses the seed | Queries with 2+ solved runs | Time spread (std ÷ mean) | Length spread (std ÷ mean) | Distance between repeated paths | ÷ path length |
+| Planner | Uses the seed | Queries solved on all of 5 or more runs | Time spread (std ÷ mean) | Length spread (std ÷ mean) | Distance between repeated paths | ÷ path length |
 |---|---|---|---|---|---|---|
-| straight line | no | 0 | – | – | – | – |
-| PTP (trapezoidal) | no | 0 | – | – | – | – |
-| LIN (trapezoidal) | no | 0 | – | – | – | – |
-| VAMP | yes | 30 | 0.4% | 0.0% | 0.000 rad | 0.0% |
-| VAMP PRM | yes | 30 | 0.5% | 0.0% | 0.000 rad | 0.0% |
-| VAMP FCIT* | yes | 30 | 0.4% | 0.0% | 0.000 rad | 0.0% |
-| VAMP AORRTC | yes | 30 | 1.0% | 0.0% | 0.000 rad | 0.0% |
-| VAMP RRT* | yes | 30 | 14.4% | 0.0% | 0.000 rad | 0.0% |
-| OMPL RRT-Connect | yes | 30 | 12.6% | 0.0% | 0.000 rad | 0.0% |
-| OMPL RRT-Connect (fine edge check) | yes | 30 | 13.9% | 0.0% | 0.000 rad | 0.0% |
-| OMPL PRM | yes | 30 | 8.1% | 0.0% | 0.000 rad | 0.0% |
-| OMPL KPIECE | yes | 30 | 33.4% | 0.0% | 0.000 rad | 0.0% |
-| OMPL RRT* | yes | 30 | 0.1% | 0.0% | 0.000 rad | 0.0% |
-| OMPL BIT* | yes | 30 | 0.5% | 0.0% | 0.000 rad | 0.0% |
-| CHOMP (MoveIt) | no | 30 | 0.1% | 0.0% | 0.000 rad | 0.0% |
-| CHOMP (MoveIt, deterministic) | no | 0 | – | – | – | – |
-| STOMP | yes | 30 | 3.0% | 0.0% | 0.038 rad | 0.8% |
-| TrajOpt | no | 0 | – | – | – | – |
-| TrajOpt (car-seat example settings) | no | 0 | – | – | – | – |
-| PyRoki | no | 0 | – | – | – | – |
-| cuRobo | no | 0 | – | – | – | – |
-| cuRobo (patched) | no | 0 | – | – | – | – |
-| cuRoboV2 | no | 0 | – | – | – | – |
+| straight line | no | fewer than 5 runs per query |  |  |  |  |
+| PTP (trapezoidal) | no | fewer than 5 runs per query |  |  |  |  |
+| LIN (trapezoidal) | no | fewer than 5 runs per query |  |  |  |  |
+| VAMP | yes | fewer than 5 runs per query |  |  |  |  |
+| VAMP PRM | yes | fewer than 5 runs per query |  |  |  |  |
+| VAMP FCIT* | yes | fewer than 5 runs per query |  |  |  |  |
+| VAMP AORRTC | yes | fewer than 5 runs per query |  |  |  |  |
+| VAMP RRT* | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL RRT-Connect | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL RRT-Connect (fine edge check) | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL PRM | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL KPIECE | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL RRT* | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL BIT* | yes | fewer than 5 runs per query |  |  |  |  |
+| CHOMP (MoveIt) | no | fewer than 5 runs per query |  |  |  |  |
+| CHOMP (MoveIt, deterministic) | no | fewer than 5 runs per query |  |  |  |  |
+| STOMP | yes | fewer than 5 runs per query |  |  |  |  |
+| TrajOpt | no | fewer than 5 runs per query |  |  |  |  |
+| TrajOpt (car-seat example settings) | no | fewer than 5 runs per query |  |  |  |  |
+| PyRoki | no | fewer than 5 runs per query |  |  |  |  |
+| cuRobo | no | fewer than 5 runs per query |  |  |  |  |
+| cuRobo (patched) | no | fewer than 5 runs per query |  |  |  |  |
+| cuRoboV2 | no | fewer than 5 runs per query |  |  |  |  |
 
 
 ### Improving planners: path cost ÷ best known length, by planning time (runs with a solution)
@@ -1108,36 +1289,65 @@ All drawn by the same command from the same files (`src/planner_bench/plots.py`)
 
 ## UR5e, two pillars (`ur5e_pillars`)
 
-30 queries, a pre-registered stratified subsample (`r9`) of the set's 103; 6 joints, 30 s budget. A run is one query planned once; each planner planned every query 1 or 2 times. Medians are over runs that passed the gate.
+30 queries, a pre-registered stratified subsample (`r9`) of the set's 103; 6 joints, 30 s budget. A run is one query planned once; each planner planned every query 1 or 2 times. Medians are over runs that passed the gate with penetrations of at most 0 mm accepted (the stated tolerance, [gate.md](gate.md)); the zero-tolerance count is beside it.
 
 
-### Success and time
+### Success
 
-| Planner | Runs solved | as returned | Queries solved on every seed | Time to trajectory, median (quartiles) | of which planning | Execution time | Not solved, why |
-|---|---|---|---|---|---|---|---|
-| straight line | 11/30 | 11/30 | 11/30 | 2.7 ms (2.5 ms–3.4 ms) | 0 µs | 1.43 s | collision (19) |
-| PTP (trapezoidal) | 11/30 | 0/30 | 11/30 | 2.6 ms (2.5 ms–3.1 ms) | 0 µs | 4.05 s | collision, jerk (19) |
-| LIN (trapezoidal) | 0/30 | 0/30 | 0/30 | – | – | – | no trajectory (30) |
-| VAMP | 59/60 | 59/60 | 29/30 | 6.9 ms (4.3 ms–8.2 ms) | 1.3 ms | 2.71 s | collision (1) |
-| VAMP PRM | 60/60 | 60/60 | 30/30 | 6.2 ms (3.5 ms–7.7 ms) | 758 µs | 2.69 s | – |
-| VAMP FCIT* | 60/60 | 60/60 | 30/30 | 31.4 ms (28.3 ms–32.8 ms) | 25.7 ms | 2.44 s | – |
-| VAMP AORRTC | 59/60 | 59/60 | 29/30 | 164.5 ms (3.9 ms–235.8 ms) | 159.6 ms | 2.29 s | collision (1) |
-| VAMP RRT* | 59/60 | 59/60 | 29/30 | 36.6 ms (14.3 ms–49.3 ms) | 29.9 ms | 2.65 s | collision (1) |
-| OMPL RRT-Connect | 60/60 | 60/60 | 30/30 | 31.6 ms (23.9 ms–42.0 ms) | 26.8 ms | 2.33 s | – |
-| OMPL RRT-Connect (fine edge check) | 60/60 | 60/60 | 30/30 | 104.7 ms (79.1 ms–140.8 ms) | 100.1 ms | 2.33 s | – |
-| OMPL PRM | 60/60 | 60/60 | 30/30 | 49.2 ms (6.5 ms–78.8 ms) | 44.1 ms | 2.58 s | – |
-| OMPL KPIECE | 60/60 | 60/60 | 30/30 | 68.3 ms (47.8 ms–95.3 ms) | 63.1 ms | 2.21 s | – |
-| OMPL RRT* | 55/60 | 55/60 | 26/30 | 1.02 s (1.01 s–1.03 s) | 1.01 s | 2.04 s | no trajectory (5) |
-| OMPL BIT* | 57/60 | 57/60 | 28/30 | 1.02 s (5.4 ms–1.03 s) | 1.02 s | 2.11 s | collision (3) |
-| CHOMP (MoveIt) | 22/60 | 22/60 | 11/30 | 676.0 ms (675.5 ms–678.9 ms) | 673.4 ms | 2.14 s | collision (38) |
-| CHOMP (MoveIt, deterministic) | 18/30 | 18/30 | 18/30 | 678.5 ms (676.3 ms–740.4 ms) | 676.2 ms | 2.57 s | collision (6); no trajectory (6) |
-| STOMP | 30/60 | 30/60 | 12/30 | 17.9 ms (14.9 ms–231.4 ms) | 17.9 ms | 6.68 s | no trajectory (30) |
-| TrajOpt | 11/30 | 11/30 | 11/30 | 13.0 ms (12.7 ms–14.6 ms) | 13.0 ms | 3.22 s | collision (19) |
-| TrajOpt (car-seat example settings) | 11/30 | 11/30 | 11/30 | 21.0 ms (19.3 ms–21.9 ms) | 20.9 ms | 3.22 s | no trajectory (19) |
-| PyRoki | 12/30 | 0/30 | 12/30 | 1.43 s (1.34 s–1.58 s) | – | 5.04 s | no trajectory (15); collision, acceleration (3) |
-| cuRobo | 29/30 | 29/30 | 29/30 | 311.8 ms (136.0 ms–325.5 ms) | – | 1.91 s | no trajectory (1) |
-| cuRobo (patched) | 29/30 | 29/30 | 29/30 | 303.4 ms (132.2 ms–311.5 ms) | – | 1.91 s | no trajectory (1) |
-| cuRoboV2 | 30/30 | 30/30 | 30/30 | 299.3 ms (242.7 ms–464.5 ms) | – | 1.98 s | – |
+| Planner | Runs solved (n), penetration up to 0 mm accepted | share | 95% interval: Wilson, on runs | bootstrap over problems | at zero tolerance | as returned (0 mm) | as returned (zero) | Queries solved on every run | Not solved (0 mm), why |
+|---|---|---|---|---|---|---|---|---|---|
+| straight line | 11/30 | 36.7% | 21.9 to 54.5% | 20.0 to 53.3% | 11/30 | 11/30 | 11/30 | 11/30 | collision (19) |
+| PTP (trapezoidal) | 11/30 | 36.7% | 21.9 to 54.5% | 20.0 to 53.3% | 11/30 | 0/30 | 0/30 | 11/30 | collision, jerk (19) |
+| LIN (trapezoidal) | 0/30 | 0.0% | 0.0 to 11.4% | 0.0 to 0.0% | 0/30 | 0/30 | 0/30 | 0/30 | no trajectory (30) |
+| VAMP | 59/60 | 98.3% | 91.1 to 99.7% | 95.0 to 100.0% | 59/60 | 59/60 | 59/60 | 29/30 | collision (1) |
+| VAMP PRM | 60/60 | 100.0% | 94.0 to 100.0% | 100.0 to 100.0% | 60/60 | 60/60 | 60/60 | 30/30 | – |
+| VAMP FCIT* | 60/60 | 100.0% | 94.0 to 100.0% | 100.0 to 100.0% | 60/60 | 60/60 | 60/60 | 30/30 | – |
+| VAMP AORRTC | 59/60 | 98.3% | 91.1 to 99.7% | 95.0 to 100.0% | 59/60 | 59/60 | 59/60 | 29/30 | collision (1) |
+| VAMP RRT* | 59/60 | 98.3% | 91.1 to 99.7% | 95.0 to 100.0% | 59/60 | 59/60 | 59/60 | 29/30 | collision (1) |
+| OMPL RRT-Connect | 60/60 | 100.0% | 94.0 to 100.0% | 100.0 to 100.0% | 60/60 | 60/60 | 60/60 | 30/30 | – |
+| OMPL RRT-Connect (fine edge check) | 60/60 | 100.0% | 94.0 to 100.0% | 100.0 to 100.0% | 60/60 | 60/60 | 60/60 | 30/30 | – |
+| OMPL PRM | 60/60 | 100.0% | 94.0 to 100.0% | 100.0 to 100.0% | 60/60 | 60/60 | 60/60 | 30/30 | – |
+| OMPL KPIECE | 60/60 | 100.0% | 94.0 to 100.0% | 100.0 to 100.0% | 60/60 | 60/60 | 60/60 | 30/30 | – |
+| OMPL RRT* | 55/60 | 91.7% | 81.9 to 96.4% | 83.3 to 98.3% | 55/60 | 55/60 | 55/60 | 26/30 | no trajectory (5) |
+| OMPL BIT* | 57/60 | 95.0% | 86.3 to 98.3% | 86.7 to 100.0% | 57/60 | 57/60 | 57/60 | 28/30 | collision (3) |
+| CHOMP (MoveIt) | 22/60 | 36.7% | 25.6 to 49.3% | 20.0 to 53.3% | 22/60 | 22/60 | 22/60 | 11/30 | collision (38) |
+| CHOMP (MoveIt, deterministic) | 18/30 | 60.0% | 42.3 to 75.4% | 43.3 to 76.7% | 18/30 | 18/30 | 18/30 | 18/30 | collision (6); no trajectory (6) |
+| STOMP | 30/60 | 50.0% | 37.7 to 62.3% | 33.3 to 65.0% | 30/60 | 30/60 | 30/60 | 12/30 | no trajectory (30) |
+| TrajOpt | 11/30 | 36.7% | 21.9 to 54.5% | 20.0 to 53.3% | 11/30 | 11/30 | 11/30 | 11/30 | collision (19) |
+| TrajOpt (car-seat example settings) | 11/30 | 36.7% | 21.9 to 54.5% | 20.0 to 53.3% | 11/30 | 11/30 | 11/30 | 11/30 | no trajectory (19) |
+| PyRoki | 12/30 | 40.0% | 24.6 to 57.7% | 23.3 to 56.7% | 12/30 | 0/30 | 0/30 | 12/30 | no trajectory (15); collision, acceleration (3) |
+| cuRobo | 29/30 | 96.7% | 83.3 to 99.4% | 90.0 to 100.0% | 29/30 | 29/30 | 29/30 | 29/30 | no trajectory (1) |
+| cuRobo (patched) | 29/30 | 96.7% | 83.3 to 99.4% | 90.0 to 100.0% | 29/30 | 29/30 | 29/30 | 29/30 | no trajectory (1) |
+| cuRoboV2 | 30/30 | 100.0% | 88.6 to 100.0% | 100.0 to 100.0% | 30/30 | 30/30 | 30/30 | 30/30 | – |
+
+
+### Time
+
+| Planner | Solved runs (n) | Planning time, median [95% interval] | Harness time (to 1 kHz, rescaling), median | Time to trajectory, median [95% interval] | quartiles | Motion time as executed, median [95% interval] |
+|---|---|---|---|---|---|---|
+| straight line | 11 | 0 µs [0 µs to 0 µs] | 2.7 ms | 2.7 ms [2.5 ms to 3.7 ms] | 2.5 ms to 3.4 ms | 1.43 s [1.29 s to 2.00 s] |
+| PTP (trapezoidal) | 11 | 0 µs [0 µs to 0 µs] | 2.6 ms | 2.6 ms [2.5 ms to 3.4 ms] | 2.5 ms to 3.1 ms | 4.05 s [3.65 s to 5.69 s] |
+| LIN (trapezoidal) | 0 | – | – | – | – | – |
+| VAMP | 59 | 1.3 ms [1.0 ms to 1.4 ms] | 5.5 ms | 6.9 ms [5.1 ms to 7.8 ms] | 4.3 ms to 8.2 ms | 2.71 s [2.02 s to 3.11 s] |
+| VAMP PRM | 60 | 758 µs [328 µs to 845 µs] | 5.3 ms | 6.2 ms [4.3 ms to 7.2 ms] | 3.5 ms to 7.7 ms | 2.69 s [2.07 s to 3.02 s] |
+| VAMP FCIT* | 60 | 25.7 ms [24.4 ms to 26.9 ms] | 5.0 ms | 31.4 ms [28.7 ms to 32.3 ms] | 28.3 ms to 32.8 ms | 2.44 s [2.07 s to 2.50 s] |
+| VAMP AORRTC | 59 | 159.6 ms [513 µs to 210.2 ms] | 4.9 ms | 164.5 ms [4.5 ms to 215.1 ms] | 3.9 ms to 235.8 ms | 2.29 s [2.02 s to 2.56 s] |
+| VAMP RRT* | 59 | 29.9 ms [14.5 ms to 40.3 ms] | 5.5 ms | 36.6 ms [17.7 ms to 47.0 ms] | 14.3 ms to 49.3 ms | 2.65 s [2.02 s to 2.81 s] |
+| OMPL RRT-Connect | 60 | 26.8 ms [23.4 ms to 32.1 ms] | 4.8 ms | 31.6 ms [26.8 ms to 36.6 ms] | 23.9 ms to 42.0 ms | 2.33 s [2.02 s to 2.62 s] |
+| OMPL RRT-Connect (fine edge check) | 60 | 100.1 ms [85.9 ms to 118.7 ms] | 4.7 ms | 104.7 ms [89.0 ms to 123.0 ms] | 79.1 ms to 140.8 ms | 2.33 s [2.02 s to 2.62 s] |
+| OMPL PRM | 60 | 44.1 ms [4.9 ms to 59.3 ms] | 5.2 ms | 49.2 ms [7.6 ms to 66.0 ms] | 6.5 ms to 78.8 ms | 2.58 s [2.07 s to 3.34 s] |
+| OMPL KPIECE | 60 | 63.1 ms [53.6 ms to 81.4 ms] | 4.4 ms | 68.3 ms [57.6 ms to 84.9 ms] | 47.8 ms to 95.3 ms | 2.21 s [2.01 s to 2.31 s] |
+| OMPL RRT* | 55 | 1.01 s [1.01 s to 1.02 s] | 4.5 ms | 1.02 s [1.01 s to 1.02 s] | 1.01 s to 1.03 s | 2.04 s [1.79 s to 2.22 s] |
+| OMPL BIT* | 57 | 1.02 s [2.4 ms to 1.02 s] | 5.6 ms | 1.02 s [6.5 ms to 1.03 s] | 5.4 ms to 1.03 s | 2.11 s [1.98 s to 2.25 s] |
+| CHOMP (MoveIt) | 22 | 673.4 ms [672.9 ms to 676.6 ms] | 2.6 ms | 676.0 ms [675.6 ms to 679.3 ms] | 675.5 ms to 678.9 ms | 2.14 s [1.88 s to 3.21 s] |
+| CHOMP (MoveIt, deterministic) | 18 | 676.2 ms [673.3 ms to 735.4 ms] | 2.6 ms | 678.5 ms [676.6 ms to 738.1 ms] | 676.3 ms to 740.4 ms | 2.57 s [2.11 s to 3.23 s] |
+| STOMP | 30 | 17.9 ms [15.2 ms to 32.2 ms] | 11 µs | 17.9 ms [15.3 ms to 32.2 ms] | 14.9 ms to 231.4 ms | 6.68 s [6.15 s to 8.09 s] |
+| TrajOpt | 11 | 13.0 ms [12.6 ms to 14.7 ms] | 14 µs | 13.0 ms [12.6 ms to 14.7 ms] | 12.7 ms to 14.6 ms | 3.22 s [3.02 s to 3.94 s] |
+| TrajOpt (car-seat example settings) | 11 | 20.9 ms [19.2 ms to 22.8 ms] | 14 µs | 21.0 ms [19.2 ms to 22.8 ms] | 19.3 ms to 21.9 ms | 3.22 s [3.02 s to 3.94 s] |
+| PyRoki | 12 | – | – | 1.43 s [1.34 s to 1.69 s] | 1.34 s to 1.58 s | 5.04 s [4.72 s to 5.84 s] |
+| cuRobo | 29 | – | – | 311.8 ms [137.0 ms to 323.7 ms] | 136.0 ms to 325.5 ms | 1.91 s [1.79 s to 1.96 s] |
+| cuRobo (patched) | 29 | – | – | 303.4 ms [132.5 ms to 310.3 ms] | 132.2 ms to 311.5 ms | 1.91 s [1.79 s to 1.96 s] |
+| cuRoboV2 | 30 | – | – | 299.3 ms [243.2 ms to 352.1 ms] | 242.7 ms to 464.5 ms | 1.98 s [1.92 s to 2.02 s] |
 
 
 ### Share of runs solved within a time budget
@@ -1200,60 +1410,74 @@ All drawn by the same command from the same files (`src/planner_bench/plots.py`)
 
 ### Path length and clearance
 
-| Planner | Length ÷ best known, median (90th pct.) | Length ÷ straight line | Joint length | Tool path length | Closest approach, median (worst) | Mean clearance |
+| Planner | Length ÷ best known, median [95% interval] (90th pct.) | Length ÷ straight line | Joint length | Tool path length | Closest approach, median [95% interval] (worst) | Mean clearance |
 |---|---|---|---|---|---|---|
-| straight line | 1.00 (1.00) | 1.00 | 5.28 rad | 2.60 m | 91.1 mm (46.3 mm) | 147.9 mm |
-| PTP (trapezoidal) | 1.00 (1.00) | 1.00 | 5.28 rad | 2.60 m | 91.1 mm (46.3 mm) | 147.9 mm |
+| straight line | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 5.28 rad | 2.60 m | 91.1 mm [56.0 to 121.6] (46.3 mm) | 147.9 mm |
+| PTP (trapezoidal) | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 5.28 rad | 2.60 m | 91.1 mm [56.0 to 121.6] (46.3 mm) | 147.9 mm |
 | LIN (trapezoidal) | none solved |  |  |  |  |  |
-| VAMP | 1.11 (1.37) | 1.23 | 5.94 rad | 2.51 m | 10.3 mm (0.0 mm) | 114.7 mm |
-| VAMP PRM | 1.26 (1.76) | 1.39 | 6.77 rad | 2.04 m | 34.5 mm (0.0 mm) | 119.5 mm |
-| VAMP FCIT* | 1.09 (1.25) | 1.19 | 5.65 rad | 2.65 m | 44.2 mm (0.0 mm) | 132.4 mm |
-| VAMP AORRTC | 1.00 (1.03) | 1.09 | 5.09 rad | 2.03 m | 9.6 mm (0.0 mm) | 101.9 mm |
-| VAMP RRT* | 1.00 (1.04) | 1.09 | 5.11 rad | 2.07 m | 6.5 mm (0.0 mm) | 102.8 mm |
-| OMPL RRT-Connect | 1.39 (2.21) | 1.54 | 7.52 rad | 2.64 m | 39.9 mm (0.1 mm) | 132.4 mm |
-| OMPL RRT-Connect (fine edge check) | 1.39 (2.21) | 1.54 | 7.52 rad | 2.64 m | 39.9 mm (0.1 mm) | 132.4 mm |
-| OMPL PRM | 1.69 (2.90) | 1.92 | 8.55 rad | 2.74 m | 46.3 mm (0.1 mm) | 134.4 mm |
-| OMPL KPIECE | 1.28 (1.82) | 1.44 | 6.83 rad | 2.70 m | 22.4 mm (0.1 mm) | 126.0 mm |
-| OMPL RRT* | 1.15 (1.35) | 1.27 | 6.10 rad | 2.65 m | 30.9 mm (0.1 mm) | 127.2 mm |
-| OMPL BIT* | 1.02 (1.10) | 1.12 | 5.28 rad | 2.03 m | 3.7 mm (0.0 mm) | 100.9 mm |
-| CHOMP (MoveIt) | 1.00 (1.00) | 1.00 | 5.28 rad | 2.60 m | 91.1 mm (46.3 mm) | 147.9 mm |
-| CHOMP (MoveIt, deterministic) | 1.00 (3.45) | 1.00 | 5.62 rad | 2.64 m | 86.3 mm (0.8 mm) | 147.4 mm |
-| STOMP | 1.00 (2.80) | 1.00 | 5.76 rad | 2.23 m | 69.5 mm (0.2 mm) | 141.1 mm |
-| TrajOpt | 1.00 (1.00) | 1.00 | 5.28 rad | 2.60 m | 91.1 mm (46.3 mm) | 147.9 mm |
-| TrajOpt (car-seat example settings) | 1.00 (1.00) | 1.00 | 5.28 rad | 2.60 m | 91.1 mm (46.3 mm) | 147.9 mm |
-| PyRoki | 1.01 (1.01) | 1.01 | 5.20 rad | 2.56 m | 89.2 mm (0.1 mm) | 147.3 mm |
-| cuRobo | 1.00 (1.02) | 1.08 | 5.08 rad | 2.40 m | 11.9 mm (0.1 mm) | 111.9 mm |
-| cuRobo (patched) | 1.00 (1.02) | 1.08 | 5.08 rad | 2.43 m | 11.9 mm (2.6 mm) | 111.2 mm |
-| cuRoboV2 | 1.00 (1.04) | 1.08 | 5.15 rad | 2.55 m | 2.9 mm (0.2 mm) | 116.3 mm |
+| VAMP | 1.11 [1.00 to 1.21] (1.37) | 1.23 | 5.94 rad | 2.51 m | 10.3 mm [3.2 to 52.6] (0.0 mm) | 114.7 mm |
+| VAMP PRM | 1.26 [1.00 to 1.33] (1.76) | 1.39 | 6.77 rad | 2.04 m | 34.5 mm [7.9 to 52.6] (0.0 mm) | 119.5 mm |
+| VAMP FCIT* | 1.09 [1.00 to 1.14] (1.25) | 1.19 | 5.65 rad | 2.65 m | 44.2 mm [28.2 to 56.0] (0.0 mm) | 132.4 mm |
+| VAMP AORRTC | 1.00 [1.00 to 1.01] (1.03) | 1.09 | 5.09 rad | 2.03 m | 9.6 mm [5.8 to 51.2] (0.0 mm) | 101.9 mm |
+| VAMP RRT* | 1.00 [1.00 to 1.02] (1.04) | 1.09 | 5.11 rad | 2.07 m | 6.5 mm [2.0 to 52.6] (0.0 mm) | 102.8 mm |
+| OMPL RRT-Connect | 1.39 [1.00 to 1.58] (2.21) | 1.54 | 7.52 rad | 2.64 m | 39.9 mm [13.7 to 59.9] (0.1 mm) | 132.4 mm |
+| OMPL RRT-Connect (fine edge check) | 1.39 [1.00 to 1.58] (2.21) | 1.54 | 7.52 rad | 2.64 m | 39.9 mm [13.7 to 59.9] (0.1 mm) | 132.4 mm |
+| OMPL PRM | 1.69 [1.00 to 2.12] (2.90) | 1.92 | 8.55 rad | 2.74 m | 46.3 mm [10.6 to 74.6] (0.1 mm) | 134.4 mm |
+| OMPL KPIECE | 1.28 [1.00 to 1.38] (1.82) | 1.44 | 6.83 rad | 2.70 m | 22.4 mm [9.2 to 56.0] (0.1 mm) | 126.0 mm |
+| OMPL RRT* | 1.15 [1.00 to 1.22] (1.35) | 1.27 | 6.10 rad | 2.65 m | 30.9 mm [16.5 to 56.0] (0.1 mm) | 127.2 mm |
+| OMPL BIT* | 1.02 [1.00 to 1.05] (1.10) | 1.12 | 5.28 rad | 2.03 m | 3.7 mm [0.9 to 52.6] (0.0 mm) | 100.9 mm |
+| CHOMP (MoveIt) | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 5.28 rad | 2.60 m | 91.1 mm [56.0 to 121.6] (46.3 mm) | 147.9 mm |
+| CHOMP (MoveIt, deterministic) | 1.00 [1.00 to 1.18] (3.45) | 1.00 | 5.62 rad | 2.64 m | 86.3 mm [64.2 to 106.0] (0.8 mm) | 147.4 mm |
+| STOMP | 1.00 [1.00 to 1.00] (2.80) | 1.00 | 5.76 rad | 2.23 m | 69.5 mm [43.2 to 106.0] (0.2 mm) | 141.1 mm |
+| TrajOpt | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 5.28 rad | 2.60 m | 91.1 mm [56.0 to 121.6] (46.3 mm) | 147.9 mm |
+| TrajOpt (car-seat example settings) | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 5.28 rad | 2.60 m | 91.1 mm [56.0 to 121.6] (46.3 mm) | 147.9 mm |
+| PyRoki | 1.01 [1.00 to 1.01] (1.01) | 1.01 | 5.20 rad | 2.56 m | 89.2 mm [52.6 to 113.8] (0.1 mm) | 147.3 mm |
+| cuRobo | 1.00 [1.00 to 1.01] (1.02) | 1.08 | 5.08 rad | 2.40 m | 11.9 mm [9.8 to 52.4] (0.1 mm) | 111.9 mm |
+| cuRobo (patched) | 1.00 [1.00 to 1.01] (1.02) | 1.08 | 5.08 rad | 2.43 m | 11.9 mm [10.0 to 52.5] (2.6 mm) | 111.2 mm |
+| cuRoboV2 | 1.00 [1.00 to 1.01] (1.04) | 1.08 | 5.15 rad | 2.55 m | 2.9 mm [2.0 to 49.4] (0.2 mm) | 116.3 mm |
 
 
-### Smoothness
+### Trajectory duration
 
-| Planner | As executed: ∫jerk² (rad²/s⁵) | peak jerk (rad/s³) | Common time law: duration | ∫jerk² (rad²/s⁵) | peak jerk (rad/s³) | dimensionless jerk (720 = straight line) |
-|---|---|---|---|---|---|---|
-| straight line | 4.4e4 | 500 | 2.14 s | 402 | 22 | 720 |
-| PTP (trapezoidal) | 3174 | 500 | 2.14 s | 402 | 22 | 720 |
-| LIN (trapezoidal) | none solved |  |  |  |  |  |
-| VAMP | 2.0e5 | 500 | 8.94 s | 1.0e4 | 187 | 6.1e7 |
-| VAMP PRM | 1.9e5 | 500 | 14.20 s | 1.3e4 | 208 | 1.9e8 |
-| VAMP FCIT* | 1.6e5 | 500 | 10.60 s | 8267 | 212 | 5.4e7 |
-| VAMP AORRTC | 1.8e5 | 500 | 8.27 s | 9010 | 239 | 2.5e7 |
-| VAMP RRT* | 2.4e5 | 500 | 7.28 s | 1.4e4 | 255 | 2.0e7 |
-| OMPL RRT-Connect | 9.1e4 | 500 | 16.18 s | 1.0e4 | 200 | 3.5e8 |
-| OMPL RRT-Connect (fine edge check) | 9.1e4 | 500 | 16.18 s | 1.0e4 | 200 | 3.5e8 |
-| OMPL PRM | 9.4e4 | 500 | 20.89 s | 9196 | 184 | 9.0e8 |
-| OMPL KPIECE | 1.1e5 | 500 | 13.67 s | 1.1e4 | 204 | 2.0e8 |
-| OMPL RRT* | 1.0e5 | 500 | 11.39 s | 1.2e4 | 216 | 1.0e8 |
-| OMPL BIT* | 1.5e5 | 500 | 7.77 s | 1.9e4 | 265 | 3.4e7 |
-| CHOMP (MoveIt) | 402 | 21 | 2.14 s | 402 | 22 | 720 |
-| CHOMP (MoveIt, deterministic) | 538 | 23 | 2.46 s | 674 | 29 | 720 |
-| STOMP | 4768 | 89 | 2.36 s | 532 | 25 | 731 |
-| TrajOpt | 2565 | 47 | 2.14 s | 402 | 22 | 720 |
-| TrajOpt (car-seat example settings) | 2565 | 47 | 2.14 s | 402 | 22 | 720 |
-| PyRoki | 1.8e4 | 170 | 2.12 s | 1796 | 132 | 4103 |
-| cuRobo | 4537 | 136 | 4.08 s | 6.8e4 | 500 | 3.6e6 |
-| cuRobo (patched) | 4538 | 135 | 4.10 s | 7.0e4 | 500 | 3.7e6 |
-| cuRoboV2 | 7568 | 118 | 2.21 s | 1524 | 54 | 2321 |
+| Planner | Motion time as executed, median [95% interval] | who timed it | Under the common time law, median [95% interval] |
+|---|---|---|---|
+| straight line | 1.43 s [1.29 s to 2.00 s] | the harness | 2.14 s [1.88 s to 3.21 s] |
+| PTP (trapezoidal) | 4.05 s [3.65 s to 5.69 s] | the planner | 2.14 s [1.88 s to 3.21 s] |
+| LIN (trapezoidal) | none solved |  |  |
+| VAMP | 2.71 s [2.02 s to 3.11 s] | the harness | 8.94 s [3.25 s to 12.83 s] |
+| VAMP PRM | 2.69 s [2.07 s to 3.02 s] | the harness | 14.20 s [3.34 s to 15.98 s] |
+| VAMP FCIT* | 2.44 s [2.07 s to 2.50 s] | the harness | 10.60 s [3.34 s to 13.12 s] |
+| VAMP AORRTC | 2.29 s [2.02 s to 2.56 s] | the harness | 8.27 s [3.25 s to 9.09 s] |
+| VAMP RRT* | 2.65 s [2.02 s to 2.81 s] | the harness | 7.28 s [3.25 s to 9.08 s] |
+| OMPL RRT-Connect | 2.33 s [2.02 s to 2.62 s] | the harness | 16.18 s [3.34 s to 19.88 s] |
+| OMPL RRT-Connect (fine edge check) | 2.33 s [2.02 s to 2.62 s] | the harness | 16.18 s [3.34 s to 19.88 s] |
+| OMPL PRM | 2.58 s [2.07 s to 3.34 s] | the harness | 20.89 s [3.34 s to 31.24 s] |
+| OMPL KPIECE | 2.21 s [2.01 s to 2.31 s] | the harness | 13.67 s [3.34 s to 16.25 s] |
+| OMPL RRT* | 2.04 s [1.79 s to 2.22 s] | the harness | 11.39 s [3.23 s to 12.60 s] |
+| OMPL BIT* | 2.11 s [1.98 s to 2.25 s] | the harness | 7.77 s [3.25 s to 8.70 s] |
+| CHOMP (MoveIt) | 2.14 s [1.88 s to 3.21 s] | the harness | 2.14 s [1.88 s to 3.21 s] |
+| CHOMP (MoveIt, deterministic) | 2.57 s [2.11 s to 3.23 s] | the harness | 2.46 s [2.11 s to 3.23 s] |
+| STOMP | 6.68 s [6.15 s to 8.09 s] | the harness | 2.36 s [2.04 s to 3.44 s] |
+| TrajOpt | 3.22 s [3.02 s to 3.94 s] | the harness | 2.14 s [1.88 s to 3.21 s] |
+| TrajOpt (car-seat example settings) | 3.22 s [3.02 s to 3.94 s] | the harness | 2.14 s [1.88 s to 3.21 s] |
+| PyRoki | 5.04 s [4.72 s to 5.84 s] | the planner | 2.12 s [1.89 s to 3.21 s] |
+| cuRobo | 1.91 s [1.79 s to 1.96 s] | the planner | 4.08 s [3.21 s to 4.88 s] |
+| cuRobo (patched) | 1.91 s [1.79 s to 1.96 s] | the planner | 4.10 s [3.21 s to 4.82 s] |
+| cuRoboV2 | 1.98 s [1.92 s to 2.02 s] | the planner | 2.21 s [2.15 s to 2.26 s] |
+
+
+### Jerk, for the entries that time their own trajectory
+
+The other entries return positions without times, or a path; their jerk would be the harness's time law's.
+
+
+| Planner | ∫jerk² as executed (rad²/s⁵) | peak jerk (rad/s³) |
+|---|---|---|
+| PTP (trapezoidal) | 3174 | 500 |
+| PyRoki | 1.8e4 | 170 |
+| cuRobo | 4537 | 136 |
+| cuRobo (patched) | 4538 | 135 |
+| cuRoboV2 | 7568 | 118 |
 
 
 ### Re-check between the 1 kHz samples, from positions only (runs with a violation)
@@ -1287,47 +1511,50 @@ All drawn by the same command from the same files (`src/planner_bench/plots.py`)
 
 ### Repeatability over repeated runs of the same query
 
-| Planner | Uses the seed | Queries with 2+ solved runs | Time spread (std ÷ mean) | Length spread (std ÷ mean) | Distance between repeated paths | ÷ path length |
+| Planner | Uses the seed | Queries solved on all of 5 or more runs | Time spread (std ÷ mean) | Length spread (std ÷ mean) | Distance between repeated paths | ÷ path length |
 |---|---|---|---|---|---|---|
-| straight line | no | 0 | – | – | – | – |
-| PTP (trapezoidal) | no | 0 | – | – | – | – |
-| LIN (trapezoidal) | no | 0 | – | – | – | – |
-| VAMP | yes | 29 | 3.5% | 2.3% | 0.843 rad | 14.4% |
-| VAMP PRM | yes | 30 | 7.8% | 6.8% | 1.520 rad | 21.4% |
-| VAMP FCIT* | yes | 30 | 2.5% | 1.9% | 0.433 rad | 7.8% |
-| VAMP AORRTC | yes | 29 | 8.7% | 0.5% | 0.158 rad | 3.1% |
-| VAMP RRT* | yes | 29 | 15.5% | 0.9% | 0.266 rad | 4.3% |
-| OMPL RRT-Connect | yes | 30 | 22.3% | 7.4% | 1.371 rad | 17.2% |
-| OMPL RRT-Connect (fine edge check) | yes | 30 | 25.2% | 7.4% | 1.371 rad | 17.2% |
-| OMPL PRM | yes | 30 | 26.0% | 3.1% | 2.184 rad | 18.1% |
-| OMPL KPIECE | yes | 30 | 39.1% | 4.8% | 1.211 rad | 17.7% |
-| OMPL RRT* | yes | 26 | 0.3% | 0.7% | 0.593 rad | 9.8% |
-| OMPL BIT* | yes | 28 | 0.3% | 0.8% | 0.316 rad | 6.0% |
-| CHOMP (MoveIt) | no | 11 | 0.1% | 0.0% | 0.000 rad | 0.0% |
-| CHOMP (MoveIt, deterministic) | no | 0 | – | – | – | – |
-| STOMP | yes | 12 | 8.6% | 0.0% | 0.040 rad | 0.7% |
-| TrajOpt | no | 0 | – | – | – | – |
-| TrajOpt (car-seat example settings) | no | 0 | – | – | – | – |
-| PyRoki | no | 0 | – | – | – | – |
-| cuRobo | no | 0 | – | – | – | – |
-| cuRobo (patched) | no | 0 | – | – | – | – |
-| cuRoboV2 | no | 0 | – | – | – | – |
+| straight line | no | fewer than 5 runs per query |  |  |  |  |
+| PTP (trapezoidal) | no | fewer than 5 runs per query |  |  |  |  |
+| LIN (trapezoidal) | no | fewer than 5 runs per query |  |  |  |  |
+| VAMP | yes | fewer than 5 runs per query |  |  |  |  |
+| VAMP PRM | yes | fewer than 5 runs per query |  |  |  |  |
+| VAMP FCIT* | yes | fewer than 5 runs per query |  |  |  |  |
+| VAMP AORRTC | yes | fewer than 5 runs per query |  |  |  |  |
+| VAMP RRT* | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL RRT-Connect | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL RRT-Connect (fine edge check) | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL PRM | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL KPIECE | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL RRT* | yes | fewer than 5 runs per query |  |  |  |  |
+| OMPL BIT* | yes | fewer than 5 runs per query |  |  |  |  |
+| CHOMP (MoveIt) | no | fewer than 5 runs per query |  |  |  |  |
+| CHOMP (MoveIt, deterministic) | no | fewer than 5 runs per query |  |  |  |  |
+| STOMP | yes | fewer than 5 runs per query |  |  |  |  |
+| TrajOpt | no | fewer than 5 runs per query |  |  |  |  |
+| TrajOpt (car-seat example settings) | no | fewer than 5 runs per query |  |  |  |  |
+| PyRoki | no | fewer than 5 runs per query |  |  |  |  |
+| cuRobo | no | fewer than 5 runs per query |  |  |  |  |
+| cuRobo (patched) | no | fewer than 5 runs per query |  |  |  |  |
+| cuRoboV2 | no | fewer than 5 runs per query |  |  |  |  |
 
 
-### Trajectories rejected for collision: how deep
+### Penetration depth of every rejected run that touches an obstacle or itself
 
-| Planner | Runs rejected for collision with an obstacle | Deepest penetration: median | smallest | largest |
-|---|---|---|---|---|
-| straight line | 19/30 | 111.6 mm | 100.46 mm | 125.2 mm |
-| PTP (trapezoidal) | 19/30 | 111.6 mm | 100.46 mm | 125.2 mm |
-| VAMP | 1/60 | 0.0 mm | 0.02 mm | 0.0 mm |
-| VAMP AORRTC | 1/60 | 0.4 mm | 0.36 mm | 0.4 mm |
-| VAMP RRT* | 1/60 | 0.1 mm | 0.12 mm | 0.1 mm |
-| OMPL BIT* | 3/60 | 0.1 mm | 0.02 mm | 0.2 mm |
-| CHOMP (MoveIt) | 38/60 | 118.4 mm | 106.77 mm | 126.7 mm |
-| CHOMP (MoveIt, deterministic) | 6/30 | 117.1 mm | 11.41 mm | 117.1 mm |
-| TrajOpt | 19/30 | 110.8 mm | 88.47 mm | 116.5 mm |
-| PyRoki | 3/30 | 0.1 mm | 0.04 mm | 0.7 mm |
+A run counted in the last two columns can still be rejected for another reason (a limit, the goal).
+
+
+| Planner | Runs rejected at zero tolerance that touch something | Depth: median | smallest | largest | of them, at most 0 mm deep | at most 1 mm deep | Solved at zero → at 0 mm |
+|---|---|---|---|---|---|---|---|
+| straight line | 19/30 | 111.64 mm | 100.461 mm | 125.2 mm | 0 | 0 | 11 → 11 |
+| PTP (trapezoidal) | 19/30 | 111.64 mm | 100.461 mm | 125.2 mm | 0 | 0 | 11 → 11 |
+| VAMP | 1/60 | 0.02 mm | 0.023 mm | 0.0 mm | 0 | 1 | 59 → 59 |
+| VAMP AORRTC | 1/60 | 0.36 mm | 0.363 mm | 0.4 mm | 0 | 1 | 59 → 59 |
+| VAMP RRT* | 1/60 | 0.12 mm | 0.116 mm | 0.1 mm | 0 | 1 | 59 → 59 |
+| OMPL BIT* | 3/60 | 0.05 mm | 0.020 mm | 0.2 mm | 0 | 3 | 57 → 57 |
+| CHOMP (MoveIt) | 38/60 | 118.42 mm | 106.766 mm | 126.7 mm | 0 | 0 | 22 → 22 |
+| CHOMP (MoveIt, deterministic) | 6/30 | 117.08 mm | 11.413 mm | 117.1 mm | 0 | 0 | 18 → 18 |
+| TrajOpt | 19/30 | 110.79 mm | 88.474 mm | 116.5 mm | 0 | 0 | 11 → 11 |
+| PyRoki | 3/30 | 0.06 mm | 0.037 mm | 0.7 mm | 0 | 3 | 12 → 12 |
 
 
 ### Improving planners: path cost ÷ best known length, by planning time (runs with a solution)
@@ -1372,36 +1599,65 @@ All drawn by the same command from the same files (`src/planner_bench/plots.py`)
 
 ## Panda example, six MotionBenchMaker queries (`panda_mbm`)
 
-6 queries; 7 joints, 30 s budget. A run is one query planned once; each planner planned every query 3 or 5 times. Medians are over runs that passed the gate.
+6 queries; 7 joints, 30 s budget. A run is one query planned once; each planner planned every query 3 or 5 times. Medians are over runs that passed the gate with penetrations of at most 0 mm accepted (the stated tolerance, [gate.md](gate.md)); the zero-tolerance count is beside it.
 
 
-### Success and time
+### Success
 
-| Planner | Runs solved | as returned | Queries solved on every seed | Time to trajectory, median (quartiles) | of which planning | Execution time | Not solved, why |
-|---|---|---|---|---|---|---|---|
-| straight line | 5/30 | 5/30 | 1/6 | 2.7 ms (2.6 ms–2.7 ms) | 0 µs | 1.33 s | collision (25) |
-| PTP (trapezoidal) | 5/30 | 0/30 | 1/6 | 2.2 ms (2.2 ms–2.2 ms) | 0 µs | 1.68 s | collision, jerk (25) |
-| LIN (trapezoidal) | 0/30 | 0/30 | 0/6 | – | – | – | no trajectory (20); jerk, goal (10) |
-| VAMP | 28/30 | 28/30 | 4/6 | 8.8 ms (6.7 ms–10.4 ms) | 2.6 ms | 2.99 s | collision (2) |
-| VAMP PRM | 24/30 | 24/30 | 4/6 | 12.7 ms (8.6 ms–102.6 ms) | 7.1 ms | 2.29 s | no trajectory (5); collision (1) |
-| VAMP FCIT* | 26/30 | 26/30 | 4/6 | 54.4 ms (41.6 ms–238.4 ms) | 47.0 ms | 2.18 s | collision (3); no trajectory (1) |
-| VAMP AORRTC | 24/30 | 24/30 | 3/6 | 38.9 ms (19.8 ms–61.8 ms) | 31.8 ms | 2.10 s | collision (6) |
-| VAMP RRT* | 28/30 | 28/30 | 5/6 | 29.1 ms (21.7 ms–56.3 ms) | 24.4 ms | 2.43 s | collision (2) |
-| OMPL RRT-Connect | 29/30 | 29/30 | 5/6 | 64.1 ms (41.7 ms–433.6 ms) | 57.7 ms | 2.27 s | collision (1) |
-| OMPL RRT-Connect (fine edge check) | 29/30 | 29/30 | 5/6 | 217.2 ms (135.0 ms–1.36 s) | 212.0 ms | 2.27 s | collision (1) |
-| OMPL PRM | 23/30 | 23/30 | 4/6 | 345.8 ms (114.0 ms–641.4 ms) | 339.7 ms | 2.09 s | no trajectory (7) |
-| OMPL KPIECE | 22/30 | 22/30 | 3/6 | 344.4 ms (129.0 ms–2.11 s) | 340.6 ms | 2.18 s | no trajectory (8) |
-| OMPL RRT* | 7/30 | 7/30 | 1/6 | 1.03 s (1.02 s–1.04 s) | 1.02 s | 1.33 s | no trajectory (23) |
-| OMPL BIT* | 18/30 | 18/30 | 2/6 | 1.04 s (259.3 ms–1.05 s) | 1.03 s | 1.81 s | no trajectory (9); collision (3) |
-| CHOMP (MoveIt) | 3/18 | 3/18 | 1/6 | 444.8 ms (444.3 ms–445.2 ms) | 442.3 ms | 2.09 s | no trajectory (9); collision (6) |
-| CHOMP (MoveIt, deterministic) | 15/18 | 15/18 | 5/6 | 519.0 ms (516.3 ms–549.2 ms) | 516.5 ms | 2.41 s | no trajectory (3) |
-| STOMP | 7/18 | 7/18 | 2/6 | 1.21 s (58.0 ms–2.01 s) | 1.21 s | 6.15 s | no trajectory (8); collision (3) |
-| TrajOpt | 3/18 | 3/18 | 1/6 | 21.6 ms (21.5 ms–23.0 ms) | 21.6 ms | 2.90 s | collision (12); no trajectory (3) |
-| TrajOpt (car-seat example settings) | 15/18 | 15/18 | 5/6 | 1.10 s (279.0 ms–1.12 s) | 1.10 s | 3.34 s | no trajectory (3) |
-| PyRoki | 4/18 | 0/18 | 1/6 | 2.94 s (2.27 s–5.92 s) | – | 4.56 s | no trajectory (10); collision (3); collision, acceleration (1) |
-| cuRobo | 24/30 | 24/30 | 4/6 | 177.8 ms (175.0 ms–195.1 ms) | – | 2.17 s | no trajectory (6) |
-| cuRobo (patched) | 24/30 | 24/30 | 4/6 | 180.2 ms (177.0 ms–195.9 ms) | – | 2.18 s | no trajectory (6) |
-| cuRoboV2 | 15/18 | 15/18 | 5/6 | 1.11 s (762.6 ms–1.46 s) | – | 2.04 s | no trajectory (3) |
+| Planner | Runs solved (n), penetration up to 0 mm accepted | share | 95% interval: Wilson, on runs | bootstrap over problems | at zero tolerance | as returned (0 mm) | as returned (zero) | Queries solved on every run | Not solved (0 mm), why |
+|---|---|---|---|---|---|---|---|---|---|
+| straight line | 5/30 | 16.7% | 7.3 to 33.6% | 0.0 to 50.0% | 5/30 | 5/30 | 5/30 | 1/6 | collision (25) |
+| PTP (trapezoidal) | 5/30 | 16.7% | 7.3 to 33.6% | 0.0 to 50.0% | 5/30 | 0/30 | 0/30 | 1/6 | collision, jerk (25) |
+| LIN (trapezoidal) | 0/30 | 0.0% | 0.0 to 11.4% | 0.0 to 0.0% | 0/30 | 0/30 | 0/30 | 0/6 | no trajectory (20); jerk, goal (10) |
+| VAMP | 28/30 | 93.3% | 78.7 to 98.2% | 86.7 to 100.0% | 28/30 | 28/30 | 28/30 | 4/6 | collision (2) |
+| VAMP PRM | 24/30 | 80.0% | 62.7 to 90.5% | 46.7 to 100.0% | 24/30 | 24/30 | 24/30 | 4/6 | no trajectory (5); collision (1) |
+| VAMP FCIT* | 26/30 | 86.7% | 70.3 to 94.7% | 66.7 to 100.0% | 26/30 | 26/30 | 26/30 | 4/6 | collision (3); no trajectory (1) |
+| VAMP AORRTC | 24/30 | 80.0% | 62.7 to 90.5% | 60.0 to 96.7% | 24/30 | 24/30 | 24/30 | 3/6 | collision (6) |
+| VAMP RRT* | 28/30 | 93.3% | 78.7 to 98.2% | 80.0 to 100.0% | 28/30 | 28/30 | 28/30 | 5/6 | collision (2) |
+| OMPL RRT-Connect | 29/30 | 96.7% | 83.3 to 99.4% | 90.0 to 100.0% | 29/30 | 29/30 | 29/30 | 5/6 | collision (1) |
+| OMPL RRT-Connect (fine edge check) | 29/30 | 96.7% | 83.3 to 99.4% | 90.0 to 100.0% | 29/30 | 29/30 | 29/30 | 5/6 | collision (1) |
+| OMPL PRM | 23/30 | 76.7% | 59.1 to 88.2% | 43.3 to 100.0% | 23/30 | 23/30 | 23/30 | 4/6 | no trajectory (7) |
+| OMPL KPIECE | 22/30 | 73.3% | 55.6 to 85.8% | 43.3 to 96.7% | 22/30 | 22/30 | 22/30 | 3/6 | no trajectory (8) |
+| OMPL RRT* | 7/30 | 23.3% | 11.8 to 40.9% | 0.0 to 53.4% | 7/30 | 7/30 | 7/30 | 1/6 | no trajectory (23) |
+| OMPL BIT* | 18/30 | 60.0% | 42.3 to 75.4% | 30.0 to 86.7% | 18/30 | 18/30 | 18/30 | 2/6 | no trajectory (9); collision (3) |
+| CHOMP (MoveIt) | 3/18 | 16.7% | 5.8 to 39.2% | 0.0 to 50.0% | 3/18 | 3/18 | 3/18 | 1/6 | no trajectory (9); collision (6) |
+| CHOMP (MoveIt, deterministic) | 15/18 | 83.3% | 60.8 to 94.2% | 50.0 to 100.0% | 15/18 | 15/18 | 15/18 | 5/6 | no trajectory (3) |
+| STOMP | 7/18 | 38.9% | 20.3 to 61.4% | 5.6 to 72.2% | 7/18 | 7/18 | 7/18 | 2/6 | no trajectory (8); collision (3) |
+| TrajOpt | 3/18 | 16.7% | 5.8 to 39.2% | 0.0 to 50.0% | 3/18 | 3/18 | 3/18 | 1/6 | collision (12); no trajectory (3) |
+| TrajOpt (car-seat example settings) | 15/18 | 83.3% | 60.8 to 94.2% | 50.0 to 100.0% | 15/18 | 15/18 | 15/18 | 5/6 | no trajectory (3) |
+| PyRoki | 4/18 | 22.2% | 9.0 to 45.2% | 0.0 to 55.6% | 4/18 | 0/18 | 0/18 | 1/6 | no trajectory (10); collision (3); collision, acceleration (1) |
+| cuRobo | 24/30 | 80.0% | 62.7 to 90.5% | 46.7 to 100.0% | 24/30 | 24/30 | 24/30 | 4/6 | no trajectory (6) |
+| cuRobo (patched) | 24/30 | 80.0% | 62.7 to 90.5% | 46.7 to 100.0% | 24/30 | 24/30 | 24/30 | 4/6 | no trajectory (6) |
+| cuRoboV2 | 15/18 | 83.3% | 60.8 to 94.2% | 50.0 to 100.0% | 15/18 | 15/18 | 15/18 | 5/6 | no trajectory (3) |
+
+
+### Time
+
+| Planner | Solved runs (n) | Planning time, median [95% interval] | Harness time (to 1 kHz, rescaling), median | Time to trajectory, median [95% interval] | quartiles | Motion time as executed, median [95% interval] |
+|---|---|---|---|---|---|---|
+| straight line | 5 | 0 µs [0 µs to 0 µs] | 2.7 ms | 2.7 ms [2.7 ms to 2.7 ms] | 2.6 ms to 2.7 ms | 1.33 s [1.33 s to 1.33 s] |
+| PTP (trapezoidal) | 5 | 0 µs [0 µs to 0 µs] | 2.2 ms | 2.2 ms [2.2 ms to 2.2 ms] | 2.2 ms to 2.2 ms | 1.68 s [1.68 s to 1.68 s] |
+| LIN (trapezoidal) | 0 | – | – | – | – | – |
+| VAMP | 28 | 2.6 ms [2.1 ms to 3.7 ms] | 6.2 ms | 8.8 ms [6.6 ms to 10.8 ms] | 6.7 ms to 10.4 ms | 2.99 s [1.33 s to 3.81 s] |
+| VAMP PRM | 24 | 7.1 ms [796 µs to 609.0 ms] | 4.8 ms | 12.7 ms [3.5 ms to 613.6 ms] | 8.6 ms to 102.6 ms | 2.29 s [1.33 s to 3.07 s] |
+| VAMP FCIT* | 26 | 47.0 ms [30.5 ms to 2.22 s] | 5.1 ms | 54.4 ms [33.2 ms to 2.23 s] | 41.6 ms to 238.4 ms | 2.18 s [1.33 s to 2.99 s] |
+| VAMP AORRTC | 24 | 31.8 ms [775 µs to 57.2 ms] | 4.5 ms | 38.9 ms [4.6 ms to 61.5 ms] | 19.8 ms to 61.8 ms | 2.10 s [1.33 s to 3.19 s] |
+| VAMP RRT* | 28 | 24.4 ms [16.5 ms to 56.7 ms] | 5.2 ms | 29.1 ms [21.1 ms to 63.5 ms] | 21.7 ms to 56.3 ms | 2.43 s [1.62 s to 3.18 s] |
+| OMPL RRT-Connect | 29 | 57.7 ms [31.7 ms to 819.3 ms] | 4.9 ms | 64.1 ms [34.4 ms to 832.6 ms] | 41.7 ms to 433.6 ms | 2.27 s [1.52 s to 4.54 s] |
+| OMPL RRT-Connect (fine edge check) | 29 | 212.0 ms [108.4 ms to 2.97 s] | 5.0 ms | 217.2 ms [111.3 ms to 2.98 s] | 135.0 ms to 1.36 s | 2.27 s [1.52 s to 4.54 s] |
+| OMPL PRM | 23 | 339.7 ms [7.2 ms to 740.5 ms] | 4.9 ms | 345.8 ms [9.9 ms to 747.2 ms] | 114.0 ms to 641.4 ms | 2.09 s [1.33 s to 2.49 s] |
+| OMPL KPIECE | 22 | 340.6 ms [115.6 ms to 4.89 s] | 4.9 ms | 344.4 ms [120.0 ms to 4.90 s] | 129.0 ms to 2.11 s | 2.18 s [1.33 s to 2.75 s] |
+| OMPL RRT* | 7 | 1.02 s [1.02 s to 1.04 s] | 3.2 ms | 1.03 s [1.03 s to 1.05 s] | 1.02 s to 1.04 s | 1.33 s [1.33 s to 2.70 s] |
+| OMPL BIT* | 18 | 1.03 s [2.7 ms to 1.05 s] | 4.9 ms | 1.04 s [5.4 ms to 1.06 s] | 259.3 ms to 1.05 s | 1.81 s [1.33 s to 2.50 s] |
+| CHOMP (MoveIt) | 3 | 442.3 ms [442.3 ms to 442.3 ms] | 2.5 ms | 444.8 ms [444.8 ms to 444.8 ms] | 444.3 ms to 445.2 ms | 2.09 s [2.09 s to 2.09 s] |
+| CHOMP (MoveIt, deterministic) | 15 | 516.5 ms [446.4 ms to 681.5 ms] | 2.6 ms | 519.0 ms [448.8 ms to 684.2 ms] | 516.3 ms to 549.2 ms | 2.41 s [2.01 s to 3.26 s] |
+| STOMP | 7 | 1.21 s [52.5 ms to 2.46 s] | 15 µs | 1.21 s [52.5 ms to 2.46 s] | 58.0 ms to 2.01 s | 6.15 s [5.72 s to 8.35 s] |
+| TrajOpt | 3 | 21.6 ms [21.6 ms to 21.6 ms] | 18 µs | 21.6 ms [21.6 ms to 21.6 ms] | 21.5 ms to 23.0 ms | 2.90 s [2.90 s to 2.90 s] |
+| TrajOpt (car-seat example settings) | 15 | 1.10 s [131.6 ms to 1.74 s] | 19 µs | 1.10 s [131.6 ms to 1.74 s] | 279.0 ms to 1.12 s | 3.34 s [2.90 s to 4.40 s] |
+| PyRoki | 4 | – | – | 2.94 s [2.61 s to 13.86 s] | 2.27 s to 5.92 s | 4.56 s [4.56 s to 5.43 s] |
+| cuRobo | 24 | – | – | 177.8 ms [175.0 ms to 438.6 ms] | 175.0 ms to 195.1 ms | 2.17 s [1.82 s to 2.56 s] |
+| cuRobo (patched) | 24 | – | – | 180.2 ms [175.5 ms to 434.7 ms] | 177.0 ms to 195.9 ms | 2.18 s [1.82 s to 2.56 s] |
+| cuRoboV2 | 15 | – | – | 1.11 s [760.8 ms to 1.48 s] | 762.6 ms to 1.46 s | 2.04 s [1.74 s to 2.58 s] |
 
 
 ### Share of runs solved within a time budget
@@ -1464,60 +1720,74 @@ All drawn by the same command from the same files (`src/planner_bench/plots.py`)
 
 ### Path length and clearance
 
-| Planner | Length ÷ best known, median (90th pct.) | Length ÷ straight line | Joint length | Tool path length | Closest approach, median (worst) | Mean clearance |
+| Planner | Length ÷ best known, median [95% interval] (90th pct.) | Length ÷ straight line | Joint length | Tool path length | Closest approach, median [95% interval] (worst) | Mean clearance |
 |---|---|---|---|---|---|---|
-| straight line | 1.00 (1.00) | 1.00 | 4.25 rad | 1.04 m | 12.3 mm (12.3 mm) | 159.2 mm |
-| PTP (trapezoidal) | 1.00 (1.00) | 1.00 | 4.25 rad | 1.04 m | 12.3 mm (12.3 mm) | 159.2 mm |
+| straight line | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.25 rad | 1.04 m | 12.3 mm [12.3 to 12.3] (12.3 mm) | 159.2 mm |
+| PTP (trapezoidal) | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.25 rad | 1.04 m | 12.3 mm [12.3 to 12.3] (12.3 mm) | 159.2 mm |
 | LIN (trapezoidal) | none solved |  |  |  |  |  |
-| VAMP | 1.08 (1.50) | 1.09 | 5.06 rad | 1.13 m | 5.5 mm (0.0 mm) | 133.5 mm |
-| VAMP PRM | 1.05 (1.22) | 1.06 | 4.81 rad | 1.11 m | 6.7 mm (0.3 mm) | 159.2 mm |
-| VAMP FCIT* | 1.05 (1.21) | 1.05 | 4.64 rad | 1.04 m | 5.9 mm (0.1 mm) | 97.8 mm |
-| VAMP AORRTC | 1.00 (1.05) | 1.01 | 4.62 rad | 1.04 m | 2.2 mm (0.0 mm) | 126.5 mm |
-| VAMP RRT* | 1.01 (1.06) | 1.03 | 4.56 rad | 1.04 m | 2.9 mm (0.0 mm) | 94.6 mm |
-| OMPL RRT-Connect | 1.12 (2.54) | 1.14 | 5.32 rad | 1.54 m | 1.9 mm (0.1 mm) | 142.3 mm |
-| OMPL RRT-Connect (fine edge check) | 1.12 (2.54) | 1.14 | 5.32 rad | 1.54 m | 1.9 mm (0.1 mm) | 142.3 mm |
-| OMPL PRM | 1.09 (1.41) | 1.10 | 5.08 rad | 1.37 m | 7.9 mm (0.1 mm) | 159.2 mm |
-| OMPL KPIECE | 1.13 (1.98) | 1.14 | 5.69 rad | 1.73 m | 3.7 mm (0.1 mm) | 159.2 mm |
-| OMPL RRT* | 1.00 (1.07) | 1.00 | 4.25 rad | 1.04 m | 12.3 mm (1.3 mm) | 159.2 mm |
-| OMPL BIT* | 1.05 (1.17) | 1.06 | 4.66 rad | 1.07 m | 2.7 mm (0.0 mm) | 159.2 mm |
-| CHOMP (MoveIt) | 1.00 (1.00) | 1.00 | 4.25 rad | 1.04 m | 12.3 mm (12.3 mm) | 159.2 mm |
-| CHOMP (MoveIt, deterministic) | 1.13 (1.35) | 1.14 | 4.96 rad | 1.04 m | 14.4 mm (4.2 mm) | 159.2 mm |
-| STOMP | 1.01 (1.03) | 1.02 | 4.43 rad | 1.04 m | 1.5 mm (0.4 mm) | 159.2 mm |
-| TrajOpt | 1.00 (1.00) | 1.00 | 4.25 rad | 1.04 m | 12.3 mm (12.3 mm) | 159.2 mm |
-| TrajOpt (car-seat example settings) | 1.07 (1.12) | 1.08 | 4.42 rad | 1.24 m | 4.9 mm (2.6 mm) | 158.9 mm |
-| PyRoki | 1.01 (1.03) | 1.01 | 4.27 rad | 1.05 m | 12.3 mm (1.4 mm) | 159.4 mm |
-| cuRobo | 1.01 (1.01) | 1.01 | 4.42 rad | 1.03 m | 16.2 mm (10.3 mm) | 157.7 mm |
-| cuRobo (patched) | 1.01 (1.01) | 1.01 | 4.42 rad | 1.03 m | 16.2 mm (10.7 mm) | 157.7 mm |
-| cuRoboV2 | 1.00 (1.01) | 1.01 | 4.43 rad | 1.03 m | 2.0 mm (1.8 mm) | 154.1 mm |
+| VAMP | 1.08 [1.00 to 1.32] (1.50) | 1.09 | 5.06 rad | 1.13 m | 5.5 mm [0.2 to 12.3] (0.0 mm) | 133.5 mm |
+| VAMP PRM | 1.05 [1.00 to 1.16] (1.22) | 1.06 | 4.81 rad | 1.11 m | 6.7 mm [3.5 to 12.3] (0.3 mm) | 159.2 mm |
+| VAMP FCIT* | 1.05 [1.00 to 1.16] (1.21) | 1.05 | 4.64 rad | 1.04 m | 5.9 mm [1.5 to 12.3] (0.1 mm) | 97.8 mm |
+| VAMP AORRTC | 1.00 [1.00 to 1.02] (1.05) | 1.01 | 4.62 rad | 1.04 m | 2.2 mm [0.5 to 12.3] (0.0 mm) | 126.5 mm |
+| VAMP RRT* | 1.01 [1.00 to 1.02] (1.06) | 1.03 | 4.56 rad | 1.04 m | 2.9 mm [0.2 to 12.3] (0.0 mm) | 94.6 mm |
+| OMPL RRT-Connect | 1.12 [1.03 to 1.95] (2.54) | 1.14 | 5.32 rad | 1.54 m | 1.9 mm [0.2 to 12.3] (0.1 mm) | 142.3 mm |
+| OMPL RRT-Connect (fine edge check) | 1.12 [1.03 to 1.95] (2.54) | 1.14 | 5.32 rad | 1.54 m | 1.9 mm [0.2 to 12.3] (0.1 mm) | 142.3 mm |
+| OMPL PRM | 1.09 [1.00 to 1.38] (1.41) | 1.10 | 5.08 rad | 1.37 m | 7.9 mm [0.8 to 12.3] (0.1 mm) | 159.2 mm |
+| OMPL KPIECE | 1.13 [1.00 to 1.76] (1.98) | 1.14 | 5.69 rad | 1.73 m | 3.7 mm [1.4 to 12.3] (0.1 mm) | 159.2 mm |
+| OMPL RRT* | 1.00 [1.00 to 1.08] (1.07) | 1.00 | 4.25 rad | 1.04 m | 12.3 mm [1.3 to 12.3] (1.3 mm) | 159.2 mm |
+| OMPL BIT* | 1.05 [1.00 to 1.14] (1.17) | 1.06 | 4.66 rad | 1.07 m | 2.7 mm [1.0 to 12.3] (0.0 mm) | 159.2 mm |
+| CHOMP (MoveIt) | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.25 rad | 1.04 m | 12.3 mm [12.3 to 12.3] (12.3 mm) | 159.2 mm |
+| CHOMP (MoveIt, deterministic) | 1.13 [1.00 to 1.35] (1.35) | 1.14 | 4.96 rad | 1.04 m | 14.4 mm [4.2 to 18.4] (4.2 mm) | 159.2 mm |
+| STOMP | 1.01 [1.00 to 1.04] (1.03) | 1.02 | 4.43 rad | 1.04 m | 1.5 mm [0.8 to 12.3] (0.4 mm) | 159.2 mm |
+| TrajOpt | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 4.25 rad | 1.04 m | 12.3 mm [12.3 to 12.3] (12.3 mm) | 159.2 mm |
+| TrajOpt (car-seat example settings) | 1.07 [1.00 to 1.12] (1.12) | 1.08 | 4.42 rad | 1.24 m | 4.9 mm [2.6 to 12.1] (2.6 mm) | 158.9 mm |
+| PyRoki | 1.01 [1.01 to 1.04] (1.03) | 1.01 | 4.27 rad | 1.05 m | 12.3 mm [1.4 to 12.3] (1.4 mm) | 159.4 mm |
+| cuRobo | 1.01 [1.00 to 1.01] (1.01) | 1.01 | 4.42 rad | 1.03 m | 16.2 mm [11.0 to 17.6] (10.3 mm) | 157.7 mm |
+| cuRobo (patched) | 1.01 [1.00 to 1.01] (1.01) | 1.01 | 4.42 rad | 1.03 m | 16.2 mm [10.8 to 17.6] (10.7 mm) | 157.7 mm |
+| cuRoboV2 | 1.00 [1.00 to 1.01] (1.01) | 1.01 | 4.43 rad | 1.03 m | 2.0 mm [1.8 to 5.9] (1.8 mm) | 154.1 mm |
 
 
-### Smoothness
+### Trajectory duration
 
-| Planner | As executed: ∫jerk² (rad²/s⁵) | peak jerk (rad/s³) | Common time law: duration | ∫jerk² (rad²/s⁵) | peak jerk (rad/s³) | dimensionless jerk (720 = straight line) |
-|---|---|---|---|---|---|---|
-| straight line | 5.0e5 | 5472 | 2.09 s | 330 | 18 | 720 |
-| PTP (trapezoidal) | 1.3e5 | 3447 | 2.09 s | 330 | 18 | 720 |
-| LIN (trapezoidal) | none solved |  |  |  |  |  |
-| VAMP | 2.2e6 | 6283 | 8.29 s | 1.9e4 | 243 | 2.4e7 |
-| VAMP PRM | 1.7e6 | 5642 | 6.75 s | 1.5e4 | 306 | 7.8e6 |
-| VAMP FCIT* | 2.0e6 | 6071 | 5.05 s | 2.3e4 | 290 | 3.6e6 |
-| VAMP AORRTC | 1.6e6 | 5652 | 4.20 s | 1.5e4 | 283 | 9.9e5 |
-| VAMP RRT* | 1.7e6 | 5579 | 4.11 s | 1.9e4 | 327 | 1.3e6 |
-| OMPL RRT-Connect | 1.2e6 | 7500 | 8.88 s | 1.9e4 | 257 | 4.6e7 |
-| OMPL RRT-Connect (fine edge check) | 1.2e6 | 7500 | 8.88 s | 1.9e4 | 257 | 4.6e7 |
-| OMPL PRM | 1.1e6 | 7500 | 8.00 s | 1.5e4 | 240 | 4.3e7 |
-| OMPL KPIECE | 9.3e5 | 7500 | 9.89 s | 1.8e4 | 227 | 4.3e7 |
-| OMPL RRT* | 5.0e5 | 5472 | 2.09 s | 330 | 18 | 720 |
-| OMPL BIT* | 1.1e6 | 5798 | 6.03 s | 1.4e4 | 271 | 6.5e6 |
-| CHOMP (MoveIt) | 330 | 17 | 2.09 s | 330 | 18 | 720 |
-| CHOMP (MoveIt, deterministic) | 4718 | 188 | 2.77 s | 330 | 18 | 2838 |
-| STOMP | 5862 | 92 | 2.56 s | 330 | 31 | 2004 |
-| TrajOpt | 3689 | 48 | 2.09 s | 330 | 18 | 720 |
-| TrajOpt (car-seat example settings) | 2239 | 39 | 2.69 s | 1272 | 52 | 1.8e4 |
-| PyRoki | 2.4e4 | 173 | 2.10 s | 1529 | 98 | 3935 |
-| cuRobo | 2244 | 81 | 2.49 s | 5.7e4 | 521 | 3.6e5 |
-| cuRobo (patched) | 2244 | 81 | 2.50 s | 5.7e4 | 521 | 3.6e5 |
-| cuRoboV2 | 4435 | 96 | 2.36 s | 349 | 20 | 968 |
+| Planner | Motion time as executed, median [95% interval] | who timed it | Under the common time law, median [95% interval] |
+|---|---|---|---|
+| straight line | 1.33 s [1.33 s to 1.33 s] | the harness | 2.09 s [2.09 s to 2.09 s] |
+| PTP (trapezoidal) | 1.68 s [1.68 s to 1.68 s] | the planner | 2.09 s [2.09 s to 2.09 s] |
+| LIN (trapezoidal) | none solved |  |  |
+| VAMP | 2.99 s [1.33 s to 3.81 s] | the harness | 8.29 s [2.09 s to 11.30 s] |
+| VAMP PRM | 2.29 s [1.33 s to 3.07 s] | the harness | 6.75 s [2.09 s to 8.25 s] |
+| VAMP FCIT* | 2.18 s [1.33 s to 2.99 s] | the harness | 5.05 s [2.09 s to 8.35 s] |
+| VAMP AORRTC | 2.10 s [1.33 s to 3.19 s] | the harness | 4.20 s [2.09 s to 7.20 s] |
+| VAMP RRT* | 2.43 s [1.62 s to 3.18 s] | the harness | 4.11 s [2.28 s to 6.20 s] |
+| OMPL RRT-Connect | 2.27 s [1.52 s to 4.54 s] | the harness | 8.88 s [3.05 s to 25.43 s] |
+| OMPL RRT-Connect (fine edge check) | 2.27 s [1.52 s to 4.54 s] | the harness | 8.88 s [3.05 s to 25.43 s] |
+| OMPL PRM | 2.09 s [1.33 s to 2.49 s] | the harness | 8.00 s [2.09 s to 11.28 s] |
+| OMPL KPIECE | 2.18 s [1.33 s to 2.75 s] | the harness | 9.89 s [2.09 s to 16.38 s] |
+| OMPL RRT* | 1.33 s [1.33 s to 2.70 s] | the harness | 2.09 s [2.09 s to 7.62 s] |
+| OMPL BIT* | 1.81 s [1.33 s to 2.50 s] | the harness | 6.03 s [2.09 s to 8.12 s] |
+| CHOMP (MoveIt) | 2.09 s [2.09 s to 2.09 s] | the harness | 2.09 s [2.09 s to 2.09 s] |
+| CHOMP (MoveIt, deterministic) | 2.41 s [2.01 s to 3.26 s] | the harness | 2.77 s [2.09 s to 4.31 s] |
+| STOMP | 6.15 s [5.72 s to 8.35 s] | the harness | 2.56 s [2.09 s to 3.42 s] |
+| TrajOpt | 2.90 s [2.90 s to 2.90 s] | the harness | 2.09 s [2.09 s to 2.09 s] |
+| TrajOpt (car-seat example settings) | 3.34 s [2.90 s to 4.40 s] | the harness | 2.69 s [2.09 s to 3.97 s] |
+| PyRoki | 4.56 s [4.56 s to 5.43 s] | the planner | 2.10 s [2.10 s to 2.52 s] |
+| cuRobo | 2.17 s [1.82 s to 2.56 s] | the planner | 2.49 s [2.12 s to 2.98 s] |
+| cuRobo (patched) | 2.18 s [1.82 s to 2.56 s] | the planner | 2.50 s [2.12 s to 2.98 s] |
+| cuRoboV2 | 2.04 s [1.74 s to 2.58 s] | the planner | 2.36 s [2.00 s to 2.94 s] |
+
+
+### Jerk, for the entries that time their own trajectory
+
+The other entries return positions without times, or a path; their jerk would be the harness's time law's.
+
+
+| Planner | ∫jerk² as executed (rad²/s⁵) | peak jerk (rad/s³) |
+|---|---|---|
+| PTP (trapezoidal) | 1.3e5 | 3447 |
+| PyRoki | 2.4e4 | 173 |
+| cuRobo | 2244 | 81 |
+| cuRobo (patched) | 2244 | 81 |
+| cuRoboV2 | 4435 | 96 |
 
 
 ### Re-check between the 1 kHz samples, from positions only (runs with a violation)
@@ -1551,51 +1821,54 @@ All drawn by the same command from the same files (`src/planner_bench/plots.py`)
 
 ### Repeatability over repeated runs of the same query
 
-| Planner | Uses the seed | Queries with 2+ solved runs | Time spread (std ÷ mean) | Length spread (std ÷ mean) | Distance between repeated paths | ÷ path length |
+| Planner | Uses the seed | Queries solved on all of 5 or more runs | Time spread (std ÷ mean) | Length spread (std ÷ mean) | Distance between repeated paths | ÷ path length |
 |---|---|---|---|---|---|---|
 | straight line | no | 1 | 18.4% | 0.0% | 0.000 rad | 0.0% |
 | PTP (trapezoidal) | no | 1 | 2.8% | 0.0% | 0.000 rad | 0.0% |
-| LIN (trapezoidal) | no | 0 | – | – | – | – |
-| VAMP | yes | 6 | 10.6% | 6.6% | 0.559 rad | 10.2% |
-| VAMP PRM | yes | 5 | 98.2% | 4.1% | 0.436 rad | 8.5% |
-| VAMP FCIT* | yes | 6 | 29.2% | 4.6% | 0.338 rad | 6.6% |
-| VAMP AORRTC | yes | 6 | 13.5% | 0.8% | 0.100 rad | 1.9% |
-| VAMP RRT* | yes | 6 | 29.4% | 1.2% | 0.174 rad | 3.5% |
-| OMPL RRT-Connect | yes | 6 | 34.5% | 15.1% | 0.931 rad | 15.0% |
-| OMPL RRT-Connect (fine edge check) | yes | 6 | 35.9% | 15.1% | 0.931 rad | 15.0% |
-| OMPL PRM | yes | 5 | 52.4% | 12.2% | 0.831 rad | 12.5% |
-| OMPL KPIECE | yes | 5 | 68.1% | 9.1% | 0.921 rad | 15.0% |
-| OMPL RRT* | yes | 2 | 0.7% | 3.4% | 0.301 rad | 4.8% |
-| OMPL BIT* | yes | 5 | 0.7% | 2.7% | 0.323 rad | 7.0% |
-| CHOMP (MoveIt) | no | 1 | 0.2% | 0.0% | 0.000 rad | 0.0% |
-| CHOMP (MoveIt, deterministic) | no | 5 | 0.1% | 0.0% | 0.000 rad | 0.0% |
-| STOMP | yes | 2 | 27.4% | 0.2% | 0.101 rad | 2.3% |
-| TrajOpt | no | 1 | 7.6% | 0.0% | 0.000 rad | 0.0% |
-| TrajOpt (car-seat example settings) | no | 5 | 0.2% | 0.0% | 0.000 rad | 0.0% |
-| PyRoki | no | 1 | 43.1% | 0.2% | 0.000 rad | 0.0% |
-| cuRobo | no | 5 | 7.4% | 0.0% | 0.000 rad | 0.0% |
-| cuRobo (patched) | no | 5 | 7.2% | 0.0% | 0.000 rad | 0.0% |
-| cuRoboV2 | no | 5 | 0.4% | 0.0% | 0.000 rad | 0.0% |
+| LIN (trapezoidal) | no | 0 |  |  |  |  |
+| VAMP | yes | 4 | 10.6% | 4.6% | 0.559 rad | 10.2% |
+| VAMP PRM | yes | 4 | 76.2% | 3.6% | 0.434 rad | 7.8% |
+| VAMP FCIT* | yes | 4 | 29.2% | 3.3% | 0.299 rad | 6.3% |
+| VAMP AORRTC | yes | 3 | 15.1% | 1.7% | 0.097 rad | 2.0% |
+| VAMP RRT* | yes | 5 | 29.6% | 1.2% | 0.172 rad | 3.9% |
+| OMPL RRT-Connect | yes | 5 | 36.0% | 14.1% | 0.795 rad | 14.1% |
+| OMPL RRT-Connect (fine edge check) | yes | 5 | 39.8% | 14.1% | 0.795 rad | 14.1% |
+| OMPL PRM | yes | 4 | 50.7% | 13.1% | 0.843 rad | 14.5% |
+| OMPL KPIECE | yes | 3 | 68.1% | 9.1% | 0.921 rad | 15.0% |
+| OMPL RRT* | yes | 1 | 0.9% | 0.0% | 0.000 rad | 0.0% |
+| OMPL BIT* | yes | 2 | 1.6% | 1.4% | 0.265 rad | 4.3% |
+| CHOMP (MoveIt) | no | fewer than 5 runs per query |  |  |  |  |
+| CHOMP (MoveIt, deterministic) | no | fewer than 5 runs per query |  |  |  |  |
+| STOMP | yes | fewer than 5 runs per query |  |  |  |  |
+| TrajOpt | no | fewer than 5 runs per query |  |  |  |  |
+| TrajOpt (car-seat example settings) | no | fewer than 5 runs per query |  |  |  |  |
+| PyRoki | no | fewer than 5 runs per query |  |  |  |  |
+| cuRobo | no | 4 | 5.9% | 0.0% | 0.000 rad | 0.0% |
+| cuRobo (patched) | no | 4 | 6.3% | 0.0% | 0.000 rad | 0.0% |
+| cuRoboV2 | no | fewer than 5 runs per query |  |  |  |  |
 
 
-### Trajectories rejected for collision: how deep
+### Penetration depth of every rejected run that touches an obstacle or itself
 
-| Planner | Runs rejected for collision with an obstacle | Deepest penetration: median | smallest | largest |
-|---|---|---|---|---|
-| straight line | 25/30 | 43.2 mm | 16.58 mm | 73.5 mm |
-| PTP (trapezoidal) | 25/30 | 43.2 mm | 16.58 mm | 73.5 mm |
-| VAMP | 2/30 | 0.6 mm | 0.01 mm | 1.3 mm |
-| VAMP PRM | 1/30 | 0.0 mm | 0.00 mm | 0.0 mm |
-| VAMP FCIT* | 3/30 | 1.3 mm | 0.67 mm | 3.0 mm |
-| VAMP AORRTC | 6/30 | 0.1 mm | 0.00 mm | 0.9 mm |
-| VAMP RRT* | 2/30 | 1.1 mm | 1.04 mm | 1.2 mm |
-| OMPL RRT-Connect | 1/30 | 1.3 mm | 1.31 mm | 1.3 mm |
-| OMPL RRT-Connect (fine edge check) | 1/30 | 0.1 mm | 0.10 mm | 0.1 mm |
-| OMPL BIT* | 3/30 | 0.1 mm | 0.02 mm | 0.2 mm |
-| CHOMP (MoveIt) | 6/18 | 63.2 mm | 56.44 mm | 69.9 mm |
-| STOMP | 3/18 | 1.7 mm | 0.61 mm | 2.9 mm |
-| TrajOpt | 12/18 | 26.2 mm | 16.56 mm | 38.0 mm |
-| PyRoki | 4/18 | 0.8 mm | 0.02 mm | 16.9 mm |
+A run counted in the last two columns can still be rejected for another reason (a limit, the goal).
+
+
+| Planner | Runs rejected at zero tolerance that touch something | Depth: median | smallest | largest | of them, at most 0 mm deep | at most 1 mm deep | Solved at zero → at 0 mm |
+|---|---|---|---|---|---|---|---|
+| straight line | 25/30 | 43.24 mm | 16.581 mm | 73.5 mm | 0 | 0 | 5 → 5 |
+| PTP (trapezoidal) | 25/30 | 43.24 mm | 16.582 mm | 73.5 mm | 0 | 0 | 5 → 5 |
+| VAMP | 2/30 | 0.65 mm | 0.011 mm | 1.3 mm | 0 | 1 | 28 → 28 |
+| VAMP PRM | 1/30 | 0.00 mm | 0.004 mm | 0.0 mm | 0 | 1 | 24 → 24 |
+| VAMP FCIT* | 3/30 | 1.29 mm | 0.669 mm | 3.0 mm | 0 | 1 | 26 → 26 |
+| VAMP AORRTC | 6/30 | 0.08 mm | 0.000 mm | 0.9 mm | 0 | 6 | 24 → 24 |
+| VAMP RRT* | 2/30 | 1.10 mm | 1.043 mm | 1.2 mm | 0 | 0 | 28 → 28 |
+| OMPL RRT-Connect | 1/30 | 1.31 mm | 1.312 mm | 1.3 mm | 0 | 0 | 29 → 29 |
+| OMPL RRT-Connect (fine edge check) | 1/30 | 0.10 mm | 0.102 mm | 0.1 mm | 0 | 1 | 29 → 29 |
+| OMPL BIT* | 3/30 | 0.08 mm | 0.016 mm | 0.2 mm | 0 | 3 | 18 → 18 |
+| CHOMP (MoveIt) | 6/18 | 63.16 mm | 56.439 mm | 69.9 mm | 0 | 0 | 3 → 3 |
+| STOMP | 3/18 | 1.66 mm | 0.612 mm | 2.9 mm | 0 | 1 | 7 → 7 |
+| TrajOpt | 12/18 | 26.22 mm | 16.563 mm | 38.0 mm | 0 | 0 | 3 → 3 |
+| PyRoki | 4/18 | 0.82 mm | 0.025 mm | 16.9 mm | 0 | 3 | 4 → 4 |
 
 
 ### Improving planners: path cost ÷ best known length, by planning time (runs with a solution)
@@ -1640,36 +1913,65 @@ All drawn by the same command from the same files (`src/planner_bench/plots.py`)
 
 ## UR5e example, three cells (`ur5e_cell`)
 
-6 queries; 6 joints, 30 s budget. A run is one query planned once; each planner planned every query 3 or 5 times. Medians are over runs that passed the gate.
+6 queries; 6 joints, 30 s budget. A run is one query planned once; each planner planned every query 3 or 5 times. Medians are over runs that passed the gate with penetrations of at most 0 mm accepted (the stated tolerance, [gate.md](gate.md)); the zero-tolerance count is beside it.
 
 
-### Success and time
+### Success
 
-| Planner | Runs solved | as returned | Queries solved on every seed | Time to trajectory, median (quartiles) | of which planning | Execution time | Not solved, why |
-|---|---|---|---|---|---|---|---|
-| straight line | 0/30 | 0/30 | 0/6 | – | – | – | collision (20); collision, self-collision (10) |
-| PTP (trapezoidal) | 0/30 | 0/30 | 0/6 | – | – | – | collision, jerk (20); collision, self-collision, jerk (10) |
-| LIN (trapezoidal) | 0/30 | 0/30 | 0/6 | – | – | – | collision, jerk, goal (15); no trajectory (15) |
-| VAMP | 29/30 | 29/30 | 5/6 | 7.8 ms (6.4 ms–11.5 ms) | 2.0 ms | 2.76 s | collision (1) |
-| VAMP PRM | 30/30 | 30/30 | 6/6 | 14.9 ms (9.6 ms–28.5 ms) | 9.3 ms | 2.75 s | – |
-| VAMP FCIT* | 29/30 | 29/30 | 5/6 | 77.5 ms (58.1 ms–108.5 ms) | 72.4 ms | 2.75 s | collision (1) |
-| VAMP AORRTC | 25/30 | 25/30 | 3/6 | 170.3 ms (60.9 ms–312.7 ms) | 165.1 ms | 2.65 s | collision (3); self-collision (2) |
-| VAMP RRT* | 28/30 | 28/30 | 5/6 | 36.1 ms (23.4 ms–117.9 ms) | 31.9 ms | 2.70 s | collision (2) |
-| OMPL RRT-Connect | 29/30 | 29/30 | 5/6 | 40.5 ms (27.2 ms–61.7 ms) | 34.7 ms | 2.35 s | self-collision (1) |
-| OMPL RRT-Connect (fine edge check) | 29/30 | 29/30 | 5/6 | 132.1 ms (86.3 ms–205.3 ms) | 126.0 ms | 2.35 s | self-collision (1) |
-| OMPL PRM | 30/30 | 30/30 | 6/6 | 116.8 ms (53.2 ms–627.5 ms) | 109.3 ms | 2.93 s | – |
-| OMPL KPIECE | 29/30 | 29/30 | 5/6 | 93.7 ms (63.6 ms–993.5 ms) | 87.3 ms | 2.02 s | collision (1) |
-| OMPL RRT* | 22/30 | 22/30 | 2/6 | 1.02 s (1.02 s–1.04 s) | 1.02 s | 1.94 s | no trajectory (7); collision (1) |
-| OMPL BIT* | 29/30 | 29/30 | 5/6 | 1.03 s (1.03 s–1.04 s) | 1.02 s | 1.89 s | no trajectory (1) |
-| CHOMP (MoveIt) | 6/18 | 6/18 | 2/6 | 3.83 s (3.71 s–3.97 s) | 3.83 s | 31.81 s | no trajectory (9); collision (3) |
-| CHOMP (MoveIt, deterministic) | 12/18 | 12/18 | 4/6 | 898.3 ms (877.1 ms–919.1 ms) | 895.9 ms | 1.92 s | self-collision (3); collision, self-collision (3) |
-| STOMP | 9/18 | 9/18 | 3/6 | 107.9 ms (79.1 ms–163.1 ms) | 107.8 ms | 5.64 s | no trajectory (9) |
-| TrajOpt | 3/18 | 3/18 | 1/6 | 34.6 ms (31.5 ms–36.7 ms) | 34.6 ms | 3.00 s | collision (9); collision, self-collision (6) |
-| TrajOpt (car-seat example settings) | 9/18 | 9/18 | 3/6 | 99.6 ms (32.5 ms–186.1 ms) | 99.5 ms | 2.82 s | no trajectory (9) |
-| PyRoki | 1/18 | 0/18 | 0/6 | 6.45 s (6.45 s–6.45 s) | – | 4.46 s | no trajectory (11); self-collision, acceleration (3); collision, self-collision, acceleration, jerk (3) |
-| cuRobo | 0/30 | 0/30 | 0/6 | – | – | – | no trajectory (30) |
-| cuRobo (patched) | 15/30 | 15/30 | 3/6 | 181.7 ms (177.7 ms–194.3 ms) | – | 1.47 s | no trajectory (15) |
-| cuRoboV2 | 9/18 | 9/18 | 3/6 | 555.0 ms (554.7 ms–1.09 s) | – | 1.66 s | no trajectory (9) |
+| Planner | Runs solved (n), penetration up to 0 mm accepted | share | 95% interval: Wilson, on runs | bootstrap over problems | at zero tolerance | as returned (0 mm) | as returned (zero) | Queries solved on every run | Not solved (0 mm), why |
+|---|---|---|---|---|---|---|---|---|---|
+| straight line | 0/30 | 0.0% | 0.0 to 11.4% | 0.0 to 0.0% | 0/30 | 0/30 | 0/30 | 0/6 | collision (20); collision, self-collision (10) |
+| PTP (trapezoidal) | 0/30 | 0.0% | 0.0 to 11.4% | 0.0 to 0.0% | 0/30 | 0/30 | 0/30 | 0/6 | collision, jerk (20); collision, self-collision, jerk (10) |
+| LIN (trapezoidal) | 0/30 | 0.0% | 0.0 to 11.4% | 0.0 to 0.0% | 0/30 | 0/30 | 0/30 | 0/6 | collision, jerk, goal (15); no trajectory (15) |
+| VAMP | 29/30 | 96.7% | 83.3 to 99.4% | 90.0 to 100.0% | 29/30 | 29/30 | 29/30 | 5/6 | collision (1) |
+| VAMP PRM | 30/30 | 100.0% | 88.6 to 100.0% | 100.0 to 100.0% | 30/30 | 30/30 | 30/30 | 6/6 | – |
+| VAMP FCIT* | 29/30 | 96.7% | 83.3 to 99.4% | 90.0 to 100.0% | 29/30 | 29/30 | 29/30 | 5/6 | collision (1) |
+| VAMP AORRTC | 25/30 | 83.3% | 66.4 to 92.7% | 70.0 to 96.7% | 25/30 | 25/30 | 25/30 | 3/6 | collision (3); self-collision (2) |
+| VAMP RRT* | 28/30 | 93.3% | 78.7 to 98.2% | 80.0 to 100.0% | 28/30 | 28/30 | 28/30 | 5/6 | collision (2) |
+| OMPL RRT-Connect | 29/30 | 96.7% | 83.3 to 99.4% | 90.0 to 100.0% | 29/30 | 29/30 | 29/30 | 5/6 | self-collision (1) |
+| OMPL RRT-Connect (fine edge check) | 29/30 | 96.7% | 83.3 to 99.4% | 90.0 to 100.0% | 29/30 | 29/30 | 29/30 | 5/6 | self-collision (1) |
+| OMPL PRM | 30/30 | 100.0% | 88.6 to 100.0% | 100.0 to 100.0% | 30/30 | 30/30 | 30/30 | 6/6 | – |
+| OMPL KPIECE | 29/30 | 96.7% | 83.3 to 99.4% | 90.0 to 100.0% | 29/30 | 29/30 | 29/30 | 5/6 | collision (1) |
+| OMPL RRT* | 22/30 | 73.3% | 55.6 to 85.8% | 53.3 to 93.3% | 22/30 | 22/30 | 22/30 | 2/6 | no trajectory (7); collision (1) |
+| OMPL BIT* | 29/30 | 96.7% | 83.3 to 99.4% | 90.0 to 100.0% | 29/30 | 29/30 | 29/30 | 5/6 | no trajectory (1) |
+| CHOMP (MoveIt) | 6/18 | 33.3% | 16.3 to 56.3% | 0.0 to 66.7% | 6/18 | 6/18 | 6/18 | 2/6 | no trajectory (9); collision (3) |
+| CHOMP (MoveIt, deterministic) | 12/18 | 66.7% | 43.7 to 83.7% | 33.3 to 100.0% | 12/18 | 12/18 | 12/18 | 4/6 | self-collision (3); collision, self-collision (3) |
+| STOMP | 9/18 | 50.0% | 29.0 to 71.0% | 16.7 to 83.3% | 9/18 | 9/18 | 9/18 | 3/6 | no trajectory (9) |
+| TrajOpt | 3/18 | 16.7% | 5.8 to 39.2% | 0.0 to 50.0% | 3/18 | 3/18 | 3/18 | 1/6 | collision (9); collision, self-collision (6) |
+| TrajOpt (car-seat example settings) | 9/18 | 50.0% | 29.0 to 71.0% | 16.7 to 83.3% | 9/18 | 9/18 | 9/18 | 3/6 | no trajectory (9) |
+| PyRoki | 1/18 | 5.6% | 1.0 to 25.8% | 0.0 to 16.7% | 1/18 | 0/18 | 0/18 | 0/6 | no trajectory (11); self-collision, acceleration (3); collision, self-collision, acceleration, jerk (3) |
+| cuRobo | 0/30 | 0.0% | 0.0 to 11.4% | 0.0 to 0.0% | 0/30 | 0/30 | 0/30 | 0/6 | no trajectory (30) |
+| cuRobo (patched) | 15/30 | 50.0% | 33.2 to 66.8% | 16.7 to 83.3% | 15/30 | 15/30 | 15/30 | 3/6 | no trajectory (15) |
+| cuRoboV2 | 9/18 | 50.0% | 29.0 to 71.0% | 16.7 to 83.3% | 9/18 | 9/18 | 9/18 | 3/6 | no trajectory (9) |
+
+
+### Time
+
+| Planner | Solved runs (n) | Planning time, median [95% interval] | Harness time (to 1 kHz, rescaling), median | Time to trajectory, median [95% interval] | quartiles | Motion time as executed, median [95% interval] |
+|---|---|---|---|---|---|---|
+| straight line | 0 | – | – | – | – | – |
+| PTP (trapezoidal) | 0 | – | – | – | – | – |
+| LIN (trapezoidal) | 0 | – | – | – | – | – |
+| VAMP | 29 | 2.0 ms [1.8 ms to 3.9 ms] | 5.8 ms | 7.8 ms [6.4 ms to 11.6 ms] | 6.4 ms to 11.5 ms | 2.76 s [2.17 s to 3.91 s] |
+| VAMP PRM | 30 | 9.3 ms [3.2 ms to 18.2 ms] | 5.5 ms | 14.9 ms [10.0 ms to 25.6 ms] | 9.6 ms to 28.5 ms | 2.75 s [2.00 s to 5.27 s] |
+| VAMP FCIT* | 29 | 72.4 ms [51.0 ms to 101.0 ms] | 5.9 ms | 77.5 ms [56.3 ms to 110.8 ms] | 58.1 ms to 108.5 ms | 2.75 s [1.95 s to 3.21 s] |
+| VAMP AORRTC | 25 | 165.1 ms [23.6 ms to 310.0 ms] | 5.7 ms | 170.3 ms [27.4 ms to 318.2 ms] | 60.9 ms to 312.7 ms | 2.65 s [1.79 s to 3.61 s] |
+| VAMP RRT* | 28 | 31.9 ms [17.9 ms to 114.3 ms] | 5.6 ms | 36.1 ms [21.9 ms to 121.6 ms] | 23.4 ms to 117.9 ms | 2.70 s [1.81 s to 3.17 s] |
+| OMPL RRT-Connect | 29 | 34.7 ms [28.8 ms to 56.8 ms] | 4.6 ms | 40.5 ms [32.8 ms to 64.3 ms] | 27.2 ms to 61.7 ms | 2.35 s [2.05 s to 3.65 s] |
+| OMPL RRT-Connect (fine edge check) | 29 | 126.0 ms [101.7 ms to 211.6 ms] | 4.7 ms | 132.1 ms [105.5 ms to 219.4 ms] | 86.3 ms to 205.3 ms | 2.35 s [2.05 s to 3.65 s] |
+| OMPL PRM | 30 | 109.3 ms [46.6 ms to 595.9 ms] | 5.7 ms | 116.8 ms [50.6 ms to 604.4 ms] | 53.2 ms to 627.5 ms | 2.93 s [2.28 s to 4.75 s] |
+| OMPL KPIECE | 29 | 87.3 ms [59.5 ms to 1.04 s] | 4.1 ms | 93.7 ms [62.6 ms to 1.05 s] | 63.6 ms to 993.5 ms | 2.02 s [1.67 s to 3.57 s] |
+| OMPL RRT* | 22 | 1.02 s [1.02 s to 1.03 s] | 4.4 ms | 1.02 s [1.02 s to 1.04 s] | 1.02 s to 1.04 s | 1.94 s [1.50 s to 2.79 s] |
+| OMPL BIT* | 29 | 1.02 s [1.02 s to 1.03 s] | 5.5 ms | 1.03 s [1.03 s to 1.04 s] | 1.03 s to 1.04 s | 1.89 s [1.56 s to 2.79 s] |
+| CHOMP (MoveIt) | 6 | 3.83 s [3.70 s to 3.96 s] | 9.5 ms | 3.83 s [3.71 s to 3.97 s] | 3.71 s to 3.97 s | 31.81 s [25.03 s to 38.59 s] |
+| CHOMP (MoveIt, deterministic) | 12 | 895.9 ms [872.1 ms to 921.6 ms] | 2.3 ms | 898.3 ms [874.4 ms to 923.9 ms] | 877.1 ms to 919.1 ms | 1.92 s [1.68 s to 2.36 s] |
+| STOMP | 9 | 107.8 ms [62.2 ms to 274.6 ms] | 12 µs | 107.9 ms [62.2 ms to 274.6 ms] | 79.1 ms to 163.1 ms | 5.64 s [5.36 s to 6.01 s] |
+| TrajOpt | 3 | 34.6 ms [34.6 ms to 34.6 ms] | 17 µs | 34.6 ms [34.6 ms to 34.6 ms] | 31.5 ms to 36.7 ms | 3.00 s [3.00 s to 3.00 s] |
+| TrajOpt (car-seat example settings) | 9 | 99.5 ms [29.8 ms to 186.3 ms] | 17 µs | 99.6 ms [29.8 ms to 186.3 ms] | 32.5 ms to 186.1 ms | 2.82 s [2.63 s to 3.00 s] |
+| PyRoki | 1 | – | – | 6.45 s [6.45 s to 6.45 s] | 6.45 s to 6.45 s | 4.46 s [4.46 s to 4.46 s] |
+| cuRobo | 0 | – | – | – | – | – |
+| cuRobo (patched) | 15 | – | – | 181.7 ms [175.2 ms to 207.7 ms] | 177.7 ms to 194.3 ms | 1.47 s [1.38 s to 1.62 s] |
+| cuRoboV2 | 9 | – | – | 555.0 ms [554.7 ms to 1.09 s] | 554.7 ms to 1.09 s | 1.66 s [1.56 s to 1.88 s] |
 
 
 ### Share of runs solved within a time budget
@@ -1732,60 +2034,72 @@ All drawn by the same command from the same files (`src/planner_bench/plots.py`)
 
 ### Path length and clearance
 
-| Planner | Length ÷ best known, median (90th pct.) | Length ÷ straight line | Joint length | Tool path length | Closest approach, median (worst) | Mean clearance |
+| Planner | Length ÷ best known, median [95% interval] (90th pct.) | Length ÷ straight line | Joint length | Tool path length | Closest approach, median [95% interval] (worst) | Mean clearance |
 |---|---|---|---|---|---|---|
 | straight line | none solved |  |  |  |  |  |
 | PTP (trapezoidal) | none solved |  |  |  |  |  |
 | LIN (trapezoidal) | none solved |  |  |  |  |  |
-| VAMP | 1.09 (1.69) | 1.11 | 5.24 rad | 1.40 m | 3.1 mm (0.1 mm) | 56.6 mm |
-| VAMP PRM | 1.25 (2.51) | 1.30 | 5.47 rad | 1.49 m | 2.5 mm (0.2 mm) | 58.1 mm |
-| VAMP FCIT* | 1.06 (1.34) | 1.07 | 5.15 rad | 1.33 m | 3.1 mm (0.5 mm) | 58.7 mm |
-| VAMP AORRTC | 1.00 (1.10) | 1.01 | 4.66 rad | 1.24 m | 0.6 mm (0.0 mm) | 53.7 mm |
-| VAMP RRT* | 1.00 (1.14) | 1.03 | 5.12 rad | 1.31 m | 1.9 mm (0.0 mm) | 56.5 mm |
-| OMPL RRT-Connect | 1.64 (2.37) | 1.74 | 7.27 rad | 1.65 m | 8.2 mm (0.3 mm) | 62.9 mm |
-| OMPL RRT-Connect (fine edge check) | 1.64 (2.37) | 1.74 | 7.27 rad | 1.65 m | 8.2 mm (0.3 mm) | 62.9 mm |
-| OMPL PRM | 2.13 (3.21) | 2.44 | 8.84 rad | 1.66 m | 9.2 mm (0.1 mm) | 65.2 mm |
-| OMPL KPIECE | 1.43 (2.99) | 1.66 | 6.91 rad | 2.03 m | 8.0 mm (0.1 mm) | 64.3 mm |
-| OMPL RRT* | 1.18 (1.31) | 1.23 | 5.79 rad | 1.62 m | 10.5 mm (0.3 mm) | 63.8 mm |
-| OMPL BIT* | 1.04 (1.14) | 1.06 | 5.15 rad | 1.34 m | 5.0 mm (0.1 mm) | 61.3 mm |
-| CHOMP (MoveIt) | 1.36 (1.40) | 1.38 | 5.09 rad | 1.65 m | 12.1 mm (6.4 mm) | 60.1 mm |
-| CHOMP (MoveIt, deterministic) | 1.11 (1.20) | 1.11 | 4.59 rad | 1.13 m | 36.3 mm (12.6 mm) | 70.3 mm |
-| STOMP | 1.00 (1.01) | 1.00 | 3.59 rad | 1.13 m | 1.2 mm (0.2 mm) | 55.1 mm |
-| TrajOpt | 1.00 (1.00) | 1.00 | 5.12 rad | 0.56 m | 0.3 mm (0.3 mm) | 20.1 mm |
-| TrajOpt (car-seat example settings) | 1.00 (1.00) | 1.00 | 3.55 rad | 1.19 m | 5.6 mm (5.1 mm) | 54.8 mm |
-| PyRoki | 1.01 (1.01) | 1.01 | 2.83 rad | 1.37 m | 0.1 mm (0.1 mm) | 62.3 mm |
+| VAMP | 1.09 [1.04 to 1.47] (1.69) | 1.11 | 5.24 rad | 1.40 m | 3.1 mm [1.0 to 9.6] (0.1 mm) | 56.6 mm |
+| VAMP PRM | 1.25 [1.09 to 2.10] (2.51) | 1.30 | 5.47 rad | 1.49 m | 2.5 mm [1.8 to 6.0] (0.2 mm) | 58.1 mm |
+| VAMP FCIT* | 1.06 [1.01 to 1.14] (1.34) | 1.07 | 5.15 rad | 1.33 m | 3.1 mm [2.1 to 17.1] (0.5 mm) | 58.7 mm |
+| VAMP AORRTC | 1.00 [1.00 to 1.07] (1.10) | 1.01 | 4.66 rad | 1.24 m | 0.6 mm [0.4 to 8.4] (0.0 mm) | 53.7 mm |
+| VAMP RRT* | 1.00 [1.00 to 1.08] (1.14) | 1.03 | 5.12 rad | 1.31 m | 1.9 mm [0.5 to 22.4] (0.0 mm) | 56.5 mm |
+| OMPL RRT-Connect | 1.64 [1.42 to 1.92] (2.37) | 1.74 | 7.27 rad | 1.65 m | 8.2 mm [5.1 to 35.0] (0.3 mm) | 62.9 mm |
+| OMPL RRT-Connect (fine edge check) | 1.64 [1.42 to 1.92] (2.37) | 1.74 | 7.27 rad | 1.65 m | 8.2 mm [5.1 to 35.0] (0.3 mm) | 62.9 mm |
+| OMPL PRM | 2.13 [1.37 to 2.48] (3.21) | 2.44 | 8.84 rad | 1.66 m | 9.2 mm [6.9 to 14.9] (0.1 mm) | 65.2 mm |
+| OMPL KPIECE | 1.43 [1.26 to 1.82] (2.99) | 1.66 | 6.91 rad | 2.03 m | 8.0 mm [1.6 to 21.5] (0.1 mm) | 64.3 mm |
+| OMPL RRT* | 1.18 [1.14 to 1.26] (1.31) | 1.23 | 5.79 rad | 1.62 m | 10.5 mm [7.8 to 20.8] (0.3 mm) | 63.8 mm |
+| OMPL BIT* | 1.04 [1.02 to 1.11] (1.14) | 1.06 | 5.15 rad | 1.34 m | 5.0 mm [2.8 to 11.4] (0.1 mm) | 61.3 mm |
+| CHOMP (MoveIt) | 1.36 [1.32 to 1.40] (1.40) | 1.38 | 5.09 rad | 1.65 m | 12.1 mm [6.4 to 17.7] (6.4 mm) | 60.1 mm |
+| CHOMP (MoveIt, deterministic) | 1.11 [1.03 to 1.20] (1.20) | 1.11 | 4.59 rad | 1.13 m | 36.3 mm [12.6 to 71.4] (12.6 mm) | 70.3 mm |
+| STOMP | 1.00 [1.00 to 1.01] (1.01) | 1.00 | 3.59 rad | 1.13 m | 1.2 mm [1.0 to 2.8] (0.2 mm) | 55.1 mm |
+| TrajOpt | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 5.12 rad | 0.56 m | 0.3 mm [0.3 to 0.3] (0.3 mm) | 20.1 mm |
+| TrajOpt (car-seat example settings) | 1.00 [1.00 to 1.00] (1.00) | 1.00 | 3.55 rad | 1.19 m | 5.6 mm [5.1 to 7.8] (5.1 mm) | 54.8 mm |
+| PyRoki | 1.01 [1.01 to 1.01] (1.01) | 1.01 | 2.83 rad | 1.37 m | 0.1 mm [0.1 to 0.1] (0.1 mm) | 62.3 mm |
 | cuRobo | none solved |  |  |  |  |  |
-| cuRobo (patched) | 1.01 (1.03) | 1.03 | 4.76 rad | 1.29 m | 14.5 mm (12.6 mm) | 64.6 mm |
-| cuRoboV2 | 1.01 (1.05) | 1.01 | 4.85 rad | 1.30 m | 2.4 mm (1.6 mm) | 20.4 mm |
+| cuRobo (patched) | 1.01 [1.00 to 1.03] (1.03) | 1.03 | 4.76 rad | 1.29 m | 14.5 mm [12.6 to 39.2] (12.6 mm) | 64.6 mm |
+| cuRoboV2 | 1.01 [1.00 to 1.05] (1.05) | 1.01 | 4.85 rad | 1.30 m | 2.4 mm [1.6 to 25.4] (1.6 mm) | 20.4 mm |
 
 
-### Smoothness
+### Trajectory duration
 
-| Planner | As executed: ∫jerk² (rad²/s⁵) | peak jerk (rad/s³) | Common time law: duration | ∫jerk² (rad²/s⁵) | peak jerk (rad/s³) | dimensionless jerk (720 = straight line) |
-|---|---|---|---|---|---|---|
-| straight line | none solved |  |  |  |  |  |
-| PTP (trapezoidal) | none solved |  |  |  |  |  |
-| LIN (trapezoidal) | none solved |  |  |  |  |  |
-| VAMP | 3.3e5 | 500 | 8.61 s | 2.0e4 | 288 | 4.2e7 |
-| VAMP PRM | 2.6e5 | 500 | 10.40 s | 1.5e4 | 285 | 9.5e7 |
-| VAMP FCIT* | 2.8e5 | 500 | 6.15 s | 2.0e4 | 354 | 1.3e7 |
-| VAMP AORRTC | 3.8e5 | 500 | 4.56 s | 1.9e4 | 423 | 2.4e6 |
-| VAMP RRT* | 3.6e5 | 500 | 5.01 s | 1.7e4 | 397 | 4.8e6 |
-| OMPL RRT-Connect | 1.4e5 | 500 | 19.03 s | 1.1e4 | 214 | 5.8e8 |
-| OMPL RRT-Connect (fine edge check) | 1.4e5 | 500 | 19.03 s | 1.1e4 | 214 | 5.8e8 |
-| OMPL PRM | 1.2e5 | 500 | 27.09 s | 1.1e4 | 227 | 1.3e9 |
-| OMPL KPIECE | 1.4e5 | 500 | 14.43 s | 1.6e4 | 236 | 3.2e8 |
-| OMPL RRT* | 1.1e5 | 500 | 11.89 s | 1.2e4 | 245 | 1.1e8 |
-| OMPL BIT* | 1.8e5 | 500 | 7.10 s | 2.4e4 | 356 | 1.4e7 |
-| CHOMP (MoveIt) | 3554 | 53 | 14.51 s | 2.7e4 | 229 | 1.3e9 |
-| CHOMP (MoveIt, deterministic) | 7522 | 416 | 1.87 s | 2543 | 96 | 2740 |
-| STOMP | 7522 | 105 | 1.64 s | 927 | 38 | 801 |
-| TrajOpt | 4447 | 51 | 1.87 s | 928 | 29 | 804 |
-| TrajOpt (car-seat example settings) | 4224 | 54 | 1.64 s | 917 | 37 | 794 |
-| PyRoki | 1.3e4 | 200 | 1.64 s | 1465 | 137 | 2198 |
-| cuRobo | none solved |  |  |  |  |  |
-| cuRobo (patched) | 7704 | 204 | 2.74 s | 5.9e4 | 500 | 4.8e5 |
-| cuRoboV2 | 9620 | 144 | 1.87 s | 848 | 37 | 781 |
+| Planner | Motion time as executed, median [95% interval] | who timed it | Under the common time law, median [95% interval] |
+|---|---|---|---|
+| straight line | none solved |  |  |
+| PTP (trapezoidal) | none solved |  |  |
+| LIN (trapezoidal) | none solved |  |  |
+| VAMP | 2.76 s [2.17 s to 3.91 s] | the harness | 8.61 s [4.83 s to 19.70 s] |
+| VAMP PRM | 2.75 s [2.00 s to 5.27 s] | the harness | 10.40 s [5.06 s to 32.03 s] |
+| VAMP FCIT* | 2.75 s [1.95 s to 3.21 s] | the harness | 6.15 s [4.46 s to 13.89 s] |
+| VAMP AORRTC | 2.65 s [1.79 s to 3.61 s] | the harness | 4.56 s [3.82 s to 14.57 s] |
+| VAMP RRT* | 2.70 s [1.81 s to 3.17 s] | the harness | 5.01 s [3.49 s to 17.12 s] |
+| OMPL RRT-Connect | 2.35 s [2.05 s to 3.65 s] | the harness | 19.03 s [15.03 s to 27.36 s] |
+| OMPL RRT-Connect (fine edge check) | 2.35 s [2.05 s to 3.65 s] | the harness | 19.03 s [15.03 s to 27.36 s] |
+| OMPL PRM | 2.93 s [2.28 s to 4.75 s] | the harness | 27.09 s [13.92 s to 35.11 s] |
+| OMPL KPIECE | 2.02 s [1.67 s to 3.57 s] | the harness | 14.43 s [11.07 s to 30.54 s] |
+| OMPL RRT* | 1.94 s [1.50 s to 2.79 s] | the harness | 11.89 s [8.29 s to 23.45 s] |
+| OMPL BIT* | 1.89 s [1.56 s to 2.79 s] | the harness | 7.10 s [5.05 s to 16.52 s] |
+| CHOMP (MoveIt) | 31.81 s [25.03 s to 38.59 s] | the harness | 14.51 s [8.95 s to 20.07 s] |
+| CHOMP (MoveIt, deterministic) | 1.92 s [1.68 s to 2.36 s] | the harness | 1.87 s [1.55 s to 2.26 s] |
+| STOMP | 5.64 s [5.36 s to 6.01 s] | the harness | 1.64 s [1.44 s to 1.86 s] |
+| TrajOpt | 3.00 s [3.00 s to 3.00 s] | the harness | 1.87 s [1.87 s to 1.87 s] |
+| TrajOpt (car-seat example settings) | 2.82 s [2.63 s to 3.00 s] | the harness | 1.64 s [1.42 s to 1.87 s] |
+| PyRoki | 4.46 s [4.46 s to 4.46 s] | the planner | 1.64 s [1.64 s to 1.64 s] |
+| cuRobo | none solved |  |  |
+| cuRobo (patched) | 1.47 s [1.38 s to 1.62 s] | the planner | 2.74 s [1.79 s to 3.87 s] |
+| cuRoboV2 | 1.66 s [1.56 s to 1.88 s] | the planner | 1.87 s [1.65 s to 2.03 s] |
+
+
+### Jerk, for the entries that time their own trajectory
+
+The other entries return positions without times, or a path; their jerk would be the harness's time law's.
+
+
+| Planner | ∫jerk² as executed (rad²/s⁵) | peak jerk (rad/s³) |
+|---|---|---|
+| PyRoki | 1.3e4 | 200 |
+| cuRobo (patched) | 7704 | 204 |
+| cuRoboV2 | 9620 | 144 |
 
 
 ### Re-check between the 1 kHz samples, from positions only (runs with a violation)
@@ -1819,50 +2133,53 @@ All drawn by the same command from the same files (`src/planner_bench/plots.py`)
 
 ### Repeatability over repeated runs of the same query
 
-| Planner | Uses the seed | Queries with 2+ solved runs | Time spread (std ÷ mean) | Length spread (std ÷ mean) | Distance between repeated paths | ÷ path length |
+| Planner | Uses the seed | Queries solved on all of 5 or more runs | Time spread (std ÷ mean) | Length spread (std ÷ mean) | Distance between repeated paths | ÷ path length |
 |---|---|---|---|---|---|---|
-| straight line | no | 0 | – | – | – | – |
-| PTP (trapezoidal) | no | 0 | – | – | – | – |
-| LIN (trapezoidal) | no | 0 | – | – | – | – |
-| VAMP | yes | 6 | 13.5% | 5.6% | 0.609 rad | 13.3% |
+| straight line | no | 0 |  |  |  |  |
+| PTP (trapezoidal) | no | 0 |  |  |  |  |
+| LIN (trapezoidal) | no | 0 |  |  |  |  |
+| VAMP | yes | 5 | 17.6% | 7.3% | 0.660 rad | 15.5% |
 | VAMP PRM | yes | 6 | 48.6% | 14.3% | 1.144 rad | 20.3% |
-| VAMP FCIT* | yes | 6 | 2.2% | 4.5% | 0.413 rad | 9.5% |
-| VAMP AORRTC | yes | 6 | 37.7% | 0.2% | 0.107 rad | 2.4% |
-| VAMP RRT* | yes | 6 | 23.5% | 0.6% | 0.152 rad | 3.1% |
-| OMPL RRT-Connect | yes | 6 | 25.6% | 20.8% | 1.517 rad | 19.4% |
-| OMPL RRT-Connect (fine edge check) | yes | 6 | 28.3% | 20.8% | 1.517 rad | 19.4% |
+| VAMP FCIT* | yes | 5 | 2.4% | 4.7% | 0.521 rad | 10.8% |
+| VAMP AORRTC | yes | 3 | 45.1% | 0.0% | 0.033 rad | 0.9% |
+| VAMP RRT* | yes | 5 | 24.0% | 0.8% | 0.186 rad | 4.0% |
+| OMPL RRT-Connect | yes | 5 | 24.0% | 19.1% | 1.388 rad | 20.2% |
+| OMPL RRT-Connect (fine edge check) | yes | 5 | 26.2% | 19.1% | 1.388 rad | 20.2% |
 | OMPL PRM | yes | 6 | 63.5% | 25.8% | 2.283 rad | 24.7% |
-| OMPL KPIECE | yes | 6 | 48.9% | 29.9% | 1.489 rad | 25.4% |
-| OMPL RRT* | yes | 6 | 0.6% | 5.0% | 0.763 rad | 16.3% |
-| OMPL BIT* | yes | 6 | 0.5% | 2.1% | 0.410 rad | 9.5% |
-| CHOMP (MoveIt) | no | 2 | 0.5% | 0.0% | 0.000 rad | 0.0% |
-| CHOMP (MoveIt, deterministic) | no | 4 | 0.2% | 0.0% | 0.000 rad | 0.0% |
-| STOMP | yes | 3 | 29.3% | 0.1% | 0.068 rad | 1.8% |
-| TrajOpt | no | 1 | 15.3% | 0.0% | 0.000 rad | 0.0% |
-| TrajOpt (car-seat example settings) | no | 3 | 5.3% | 0.0% | 0.000 rad | 0.0% |
-| PyRoki | no | 0 | – | – | – | – |
-| cuRobo | no | 0 | – | – | – | – |
+| OMPL KPIECE | yes | 5 | 52.1% | 37.9% | 1.909 rad | 26.5% |
+| OMPL RRT* | yes | 2 | 0.6% | 5.5% | 1.353 rad | 18.4% |
+| OMPL BIT* | yes | 5 | 0.7% | 1.6% | 0.467 rad | 9.7% |
+| CHOMP (MoveIt) | no | fewer than 5 runs per query |  |  |  |  |
+| CHOMP (MoveIt, deterministic) | no | fewer than 5 runs per query |  |  |  |  |
+| STOMP | yes | fewer than 5 runs per query |  |  |  |  |
+| TrajOpt | no | fewer than 5 runs per query |  |  |  |  |
+| TrajOpt (car-seat example settings) | no | fewer than 5 runs per query |  |  |  |  |
+| PyRoki | no | fewer than 5 runs per query |  |  |  |  |
+| cuRobo | no | 0 |  |  |  |  |
 | cuRobo (patched) | no | 3 | 3.0% | 1.1% | 0.077 rad | 2.1% |
-| cuRoboV2 | no | 3 | 0.3% | 0.0% | 0.000 rad | 0.0% |
+| cuRoboV2 | no | fewer than 5 runs per query |  |  |  |  |
 
 
-### Trajectories rejected for collision: how deep
+### Penetration depth of every rejected run that touches an obstacle or itself
 
-| Planner | Runs rejected for collision with an obstacle | Deepest penetration: median | smallest | largest |
-|---|---|---|---|---|
-| straight line | 30/30 | 36.6 mm | 6.14 mm | 77.9 mm |
-| PTP (trapezoidal) | 30/30 | 36.6 mm | 6.14 mm | 77.9 mm |
-| LIN (trapezoidal) | 15/30 | 49.9 mm | 49.76 mm | 59.0 mm |
-| VAMP | 1/30 | 0.1 mm | 0.07 mm | 0.1 mm |
-| VAMP FCIT* | 1/30 | 0.1 mm | 0.13 mm | 0.1 mm |
-| VAMP AORRTC | 3/30 | 0.1 mm | 0.04 mm | 0.2 mm |
-| VAMP RRT* | 2/30 | 0.1 mm | 0.06 mm | 0.1 mm |
-| OMPL KPIECE | 1/30 | 0.0 mm | 0.04 mm | 0.0 mm |
-| OMPL RRT* | 1/30 | 0.0 mm | 0.04 mm | 0.0 mm |
-| CHOMP (MoveIt) | 3/18 | 119.5 mm | 119.50 mm | 119.5 mm |
-| CHOMP (MoveIt, deterministic) | 3/18 | 12.6 mm | 12.56 mm | 12.6 mm |
-| TrajOpt | 15/18 | 9.5 mm | 0.11 mm | 78.3 mm |
-| PyRoki | 3/18 | 0.2 mm | 0.21 mm | 0.2 mm |
+A run counted in the last two columns can still be rejected for another reason (a limit, the goal).
+
+
+| Planner | Runs rejected at zero tolerance that touch something | Depth: median | smallest | largest | of them, at most 0 mm deep | at most 1 mm deep | Solved at zero → at 0 mm |
+|---|---|---|---|---|---|---|---|
+| straight line | 30/30 | 36.61 mm | 6.144 mm | 77.9 mm | 0 | 0 | 0 → 0 |
+| PTP (trapezoidal) | 30/30 | 36.61 mm | 6.144 mm | 77.9 mm | 0 | 0 | 0 → 0 |
+| LIN (trapezoidal) | 15/30 | 49.91 mm | 49.765 mm | 59.0 mm | 0 | 0 | 0 → 0 |
+| VAMP | 1/30 | 0.07 mm | 0.073 mm | 0.1 mm | 0 | 1 | 29 → 29 |
+| VAMP FCIT* | 1/30 | 0.13 mm | 0.131 mm | 0.1 mm | 0 | 1 | 29 → 29 |
+| VAMP AORRTC | 3/30 | 0.05 mm | 0.040 mm | 0.2 mm | 0 | 3 | 25 → 25 |
+| VAMP RRT* | 2/30 | 0.08 mm | 0.064 mm | 0.1 mm | 0 | 2 | 28 → 28 |
+| OMPL KPIECE | 1/30 | 0.04 mm | 0.038 mm | 0.0 mm | 0 | 1 | 29 → 29 |
+| OMPL RRT* | 1/30 | 0.04 mm | 0.041 mm | 0.0 mm | 0 | 1 | 22 → 22 |
+| CHOMP (MoveIt) | 3/18 | 119.50 mm | 119.503 mm | 119.5 mm | 0 | 0 | 6 → 6 |
+| CHOMP (MoveIt, deterministic) | 3/18 | 12.56 mm | 12.562 mm | 12.6 mm | 0 | 0 | 12 → 12 |
+| TrajOpt | 15/18 | 9.46 mm | 0.105 mm | 78.3 mm | 0 | 3 | 3 → 3 |
+| PyRoki | 3/18 | 0.21 mm | 0.213 mm | 0.2 mm | 0 | 3 | 1 → 1 |
 
 
 ### Improving planners: path cost ÷ best known length, by planning time (runs with a solution)
@@ -1935,6 +2252,21 @@ Only what these problem sets allow. Obstacle counts differ between the scene fam
 | cuRobo | +0.67 (7) | -0.09 (6) | – (2) | – (2) | – (2) | +0.53 (5) | – (0) | 189.2 ms | 258.5 ms | 142.6 ms | 131.4 ms | 311.8 ms | 177.8 ms | – |
 | cuRobo (patched) | +0.67 (7) | -0.09 (6) | – (2) | – (2) | – (2) | +0.53 (5) | – (2) | 190.7 ms | 256.0 ms | 143.6 ms | 130.9 ms | 303.4 ms | 180.2 ms | 181.7 ms |
 | cuRoboV2 | +0.27 (7) | +0.35 (7) | – (2) | – (2) | – (2) | +0.53 (5) | – (2) | 1.50 s | 1.10 s | 345.9 ms | 289.3 ms | 299.3 ms | 1.11 s | 555.0 ms |
+
+
+## Diagnostic: cuRobo v0.7's output interpolation and the positions-only re-check
+
+Stock cuRobo v0.7.7 on the same problems, one run each, once per output interpolation that runs here ([runs.md](runs.md), D3). The re-check differences positions over 4 ms for acceleration (2 ms for velocity, 8 ms for jerk); the last columns show what the same positions, exactly as returned, imply at that window and at two longer ones. "Solved" is the gate's verdict: it uses the velocity and acceleration cuRobo supplies, and differences the positions over 1 ms where it supplies none.
+
+
+With `linear_cuda` and `linear` as its output interpolation, cuRobo v0.7's 1 ms positions fail the positions-only re-check on acceleration (differenced over 4 ms) in at least 95% of the trajectories it returns. With `cubic` 11% do. The size of the implied acceleration depends on the window: with `linear_cuda` (cuRobo's default, which the benchmark's cuRobo v0.7 entries use) the median peak is 15.8 times the limit at 4 ms, 3.3 times at 20 ms and 0.7 times at 100 ms, and its optimiser's knots are 60 ms apart in the median run. The acceleration cuRobo reports beside those positions peaks at 1.00 times the limit. With `linear` and `cubic` cuRobo fills in positions only (its velocity and acceleration fields stay zero), so there the gate has to difference the positions itself, over 1 ms. None of the 167 trajectories returned with `linear` passes the gate (jerk: 167, acceleration: 163, joint limits: 1), so it is not a setting that can simply be switched to. None of the 147 trajectories returned with `cubic` passes the gate (not at rest: 147, jerk: 80, acceleration: 17), so it is not a setting that can simply be switched to. Not run: `quintic` (listed in cuRobo's InterpolateType, but its interpolation function raises 'Unknown interpolation type' for it in v0.7.7); `kunz_stilman_optimal` (needs the trajectory_smoothing package, which is not in cuRobo's environment on this board).
+
+
+| Output interpolation | Runs | Returned a trajectory | cuRobo supplies velocity and acceleration | Solved as returned (stated tolerance) | after slow-down | slow-down factor, median | of the returned: fail the re-check on acceleration, 4 ms | on jerk, 8 ms | Reported peak acceleration ÷ limit, largest | Implied peak acceleration ÷ limit at 4 ms: median (largest) | Implied peak acceleration ÷ limit at 20 ms: median (largest) | Implied peak acceleration ÷ limit at 100 ms: median (largest) | Knot spacing, median (range) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `linear_cuda` (cuRobo's default) | 230 | 164 | yes | 164 | 164 | – | 164 (fails) | 164 | 1.00 | 15.76 (26.5) | 3.32 (5.7) | 0.70 (1.2) | 60 ms (33 to 126) |
+| `linear` | 230 | 167 | no | 0 | 0 | – | 167 (fails) | 167 | – | 15.97 (29.5) | 3.35 (5.9) | 0.70 (1.2) | 60 ms (33 to 126) |
+| `cubic` | 230 | 147 | no | 0 | 0 | – | 16 (mixed) | 0 | – | 0.70 (1.2) | 0.68 (1.2) | 0.63 (1.0) | 61 ms (33 to 126) |
 
 
 ## Track: payload and torque feasibility

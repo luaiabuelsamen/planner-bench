@@ -9,6 +9,7 @@ These are drawn from run R9 (`docs/runs.md`): a pre-registered stratified subsam
 
 ## Quality
 One row per planner, one column per measure. The dot is the median over that planner's solved runs and the bar is the middle half.
+In every figure the row "cuRobo v0.7" is the release as NVIDIA ships it; the build with the one-line optimiser fix is in the tables of `docs/results.md`, and is named "patched" in the two track figures whose runs used it (controller, Cartesian).
 ![Solved, time, path length, closest approach and jerk for 17 planners](fig_quality.png)
 
 ## Cost and repeatability
@@ -20,9 +21,9 @@ One row per planner, one column per measure. The dot is the median over that pla
 ## Solved within time
 ![Share of runs solved within a given time, per problem set](fig_time.png)
 
-## Reported against implied acceleration
-cuRobo v0.7 reports peak acceleration within the limit; its 1 ms positions imply many times the limit, on every run that passed the gate. cuRobo V2 stays within it.
-![Reported against implied peak acceleration](fig_recheck.png)
+## What cuRobo v0.7's 1 ms positions imply, by output setting and by window
+One line per output interpolation of cuRobo v0.7 that runs here: the median over the trajectories it returns, with the band from the 5th to the 95th percentile. <!-- d3:start -->With `linear_cuda` and `linear` as its output interpolation, cuRobo v0.7's 1 ms positions fail the positions-only re-check on acceleration (differenced over 4 ms) in at least 95% of the trajectories it returns. With `cubic` 11% do. The size of the implied acceleration depends on the window: with `linear_cuda` (cuRobo's default, which the benchmark's cuRobo v0.7 entries use) the median peak is 15.8 times the limit at 4 ms, 3.3 times at 20 ms and 0.7 times at 100 ms, and its optimiser's knots are 60 ms apart in the median run. The acceleration cuRobo reports beside those positions peaks at 1.00 times the limit.<!-- d3:end -->
+![Peak acceleration implied by the 1 ms positions against the differencing window, for each output interpolation of cuRobo v0.7](fig_recheck.png)
 
 ## Track: payload and torque feasibility
 Share of each planner's solved runs whose joint torques stay within the manufacturer's limits with 0, 1, 3 and 5 kg at the tool, by inverse dynamics on the stored trajectories; inertias and limits are from description files, not identified on a robot.

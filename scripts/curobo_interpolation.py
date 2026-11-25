@@ -50,6 +50,12 @@ for name, o in out["options"].items():
     o["returned"] = len(R); o["solved"] = sum(r["solved"] for r in R); o["solved_as_returned"] = sum(r["solved_as_returned"] for r in R)
     o["solved_zero"] = sum(r["solved_zero"] for r in R)
     o["supplies_derivatives"] = sum(bool(r["supplies_derivatives"]) for r in R)
+    why = {}
+    for r in R:
+        if not r["solved"]:
+            for w in (r["why"] or "").split(", "):
+                why[w] = why.get(w, 0) + 1
+    o["rejected_by_the_gate_for"] = dict(sorted(why.items(), key=lambda kv: -kv[1]))     # reasons, runs (a run can have several)
     sd = [r["slow_down"] for r in R if r["solved"] and r["slow_down"]]
     o["slow_down_median"] = float(np.median(sd)) if sd else None; o["slowed_down"] = len(sd)
     for k in ("velocity", "acceleration", "jerk"):

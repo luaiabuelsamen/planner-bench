@@ -83,43 +83,86 @@ def _ran(rows):
     return [r for r in rows if not r["error"]]
 
 
+def pct_range(iv):
+    return "–" if not iv else f"{iv[0] * 100:.1f} to {iv[1] * 100:.1f}%"
+
+
+def t_range(iv):
+    return "" if not iv else f" [{t(iv[0])} to {t(iv[1])}]"
+
+
+def num_range(iv, fmt="{:.2f}", scale=1.0):
+    return "" if not iv else f" [{fmt.format(iv[0] * scale)} to {fmt.format(iv[1] * scale)}]"
+
+
 def success_table(rows):
-    head = ["Planner", "Runs solved", "as returned", "Queries solved on every seed", "Time to trajectory, median (quartiles)",
-            "of which planning", "Execution time", "Not solved, why"]
+    tol = max((r.get("penetration_tolerance_m") or 0.0 for r in rows if not r["error"]), default=0.0)
+    head = ["Planner", f"Runs solved (n), penetration up to {tol * 1e3:g} mm accepted", "share", "95% interval: Wilson, on runs",
+            "bootstrap over problems", "at zero tolerance", f"as returned ({tol * 1e3:g} mm)", "as returned (zero)",
+            "Queries solved on every run", f"Not solved ({tol * 1e3:g} mm), why"]
     out = []
     for r in rows:
         if r["error"]:
-            out.append([r["label"], "not run: " + r["error"][:70], "", "", "", "", "", ""]); continue
+            out.append([r["label"], "not run: " + r["error"][:70]] + [""] * (len(head) - 2)); continue
         why = "; ".join(f"{k} ({v})" for k, v in r["why_not"].items()) or "–"
-        q = f"{t(r['t_ready_s'])} ({t(r['t_ready_p25_s'])}–{t(r['t_ready_p75_s'])})" if r["solved"] else "–"
-        out.append([r["label"], f"{r['solved']}/{r['runs']}", f"{r['solved_as_returned']}/{r['runs']}",
-                    f"{r['queries_solved_every_seed']}/{r['queries']}", q, t(r["t_plan_s"]), t(r["t_exec_s"]), why])
+        out.append([r["label"], f"{r['solved']}/{r['runs']}", num(r["success"], "{:.1%}"), pct_range(r["success_wilson"]),
+                    pct_range(r["success_bootstrap"]), f"{r['solved_zero']}/{r['runs']}", f"{r['solved_as_returned']}/{r['runs']}",
+                    f"{r['solved_as_returned_zero']}/{r['runs']}", f"{r['queries_solved_every_seed']}/{r['queries']}", why])
+    return md(head, out)
+
+
+def time_table(rows):
+    """Time to an executable trajectory, split into the planner's own work and the harness's (docs/measures.md)."""
+    head = ["Planner", "Solved runs (n)", "Planning time, median [95% interval]", "Harness time (to 1 kHz, rescaling), median",
+            "Time to trajectory, median [95% interval]", "quartiles", "Motion time as executed, median [95% interval]"]
+    out = []
+    for r in _ran(rows):
+        if not r["solved"]:
+            out.append([r["label"], "0"] + ["–"] * (len(head) - 2)); continue
+        c = r["ci"]
+        out.append([r["label"], str(r["solved"]), t(r["t_plan_s"]) + t_range(c["t_plan_s"]), t(r["t_harness_s"]),
+                    t(r["t_ready_s"]) + t_range(c["t_ready_s"]), f"{t(r['t_ready_p25_s'])} to {t(r['t_ready_p75_s'])}",
+                    t(r["t_exec_s"]) + t_range(c["t_exec_s"])])
     return md(head, out)
 
 
 def quality_table(rows):
-    head = ["Planner", "Length ÷ best known, median (90th pct.)", "Length ÷ straight line", "Joint length", "Tool path length",
-            "Closest approach, median (worst)", "Mean clearance"]
+    head = ["Planner", "Length ÷ best known, median [95% interval] (90th pct.)", "Length ÷ straight line", "Joint length", "Tool path length",
+            "Closest approach, median [95% interval] (worst)", "Mean clearance"]
     out = []
     for r in _ran(rows):
         if not r["solved"]:
             out.append([r["label"], "none solved", "", "", "", "", ""]); continue
-        out.append([r["label"], f"{num(r['length_ratio_best'])} ({num(r['length_ratio_best_p90'])})", num(r["length_over_straight"]),
+        c = r["ci"]
+        out.append([r["label"], f"{num(r['length_ratio_best'])}{num_range(c['length_ratio_best'])} ({num(r['length_ratio_best_p90'])})",
+                    num(r["length_over_straight"]),
                     num(r["joint_length_rad"], "{:.2f} rad"), num(r["cartesian_length_m"], "{:.2f} m"),
-                    f"{mm(r['clearance_min_m'])} ({mm(r['clearance_min_worst_m'])})", mm(r["clearance_mean_m"])])
+                    f"{mm(r['clearance_min_m'])}{num_range(c['clearance_min_m'], '{:.1f}', 1e3)} ({mm(r['clearance_min_worst_m'])})", mm(r["clearance_mean_m"])])
+    return md(head, out)
+
+
+def duration_table(rows):
+    """Seconds of motion: as executed, and after the one time law applied to every planner's path (docs/measures.md)."""
+    head = ["Planner", "Motion time as executed, median [95% interval]", "who timed it", "Under the common time law, median [95% interval]"]
+    from . import entries
+    out = []
+    for r in _ran(rows):
+        if not r["solved"]:
+            out.append([r["label"], "none solved", "", ""]); continue
+        own = entries.about().get(r["planner"], {}).get("own_timing")
+        out.append([r["label"], t(r["t_exec_s"]) + t_range(r["ci"]["t_exec_s"]), "the planner" if own else "the harness",
+                    t(r["common_duration_s"]) + t_range(r["ci"]["common_duration_s"])])
     return md(head, out)
 
 
 def jerk_table(rows):
-    head = ["Planner", "As executed: ∫jerk² (rad²/s⁵)", "peak jerk (rad/s³)", "Common time law: duration", "∫jerk² (rad²/s⁵)",
-            "peak jerk (rad/s³)", "dimensionless jerk (720 = straight line)"]
-    out = []
-    for r in _ran(rows):
-        if not r["solved"]:
-            out.append([r["label"], "none solved", "", "", "", "", ""]); continue
-        out.append([r["label"], sci(r["jerk_int_sq"]), sci(r["jerk_peak"]), t(r["common_duration_s"]), sci(r["common_jerk_int_sq"]),
-                    sci(r["common_jerk_peak"]), sci(r["jerk_dimensionless"])])
-    return md(head, out)
+    """Jerk of the executed trajectory, only for entries whose timing is their own: for the others it would score the
+    harness's time law (a stop at every waypoint, or a spline through sparse positions), not the planner."""
+    from . import entries
+    head = ["Planner", "∫jerk² as executed (rad²/s⁵)", "peak jerk (rad/s³)"]
+    out = [[r["label"], sci(r["jerk_int_sq"]), sci(r["jerk_peak"])] for r in _ran(rows)
+           if r["solved"] and entries.about().get(r["planner"], {}).get("own_timing")]
+    return md(head, out) if out else ""
 
 
 def recheck_table(rows):
@@ -136,23 +179,27 @@ def recheck_table(rows):
 
 
 def collision_depth_table(rows):
-    """Runs that returned a trajectory the gate rejected for hitting an obstacle: how deep."""
-    head = ["Planner", "Runs rejected for collision with an obstacle", "Deepest penetration: median", "smallest", "largest"]
+    """Every run that returned a trajectory which enters an obstacle or overlaps itself at some 1 ms sample, and is
+    therefore rejected at zero tolerance: how deep, and how many of them the stated tolerance lets through."""
+    tol = max((r.get("penetration_tolerance_m") or 0.0 for r in rows if not r["error"]), default=0.0)
+    head = ["Planner", "Runs rejected at zero tolerance that touch something", "Depth: median", "smallest", "largest",
+            f"of them, at most {tol * 1e3:g} mm deep", "at most 1 mm deep", f"Solved at zero → at {tol * 1e3:g} mm"]
     out = []
     for r in _ran(rows):
-        d = r["collision_fail_depths_m"]
+        d = r["penetration_depths_m"]
         if d:
-            out.append([r["label"], f"{len(d)}/{r['runs']}", mm(float(np.median(d))), f"{d[0] * 1e3:.2f} mm", mm(d[-1])])
+            out.append([r["label"], f"{len(d)}/{r['runs']}", f"{float(np.median(d)) * 1e3:.2f} mm", f"{d[0] * 1e3:.3f} mm", mm(d[-1]),
+                        str(sum(x <= tol for x in d)), str(sum(x <= 1e-3 for x in d)), f"{r['solved_zero']} → {r['solved']}"])
     return md(head, out) if out else ""
 
 
 def repeat_table(rows):
-    head = ["Planner", "Uses the seed", "Queries with 2+ solved runs", "Time spread (std ÷ mean)", "Length spread (std ÷ mean)",
+    head = ["Planner", "Uses the seed", "Queries solved on all of 5 or more runs", "Time spread (std ÷ mean)", "Length spread (std ÷ mean)",
             "Distance between repeated paths", "÷ path length"]
     out = []
     for r in _ran(rows):
         if not r["repeat_queries"]:
-            out.append([r["label"], "yes" if r["seeded"] else "no", "0", "–", "–", "–", "–"]); continue
+            out.append([r["label"], "yes" if r["seeded"] else "no", "fewer than 5 runs per query" if r["seeds"] < 5 else "0", "", "", "", ""]); continue
         out.append([r["label"], "yes" if r["seeded"] else "no", str(r["repeat_queries"]), num(r["repeat_time_cv"], "{:.1%}"),
                     num(r["repeat_length_cv"], "{:.1%}"), num(r["repeat_path_dispersion_rad"], "{:.3f} rad"),
                     num(r["repeat_path_dispersion_rel"], "{:.1%}")])
@@ -268,17 +315,23 @@ def results_md(results):
         seeds = sorted({r["seeds"] for r in rows})
         parts += [f"\n## {SET_TITLES.get(st, st)} (`{st}`)\n",
                   f"{sample_note(res)}; {res['dof']} joints, {res['budget_s']:g} s budget. A run is one query planned once; "
-                  f"each planner planned every query {' or '.join(str(s) for s in seeds)} time{'s' if seeds != [1] else ''}. Medians are over runs that passed the gate.\n",
-                  "\n### Success and time\n", success_table(rows),
+                  f"each planner planned every query {' or '.join(str(s) for s in seeds)} time{'s' if seeds != [1] else ''}. Medians are over runs that passed the gate "
+                  f"with penetrations of at most {(res.get('gate') or {}).get('penetration_tolerance_m', 0) * 1e3:g} mm accepted (the stated tolerance, "
+                  "[gate.md](gate.md)); the zero-tolerance count is beside it.\n",
+                  "\n### Success\n", success_table(rows),
+                  "\n### Time\n", time_table(rows),
                   "\n### Share of runs solved within a time budget\n", budget_table(rows),
                   "\n### Planner by scene (runs solved · median time to trajectory)\n", scene_table(res),
                   "\n### Path length and clearance\n", quality_table(rows),
-                  "\n### Smoothness\n", jerk_table(rows),
+                  "\n### Trajectory duration\n", duration_table(rows),
+                  "\n### Jerk, for the entries that time their own trajectory\n",
+                  "The other entries return positions without times, or a path; their jerk would be the harness's time law's.\n\n", jerk_table(rows),
                   "\n### Re-check between the 1 kHz samples, from positions only (runs with a violation)\n", recheck_table(rows),
                   "\n### Repeatability over repeated runs of the same query\n", repeat_table(rows)]
         cd = collision_depth_table(rows)
         if cd:
-            parts += ["\n### Trajectories rejected for collision: how deep\n", cd]
+            parts += ["\n### Penetration depth of every rejected run that touches an obstacle or itself\n",
+                      "A run counted in the last two columns can still be rejected for another reason (a limit, the goal).\n\n", cd]
         ct = cost_time_table(rows)
         if ct:
             parts += ["\n### Improving planners: path cost ÷ best known length, by planning time (runs with a solution)\n", ct]
@@ -290,6 +343,7 @@ def results_md(results):
               scaling_table(results)]
     if getattr(results, "dir", None) is not None:              # the tracks (results/tracks/*.json), each its own section
         from .tracks.report import sections
+        parts += d3_section(results.dir)
         parts += sections(results.dir)
     return "\n".join(parts)
 
@@ -347,3 +401,154 @@ def update_readme(results, path="README.md"):
     if new != s:
         p.write_text(new)
     return new != s
+
+
+# ------------------------------------------------------------- diagnostic D3: cuRobo v0.7's output interpolation
+D3_WINDOWS = (4, 20, 100)       # ms: the re-check's own window and the two others shown (docs/runs.md, D3)
+
+
+def d3_classes(d):
+    """Per interpolation option, the share of the trajectories cuRobo returned that fail the re-check on acceleration
+    at the registered 4 ms window, and its class by the rule fixed in docs/runs.md, D3: 'fails' (at least 95%),
+    'passes' (at most 5%), or 'mixed'."""
+    out = {}
+    for k, o in d["options"].items():
+        share = o["fail_recheck_acceleration"] / o["returned"] if o.get("returned") else None
+        out[k] = (share, None if share is None else "fails" if share >= 0.95 else "passes" if share <= 0.05 else "mixed")
+    return out
+
+
+def d3_sentence(d, short=False):
+    """What was measured, worded by the rule of docs/runs.md, D3. Every number is from the diagnostic's result file.
+    short: only which options fail and how the size depends on the window (for a figure caption)."""
+    cl = {k: v for k, v in d3_classes(d).items() if v[1]}; name = lambda k: f"`{k}`"
+    by = lambda c: [k for k, (_, x) in cl.items() if x == c]
+    fails, passes, mixed = by("fails"), by("passes"), by("mixed")
+    lst = lambda ks: ", ".join(name(k) for k in ks[:-1]) + (" and " if len(ks) > 1 else "") + name(ks[-1])
+    parts = []
+    if fails and not passes and not mixed:
+        parts.append(f"With every output interpolation of cuRobo v0.7 that runs here ({lst(fails)}), the 1 ms positions fail the positions-only "
+                     f"re-check on acceleration (differenced over 4 ms) in at least 95% of the trajectories it returns.")
+    else:
+        if fails:
+            parts.append(f"With {lst(fails)} as its output interpolation, cuRobo v0.7's 1 ms positions fail the positions-only re-check on "
+                         f"acceleration (differenced over 4 ms) in at least 95% of the trajectories it returns.")
+        if passes:
+            parts.append(f"With {lst(passes)} at most 5% do.")
+        for k in mixed:
+            parts.append(f"With {name(k)} {cl[k][0]:.0%} do.")
+    ref = "linear_cuda" if "linear_cuda" in d["options"] else next(iter(d["options"]))
+    o = d["options"][ref]; a = o["implied_acc_ratio"]
+    if all(a.get(str(w)) for w in D3_WINDOWS):
+        m = [a[str(w)]["median"] for w in D3_WINDOWS]
+        parts.append(f"The size of the implied acceleration depends on the window: with {name(ref)} (cuRobo's default, which the benchmark's "
+                     f"cuRobo v0.7 entries use) the median peak is {m[0]:.1f} times the limit at {D3_WINDOWS[0]} ms, {m[1]:.1f} times at "
+                     f"{D3_WINDOWS[1]} ms and {m[2]:.1f} times at {D3_WINDOWS[2]} ms"
+                     + (f", and its optimiser's knots are {o['knot_dt_ms']['median']:.0f} ms apart in the median run" if o.get("knot_dt_ms") else "")
+                     + (f". The acceleration cuRobo reports beside those positions peaks at {o['reported_acc_ratio_max']:.2f} times the limit."
+                        if o.get("reported_acc_ratio_max") is not None else "."))
+    if short:
+        return " ".join(parts)
+    nosup = [k for k, o in d["options"].items() if o.get("returned") and not o.get("supplies_derivatives")]
+    if nosup:
+        parts.append(f"With {lst(nosup)} cuRobo fills in positions only (its velocity and acceleration fields stay zero), so there the gate "
+                     f"has to difference the positions itself, over 1 ms.")
+    for k, o in d["options"].items():
+        if o.get("returned") and not o.get("solved"):
+            why = ", ".join(f"{w}: {n}" for w, n in list((o.get("rejected_by_the_gate_for") or {}).items())[:3])
+            parts.append(f"None of the {o['returned']} trajectories returned with {name(k)} passes the gate ({why}), so it is not a setting "
+                         f"that can simply be switched to.")
+    na = d.get("not_available") or {}
+    if na:
+        parts.append("Not run: " + "; ".join(f"{name(k)} ({v})" for k, v in na.items()) + ".")
+    return " ".join(parts)
+
+
+def d3_section(results_dir):
+    f = Path(results_dir) / "diagnostics" / "curobo_interpolation.json"
+    if not f.exists():
+        return []
+    d = json.loads(f.read_text()); cl = d3_classes(d)
+    head = ["Output interpolation", "Runs", "Returned a trajectory", "cuRobo supplies velocity and acceleration", "Solved as returned (stated tolerance)",
+            "after slow-down", "slow-down factor, median", "of the returned: fail the re-check on acceleration, 4 ms", "on jerk, 8 ms",
+            "Reported peak acceleration ÷ limit, largest"] + \
+           [f"Implied peak acceleration ÷ limit at {w} ms: median (largest)" for w in D3_WINDOWS] + ["Knot spacing, median (range)"]
+    rows = []
+    for k, o in d["options"].items():
+        if not o.get("returned"):
+            rows.append([f"`{k}`", str(o["runs"]), "0"] + ["–"] * (len(head) - 3)); continue
+        a = o["implied_acc_ratio"]; kd = o.get("knot_dt_ms")
+        rows.append([f"`{k}`" + (" (cuRobo's default)" if k == "linear_cuda" else ""), str(o["runs"]), str(o["returned"]),
+                     "yes" if o["supplies_derivatives"] == o["returned"] else "no" if not o["supplies_derivatives"] else f"{o['supplies_derivatives']} of {o['returned']}",
+                     str(o["solved_as_returned"]), str(o["solved"]), num(o["slow_down_median"], "{:.1f}"),
+                     f"{o['fail_recheck_acceleration']} ({cl[k][1] or '–'})", str(o["fail_recheck_jerk"]), num(o["reported_acc_ratio_max"])]
+                    + [(f"{a[str(w)]['median']:.2f} ({a[str(w)]['max']:.1f})" if a.get(str(w)) else "–") for w in D3_WINDOWS]
+                    + [f"{kd['median']:.0f} ms ({kd['min']:.0f} to {kd['max']:.0f})" if kd else "–"])
+    return ["\n## Diagnostic: cuRobo v0.7's output interpolation and the positions-only re-check\n",
+            "Stock cuRobo v0.7.7 on the same problems, one run each, once per output interpolation that runs here "
+            "([runs.md](runs.md), D3). The re-check differences positions over 4 ms for acceleration (2 ms for velocity, 8 ms for jerk); "
+            "the last columns show what the same positions, exactly as returned, imply at that window and at two longer ones. "
+            "\"Solved\" is the gate's verdict: it uses the velocity and acceleration cuRobo supplies, and differences the positions over 1 ms where it supplies none.\n\n",
+            d3_sentence(d) + "\n\n", md(head, rows)]
+
+
+# ------------------------------------------------- docs/planners.md: every entry, its name and its budget, in one table
+ENTRIES_START, ENTRIES_END = "<!-- entries-table:start (generated by `planner-bench report` from benchmark/planners.yaml; do not edit) -->", "<!-- entries-table:end -->"
+
+
+def entries_table(results=None):
+    """One row per entry of benchmark/planners.yaml: what it is called where, what it runs on, when it stops planning
+    a query, and how many times each problem was planned in the results (from the result files, where there are any)."""
+    from . import entries
+    a = entries.about(); c = entries.counts()
+    runs = {}
+    for res in (main_sets(results) if results else {}).values():
+        for k, p in res["planners"].items():
+            if not p.get("error"):
+                runs.setdefault(k, set()).add(p.get("seeds") or 1)
+    head = ["Entry (`benchmark/planners.yaml`)", "Name in tables", "In figures", "Runs on", "Stops planning a query at", "Runs per problem in the results"]
+    rows = []
+    for k, v in a.items():
+        what = v["name"] + (f" (a second setting or build of `{v['of']}`)" if v.get("of") else "")
+        rows.append([f"`{k}`", what, "not drawn (baseline)" if v["kind"] == "baseline" else (v["fig"] if v.get("figure", True) else "not drawn: in the tables only"),
+                     v["runs_on"], v.get("stops", "–"), " or ".join(str(x) for x in sorted(runs[k])) if k in runs else "–"])
+    note = (f"{c['entries']} entries: {c['planner_entries']} planner entries ({c['planners']} planners, {c['second_settings']} of them also in a second "
+            f"setting or build) and {c['baselines']} baselines that do not plan around obstacles and are not counted as planners. Every entry also "
+            "stops at the 30 s budget: a trajectory that is not ready by then does not count as solved.\n\n")
+    return note + md(head, rows)
+
+
+def update_block(path, start, end, text, inline=False):
+    """Replace what is between two markers of a document with `text` (on its own lines, or inline: on the markers'
+    line). Returns True if the file changed."""
+    p = Path(path)
+    if not p.exists():
+        return False
+    s = p.read_text()
+    if start not in s or end not in s:
+        return False
+    a, b = s.index(start) + len(start), s.index(end)
+    new = s[:a] + (text if inline else "\n" + text) + s[b:]
+    if new != s:
+        p.write_text(new)
+    return new != s
+
+
+# sentences that documents quote from the diagnostics, kept in step with the result files by `planner-bench report`
+D3_START, D3_END = "<!-- d3:start -->", "<!-- d3:end -->"
+
+
+def update_documents(results, root="."):
+    """Every generated block outside docs/results.md: the entries table of docs/planners.md, and the sentences that
+    README.md, docs/planners.md and docs/figs/README.md quote from the diagnostics. Returns the files changed."""
+    root = Path(root); changed = []
+    if update_block(root / "docs" / "planners.md", ENTRIES_START, ENTRIES_END, entries_table(results)):
+        changed.append("docs/planners.md (entries)")
+    f = Path(getattr(results, "dir", None) or root / "results") / "diagnostics" / "curobo_interpolation.json"
+    if f.exists():
+        sent = d3_sentence(json.loads(f.read_text()))
+        short = d3_sentence(json.loads(f.read_text()), short=True)
+        for doc, text in (("README.md", short), ("docs/figs/README.md", short), ("docs/planners.md", sent)):
+            if update_block(root / doc, D3_START, D3_END, text, inline=True):
+                changed.append(f"{doc} (D3)")
+    return changed

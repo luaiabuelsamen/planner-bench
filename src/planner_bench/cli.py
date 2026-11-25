@@ -144,8 +144,8 @@ def report_all(a):
     made = plots.write_all(results, Path(a.results) / "figures")
     if tables.update_readme(results):
         print("updated the results table in README.md")
-    if tables.update_block("docs/planners.md", tables.ENTRIES_START, tables.ENTRIES_END, tables.entries_table(results)):
-        print("updated the entries table in docs/planners.md")
+    for doc in tables.update_documents(results):
+        print("updated", doc)
     print(f"wrote {a.doc}, {a.results}/summary.json and {len(made)} figures in {a.results}/figures/")
     return 0
 

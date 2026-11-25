@@ -13,7 +13,9 @@ TITLE={"mbm_panda":"Panda, MotionBenchMaker","mbm_ur5":"UR5, MotionBenchMaker","
 D={n:json.load(open(f"results/{n}.json")) for n in SETS}; P={n:D[n]["planners"] for n in SETS}
 GROUPS=[("Sampling, VAMP (CPU)",[("vamp","RRT-Connect"),("vamp-prm","PRM"),("vamp-fcit","FCIT*"),("vamp-aorrtc","AORRTC"),("vamp-grrtstar","RRT*")]),
  ("Sampling, OMPL (CPU)",[("ompl-rrtconnect","RRT-Connect"),("ompl-prm","PRM"),("ompl-kpiece","KPIECE"),("ompl-rrtstar","RRT*, 1 s"),("ompl-bitstar","BIT*, 1 s")]),
- ("Optimisation",[("chomp-det","CHOMP (CPU)"),("stomp","STOMP (CPU)"),("trajopt","TrajOpt, defaults (CPU)"),("trajopt-margin","TrajOpt, example settings (CPU)"),("pyroki","PyRoki (GPU)"),("curobo-patched","cuRobo v0.7 (GPU)"),("curobo-v2","cuRobo V2 (GPU)")])]
+ ("Optimisation",[("chomp-det","CHOMP (CPU)"),("stomp","STOMP (CPU)"),("trajopt","TrajOpt, defaults (CPU)"),("trajopt-margin","TrajOpt, example settings (CPU)"),("pyroki","PyRoki (GPU)"),("curobo","cuRobo v0.7 (GPU)"),("curobo-v2","cuRobo V2 (GPU)")])]
+# "cuRobo v0.7" is the release as NVIDIA ships it. The build with the one-line optimiser fix (docs/curobo_newton_fix.md) is in docs/results.md,
+# and is named as such in the two track figures whose runs used it (controller, Cartesian).
 FAMOF={k:g for g,(_,items) in enumerate(GROUPS) for k,_ in items}; NAME={k:n for _,items in GROUPS for k,n in items}
 def recs(k,sets=SETS): return [r for s in sets for r in (P[s].get(k,{}).get("records") or [])]
 def sol(k,sets=SETS): return [r for r in recs(k,sets) if r.get("solved_r2") and r.get("metrics")]
@@ -143,19 +145,44 @@ h=[Line2D([],[],color=FAM[g],lw=1.5) for g in range(3)]+[Line2D([],[],color="#88
 fig.legend(h,["VAMP","OMPL","Optimisation","thick: RRT-Connect, cuRobo V2","thin: the family's other planners"],loc="lower center",ncol=5,frameon=False,fontsize=6.3,handlelength=1.6,columnspacing=1.4)
 fig.subplots_adjust(left=0.065,right=0.99,bottom=0.29,top=0.9,wspace=0.1); save(fig,"fig_time")
 
-# ---------- 5. reported against implied acceleration ----------
-fig,ax=plt.subplots(figsize=(3.5,2.5)); ax.axhspan(1e-2,1,color="#f1f1f1",lw=0); ax.axhline(1,color=MUTE,lw=0.6,ls=(0,(2,2)))
-for k in FAMOF:
-    a=np.array([(r["R1"]["max_acc_ratio"],r["metrics"]["recheck"]["max_acc_ratio"]) for r in sol(k) if r["metrics"].get("recheck")])
-    if not len(a): continue
-    big=k=="curobo-patched"
-    ax.plot(a[:,0],a[:,1],"o",ms=3.6 if big else 2.4,mfc=FAM[FAMOF[k]],mec=(INK if big else "white"),mew=0.6 if big else 0.3,alpha=1 if big else 0.75,zorder=4 if big else 3)
-ax.set_yscale("log"); ax.set_ylim(0.05,60); ax.set_xlim(0,1.05); ax.set_yticks([0.1,1,10]); ax.set_yticklabels(["0.1","1","10"])
-ax.set_xlabel(r"peak acceleration $\div$ limit, as the planner reports it"); ax.set_ylabel(r"the same, measured from its 1 ms positions")
-h=[Line2D([],[],marker="o",ls="",ms=3.6,mfc=FAM[2],mec=INK,mew=0.6),Line2D([],[],marker="o",ls="",ms=2.6,mfc="#888888",mec="white",mew=0.3)]
-ax.legend(h,["cuRobo v0.7, one dot per run","every other planner, coloured by family"],frameon=False,fontsize=6.3,loc="upper left",bbox_to_anchor=(0,1.16),ncol=1,handletextpad=0.3)
-ax.text(1.03,0.062,"within the limit",fontsize=6.2,color=MUTE,ha="right")
-fig.subplots_adjust(left=0.15,right=0.97,bottom=0.16,top=0.86); save(fig,"fig_recheck")
+from matplotlib.lines import Line2D
+# ---------- 5. what cuRobo v0.7's positions imply, by output interpolation and differencing window (diagnostic D3) ----------
+D3F = "results/diagnostics/curobo_interpolation.json"
+if os.path.exists(D3F):
+    D3 = json.load(open(D3F)); W = [w for w in D3["windows_ms"]]
+    fig, ax = plt.subplots(figsize=(3.5, 2.6)); ax.axhspan(1e-2, 1, color="#f1f1f1", lw=0); ax.axhline(1, color=MUTE, lw=0.6, ls=(0, (2, 2)))
+    STY = {"linear_cuda": "-", "linear": (0, (4, 1.5)), "cubic": (0, (1, 1.2)), "quintic": (0, (4, 1.2, 1, 1.2))}
+    ends = []
+    for name, o in D3["options"].items():
+        S = o["records"]                                  # every trajectory cuRobo returned, as returned (docs/runs.md, D3)
+        if not S:
+            continue
+        A = np.array([[r["implied_acc_ratio"].get(str(w)) or np.nan for w in W] for r in S], float)
+        mid = np.nanmedian(A, axis=0); lo, hi = np.nanpercentile(A, 5, axis=0), np.nanpercentile(A, 95, axis=0)
+        ax.fill_between(W, lo, hi, color=TINT[2], alpha=0.35, lw=0, zorder=2)
+        ax.plot(W, mid, color=FAM[2], lw=1.2, ls=STY.get(name, "-"), zorder=3)
+        ends.append([mid[1], name + (" (default)" if name == "linear_cuda" else ""), FAM[2]])
+    V2 = [r for r in sol("curobo-v2") if (r["metrics"].get("recheck") or {}).get("by_window")]
+    if V2:
+        A = np.array([[r["metrics"]["recheck"]["by_window"].get(str(w)) or np.nan for w in W] for r in V2], float)
+        ax.plot(W, np.nanmedian(A, axis=0), color=MUTE, lw=1.0, zorder=3); ends.append([np.nanmedian(A, axis=0)[1], "cuRobo V2", MUTE])
+    ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(W[0], W[-1]); ax.set_ylim(0.2, 60)
+    ax.set_xticks(W); ax.set_xticklabels([str(w) for w in W]); ax.set_yticks([1, 10]); ax.set_yticklabels(["1", "10"])
+    ax.set_xlabel("differencing window (ms); the re-check uses 4"); ax.set_ylabel(r"peak acceleration $\div$ limit," + "\nfrom the 1 ms positions")
+    # labels where the lines are apart (the short windows); options whose medians coincide there share one label
+    ends.sort(key=lambda e: -e[0]); grp = []
+    for e in ends:
+        if grp and abs(np.log10(grp[-1][0] / e[0])) < 0.05 and grp[-1][2] == e[2]:
+            grp[-1][1] += " and " + e[1]
+        else:
+            grp.append(list(e))
+    for y0, lab, c in grp:
+        up = y0 > 3                                        # steep lines: label above their band; flat ones: just under the line
+        ax.text(W[2] if up else W[1] * 1.05, y0 * (1.15 if up else 0.9), lab, fontsize=6.0, color=c, va="bottom" if up else "top", ha="left")
+    ax.text(W[0] * 1.06, 0.23, "within the limit", fontsize=6.2, color=MUTE, ha="left", va="bottom")
+    fig.subplots_adjust(left=0.17, right=0.97, bottom=0.17, top=0.96); save(fig, "fig_recheck")
+
+
 
 # ---------- tracks (results/tracks/*.json), same layout: one row per planner, one column per measure ----------
 def track(name):
@@ -178,7 +205,7 @@ if TQ:
 # ---------- 7. Cartesian tool paths (run T2): one row per entry ----------
 CT=track("cartesian")
 if CT:
-    CE=CT["entries"]; SHORT={"lin":"LIN/CIRC baseline","pilz":"Pilz (MoveIt)","moveit-cartesian":"MoveIt Cartesian path *","curobo":"cuRobo v0.7, lines only * (GPU)","descartes-trajopt":"Descartes + TrajOpt (CPU)"}
+    CE=CT["entries"]; SHORT={"lin":"LIN/CIRC baseline","pilz":"Pilz (MoveIt)","moveit-cartesian":"MoveIt Cartesian path *","curobo":"cuRobo v0.7 patched, lines only * (GPU)","descartes-trajopt":"Descartes + TrajOpt (CPU)"}
     CG=[("Tool-space interpolation (CPU)",[(k,SHORT[k]) for k in ("lin","pilz","moveit-cartesian") if k in CE],0),
         ("Optimisation",[(k,SHORT[k]) for k in ("descartes-trajopt","curobo") if k in CE],2)]
     def scored(k,expect):
@@ -209,9 +236,9 @@ if CL:
     MODE="program" if "program" in CL["modes"] else "stream"      # the mode without a client in the timing loop, when it was run
     crec=lambda k,tr: [r for r in CL["records"] if r["mode"]==MODE and r["planner"]==k and r["track"]==tr and not r.get("error")]
     KG=[("Sampling, VAMP (CPU)",[(("vamp","point to point"),"RRT-Connect")],0),("Sampling, OMPL (CPU)",[(("ompl-rrtconnect","point to point"),"RRT-Connect")],1),
-        ("Optimisation",[((k,"point to point"),n) for k,n in (("chomp-det","CHOMP (CPU)"),("stomp","STOMP (CPU)"),("trajopt-margin","TrajOpt, example settings (CPU)"),("pyroki","PyRoki (GPU)"),("curobo-patched","cuRobo v0.7 (GPU)"),("curobo-v2","cuRobo V2 (GPU)"))],2),
+        ("Optimisation",[((k,"point to point"),n) for k,n in (("chomp-det","CHOMP (CPU)"),("stomp","STOMP (CPU)"),("trajopt-margin","TrajOpt, example settings (CPU)"),("pyroki","PyRoki (GPU)"),("curobo-patched","cuRobo v0.7, patched (GPU)"),("curobo-v2","cuRobo V2 (GPU)"))],2),
         ("Tool paths, interpolation (CPU)",[((k,"tool path"),n) for k,n in (("lin","LIN/CIRC baseline"),("pilz","Pilz (MoveIt)"),("moveit-cartesian","MoveIt Cartesian path"))],0),
-        ("Tool paths, optimisation",[((k,"tool path"),n) for k,n in (("descartes-trajopt","Descartes + TrajOpt (CPU)"),("curobo","cuRobo v0.7, lines (GPU)"))],2)]
+        ("Tool paths, optimisation",[((k,"tool path"),n) for k,n in (("descartes-trajopt","Descartes + TrajOpt (CPU)"),("curobo","cuRobo v0.7 patched, lines (GPU)"))],2)]
     KG=[(t,[(k,n) for k,n in items if crec(*k)],f) for t,items,f in KG]; KG=[g for g in KG if g[1]]
     cv=lambda key,sc: (lambda k: q([sc*abs(r[key]) for r in crec(*k) if r.get(key) is not None]))
     def cdone(k):
