@@ -16,6 +16,7 @@ GROUPS=[("Sampling, VAMP (CPU)",[("vamp","RRT-Connect"),("vamp-prm","PRM"),("vam
  ("Optimisation",[("chomp-det","CHOMP (CPU)"),("stomp","STOMP (CPU)"),("trajopt","TrajOpt, defaults (CPU)"),("trajopt-margin","TrajOpt, example settings (CPU)"),("pyroki","PyRoki (GPU)"),("curobo","cuRobo v0.7 (GPU)"),("curobo-v2","cuRobo V2 (GPU)")])]
 # "cuRobo v0.7" is the release as NVIDIA ships it. The build with the one-line optimiser fix (docs/curobo_newton_fix.md) is in docs/results.md,
 # and is named as such in the two track figures whose runs used it (controller, Cartesian).
+TOL_MM=1e3*max((D[s].get("gate") or {}).get("penetration_tolerance_m",0.0) for s in SETS)   # the stated penetration tolerance (docs/gate.md)
 FAMOF={k:g for g,(_,items) in enumerate(GROUPS) for k,_ in items}; NAME={k:n for _,items in GROUPS for k,n in items}
 def recs(k,sets=SETS): return [r for s in sets for r in (P[s].get(k,{}).get("records") or [])]
 def sol(k,sets=SETS): return [r for r in recs(k,sets) if r.get("solved_r2") and r.get("metrics")]
@@ -75,7 +76,7 @@ def rowlabels(ax,rows,heads,xs,xt):
 
 # ---------- 1. quality: the main figure ----------
 rowfig([
- ("Solved","% of runs",lambda k:(100*len(sol(k))/max(1,len(recs(k))),)*3,False,"high",(0,100),[0,50,100],None),
+ ("Solved",f"% of runs, {TOL_MM:g} mm tol.",lambda k:(100*len(sol(k))/max(1,len(recs(k))),)*3,False,"high",(0,100),[0,50,100],None),
  ("Time to trajectory","seconds",lambda k:q([tt(r) for r in sol(k)]),True,"low",(1e-3,30),[1e-2,1e-1,1,10],["10 ms","","1 s",""]),
  ("Path length",r"$\div$ best known",lambda k:q([r["metrics"]["length_ratio_best"] for r in sol(k)]),False,"low",(0.95,2.3),[1,1.5,2],["1.0","1.5","2.0"]),
  ("Closest approach","mm to an obstacle",lambda k:q([1e3*r["metrics"]["clearance_min_m"] for r in sol(k) if r["metrics"].get("clearance_min_m") is not None]),False,"high",(0,45),[0,20,40],None),

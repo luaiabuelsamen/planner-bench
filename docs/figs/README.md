@@ -9,6 +9,7 @@ These are drawn from run R9 (`docs/runs.md`): a pre-registered stratified subsam
 
 ## Quality
 One row per planner, one column per measure. The dot is the median over that planner's solved runs and the bar is the middle half.
+"Solved" in every figure is the count with penetrations of at most 0.1 mm accepted, for every planner alike (`docs/gate.md`); the tables of `docs/results.md` give the zero-tolerance count beside it.
 In every figure the row "cuRobo v0.7" is the release as NVIDIA ships it; the build with the one-line optimiser fix is in the tables of `docs/results.md`, and is named "patched" in the two track figures whose runs used it (controller, Cartesian).
 ![Solved, time, path length, closest approach and jerk for 17 planners](fig_quality.png)
 

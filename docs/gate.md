@@ -3,17 +3,23 @@
 Every trajectory from every planner goes through the same check (`src/planner_bench/gate.py`). A second, finer check that trusts only positions is described under "Re-check" in [measures.md](measures.md).
 
 The trajectory is sampled every 1 ms. At every sample:
-- No robot sphere penetrates an obstacle, and no sphere pair checked for self-collision penetrates.
+- No robot sphere penetrates an obstacle, and no sphere pair checked for self-collision penetrates (see the tolerance below).
 - Every joint is within its position limits.
 - |velocity|, |acceleration| and |jerk| are at most 1.01 times the limits.
 
 The trajectory must also start at the start configuration and end at the goal at rest, both within 10⁻³ rad.
 
+**One penetration rule for every planner, two counts.** For every run that returned a trajectory the results give the deepest penetration of an obstacle and of a checked sphere pair at any sample. Success is then counted twice:
+- **at the stated tolerance, 0.1 mm:** a penetration of at most 0.1 mm does not fail the trajectory. This is the count the figures show. 0.1 mm is the pose repeatability of the least repeatable arm in the benchmark (Panda and UR5: ±0.1 mm; UR5e: ±0.03 mm; manufacturers' figures): a commanded penetration smaller than that cannot be told from contact on the robot. The value and the reason were written down before any count was made ([runs.md](runs.md), G1).
+- **at zero tolerance:** any penetration fails. The tables give this count beside the other, and the depth of every rejected run that touches something.
+
+The tolerance applies to penetration only, and to every planner alike: a planner whose own solver allows small penetrations (TrajOpt's constraint tolerance is about 0.1 mm) and a planner whose edge check misses a graze between waypoints (the sampling planners) are judged by the same number.
+
 Obstacles are checked with their exact shapes. A planner may represent a shape more conservatively, which can only make it refuse more:
 - VAMP checks cylinders as capsules.
 - cuRobo gets each cylinder and each sphere as its bounding box: its PRIMITIVE collision checker loads boxes only.
 
-**Two results per planner.** "As returned" is the trajectory exactly as the planner produced it. If it fails only on velocity, acceleration or jerk, "after slow-down" plays the same trajectory uniformly slower. The slow-down factor is the smallest that brings the worst ratio to 1, and the time to rescale counts toward the time to trajectory. A query is solved only if its trajectory passes and was ready within `budget_s`.
+**As returned, and after slow-down.** "As returned" is the trajectory exactly as the planner produced it. If it fails only on velocity, acceleration or jerk, "after slow-down" plays the same trajectory uniformly slower. The slow-down factor is the smallest that brings the worst ratio to 1, and the time to rescale counts toward the time to trajectory. A query is solved only if its trajectory passes and was ready within `budget_s`.
 
 **Timing.** Each planner is built, then plans the first query once, untimed. The build time and that warm-up are reported in `results.json`. Every query is then timed, including the first. Times are wall-clock times on your machine, so compare planners run on the same machine.
 

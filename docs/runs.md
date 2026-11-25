@@ -552,6 +552,14 @@ Item 2 of the review of 2026-11-24. The gate rejects a trajectory if any robot s
 - **The tracks** keep the verdict they were registered with. Torque (T1) and the controller track (T3) used runs that passed at zero tolerance. The whole-cycle and scene-error tracks (T4, T5) deleted their trajectories after measuring and kept the obstacle depth but not the sphere-pair depth, so they stay at zero tolerance and their tables say so.
 - **Output:** `results/*.json` (new fields `solved_r1_zero`, `solved_r2_zero`, `penetration_m`, `self_penetration_m`; `solved_r1` and `solved_r2` are from now on the stated-tolerance verdicts, which the file's `gate` block says), `docs/results.md`, the figures.
 
+### G1 result (2026-11-24 21:45 to 22:31; no planner run)
+
+- **Check passed:** at zero tolerance the re-gated results give exactly R9's counts, as returned and after slow-down, for all 23 entries on all five sets and on both examples (0 mismatches of 161).
+- **Solved runs over the five sets, zero tolerance → 0.1 mm:** VAMP RRT-Connect 441 → 451 of 460; VAMP PRM 391 → 396; VAMP FCIT\* 440 → 445; VAMP AORRTC 401 → 413; VAMP RRT\* 443 → 449; OMPL RRT-Connect 445 → 454, with the fine edge check 458 → 460; OMPL PRM 421 → 425; OMPL KPIECE 373 → 378; OMPL RRT\* 216 → 219; OMPL BIT\* 362 → 369; STOMP 211 → 215; PyRoki 62 → 69 of 230; CHOMP with stochastic descent off 159 → 160 of 230. Unchanged: CHOMP 124, both TrajOpt entries (54 and 151), the three cuRobo entries (165, 166, 184), the baselines.
+- **Depths of the rejected runs that touch something** (median; how many within 0.1 mm; within 1 mm): VAMP RRT-Connect 19 runs, 0.09 mm, 10, 19. OMPL RRT-Connect 15 runs, 0.03 mm, 9, 14. VAMP AORRTC 56 runs, 0.33 mm, 12, 48. OMPL BIT\* 22 runs, 0.16 mm, 7, 17. STOMP 42 runs, 1.5 mm, 4, 16. PyRoki 24 runs, 0.25 mm, 7, 17. TrajOpt with defaults 151 runs, 46 mm, 0, 1; with the example settings 5 runs, 3.3 mm, none. No cuRobo trajectory touches anything.
+- **What it changes:** about half of the sampling planners' rejections were grazes within the arms' repeatability, and they are now counted as solved in the figures; the rest are still rejections. The order of the entries by solved share does not change. TrajOpt's own 0.1 mm tolerance never mattered to its count: none of its rejections is that shallow.
+- **Output:** `results/*.json` (seven files, re-gated; they also no longer carry machine paths), `docs/results.md`, figures.
+
 ## R10: five repeats per query on the same 230 problems (planned 2026-11-24 21:55; logged before running)
 
 Items 3 and 4 of the review of 2026-11-24. R9's numbers rest on one or two runs per query, its first twelve CPU entries on the Panda set were timed while figures were being drawn on the board (R9 result, deviation), and its spread measures rest on pairs.

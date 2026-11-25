@@ -6,7 +6,8 @@ A **run** is one query planned once. A planner plans every query several times (
 
 ## Success
 
-- **Solved:** the trajectory passes the 1 kHz gate ([gate.md](gate.md)) and was ready within the budget (30 s). "As returned" is the trajectory untouched; the main count also allows a uniform slow-down when the only failures are velocity, acceleration or jerk.
+- **Solved:** the trajectory passes the 1 kHz gate ([gate.md](gate.md)) and was ready within the budget (30 s). Counted at two penetration tolerances, the same for every planner: **0.1 mm** (the stated tolerance; the figures and every median below use it) and **zero**. "As returned" is the trajectory untouched; the main count also allows a uniform slow-down when the only failures are velocity, acceleration or jerk.
+- **Penetration depth:** for every run that returned a trajectory, the deepest any robot sphere is inside an obstacle, and the deepest overlap of a checked sphere pair, at any 1 ms sample. The tables list the depths of every rejected run that touches something.
 - **Solved within a time budget:** the share of all runs with a gate-passing trajectory ready within 1 ms, 3 ms, … 30 s.
 - **Time to trajectory:** from the planner receiving the query to its 1 kHz trajectory being ready. **Planning** is the part before time-parameterisation, where the adapter can separate it.
 
