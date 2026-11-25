@@ -5,15 +5,15 @@
 #   sets:     problem sets it runs on (default: all)         by_set: options that differ per problem set
 # ${NAME} is an environment variable: see docs/running.md for the ones used on the Jetson.
 #
-# Runs per query on the five full problem sets (docs/runs.md, R9): 2 for entries whose output varies from run to run
-# (given on the command line, or *two where the entry has its own `seeds:`), 1 for the others (*one).
-one: &one {mbm_panda: {seeds: 1}, mbm_ur5: {seeds: 1}, rail_pillars: {seeds: 1}, rail_free: {seeds: 1}, ur5e_pillars: {seeds: 1}}
-two: &two {mbm_panda: {seeds: 2}, mbm_ur5: {seeds: 2}, rail_pillars: {seeds: 2}, rail_free: {seeds: 2}, ur5e_pillars: {seeds: 2}}
+# Runs per query on the five full problem sets (docs/runs.md, R10): 5 for every CPU entry (given on the command line,
+# or *five where the entry has its own `seeds:` for the six-query examples), 3 for every GPU entry (*three).
+five: &five {mbm_panda: {seeds: 5}, mbm_ur5: {seeds: 5}, rail_pillars: {seeds: 5}, rail_free: {seeds: 5}, ur5e_pillars: {seeds: 5}}
+three: &three {mbm_panda: {seeds: 3}, mbm_ur5: {seeds: 3}, rail_pillars: {seeds: 3}, rail_free: {seeds: 3}, ur5e_pillars: {seeds: 3}}
 planners:
   # baselines that do not plan around obstacles
-  straight-line: {by_set: *one}                        # jerk-limited joint-space line (Ruckig)
-  ptp: {by_set: *one}                                  # trapezoidal point-to-point
-  lin: {by_set: *one}                                  # trapezoidal Cartesian line
+  straight-line: {by_set: *five}                        # jerk-limited joint-space line (Ruckig)
+  ptp: {by_set: *five}                                  # trapezoidal point-to-point
+  lin: {by_set: *five}                                  # trapezoidal Cartesian line
   # VAMP: each of its planners, then its simplification and Ruckig
   vamp: {env: {PYTHONPATH: "${VAMP_BUILD}"}}           # RRT-Connect
   vamp-prm: {planner: vamp, algorithm: prm, settings: {max_iterations: 10000, max_samples: 10000}, env: {PYTHONPATH: "${VAMP_BUILD}"}}
@@ -28,27 +28,27 @@ planners:
   ompl-rrtstar: {planner: ompl, algorithm: rrtstar, time_limit: 1.0, env: {PYTHONPATH: "${VAMP_BUILD}"}}
   ompl-bitstar: {planner: ompl, algorithm: bitstar, time_limit: 1.0, env: {PYTHONPATH: "${VAMP_BUILD}"}}
   # CHOMP from MoveIt 2, as documented and with stochastic descent off
-  chomp: {seeds: 3, driver: "${CHOMP_DRIVER}", by_set: *two}
-  chomp-det: {planner: chomp, label: "CHOMP (MoveIt, deterministic)", seeds: 3, driver: "${CHOMP_DRIVER}", params: {use_stochastic_descent: 0}, by_set: *one}
+  chomp: {seeds: 3, driver: "${CHOMP_DRIVER}", by_set: *five}
+  chomp-det: {planner: chomp, label: "CHOMP (MoveIt, deterministic)", seeds: 3, driver: "${CHOMP_DRIVER}", params: {use_stochastic_descent: 0}, by_set: *five}
   # STOMP (ros-industrial stomp 0.1.2) with stomp_moveit's task on the shared model, in Docker: scripts/build_stomp.sh
-  stomp: {seeds: 3, by_set: *two}
+  stomp: {seeds: 3, by_set: *five}
   # TrajOpt (tesseract-robotics/trajopt 0.35.0) in Docker: scripts/build_trajopt.sh
-  trajopt: {seeds: 3, by_set: *one}                    # tesseract_planning's default profiles: no safety margin, 11 states
+  trajopt: {seeds: 3, by_set: *five}                    # tesseract_planning's default profiles: no safety margin, 11 states
   # the same with the collision and solver settings of tesseract_planning's car seat example (docs/planners.md)
-  trajopt-margin: {planner: trajopt, label: "TrajOpt (car-seat example settings)", seeds: 3, by_set: *one, params: {collision_evaluator: LVS_CONTINUOUS, longest_valid_segment_length: 0.1, collision_cost_margin: 0.005, collision_cost_coeff: 50, collision_cost_margin_buffer: 0.01, collision_constraint_margin: 0.0, collision_constraint_coeff: 10, collision_constraint_margin_buffer: 0.005, max_iter: 200, min_approx_improve: 1.0e-3, min_trust_box_size: 1.0e-3}}
+  trajopt-margin: {planner: trajopt, label: "TrajOpt (car-seat example settings)", seeds: 3, by_set: *five, params: {collision_evaluator: LVS_CONTINUOUS, longest_valid_segment_length: 0.1, collision_cost_margin: 0.005, collision_cost_coeff: 50, collision_cost_margin_buffer: 0.01, collision_constraint_margin: 0.0, collision_constraint_coeff: 10, collision_constraint_margin_buffer: 0.005, max_iter: 200, min_approx_improve: 1.0e-3, min_trust_box_size: 1.0e-3}}
   # GPU planners
   pyroki:
     seeds: 3
-    by_set: *one
+    by_set: *three
     python: "${PYROKI_PYTHON}"
     env:
       PYTHONPATH: "${PYROKI_SITE}"
       LD_LIBRARY_PATH: "${PYROKI_CUDNN}:/usr/local/cuda/lib64"
       XLA_FLAGS: --xla_gpu_autotune_level=0
       XLA_PYTHON_CLIENT_PREALLOCATE: "false"
-  curobo: {python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_SRC}"}, by_set: *one}
-  curobo-patched: {planner: curobo, label: "cuRobo (patched)", python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_PATCHED_SRC}"}, by_set: *one}
-  curobo-v2: {seeds: 3, python: "${CUROBO_V2_PYTHON}", by_set: *one}   # cuRoboV2 (v0.8): a different library under the same import name
+  curobo: {python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_SRC}"}, by_set: *three}
+  curobo-patched: {planner: curobo, label: "cuRobo (patched)", python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_PATCHED_SRC}"}, by_set: *three}
+  curobo-v2: {seeds: 3, python: "${CUROBO_V2_PYTHON}", by_set: *three}   # cuRoboV2 (v0.8): a different library under the same import name
 
 # What each entry is, for tables and figures: read by src/planner_bench/entries.py, never passed to a planner.
 #   kind:    baseline (does not plan around obstacles; not counted as a planner) or planner
@@ -63,7 +63,7 @@ about:
   straight-line: {kind: baseline, name: "Straight line (baseline)", runs_on: CPU, stops: "nothing to stop: one profile"}
   ptp: {kind: baseline, name: "PTP, trapezoidal (baseline)", runs_on: CPU, stops: "nothing to stop: one profile", own_timing: true}
   lin: {kind: baseline, name: "LIN, trapezoidal (baseline)", runs_on: CPU, stops: "at the end of the line, a singularity or a joint limit", own_timing: true}
-  vamp: {kind: planner, family: vamp, name: "VAMP RRT-Connect", fig: "RRT-Connect", runs_on: CPU, stops: "first solution, or VAMP's default cap of {vamp_rrtc_cap} iterations"}
+  vamp: {kind: planner, family: vamp, name: "VAMP RRT-Connect", fig: "RRT-Connect", runs_on: CPU, stops: "first solution, or VAMP's default cap of 100,000 iterations"}
   vamp-prm: {kind: planner, family: vamp, name: "VAMP PRM", fig: "PRM", runs_on: CPU, stops: "first solution, or 10,000 iterations (set here: VAMP has no time limit)"}
   vamp-fcit: {kind: planner, family: vamp, name: "VAMP FCIT*", fig: "FCIT*", runs_on: CPU, stops: "10,000 iterations, always", fixed_effort: true}
   vamp-aorrtc: {kind: planner, family: vamp, name: "VAMP AORRTC", fig: "AORRTC", runs_on: CPU, stops: "10,000 iterations, always", fixed_effort: true}
