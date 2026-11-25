@@ -1,6 +1,6 @@
 # Runs
 
-Each run behind a figure or table in this repository, written down before it was run. Changes to a plan are logged under it before they are applied.
+Each run behind a figure or table in this repository, written down before it was run. Changes to a plan are logged under it before they are applied. (2026-11-24: wording that named a person or a working session was made neutral throughout this file; no number, plan or decision was changed.)
 
 ## R1: CPU run (2026-10-20), the v0.1.0 README figure
 
@@ -277,7 +277,7 @@ R3 ran on a quiet board: load 0.60 at the start, MemAvailable never below 8.8 GB
 
 - **Completed as planned:** all 23 entries on all five sets, 8,280 runs, of which 6,870 returned a trajectory. No crash, no second attempt, no planner skipped. The GPU read 0% in all 22 idle checks, so no GPU planner waited.
 - **Conditions:** load average between 0.22 and 1.89 at the 254 points logged before and after each planner. Free disk went from 15 GB to 12 GB; the stored trajectories take 4.0 GB.
-- **Deviation, not planned:** another session committed to this repository during the run (five commits, 23:37 to 23:57: a figure script, figures, a roadmap, the README). None of the files a planner process imports was touched. Its figure drawing ran on this board while the first CPU entries were being timed on the Panda set (`straight-line` to `ompl-kpiece`); the highest load average logged in that window was within the range above. Those times were not re-run.
+- **Deviation, not planned:** a separate job working on this repository committed to it during the run (five commits, 23:37 to 23:57: a figure script, figures, a roadmap, the README). None of the files a planner process imports was touched. Its figure drawing ran on this board while the first CPU entries were being timed on the Panda set (`straight-line` to `ompl-kpiece`); the highest load average logged in that window was within the range above. Those times were not re-run.
 - **Solved runs, all five sets together** (gate-passing / runs): VAMP 441/460; VAMP RRT\* 443/460; VAMP FCIT\* 440/460; VAMP AORRTC 401/460; VAMP PRM 391/460; OMPL RRT-Connect 445/460, with the fine edge check 458/460; OMPL PRM 421/460; OMPL KPIECE 373/460; OMPL BIT\* 362/460; OMPL RRT\* 216/460; cuRoboV2 184/230; cuRobo 165/230, patched 166/230; CHOMP without stochastic descent 159/230; TrajOpt with the example settings 151/230; STOMP 211/460; CHOMP 124/460; PyRoki 62/230; TrajOpt with defaults 54/230; straight line and PTP 54/230; LIN 0/230. Per set: `docs/results.md`.
 - **What the new entries show:**
   - **TrajOpt with its defaults passes exactly where the straight line passes** (54 runs, the same counts in every set). Of its 176 other runs, 150 converged to a trajectory that goes through an obstacle between its 11 states (median depth 46 mm). With the example settings 5 runs collide, by at most 3.5 mm, and 71 return nothing.
@@ -439,7 +439,7 @@ The fifth track of `docs/ROADMAP.md`.
 ### T4 and T5 amendment 1 (2026-11-24 11:55, logged before either run starts)
 
 - **Memory guard, new:** a planner starts only if the board has enough memory available: 1.2 GB for a CPU planner, 5 GB for a GPU planner (cuRobo, cuRobo V2 and PyRoki use several GB of the Jetson's unified memory). Otherwise it is skipped on that set and the log says so.
-- **Why now:** the controller track (T3) left about 14 GB of the board's memory and compressed swap pinned in the kernel (see T3 amendment 3 below); 1.5 GB is available at this moment. Starting a GPU planner in that state could get another session's process killed. So unless the board is rebooted first, **the four GPU entries (cuRobo v0.7 as released and patched, cuRobo V2, PyRoki) will not run in T4 and T5**, and the tables will cover the 19 CPU entries.
+- **Why now:** the controller track (T3) left about 14 GB of the board's memory and compressed swap pinned in the kernel (see T3 amendment 3 below); 1.5 GB is available at this moment. Starting a GPU planner in that state could get another job's process killed. So unless the board is rebooted first, **the four GPU entries (cuRobo v0.7 as released and patched, cuRobo V2, PyRoki) will not run in T4 and T5**, and the tables will cover the 19 CPU entries.
 - **Order:** T5 runs first, T4 second. T5's results do not depend on timing; T4's planning-time percentiles do, and T4 gets the machine after the controller work and the T3 report are out of the way.
 
 ### T4 and T5 amendment 2 (2026-11-24 11:59, logged before the runs restart)
@@ -609,3 +609,18 @@ Item 8 of the review of 2026-11-24 (licence). The three UR5e problem sets (`ur5e
 - **Expected** (inferred, before the test): more than 1%. The cuRobo-derived spheres hug the links; a 0.03 m margin does not, and the sampling planners pass obstacles at millimetres.
 - **Output:** `results/diagnostics/ur5e_spheres_fit.json`, `results/diagnostics/ur5e_spheres.json`.
 - **Order, to be exact:** this plan was written at 21:55; its computation (no planning, the gate on stored trajectories) was started at 22:31, and the plan was committed at 22:32 while it ran, before any of its output had been looked at.
+
+### D4 result (2026-11-24, about 22:40 to 22:46; ran before R10 started)
+
+- **Conditions:** one process at a time, nothing else of this job running; load average 0.47 at the start and 0.9 to 1.0 after each set. Both sides solved every run they were given (1,150 of 1,150 each), so the two are doing the same work and the ratio is reported without the caveat registered for a gap.
+- **Median planning time, all 230 problems × 5 runs:** 41.4 ms through the benchmark's Python adapter, 12.3 ms through the compiled driver: **about 3.4 times**. Per set: Panda 3.1, UR5 2.7, UR5e on a rail with pillars 5.8, on a rail without obstacles 6.0, UR5e with pillars 6.0. The ratio is largest where the problems are easy (a few milliseconds compiled), where a fixed per-query cost of the Python side (building the environment, the call into OMPL) would weigh most (inferred, not tested).
+- **Per collision check** (planning time ÷ checks): 7.5 µs against 2.7 µs, about 2.7 times (2.4 to 6.0 over the sets).
+- **As registered,** the docs say OMPL's times are an upper bound for OMPL with this checker, give "about 3.4 times (2.7 to 6.0 over the five sets)", say that it is measured for RRT-Connect and inferred for the other OMPL entries, and that the driver links OMPL 1.6 while the bindings are 2.0.1, so part of the ratio may be the version.
+- **Output:** `results/diagnostics/ompl_overhead.json`.
+
+### S1 result (2026-11-24 22:31 to 22:35; no planner run)
+
+- **Fit:** 40 spheres on the six moving UR5e links (27 in the cuRobo-derived model). They reach past Universal Robots' collision meshes by 13 to 21 mm in the median per link and at most 33.5 mm, and leave no part of a mesh uncovered (`results/diagnostics/ur5e_spheres_fit.json`).
+- **Verdicts changed, at the stated 0.1 mm tolerance: 1,073 of 3,024 stored trajectories (35%)** on the three sets (ur5e_pillars 427 of 973, rail_pillars 541 of 985, rail_free 105 of 1,066); at zero tolerance 1,094. Every change is from pass to fail; none from fail to pass. The start or goal of 14 of the 90 problems collides on the new model (3, 8 and 3).
+- **So, by the registered rule (1% or more): both models stay in the repository, the results stay on the cuRobo-derived model they were planned with, R10 runs on it, and the decision is left to the owner** (`docs/dev/STATUS.md`). The new model is fatter (a 30 mm margin over the mesh, where the cuRobo-derived spheres hug the links), so on it fewer of these problems are solvable at all and the sampling planners, which pass obstacles at millimetres, lose most. A model fitted with a smaller margin would change fewer verdicts; that would be a new plan, not this one.
+- **Output:** `results/diagnostics/ur5e_spheres.json`, `scripts/make_ur5e_set_spheres.py`, `scripts/regate_spheres.py`, the six model files beside the old ones in `src/planner_bench/sets/`.

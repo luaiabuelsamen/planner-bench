@@ -1,0 +1,210 @@
+{
+ "what": "gate verdicts of stored trajectories on the cuRobo-derived UR5e sphere model (old) and on the one fitted to Universal Robots' meshes (new)",
+ "penetration_tolerance_m": 0.0001,
+ "sets": {
+  "ur5e_pillars": {
+   "problems": 30,
+   "start_or_goal_collides_on_new": 3,
+   "spheres_old": 27,
+   "spheres_new": 40,
+   "trajectories": 973,
+   "changed": 427,
+   "changed_zero": 457,
+   "pass_to_fail": 427,
+   "fail_to_pass": 0
+  },
+  "rail_pillars": {
+   "problems": 30,
+   "start_or_goal_collides_on_new": 8,
+   "spheres_old": 27,
+   "spheres_new": 40,
+   "trajectories": 985,
+   "changed": 541,
+   "changed_zero": 532,
+   "pass_to_fail": 541,
+   "fail_to_pass": 0
+  },
+  "rail_free": {
+   "problems": 30,
+   "start_or_goal_collides_on_new": 3,
+   "spheres_old": 27,
+   "spheres_new": 40,
+   "trajectories": 1066,
+   "changed": 105,
+   "changed_zero": 105,
+   "pass_to_fail": 105,
+   "fail_to_pass": 0
+  }
+ },
+ "planners": {
+  "chomp": {
+   "trajectories": 166,
+   "changed": 26,
+   "changed_zero": 28,
+   "pass_to_fail": 26,
+   "fail_to_pass": 0
+  },
+  "chomp-det": {
+   "trajectories": 84,
+   "changed": 16,
+   "changed_zero": 17,
+   "pass_to_fail": 16,
+   "fail_to_pass": 0
+  },
+  "curobo": {
+   "trajectories": 81,
+   "changed": 36,
+   "changed_zero": 37,
+   "pass_to_fail": 36,
+   "fail_to_pass": 0
+  },
+  "curobo-patched": {
+   "trajectories": 82,
+   "changed": 36,
+   "changed_zero": 36,
+   "pass_to_fail": 36,
+   "fail_to_pass": 0
+  },
+  "curobo-v2": {
+   "trajectories": 89,
+   "changed": 45,
+   "changed_zero": 45,
+   "pass_to_fail": 45,
+   "fail_to_pass": 0
+  },
+  "lin": {
+   "trajectories": 33,
+   "changed": 0,
+   "changed_zero": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0
+  },
+  "ompl-bitstar": {
+   "trajectories": 180,
+   "changed": 88,
+   "changed_zero": 88,
+   "pass_to_fail": 88,
+   "fail_to_pass": 0
+  },
+  "ompl-kpiece": {
+   "trajectories": 180,
+   "changed": 73,
+   "changed_zero": 74,
+   "pass_to_fail": 73,
+   "fail_to_pass": 0
+  },
+  "ompl-prm": {
+   "trajectories": 180,
+   "changed": 81,
+   "changed_zero": 83,
+   "pass_to_fail": 81,
+   "fail_to_pass": 0
+  },
+  "ompl-rrtconnect": {
+   "trajectories": 180,
+   "changed": 65,
+   "changed_zero": 67,
+   "pass_to_fail": 65,
+   "fail_to_pass": 0
+  },
+  "ompl-rrtconnect-fine": {
+   "trajectories": 180,
+   "changed": 66,
+   "changed_zero": 68,
+   "pass_to_fail": 66,
+   "fail_to_pass": 0
+  },
+  "ompl-rrtstar": {
+   "trajectories": 167,
+   "changed": 52,
+   "changed_zero": 54,
+   "pass_to_fail": 52,
+   "fail_to_pass": 0
+  },
+  "ptp": {
+   "trajectories": 90,
+   "changed": 9,
+   "changed_zero": 10,
+   "pass_to_fail": 9,
+   "fail_to_pass": 0
+  },
+  "pyroki": {
+   "trajectories": 61,
+   "changed": 17,
+   "changed_zero": 13,
+   "pass_to_fail": 17,
+   "fail_to_pass": 0
+  },
+  "stomp": {
+   "trajectories": 129,
+   "changed": 50,
+   "changed_zero": 51,
+   "pass_to_fail": 50,
+   "fail_to_pass": 0
+  },
+  "straight-line": {
+   "trajectories": 90,
+   "changed": 9,
+   "changed_zero": 10,
+   "pass_to_fail": 9,
+   "fail_to_pass": 0
+  },
+  "trajopt": {
+   "trajectories": 90,
+   "changed": 9,
+   "changed_zero": 10,
+   "pass_to_fail": 9,
+   "fail_to_pass": 0
+  },
+  "trajopt-margin": {
+   "trajectories": 62,
+   "changed": 20,
+   "changed_zero": 21,
+   "pass_to_fail": 20,
+   "fail_to_pass": 0
+  },
+  "vamp": {
+   "trajectories": 180,
+   "changed": 80,
+   "changed_zero": 80,
+   "pass_to_fail": 80,
+   "fail_to_pass": 0
+  },
+  "vamp-aorrtc": {
+   "trajectories": 180,
+   "changed": 75,
+   "changed_zero": 79,
+   "pass_to_fail": 75,
+   "fail_to_pass": 0
+  },
+  "vamp-fcit": {
+   "trajectories": 180,
+   "changed": 64,
+   "changed_zero": 65,
+   "pass_to_fail": 64,
+   "fail_to_pass": 0
+  },
+  "vamp-grrtstar": {
+   "trajectories": 180,
+   "changed": 78,
+   "changed_zero": 79,
+   "pass_to_fail": 78,
+   "fail_to_pass": 0
+  },
+  "vamp-prm": {
+   "trajectories": 180,
+   "changed": 78,
+   "changed_zero": 79,
+   "pass_to_fail": 78,
+   "fail_to_pass": 0
+  }
+ },
+ "total": {
+  "trajectories": 3024,
+  "changed": 1073,
+  "changed_zero": 1094,
+  "pass_to_fail": 1073,
+  "fail_to_pass": 0,
+  "changed_share": 0.3548280423280423
+ }
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<!-- Self-collision pairs from the UR5e example's SRDF (scripts/make_ur5e_example.py: tested on Universal Robots' meshes). -->
+<robot name="ur5e_robot">
+  <disable_collisions link1="base_link_inertia" link2="shoulder_link" reason="Adjacent" />
+  <disable_collisions link1="base_link_inertia" link2="upper_arm_link" reason="BelowMount" />
+  <disable_collisions link1="base_link_inertia" link2="wrist_1_link" reason="BelowMount" />
+  <disable_collisions link1="base_link_inertia" link2="wrist_2_link" reason="BelowMount" />
+  <disable_collisions link1="forearm_link" link2="upper_arm_link" reason="Adjacent" />
+  <disable_collisions link1="forearm_link" link2="wrist_1_link" reason="Adjacent" />
+  <disable_collisions link1="forearm_link" link2="wrist_2_link" reason="Never" />
+  <disable_collisions link1="shoulder_link" link2="upper_arm_link" reason="Adjacent" />
+  <disable_collisions link1="wrist_1_link" link2="wrist_2_link" reason="Adjacent" />
+  <disable_collisions link1="wrist_1_link" link2="wrist_3_link" reason="Never" />
+  <disable_collisions link1="wrist_2_link" link2="wrist_3_link" reason="Adjacent" />
+</robot>

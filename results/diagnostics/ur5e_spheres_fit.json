@@ -1,0 +1,60 @@
+{
+ "source": "Universal Robots ur_description 2.5.0 (BSD-3-Clause), UR5e collision meshes",
+ "margin_m": 0.03,
+ "seed": 0,
+ "method": "scripts/spherize_urdf.py: greedy cover of the mesh surface by spheres centred inside the mesh",
+ "links": {
+  "shoulder_link": {
+   "spheres": 3,
+   "gap_fixed_m": 0.0001833332294450679,
+   "reach_past_mesh_max_m": 0.030216234657037797,
+   "reach_past_mesh_median_m": 0.013093073444809054,
+   "uncovered_max_m": 0.0,
+   "lowest_above_bottom_m": -0.029950005988379685
+  },
+  "upper_arm_link": {
+   "spheres": 20,
+   "gap_fixed_m": 0.0036047476510985693,
+   "reach_past_mesh_max_m": 0.033500866969711766,
+   "reach_past_mesh_median_m": 0.02064118715533429,
+   "uncovered_max_m": 0.0,
+   "lowest_above_bottom_m": -0.0325207996470676
+  },
+  "forearm_link": {
+   "spheres": 12,
+   "gap_fixed_m": 0.002928045314167488,
+   "reach_past_mesh_max_m": 0.03270474262188287,
+   "reach_past_mesh_median_m": 0.020038229236867457,
+   "uncovered_max_m": 0.0,
+   "lowest_above_bottom_m": -0.02332181150089791
+  },
+  "wrist_1_link": {
+   "spheres": 3,
+   "gap_fixed_m": 0.0002686305297883926,
+   "reach_past_mesh_max_m": 0.02940491685328287,
+   "reach_past_mesh_median_m": 0.016495293423205763,
+   "uncovered_max_m": 0.0,
+   "lowest_above_bottom_m": -0.027851317119382824
+  },
+  "wrist_2_link": {
+   "spheres": 1,
+   "gap_fixed_m": 1.525827308776484e-05,
+   "reach_past_mesh_max_m": 0.029277701961278973,
+   "reach_past_mesh_median_m": 0.014202112663743265,
+   "uncovered_max_m": 0.0,
+   "lowest_above_bottom_m": -0.023925690575390846
+  },
+  "wrist_3_link": {
+   "spheres": 1,
+   "gap_fixed_m": 0.0003817295670422993,
+   "reach_past_mesh_max_m": 0.030409311028964138,
+   "reach_past_mesh_median_m": 0.01784440257714599,
+   "uncovered_max_m": 0.0,
+   "lowest_above_bottom_m": -0.030438473701879576
+  }
+ },
+ "spheres": 40,
+ "reach_past_mesh_max_m": 0.033500866969711766,
+ "reach_past_mesh_median_m": 0.017169848000175875,
+ "uncovered_max_m": 0.0
+}
