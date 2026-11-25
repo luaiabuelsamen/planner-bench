@@ -4,7 +4,7 @@ What planner-bench covers today, what a survey of existing benchmarks says is mi
 
 ## Today
 
-Point-to-point planning in static, exactly known scenes: 20 planner entries, two robots, one 1 kHz check applied to every planner's timed trajectory, on a Jetson Orin NX.
+Point-to-point planning in static, exactly known scenes: 16 planners in 20 planner entries beside 3 baselines, three arms (one of them also on a rail) on five problem sets, one 1 kHz check applied to every planner's timed trajectory, on a Jetson Orin NX.
 
 ## What a survey of the field found
 

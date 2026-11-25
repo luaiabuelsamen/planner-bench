@@ -44,6 +44,11 @@ def load_results(results_dir="results"):
     for f in files:
         d = json.loads(f.read_text())
         if isinstance(d, dict) and "planners" in d:
+            from . import entries
+            names = entries.about()
+            for k, pl in d["planners"].items():                  # one name per entry in every table and figure: the planners file's
+                if k in names and isinstance(pl, dict):
+                    pl["label"] = names[k]["name"]
             out[f.stem] = d
     return out
 
@@ -142,15 +147,18 @@ def quality_table(rows):
 
 
 def duration_table(rows):
-    """Seconds of motion: as executed, and after the one time law applied to every planner's path (docs/measures.md)."""
-    head = ["Planner", "Motion time as executed, median [95% interval]", "who timed it", "Under the common time law, median [95% interval]"]
+    """Seconds of motion: as executed (the figure's column), and under the one spline law applied to every planner's path
+    (docs/measures.md says why that one is in the tables only)."""
+    head = ["Planner", "Motion time as executed, median [95% interval]", "who timed it", "Under the one spline law (no stops; penalises corners), median [95% interval]"]
     from . import entries
     out = []
     for r in _ran(rows):
         if not r["solved"]:
             out.append([r["label"], "none solved", "", ""]); continue
         own = entries.about().get(r["planner"], {}).get("own_timing")
-        out.append([r["label"], t(r["t_exec_s"]) + t_range(r["ci"]["t_exec_s"]), "the planner" if own else "the harness",
+        fam = entries.about().get(r["planner"], {}).get("family")
+        who = "the planner" if own else "the harness: Ruckig, a stop at every waypoint" if fam in ("vamp", "ompl") or r["planner"] == "straight-line" else "the harness: a cubic spline through its positions"
+        out.append([r["label"], t(r["t_exec_s"]) + t_range(r["ci"]["t_exec_s"]), who,
                     t(r["common_duration_s"]) + t_range(r["ci"]["common_duration_s"])])
     return md(head, out)
 
@@ -418,6 +426,13 @@ def d3_classes(d):
     return out
 
 
+def d3_sample(d, results=None):
+    """'230 of 1,697 problems, pre-registered subsample, one run per problem' for the diagnostic's own runs."""
+    n = max((o.get("runs") or 0) for o in d["options"].values())
+    total = sum(r.get("queries_in_set") or r["queries"] for r in main_sets(results).values()) if results else None
+    return f"{n} of {total:,} problems, pre-registered subsample, one run per problem and output setting" if total else f"{n} problems, one run per problem and output setting"
+
+
 def d3_sentence(d, short=False):
     """What was measured, worded by the rule of docs/runs.md, D3. Every number is from the diagnostic's result file.
     short: only which options fail and how the size depends on the window (for a figure caption)."""
@@ -518,6 +533,41 @@ def entries_table(results=None):
     return note + md(head, rows)
 
 
+def update_inline(path, start, end, text):
+    """Replace what is between every pair of the two markers in a document with `text`. True if the file changed."""
+    import re
+    p = Path(path)
+    if not p.exists():
+        return False
+    s = p.read_text()
+    new = re.sub(re.escape(start) + ".*?" + re.escape(end), lambda m: start + text + end, s, flags=re.S)
+    if new != s:
+        p.write_text(new)
+    return new != s
+
+
+def sample_phrase(results, keys=None):
+    """'230 of 1,697 problems, pre-registered subsample; 5 runs per problem for CPU entries, 3 for GPU entries': what the
+    results figures rest on, from the result files of the full problem sets. keys: only these entries."""
+    from . import entries
+    a = entries.about(); full = main_sets(results)
+    n = sum(r["queries"] for r in full.values()); total = sum(r.get("queries_in_set") or r["queries"] for r in full.values())
+    seeds = {}
+    for res in full.values():
+        for k, p in res["planners"].items():
+            if not p.get("error") and (keys is None or k in keys) and a.get(k, {}).get("kind") != "baseline":
+                seeds.setdefault(a.get(k, {}).get("runs_on", "CPU"), set()).add(p.get("seeds") or 1)
+    how = ", ".join(f"{' or '.join(str(x) for x in sorted(v))} run{'s' if max(v) > 1 else ''} per problem for {on} entries" for on, v in sorted(seeds.items()))
+    sub = "pre-registered subsample" if n < total else "every problem"
+    return f"{n} of {total:,} problems, {sub}; {how}"
+
+
+def counts_phrase():
+    from . import entries
+    c = entries.counts()
+    return f"{c['planners']} planners in {c['planner_entries']} planner entries, beside {c['baselines']} baselines that do not plan around obstacles,"
+
+
 def update_block(path, start, end, text, inline=False):
     """Replace what is between two markers of a document with `text` (on its own lines, or inline: on the markers'
     line). Returns True if the file changed."""
@@ -536,6 +586,26 @@ def update_block(path, start, end, text, inline=False):
 
 # sentences that documents quote from the diagnostics, kept in step with the result files by `planner-bench report`
 D3_START, D3_END = "<!-- d3:start -->", "<!-- d3:end -->"
+D4_START, D4_END = "<!-- d4:start -->", "<!-- d4:end -->"
+
+
+def d4_sentence(d, short=False):
+    """What diagnostic D4 measured (docs/runs.md): the benchmark's OMPL adapter against a compiled OMPL driver on the
+    same checker. Worded by the rule fixed there; every number is from results/diagnostics/ompl_overhead.json."""
+    a = d["summary"]["all"]; py, cc = a["python"], a["compiled"]
+    per_set = [v["factor_median_planning_time"] for k, v in d["summary"].items() if k != "all"]
+    f = a["factor_median_planning_time"]
+    if short:
+        return (f"about {f:.1f} times a compiled OMPL's with the same collision checker "
+                f"({min(per_set):.1f} to {max(per_set):.1f} over the five sets; measured for RRT-Connect, inferred for the other OMPL entries)")
+    return (f"Measured for RRT-Connect on the {len({(r['set'], r['query']) for r in d['records']['python']})} problems, "
+            f"{d['runs_per_query']} runs each ([runs.md](runs.md), D4): the median planning time through the Python bindings is "
+            f"{py['t_plan_median_s'] * 1e3:.0f} ms, and {cc['t_plan_median_s'] * 1e3:.0f} ms for a compiled driver that calls the same checker from "
+            f"OMPL's C++ library: about {f:.1f} times ({min(per_set):.1f} to {max(per_set):.1f} over the five sets). Per collision check: "
+            f"{py['time_per_check_us']:.1f} µs against {cc['time_per_check_us']:.1f} µs. Both solve every run they were given "
+            f"({py['solved']} of {py['runs']} and {cc['solved']} of {cc['runs']}). The compiled driver links OMPL 1.6 (the ROS install's) and the "
+            f"bindings are OMPL 2.0.1, so part of the ratio may be the library version and not the call. For the other OMPL entries the "
+            f"ratio is inferred, not measured: their time is also mostly collision checks, but the share differs.")
 
 
 def update_documents(results, root="."):
@@ -544,11 +614,23 @@ def update_documents(results, root="."):
     root = Path(root); changed = []
     if update_block(root / "docs" / "planners.md", ENTRIES_START, ENTRIES_END, entries_table(results)):
         changed.append("docs/planners.md (entries)")
+    if main_sets(results):
+        for doc in ("README.md",):
+            if update_inline(root / doc, "<!-- sample:start -->", "<!-- sample:end -->", sample_phrase(results)) | \
+               update_inline(root / doc, "<!-- counts:start -->", "<!-- counts:end -->", counts_phrase()):
+                changed.append(f"{doc} (sample, counts)")
     f = Path(getattr(results, "dir", None) or root / "results") / "diagnostics" / "curobo_interpolation.json"
     if f.exists():
-        sent = d3_sentence(json.loads(f.read_text()))
-        short = d3_sentence(json.loads(f.read_text()), short=True)
+        d3 = json.loads(f.read_text()); where = d3_sample(d3, results) + ". "
+        sent = d3_sentence(d3)
+        short = where + d3_sentence(d3, short=True)
         for doc, text in (("README.md", short), ("docs/figs/README.md", short), ("docs/planners.md", sent)):
             if update_block(root / doc, D3_START, D3_END, text, inline=True):
                 changed.append(f"{doc} (D3)")
+    f = Path(getattr(results, "dir", None) or root / "results") / "diagnostics" / "ompl_overhead.json"
+    if f.exists():
+        d = json.loads(f.read_text())
+        for doc, text in (("README.md", d4_sentence(d, short=True)), ("docs/figs/README.md", d4_sentence(d, short=True)), ("docs/planners.md", d4_sentence(d))):
+            if update_block(root / doc, D4_START, D4_END, text, inline=True):
+                changed.append(f"{doc} (D4)")
     return changed

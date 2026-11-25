@@ -19,10 +19,11 @@ def share(a, b):
 
 def planner_rows(sets):
     """[(name, label)] over the sets of a track result, in first-seen order."""
-    out = {}
+    from .. import entries
+    names = entries.about(); out = {}
     for s in sets.values():
         for n, p in s["planners"].items():
-            out.setdefault(n, p.get("label") or n)
+            out.setdefault(n, names[n]["name"] if n in names else (p.get("label") or n))      # the planners file's name for the entry
     return list(out.items())
 
 
@@ -209,10 +210,12 @@ def scene_error_section(res):
             md(["Planner", "Closest approach with no error, median (mm)", "smallest (mm)"] + [f"closer than {mm} mm · collides at {mm} mm" for mm in E], rel)]
 
 
-CTRL_LABEL = {"vamp": "VAMP RRT-Connect", "ompl-rrtconnect": "OMPL RRT-Connect", "chomp-det": "CHOMP (MoveIt, deterministic)", "stomp": "STOMP",
-              "trajopt-margin": "TrajOpt (car-seat example settings)", "pyroki": "PyRoki", "curobo-patched": "cuRobo v0.7 (patched)", "curobo-v2": "cuRoboV2",
+# point-to-point rows carry the planners file's names; the tool-path rows are the Cartesian track's own entries
+CTRL_LABEL = {"vamp": "VAMP RRT-Connect", "ompl-rrtconnect": "OMPL RRT-Connect", "chomp-det": "CHOMP, deterministic",
+              "stomp": "STOMP (library optimiser, task re-implemented)",
+              "trajopt-margin": "TrajOpt, example settings", "pyroki": "PyRoki", "curobo-patched": "cuRobo v0.7, patched optimiser", "curobo-v2": "cuRobo V2",
               "lin": "LIN/CIRC baseline", "pilz": "Pilz (MoveIt)", "moveit-cartesian": "MoveIt computeCartesianPath", "descartes-trajopt": "Descartes + TrajOpt",
-              "curobo": "cuRobo v0.7, line constraint"}
+              "curobo": "cuRobo v0.7, patched optimiser, line constraint"}
 MODE_TITLE = {"stream": "Streamed: one target per controller cycle sent over RTDE by a client",
               "program": "In a program: the same targets written into one controller program, no client in the loop"}
 

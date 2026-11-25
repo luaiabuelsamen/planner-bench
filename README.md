@@ -1,35 +1,35 @@
 # planner-bench
 
-A benchmark for robot-arm motion planners: every planner gets the same robot model, obstacles and limits, and every trajectory goes through the same 1 kHz check. It reports success, time, path length, clearance, smoothness, repeatability and board cost, for 23 planner entries on five problem sets, and it runs on your own robot.
+A benchmark for robot-arm motion planners: every planner gets the same robot model, obstacles and limits, and every trajectory goes through the same 1 kHz check. It reports success, planning time, path length, clearance, trajectory duration, repeatability and board cost for <!-- counts:start -->16 planners in 20 planner entries, beside 3 baselines that do not plan around obstacles,<!-- counts:end --> on five problem sets, and it runs on your own robot.
 
 **How it works.**
 ![Block diagram: the problem, the planners, one gate for every planner, and the measures](docs/figs/fig_system.png)
 
-**Quality.** One row per planner, one column per measure; the dot is the median over solved runs and the bar is the middle half. A black ring marks the best in a column.
-![Solved, time to trajectory, path length, closest approach and jerk for 17 planners](docs/figs/fig_quality.png)
+**Quality.** <!-- sample:start -->230 of 1,697 problems, pre-registered subsample; 1 or 2 runs per problem for CPU entries, 1 run per problem for GPU entries<!-- sample:end -->. One row per planner entry, one column per measure; the dot is the median over solved runs and the bar the middle half (on Solved, the 95% interval). A black ring marks the best of a column only where its interval is clear of the runner-up's.
+![Solved, planning time, time to trajectory, path length, closest approach and trajectory duration, one row per planner entry](docs/figs/fig_quality.png)
 
-**Cost and repeatability.**
-![Time spread, path spread, strict re-check failures, peak memory and energy per plan](docs/figs/fig_cost.png)
+**Cost and repeatability.** <!-- sample:start -->230 of 1,697 problems, pre-registered subsample; 1 or 2 runs per problem for CPU entries, 1 run per problem for GPU entries<!-- sample:end -->. A spread needs five repeats, so entries with fewer have none.
+![Time spread, path spread, strict re-check failures, build and warm-up time, peak memory and energy per plan](docs/figs/fig_cost.png)
 
-**Which scene families each planner solves.**
+**Which scene families each planner solves.** <!-- sample:start -->230 of 1,697 problems, pre-registered subsample; 1 or 2 runs per problem for CPU entries, 1 run per problem for GPU entries<!-- sample:end -->.
 ![Planner by scene family grid](docs/figs/fig_scenes.png)
 
-**Solved within time.**
+**Solved within time.** <!-- sample:start -->230 of 1,697 problems, pre-registered subsample; 1 or 2 runs per problem for CPU entries, 1 run per problem for GPU entries<!-- sample:end -->. One line per family (its entry that solves most) and a band for the family's range; entries stop by different rules ([docs/planners.md](docs/planners.md)), and this figure is where those budgets are compared.
 ![Share of runs solved within a given time, per problem set](docs/figs/fig_time.png)
 
-**What cuRobo v0.7's 1 ms positions imply, by output setting and by window.** <!-- d3:start -->With `linear_cuda` and `linear` as its output interpolation, cuRobo v0.7's 1 ms positions fail the positions-only re-check on acceleration (differenced over 4 ms) in at least 95% of the trajectories it returns. With `cubic` 11% do. The size of the implied acceleration depends on the window: with `linear_cuda` (cuRobo's default, which the benchmark's cuRobo v0.7 entries use) the median peak is 15.8 times the limit at 4 ms, 3.3 times at 20 ms and 0.7 times at 100 ms, and its optimiser's knots are 60 ms apart in the median run. The acceleration cuRobo reports beside those positions peaks at 1.00 times the limit.<!-- d3:end -->
+**What cuRobo v0.7's 1 ms positions imply, by output setting and by window.** <!-- d3:start -->230 of 1,697 problems, pre-registered subsample, one run per problem and output setting. With `linear_cuda` and `linear` as its output interpolation, cuRobo v0.7's 1 ms positions fail the positions-only re-check on acceleration (differenced over 4 ms) in at least 95% of the trajectories it returns. With `cubic` 11% do. The size of the implied acceleration depends on the window: with `linear_cuda` (cuRobo's default, which the benchmark's cuRobo v0.7 entries use) the median peak is 15.8 times the limit at 4 ms, 3.3 times at 20 ms and 0.7 times at 100 ms, and its optimiser's knots are 60 ms apart in the median run. The acceleration cuRobo reports beside those positions peaks at 1.00 times the limit.<!-- d3:end -->
 ![Peak acceleration implied by the 1 ms positions against the differencing window, for each output interpolation of cuRobo v0.7](docs/figs/fig_recheck.png)
 
-**Beyond point-to-point planning,** five tracks, each with its plan in [docs/runs.md](docs/runs.md) (T1 to T5) and its limits in [docs/measures.md](docs/measures.md):
+**Beyond point-to-point planning,** five tracks, each with its plan in [docs/runs.md](docs/runs.md) (T1 to T5) and its limits in [docs/measures.md](docs/measures.md); they rest on one or two runs per problem:
 
-**Torque with a payload.** Share of solved runs within the manufacturer's torque limits, by inverse dynamics; inertias are from description files, not identified on a robot.
+**Torque with a payload.** Share of solved runs within the manufacturer's torque limits, by inverse dynamics on the earlier run's stored trajectories (the same subsample; 1 or 2 runs per problem); inertias are from description files, not identified on a robot.
 ![Share of solved runs within torque limits at four payloads, and peak torque over limit at 5 kg](docs/figs/fig_torque.png)
 
-**Cartesian tool paths.** Lines, arcs and blended sequences at a commanded tool speed, scored on the plan (not measured accuracy); * takes no tool speed.
+**Cartesian tool paths.** Lines, arcs and blended sequences at a commanded tool speed, scored on the plan (not measured accuracy); † takes no tool speed.
 ![Path and speed held, path deviation, corner round-off, speed error and honest refusal for five Cartesian entries](docs/figs/fig_cartesian.png)
 
 **Controller in the loop.** What a simulated UR controller commands when sent the plan, against the plan; no real physics, so not robot accuracy.
-![Completed, lag, deviation in time, off the path and added duration for 13 planners on a simulated UR controller](docs/figs/fig_controller.png)
+![Completed, lag, deviation in time, off the path and added duration on a simulated UR controller](docs/figs/fig_controller.png)
 
 **Whole pick-and-place cycles.** Five legs each, planned twice.
 ![Cycles completed, cycle time, planning share, planning time to the 99th percentile and determinism](docs/figs/fig_cycle.png)
@@ -37,9 +37,9 @@ A benchmark for robot-arm motion planners: every planner gets the same robot mod
 **Scene-error sweep.** Plans made against obstacles shifted by 2 to 20 mm, checked against the true scene.
 ![Share of solved runs that collide with the true scene at four error sizes, and closest approach without error](docs/figs/fig_scene_error.png)
 
-- **Problem sets:** Panda and UR5 in seven MotionBenchMaker scenes, and a UR5e on a rail with pillars, on a rail without obstacles, and fixed with pillars: 1,697 problems. The figures are for a pre-registered stratified subsample of 230 of them ([docs/runs.md](docs/runs.md), R9), on a Jetson Orin NX 16 GB; the whole does not fit the board's disk and time.
-- **A run** is one query planned once: twice for planners whose output varies, once for the others. "Solved" passed the 1 kHz gate within 30 s, with penetrations of at most 0.1 mm accepted for every planner alike (the tables also give the count at zero tolerance: [docs/gate.md](docs/gate.md)). The other measures are medians over that planner's own solved runs, so a planner that solves only the easy queries looks short and smooth.
-- **Read with care:** OMPL's times include a Python call per collision check, and what cuRobo v0.7's positions imply depends on its output interpolation and on the differencing window ([docs/planners.md](docs/planners.md)).
+- **Problem sets:** Panda and UR5 in seven MotionBenchMaker scenes, and a UR5e on a rail with pillars, on a rail without obstacles, and fixed with pillars. The figures are for a pre-registered stratified subsample ([docs/runs.md](docs/runs.md), R9 and R10), on a Jetson Orin NX 16 GB; the whole does not fit the board's disk and time.
+- **A run** is one query planned once. "Solved" passed the 1 kHz gate within 30 s, with penetrations of at most 0.1 mm accepted for every planner alike (the tables also give the count at zero tolerance: [docs/gate.md](docs/gate.md)). The other measures are medians over that planner's own solved runs, so a planner that solves only the easy queries looks short and quick.
+- **Read with care:** OMPL's times include a Python call per collision check and are upper bounds, <!-- d4:start -->about 3.4 times a compiled OMPL's with the same collision checker (2.7 to 6.0 over the five sets; measured for RRT-Connect, inferred for the other OMPL entries)<!-- d4:end -->. Time to trajectory includes the harness's own Python time-parameterisation; planning time does not. "STOMP\*" is the STOMP library's optimiser with MoveIt's task re-implemented here ([docs/planners.md](docs/planners.md)).
 
 Every number and figure is generated from `results/*.json`. All tables and figures: [docs/results.md](docs/results.md). What each measure means: [docs/measures.md](docs/measures.md). What is planned next and why: [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -48,7 +48,8 @@ Every number and figure is generated from `results/*.json`. All tables and figur
 ```bash
 pip install -e ".[vamp,ompl]"     # VAMP has no aarch64 wheel: about 8 minutes to compile on a Jetson
 planner-bench demo                # the Panda set with the planners installed here; writes planner_bench_out/
-planner-bench bench --planners vamp,ompl-rrtconnect,ptp --seeds 5   # the two six-query examples; --sets full --subset r9 for the above
+planner-bench bench --planners vamp,ompl-rrtconnect,ptp --seeds 5   # the two six-query examples
+planner-bench bench --sets full --subset r9 --seeds 2              # what the figures show (runs per GPU entry: benchmark/planners.yaml)
 planner-bench track cartesian     # a track: torque, cartesian, controller, cycle or scene-error
 planner-bench report              # docs/results.md and results/figures/, from results/*.json
 ```
@@ -75,4 +76,4 @@ Write one class with a `plan(query)` method that returns a 1 kHz trajectory, reg
 - [docs/curobo_newton_fix.md](docs/curobo_newton_fix.md): the cuRobo optimiser fix behind the "patched" rows of the tables (the figures show cuRobo v0.7 as released).
 - The method (one gate, time to an executable trajectory) comes from [vamp-bench](https://github.com/luaiabuelsamen/vamp-bench).
 
-MIT, except bundled models: the Panda and UR5 sets come from VAMP (Apache 2.0), the UR5e example from Universal Robots' description (BSD-3-Clause), and the sphere models of the three UR5e sets from cuRobo's configs (NVIDIA licence, non-commercial use only). See `NOTICE`.
+MIT, except bundled models: the Panda and UR5 sets come from VAMP (Apache 2.0), the UR5e example from Universal Robots' description (BSD-3-Clause), and the sphere models of the three UR5e sets from cuRobo's configs (NVIDIA licence, non-commercial use only; a BSD-licensed replacement fitted to Universal Robots' meshes is included, not yet used). See `NOTICE`.

@@ -9,7 +9,21 @@ A **run** is one query planned once. A planner plans every query several times (
 - **Solved:** the trajectory passes the 1 kHz gate ([gate.md](gate.md)) and was ready within the budget (30 s). Counted at two penetration tolerances, the same for every planner: **0.1 mm** (the stated tolerance; the figures and every median below use it) and **zero**. "As returned" is the trajectory untouched; the main count also allows a uniform slow-down when the only failures are velocity, acceleration or jerk.
 - **Penetration depth:** for every run that returned a trajectory, the deepest any robot sphere is inside an obstacle, and the deepest overlap of a checked sphere pair, at any 1 ms sample. The tables list the depths of every rejected run that touches something.
 - **Solved within a time budget:** the share of all runs with a gate-passing trajectory ready within 1 ms, 3 ms, … 30 s.
-- **Time to trajectory:** from the planner receiving the query to its 1 kHz trajectory being ready. **Planning** is the part before time-parameterisation, where the adapter can separate it.
+
+## Time
+
+- **Time to trajectory:** from the planner receiving the query to its 1 kHz trajectory being ready. It has two parts, and they are reported separately because only the first is the planner's:
+  - **Planning time:** from receiving the query to the planner's own output: a path (the sampling planners, after their own simplification), positions without times (CHOMP, STOMP, TrajOpt), or a timed trajectory (cuRobo, PyRoki, the baselines). It includes the planner building its own collision environment for the query, and for the planners behind a driver or a container the pipe to it.
+  - **Harness time:** the rest. The harness turns the planner's output into 1 kHz samples (Ruckig or a spline, sampled in Python: about 2.6 ms for a straight line, more for many waypoints) and, when the gate slows a trajectory down, rescales it. A C++ pipeline would spend far less here; do not read it as the planner's.
+- **Build and warm-up:** what a planner costs once per start, before its first plan: constructing it (loading models, compiling kernels) and one untimed plan. Seconds for the CPU planners, tens of seconds to minutes for the GPU planners; see Board cost.
+- **Budgets differ.** Every entry stops at 30 s, but several stop earlier by their own rule (an iteration cap, 1 s, 10 s per attempt): the table in [planners.md](planners.md) lists every entry's, and the solved-within-time figure is where they are compared.
+
+## Intervals, and what the ring means
+
+- **n** is given with every share: runs solved of runs made.
+- **A share's 95% interval** is given two ways: the Wilson interval on runs, and a percentile bootstrap that resamples whole problems (2,000 resamples). Runs of one problem are not independent: a planner that fails a problem on one seed tends to fail it on the others, and an entry that ignores the seed repeats itself exactly. The Wilson interval is then too narrow, so the figures draw, and the ring uses, the wider of the two.
+- **A median's 95% interval** is the same bootstrap over problems.
+- **The ring** in a figure marks the best entry of a column only if its interval and the runner-up's do not overlap, among entries that solve at least half their runs. Otherwise the column has no ring. See [figs/README.md](figs/README.md).
 
 ## Path length
 
@@ -26,24 +40,28 @@ The distance from the nearest robot sphere to the nearest obstacle, sampled ever
 - **Mean clearance:** the average over the path of that nearest distance.
 - Spheres that no planned joint moves (the robot's base) are left out: their distance never changes. On the UR5e the base sits 2 mm above the mount in every scene.
 
-## Smoothness
+## Trajectory duration, and jerk
 
-Two pairs of numbers, because a planner's jerk depends on how its path was timed as much as on the path.
-
-- **As executed:** integrated squared jerk (rad²/s⁵, summed over joints) and peak jerk (rad/s³) of the trajectory that would be sent to the robot, slowed down if that is what passed the gate.
-- **Under the common time law:** the same two numbers after one time law is applied to every planner's path.
+- **Motion time as executed** is what the main figure shows: the duration of the trajectory that passed the gate. Who timed it differs by planner ([planners.md](planners.md)), and the tables say which:
+  - cuRobo, PyRoki and the baselines time their own trajectory.
+  - **For the sampling planners (VAMP, OMPL) the harness's time law stops at every waypoint** (Ruckig, rest to rest on each straight segment, so that the trajectory stays on the lines the planner checked). That costs time at every waypoint; a controller that blends through waypoints would be faster. Their duration is therefore an upper bound on what those paths need, not a property of the planners.
+  - CHOMP, STOMP and TrajOpt return positions without times; the harness puts a cubic spline through them at the shortest duration within the limits.
+  - Because the timing is not one law for everyone, this column never carries a ring.
+- **Why there is no pass-through-waypoints law:** neither tool for it is usable here. The Ruckig on this board (community edition 0.19.4) computes a trajectory through intermediate waypoints only by sending them to a remote service, which a benchmark cannot depend on; TOPP-RA is not installed.
+- **Duration under one spline law, in the tables beside it.** The one time law that is the same for every planner's path and does not stop:
   1. The path is reduced to its geometry and resampled every 0.05 rad of joint-space arc length.
   2. A natural cubic spline goes through the samples. This rounds corners over about 0.05 rad.
-  3. The spline is traversed rest to rest with the minimum-jerk (quintic) law, in the shortest duration for which every joint meets the shared velocity, acceleration and jerk limits.
-- **Dimensionless jerk:** integrated squared jerk × duration⁵ ÷ length², under the common law. It does not depend on speed. A straight line scores exactly 720; anything above is curvature.
-- **Limits of the common law:** it is a measure of path shape, not an executable trajectory (it is not collision checked). The 0.05 rad spacing sets how hard a sharp corner is punished, so compare planners with each other, not with numbers from elsewhere. Sampling planners' paths have corners and score orders of magnitude above optimisers' paths.
+  3. The spline is traversed once, rest to rest, with one minimum-jerk (quintic) profile, in the shortest duration for which every joint meets the shared velocity, acceleration and jerk limits.
+- **Limits of the spline law, and why it is not in the figure:** it is one profile along the whole path, so a single sharp corner slows the whole motion. Paths with corners (the sampling planners') come out several times longer under it than as executed with a stop at every waypoint, which says more about the law than about the paths. It is also not executable (the rounded corners are not collision checked) and not time-optimal. It compares how smooth path shapes are; read it as that.
+- **Jerk** (integrated squared jerk, rad²/s⁵, and peak jerk, rad/s³, of the executed trajectory) is reported only for the entries that time their own trajectory, in the tables. For the others it would score the harness's time law, a stop at every waypoint or a spline through sparse positions that nobody would execute as it is, not the planner. The results files still hold it for every run.
 
 ## Re-check
 
 The gate samples every 1 ms and uses the velocity and acceleration a planner supplies. The re-check trusts positions only and looks between the samples.
 
 - **Collision, self-collision, joint limits:** positions are interpolated until no joint moves more than 1 mrad between checks (at most 16 points per millisecond).
-- **Velocity, acceleration, jerk:** central differences of the positions over 2, 4 and 8 ms, with a 1% tolerance on velocity and 5% on acceleration and jerk. Differencing over a few milliseconds keeps single-precision rounding below the tolerance. It also averages over spikes shorter than that, so it can miss a violation the gate's 1 ms difference sees.
+- **Velocity, acceleration, jerk:** central differences of the positions over 2 ms (velocity), 4 ms (acceleration) and 8 ms (jerk), with a 1% tolerance on velocity and 5% on acceleration and jerk. Differencing over a few milliseconds keeps single-precision rounding below the tolerance. It also averages over spikes shorter than that, so it can miss a violation the gate's 1 ms difference sees.
+- **The window matters, and is stated with every number.** A velocity step between two samples reads as an acceleration of the step divided by half the window, whatever the motion was. The results therefore also give the peak acceleration implied by the positions at windows of 2, 4, 10, 20, 50 and 100 ms (`recheck.by_window`), and the tables show 4, 20 and 100 ms where it matters (cuRobo v0.7, [runs.md](runs.md), D3).
 - **Reported:** how many runs have a violation, by type, among the runs that passed the gate and among all runs that returned a trajectory.
 
 ## Repeatability
@@ -52,7 +70,8 @@ Over the solved runs of one query (then the median over queries):
 
 - **Time spread and length spread:** standard deviation ÷ mean.
 - **Distance between repeated paths:** each pair of runs is compared at 64 equal fractions of arc length; the mean joint-space distance, averaged over pairs. Zero means the same path every time. Also given as a share of the path length.
-- A planner that does not use the seed returns the same path each time, so only its time spread says anything. The table marks which planners use the seed.
+- **Five repeats or nothing.** A spread is given only for an entry that planned every query at least five times, over the queries it solved all five times. With fewer the cell is empty.
+- A planner that does not use the seed returns the same path each time, so only its time spread says anything. The table marks which planners use the seed. An entry that always runs to a fixed time or iteration count has a small time spread because it runs out its clock; it is never marked best for it.
 
 ## Cost against time (improving planners)
 
@@ -64,7 +83,7 @@ For planners that keep improving a solution: the median path cost ÷ best known 
 
 ## Board cost
 
-- **Build and warm-up:** the time to construct the planner, and its first, untimed plan.
+- **Build and warm-up:** the time to construct the planner, and its first, untimed plan. A column of the cost figure.
 - **Peak process memory:** the planner process's peak resident memory (`VmHWM`). On a Jetson this leaves out GPU allocations.
 - **Board RAM rise:** peak RAM in use on the whole board while the planner ran, minus the RAM in use before it started (tegrastats). It includes GPU memory, which the Jetson shares with the CPU, and anything else that changed on the board meanwhile.
 - **Energy per plan:** board input power (tegrastats `VDD_IN`, sampled every 0.1 s) while planning.
