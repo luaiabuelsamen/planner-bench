@@ -190,3 +190,18 @@ article. The Panda's and UR5's limits audited the same way and changed only if w
 **What changes.** Every UR5e number: the three UR5e sets and the UR5e example are planned again at 5 rad/s² (run R11),
 and once more at 12 rad/s² for the sensitivity table (R11s). Lower acceleration makes every trajectory longer and lowers
 the torque a trajectory asks for.
+
+## 4. The controller track stays preliminary
+
+**Decision (2026-11-26).** The controller-in-the-loop track stays preliminary and out of the README. docs/running.md
+says how to run it on an x86 machine (the image pulled at run time, never redistributed), and a GitHub Actions
+workflow runs it only on manual dispatch, so it never uses minutes by itself. URSim is not started on the Jetson again.
+
+**Facts it rests on.** URSim's Docker image is amd64 only; Universal Robots' own Universal_Robots_Client_Library CI
+runs it on GitHub's ubuntu-24.04 runners; the image's licence is not stated.
+
+**What was done.** `.github/workflows/controller.yml` (trigger `workflow_dispatch` only; plans the UR5e set with pillars
+with the CPU entries a runner can install, pulls the simulator, runs the chosen mode, uploads the results as an
+artifact); docs/running.md, "Controller track on an x86 machine"; the track's subsample skips planners that were not
+run on the machine. Neither has been run: the workflow was not dispatched (that needs a push, which is not done here),
+and the simulator was not started on the board.

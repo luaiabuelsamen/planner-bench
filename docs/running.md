@@ -83,6 +83,37 @@ Each track writes `results/tracks/NAME.json`; `planner-bench report` then adds i
 - The problems of the Cartesian, cycle and scene-error tracks are generated once, from fixed seeds, by `scripts/make_cartesian_problems.py`, `scripts/make_cycle_problems.py` and `scripts/make_scene_error_problems.py`; they are committed, so there is no need to run these.
 - The controller simulator here runs only the controller container, under emulation, with its images in memory: `scripts/ursim_controller.sh` says why and what that leaves out.
 
+### Controller track on an x86 machine
+
+The controller track is preliminary (docs/decisions.md, decision 4): on the Jetson it ran under processor emulation,
+in one of its two modes, and it is not run there again. Universal Robots' simulator image is amd64 only and runs
+natively on an x86-64 Linux machine with Docker; Universal Robots runs it in the CI of its own client library on
+GitHub's `ubuntu-24.04` runners. Pull the image when you run the track; do not store it with the benchmark or pass it on
+(its licence is not stated).
+
+```bash
+pip install -e ".[ompl,torque]"
+pip install git+https://github.com/UniversalRobots/RTDE_Python_Client_Library.git
+scripts/build_vamp.sh .vamp_build && export VAMP_BUILD=$PWD/.vamp_build          # VAMP with the UR5e modules
+# 1. trajectories to send: the UR5e set with pillars (add the GPU, ROS and Docker entries you have installed)
+planner-bench bench --sets ur5e_pillars --subset r11 --planners vamp,ompl-rrtconnect --seeds 1
+planner-bench track cartesian --planners lin
+# 2. the simulator, pulled now
+docker pull universalrobots/ursim_polyscopex:10.14.0
+scripts/ursim_controller.sh start UR5e                  # prints URSIM_HOST=...
+# 3. both modes, then the controller's own log, then stop it
+URSIM_HOST=<address> CONTROLLER_MODE=stream planner-bench track controller
+URSIM_HOST=<address> CONTROLLER_MODE=program planner-bench track controller
+scripts/ursim_controller.sh log > runs/controller/controller.log
+scripts/ursim_controller.sh stop
+```
+
+On an x86 host the inner images run natively, so the emulation and memory warnings in `scripts/ursim_controller.sh`
+do not apply; its other settings were written for the Jetson's kernel and have not been tried on x86. The same steps
+run on GitHub's runner with `.github/workflows/controller.yml`, which starts only when someone starts it by hand
+(workflow_dispatch), so it uses no minutes otherwise; its results come back as an artifact. Planners that a CPU-only
+runner cannot run are left out of the track's subsample there.
+
 ## Other tools
 
 ```bash

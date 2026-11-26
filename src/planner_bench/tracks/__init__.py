@@ -20,6 +20,9 @@ PRELIMINARY = {
         "inside a controller program with no client in the timing loop, was stopped early (runs.md, T3 amendment 3), so "
         "whether the lag and the deviations come from the controller or from the client is not settled.",
         "The cause of the large deviations on plans that run near the joint speed limit is inferred, not shown.",
+        "Its UR5e trajectories were planned on the sphere model and the 12 rad/s^2 limit that decisions 1 and 3 replaced "
+        "(docs/decisions.md); it is not run again on this board (decision 4). How to run it on an x86 machine: "
+        "docs/running.md, \"Controller track on an x86 machine\".",
     ],
 }
 

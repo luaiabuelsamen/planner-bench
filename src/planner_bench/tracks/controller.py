@@ -143,13 +143,16 @@ def subsample(results_dir="results", runs_dir="runs"):
     out = []
     res = json.loads((Path(results_dir) / f"{P2P_SET}.json").read_text())
     for p in P2P_PLANNERS:
+        if p not in res["planners"] or not (Path(runs_dir) / P2P_SET / p / "timings.json").exists():
+            continue                    # a machine without that planner (the CPU-only workflow, .github/workflows/controller.yml)
         tm = json.loads((Path(runs_dir) / P2P_SET / p / "timings.json").read_text())
         files = {(r["query"], r.get("seed", 0)): r.get("file") for r in tm["records"]}
         rows = [r for r in res["planners"][p]["records"] if r.get("solved_r2") and r.get("seed", 0) == 0][:P2P_EACH]
         for r in rows:
             scale = (r.get("R2") or {}).get("scale") if not r["R1"]["valid"] else None
             out.append(("point to point", p, r["query"], str(Path(runs_dir) / P2P_SET / p / files[(r["query"], 0)]), scale))
-    cart = json.loads((Path(results_dir) / "tracks" / "cartesian.json").read_text())
+    cf = Path(results_dir) / "tracks" / "cartesian.json"
+    cart = json.loads(cf.read_text()) if cf.exists() else {"entries": {}}
     for e in CART_ENTRIES:
         if e not in cart["entries"]:
             continue
