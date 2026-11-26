@@ -112,3 +112,29 @@ def test_a_graze_that_is_also_too_fast_is_slowed_down_only_under_the_tolerance(t
     r = gate.check(two_link, scene, tr, LIM, S, G)
     assert "collision" in r["reasons"] and 0 < r["penetration_m"] <= gate.PEN_TOL
     assert gate.slow_down_factor(r) is None and gate.slow_down_factor(r, tol=True) > 1
+
+
+# Decision 2 (docs/decisions.md): the gate judges positions only, differenced at 2 ms, never a planner's derivatives.
+def test_reported_derivatives_are_ignored(two_link):
+    t = np.linspace(0, 0.3, 7); q = np.linspace(S, G, 7)
+    fast = spline_through(t, q)                                    # far over the limits
+    lie = Trajectory(fast.q, np.zeros_like(fast.q), np.zeros_like(fast.q))   # claims to stand still
+    a, b = gate.check(two_link, Scene(), fast, LIM, S, G), gate.check(two_link, Scene(), lie, LIM, S, G)
+    assert {k: a[k] for k in ("max_vel_ratio", "max_acc_ratio", "max_jerk_ratio")} == {k: b[k] for k in ("max_vel_ratio", "max_acc_ratio", "max_jerk_ratio")}
+    assert "velocity" in b["reasons"] and "acceleration" in b["reasons"]
+
+
+def test_a_trajectory_exactly_at_its_limits_passes(two_link):
+    tr = ruckig_through([S, G], *LIM.values())                     # time-optimal: reaches the limits exactly
+    v, a, j = gate.position_derivatives(tr.q)
+    assert np.abs(tr.qdd).max() / max(LIM["acceleration"]) > 0.99 # the profile does reach the limit ...
+    r = gate.check(two_link, Scene(), tr, LIM, S, G)
+    assert r["valid"] and r["max_acc_ratio"] <= 1 + 1e-9          # ... and a difference over 4 ms never exceeds it
+
+
+def test_an_end_still_moving_is_not_at_rest_but_a_clamped_stop_is(two_link):
+    tr = spline_through(np.linspace(0, 3.0, 7), np.linspace(S, G, 7))   # clamped: v = 0 at the end, a != 0
+    assert "not at rest" not in gate.check(two_link, Scene(), tr, LIM, S, G)["reasons"]
+    cut = Trajectory(tr.q[: len(tr.q) - 40])                       # stops 40 ms early, still moving
+    assert gate.end_velocity(cut.q) > gate.REST_TOL
+    assert "not at rest" in gate.check(two_link, Scene(), cut, LIM, S, None)["reasons"]

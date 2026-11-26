@@ -1,6 +1,6 @@
 # planner-bench
 
-A benchmark for robot-arm motion planners: every planner gets the same robot model, obstacles and limits, and every trajectory goes through the same 1 kHz check. It reports success, planning time, path length, clearance, trajectory duration, repeatability and board cost for <!-- counts:start -->16 planners in 20 planner entries, beside 3 baselines that do not plan around obstacles,<!-- counts:end --> on five problem sets, and it runs on your own robot.
+A benchmark for robot-arm motion planners: every planner gets the same robot model, obstacles and limits, and every trajectory goes through the same 1 kHz check. It reports success, planning time, path length, clearance, trajectory duration, repeatability and board cost for <!-- counts:start -->16 planners in 21 planner entries, beside 3 baselines that do not plan around obstacles,<!-- counts:end --> on five problem sets, and it runs on your own robot.
 
 **How it works.**
 ![Block diagram: the problem, the planners, one gate for every planner, and the measures](docs/figs/fig_system.png)

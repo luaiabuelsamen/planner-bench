@@ -684,3 +684,12 @@ planned on it.
   `runs/ur5e_pillars`, 1.4 GB; R10's kept tenth of the three sets in `runs/r10/`, 0.4 GB) and `runs/ur5e_cell` (0.26 GB,
   the example's runs up to R9) were planned on the replaced model and are not used by anything after S2; they are
   deleted, so that the UR5e runs keep 8 GB of disk free. R9's and R10's results files stay in git history.
+
+## D5: cuRobo v0.7's QUINTIC output, tried once (planned 2026-11-26; logged before running)
+
+Decision 2 (docs/decisions.md): try QUINTIC once and record what happens. `scripts/curobo_quintic.py` builds the
+benchmark's cuRobo adapter (cuRobo v0.7 as released) with `interpolation_type: quintic` and plans the first query of
+`ur5e_pillars` once, after the GPU has been idle for 60 s. Recorded: whether it raises, and where (type, message,
+file and line), or what it returns. Output `results/diagnostics/curobo_quintic.json`. Expected from D3's smoke test:
+"Unknown interpolation type" from `get_batch_interpolated_trajectory`. Whatever happens, QUINTIC is not added as an
+entry in this round.

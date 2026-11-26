@@ -10,11 +10,11 @@ What the model is, and is not:
     identified on a robot here. The Panda's are the identification of Gaz et al. that Franka's own file ships and
     calls "not official".
   - The benchmark's own URDFs are used for kinematics only. Their inertials are not used for the arm (the UR5e sets'
-    files carry UR5 masses); links the manufacturer's file does not have (a gripper) keep the set file's inertials.
+    files carried UR5 masses until v0.6); links the manufacturer's file does not have (a gripper) keep the set file's inertials.
     Before any torque is computed the two models are checked to be the same mechanism (`match`).
   - Rigid bodies only: no joint friction, no motor or gear inertia, no cable forces. Real torques are higher.
-  - Velocity and acceleration are the ones the gate used: the planner's own when it supplies them, otherwise finite
-    differences of its 1 kHz positions.
+  - Velocity and acceleration are the ones the gate judges: central differences of the 1 kHz positions at the gate's
+    step (gate.position_derivatives, 2 ms), for every planner. (Up to v0.5: the planner's own where it supplied them.)
   - A joint without a manufacturer's limit (the rail) is computed but not judged.
 A payload counts as within the robot's rating when the gripper in the model plus the payload is at most the rated
 payload (RATED_KG, from the manufacturers' datasheets).
@@ -200,8 +200,10 @@ def run_planner(dyn, pdir, result_planner):
         if not r.get("solved_r2"):
             continue
         tr = executed(pdir, files[(r["query"], r.get("seed", 0))], r)
-        qd, qdd, _ = gate.derivatives(tr)
-        pk = dyn.peak_ratios(tr.q, qd, qdd)
+        # velocity and acceleration from the positions at the gate's step, as the gate judges them (decision 2)
+        qd, qdd, _ = gate.position_derivatives(tr.q)
+        h = gate.H_STEP
+        pk = dyn.peak_ratios(tr.q[h:len(tr.q) - h] if len(tr.q) > 4 * h else tr.q[:1], qd, qdd)
         out.append({"query": r["query"], "scene": r["scene"], "seed": r.get("seed", 0), "duration_s": tr.duration,
                     "peak_ratio": [p[0] for p in pk], "peak_joint": [p[1] for p in pk]})
     return out
@@ -214,8 +216,18 @@ def _job(args):
     return run_planner(build(setup.robot, setup.robot_cfg), pdir, rp)
 
 
+def store(setup_path, subset, pdir, result_planner):
+    """Torque records of one planner on one set, written next to its trajectories (pdir/torque.json) so that a run that
+    deletes its trajectories after measuring can compute them first (scripts/run_r11.sh). run() uses them."""
+    recs = _job((str(setup_path), subset, str(pdir), result_planner))
+    (Path(pdir) / "torque.json").write_text(json.dumps({"records": recs}))
+    return recs
+
+
 def run(results_dir="results", runs_dir="runs", sets=None, jobs=1):
-    """Every solved run of every planner in results/<set>.json whose robot has a dynamics model -> results/tracks/torque.json."""
+    """Every solved run of every planner in results/<set>.json whose robot has a dynamics model -> results/tracks/torque.json.
+    sets: recompute only these; the other sets of an existing torque.json are kept as they are, each with the run it
+    rests on (`rests_on`). A planner whose runs directory holds torque.json (store()) is read from it."""
     from .. import tables
     from ..config import load_setup
     from . import write
@@ -230,19 +242,29 @@ def run(results_dir="results", runs_dir="runs", sets=None, jobs=1):
         setup = load_setup(setup_path, r.get("subset"))
         dyn = build(setup.robot, setup.robot_cfg)
         names = [n for n, p in r["planners"].items() if (Path(runs_dir) / st / n / "timings.json").exists() and p.get("records")]
-        args = [(str(setup_path), r.get("subset"), str(Path(runs_dir) / st / n), r["planners"][n]) for n in names]
+        stored = {n: json.loads((Path(runs_dir) / st / n / "torque.json").read_text())["records"]
+                  for n in names if (Path(runs_dir) / st / n / "torque.json").exists()}
+        args = [(str(setup_path), r.get("subset"), str(Path(runs_dir) / st / n), r["planners"][n]) for n in names if n not in stored]
         if jobs > 1:
             from concurrent.futures import ProcessPoolExecutor
             with ProcessPoolExecutor(jobs) as ex:
-                done = list(ex.map(_job, args))
+                computed = list(ex.map(_job, args))
         else:
-            done = [_job(a) for a in args]
+            computed = [_job(a) for a in args]
+        computed = dict(zip([n for n in names if n not in stored], computed))
+        done = [stored.get(n, computed.get(n)) for n in names]
         res["sets"][st] = {"robot": dyn.robot, "gripper_kg": dyn.gripper_kg, "set_file_inertia_links": dyn.kept_links,
                            "torque_limit": [None if np.isnan(x) else float(x) for x in dyn.limit], "joints": setup.robot.dof_names,
                            "payload_within_rating": [dyn.rated(m) for m in PAYLOADS_KG],
                            "planners": {n: {"label": r["planners"][n].get("label"), "runs": len(r["planners"][n]["records"]), "records": d}
-                                        for n, d in zip(names, done)}}
+                                        for n, d in zip(names, done)},
+                           "rests_on": r.get("run") or r.get("note") or ""}
         print(f"torque: {st}: {sum(len(d) for d in done)} solved runs of {len(names)} planners", flush=True)
+    prev = Path(results_dir) / "tracks" / "torque.json"
+    if sets and prev.exists():                                   # keep the sets not recomputed, as they were
+        for st, v in json.loads(prev.read_text()).get("sets", {}).items():
+            if st not in res["sets"]:
+                v.setdefault("rests_on", "R9 (run T1)"); res["sets"][st] = v
     return write("torque", res, results_dir)
 
 
@@ -259,5 +281,6 @@ def summarize(res, planner, sets=None):
 
 
 def main(a):
-    print(run(a.results, a.runs, jobs=a.jobs))
+    sets = [x.strip() for x in a.sets.split(",")] if getattr(a, "sets", None) else None
+    print(run(a.results, a.runs, sets=sets, jobs=a.jobs))
     return 0

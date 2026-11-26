@@ -20,8 +20,9 @@ What the results do not show, what could not be measured, and the decisions that
 ## Trajectories
 
 - **No time law that passes through waypoints.** The Ruckig installed (community edition 0.19.4) computes trajectories through intermediate waypoints only through a remote service, which a benchmark cannot depend on, and TOPP-RA is not installed. The harness therefore stops at every waypoint of the sampling planners' paths, so their trajectory durations are upper bounds, and jerk is reported only for the entries that time their own trajectory.
-- **cuRobo v0.7's 1 ms positions and its reported acceleration disagree.** The gate uses the velocity and acceleration cuRobo reports beside its positions; the positions-only re-check differences the positions. How far they disagree depends on cuRobo's output interpolation and on the differencing window ([planners.md](planners.md), "cuRobo"; D3). A controller that takes only positions sees what the re-check sees.
-- **The torque track and the controller track score trajectories as the gate passed them:** for most entries that is the harness's time law, not the planner's; cuRobo is judged on the acceleration it reports.
+- **Every planner is judged on its positions** (decision 2): velocity, acceleration and jerk are differences of the 1 kHz positions at a 2 ms step. A real peak shorter than that step is averaged; the gate does not see it. cuRobo v0.7's default output (LINEAR_CUDA) is a second row; its positions imply large accelerations at short windows (D3), so it is slowed down or fails where the main row (CUBIC) passes.
+- **The jerk column** of the tables still uses the generator's own acceleration where it supplies one (cuRobo V2, cuRobo v0.7's default output, the baselines); the gate does not.
+- **The torque track and the controller track score trajectories as the gate passed them:** for most entries that is the harness's time law, not the planner's. Since decision 2 the torque track takes velocity and acceleration from the positions for every planner. The Panda and UR5 rows of the torque track still rest on R9's trajectories under the old rule (T1); the UR5e rows on R11's.
 
 ## Tracks
 
@@ -43,7 +44,6 @@ What the results do not show, what could not be measured, and the decisions that
 
 - **Panda sphere provenance.** 51 of the 59 spheres of VAMP's Panda model (the Panda set and the Panda example) equal spheres of cuRobo v0.7's `spheres/franka_mesh_inside.yml`, which is under NVIDIA's licence; VAMP distributes them under Apache-2.0 and they carry no NVIDIA header. If they count as derived, decision 1 asks for their replacement. The same method on the Panda's collision meshes makes the start or goal of 687 of the 699 Panda problems collide, 685 of them in self-collision with VAMP's SRDF (`results/diagnostics/panda_foam_trial.json`): a replacement needs its own self-collision analysis and a choice of whether the Panda set stays MotionBenchMaker's problems. Not done; [LICENSES.md](LICENSES.md), "Open".
 - **The git history** still holds the removed NVIDIA-derived UR5e files: a public release must start from a fresh history (decision 1). The history has not been rewritten.
-- **The gate and cuRobo's positions.** Whether the gate should judge every planner on positions only, or keep using a planner's reported velocity and acceleration where it supplies them.
 - **The UR5e limits** above.
 - **The controller track's second mode,** which needs the simulator again: on an x86 machine, or on this board with a reboot after each start.
 - **A fair speed comparison with OMPL** needs the OMPL entries moved to the compiled driver (or the bindings' version matched).

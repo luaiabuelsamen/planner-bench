@@ -57,10 +57,10 @@ The distance from the nearest robot sphere to the nearest obstacle, sampled ever
 
 ## Re-check
 
-The gate samples every 1 ms and uses the velocity and acceleration a planner supplies. The re-check trusts positions only and looks between the samples.
+Since decision 2 ([decisions.md](decisions.md)) the gate, too, judges positions only, differenced at 2 ms (velocity over 4 ms where the re-check uses 2 ms; acceleration and jerk as here). What the re-check adds is the look between the 1 kHz samples, for collisions and joint limits.
 
 - **Collision, self-collision, joint limits:** positions are interpolated until no joint moves more than 1 mrad between checks (at most 16 points per millisecond).
-- **Velocity, acceleration, jerk:** central differences of the positions over 2 ms (velocity), 4 ms (acceleration) and 8 ms (jerk), with a 1% tolerance on velocity and 5% on acceleration and jerk. Differencing over a few milliseconds keeps single-precision rounding below the tolerance. It also averages over spikes shorter than that, so it can miss a violation the gate's 1 ms difference sees.
+- **Velocity, acceleration, jerk:** central differences of the positions over 2 ms (velocity), 4 ms (acceleration) and 8 ms (jerk), with a 1% tolerance on velocity and 5% on acceleration and jerk. Differencing over a few milliseconds keeps single-precision rounding below the tolerance. It also averages over spikes shorter than that.
 - **The window matters, and is stated with every number.** A velocity step between two samples reads as an acceleration of the step divided by half the window, whatever the motion was. The results therefore also give the peak acceleration implied by the positions at windows of 2, 4, 10, 20, 50 and 100 ms (`recheck.by_window`), and the tables show 4, 20 and 100 ms where it matters (cuRobo v0.7, [runs.md](runs.md), D3).
 - **Reported:** how many runs have a violation, by type, among the runs that passed the gate and among all runs that returned a trajectory.
 
@@ -105,7 +105,7 @@ Measures beyond point-to-point planning, one track each (`src/planner_bench/trac
 
 Can the robot's motors produce the planned motion with a load at the tool? Computed on the stored trajectories; no planner is run again.
 
-- **Joint torque:** inverse dynamics (Pinocchio's recursive Newton-Euler algorithm) at every 1 ms sample of the trajectory that would be executed, using the velocity and acceleration the gate used.
+- **Joint torque:** inverse dynamics (Pinocchio's recursive Newton-Euler algorithm) at every 1 ms sample of the trajectory that would be executed, using the velocity and acceleration the gate judges: the positions differenced at 2 ms, for every planner (since decision 2; T1's rows, the Panda's and the UR5's, used the planner's own where it supplied them).
 - **Payload:** a point mass at the origin of the setup's end-effector link: 0, 1, 3 and 5 kg. A payload is reported for a robot only if gripper plus payload is within its rated payload.
 - **Peak torque ÷ limit:** the largest |torque| ÷ limit over all judged joints and all samples of one run. **Within limits:** that ratio is at most 1.
 - **Where the numbers come from:** link masses, centres of mass and torque limits are from the manufacturers' description files (`src/planner_bench/dynamics_models/`; `scripts/make_dynamics_models.py` names each source). **They are not identified on a real robot.** Universal Robots' inertia tensors are cylinder approximations; the Panda's values are an identification from the literature that Franka's file ships and calls not official.

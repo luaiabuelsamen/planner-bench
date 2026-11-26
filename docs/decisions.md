@@ -104,3 +104,64 @@ pre-registered `r9` without them). Counts: run S2 (docs/runs.md).
 cuRobo v0.7 config; replacing them the same way was tried and makes the start or goal of 687 of the 699 Panda
 problems collide, 685 of them in self-collision (`scripts/panda_foam_trial.py`,
 `results/diagnostics/panda_foam_trial.json`). Left for a decision.
+
+## 2. Every planner is judged on its positions
+
+**Decision (2026-11-26).** The gate judges every planner on the positions of its 1 kHz trajectory, differenced at one
+common step, and never on velocity or acceleration a planner reports beside them. cuRobo v0.7's main row uses its
+CUBIC output; its default output (LINEAR_CUDA) becomes a second, clearly named row. QUINTIC is tried once and the
+outcome recorded. The same rule applies to cuRobo V2 and PyRoki.
+
+**Facts it rests on.**
+- cuRobo v0.7's `InterpolateType` lists LINEAR, CUBIC, QUINTIC, LINEAR_CUDA and KUNZ_STILMAN_OPTIMAL;
+  `MotionGenConfig` defaults to LINEAR_CUDA with `interpolation_dt` 0.02. Its docstring: "Default of LINEAR_CUDA is
+  found to be a good choice for most cases. Other suitable options for real robot execution are QUINTIC and CUBIC."
+- `get_batch_interpolated_trajectory` (`src/curobo/util/trajectory.py`) may not handle QUINTIC (run D3's smoke test
+  saw it raise "Unknown interpolation type").
+- robometrics, which cuRobo's own MotionBenchMaker numbers use, checks positions only.
+- Run D3 (docs/runs.md): with LINEAR_CUDA and LINEAR, cuRobo v0.7's positions fail a positions-only check of
+  acceleration over 4 ms on at least 95% of the trajectories it returns; with CUBIC on 11%.
+
+**What the gate does now** (`src/planner_bench/gate.py`). Velocity, acceleration and jerk are central differences of the
+positions at a step of **h = 2 ms** for every planner: v = [q(t+h) − q(t−h)] / 2h, a = [q(t+h) − 2q(t) + q(t−h)] / h²,
+j = [q(t+2h) − 2q(t+h) + 2q(t−h) − q(t−2h)] / 2h³ (footprints 4, 4 and 8 ms). Tolerances: 1.01 on velocity, 1.05 on
+acceleration and jerk, the positions-only re-check's (they cover the rounding noise of single-precision positions).
+Acceleration and jerk are therefore judged exactly as D3 and the re-check judged them; velocity over 4 ms instead of
+2 ms. The rest condition (under 0.01 rad/s at the last sample) uses the second-order backward difference at the same
+step, [3q(T) − 4q(T−h) + q(T−2h)] / 2h, which reads a clamped stop (zero velocity, nonzero acceleration) as at rest. For a
+trajectory whose samples are exact, each difference is a weighted average of the true derivative over its footprint,
+so a trajectory within its limits passes; a trajectory whose positions step or kink is judged on what the steps imply.
+Why 2 ms and not 1 ms: single-precision positions near π are rounded by up to 1.2·10⁻⁷ rad, which the jerk difference
+turns into up to 3 × 1.2·10⁻⁷ / h³: 360 rad/s³ at 1 ms (72% of the 500 rad/s³ limit), so float32 planners would fail
+on rounding; 45 rad/s³ (9%, worst case) at 2 ms.
+- Before (up to v0.5): the generator's own velocity and acceleration where it supplied them (cuRobo v0.7 with
+  LINEAR_CUDA, cuRobo V2, the PTP and LIN baselines, and the harness's Ruckig and spline time laws), 1 ms differences
+  otherwise.
+- The slow-down (R2) is unchanged: a trajectory that fails only on limits is played uniformly slower by the factor
+  that brings the worst ratio to 1, and judged again by the same rule.
+- The torque track uses the same differenced velocity and acceleration (it used the planner's own before).
+- The jerk measure of the tables (`metrics.executed_jerk`) is unchanged: the generator's own acceleration differenced at
+  1 ms where it supplies one (cuRobo V2, cuRobo v0.7's default output, the baselines and the harness's time laws).
+- Two known-answer tests changed with the rule (`tests/test_new_planners.py`): the PTP baseline's trapezoid, whose
+  acceleration jumps, is no longer brought within the jerk limit by one uniform slow-down (jerk from positions falls as
+  1/s² there, the factor assumes 1/s³); and the LIN baseline's positions, from differential IK, imply more acceleration
+  (2.3 times the limit in the test's query) than the profile it reports (0.96). The tests now check each planner's
+  own profile on its own derivatives and the gate's verdict on the positions. New tests: `tests/test_gate.py`
+  (reported derivatives ignored; a trajectory exactly at its limits passes; an end still moving is not at rest).
+
+**cuRobo v0.7: why CUBIC for the main row.** cuRobo's own docstring names QUINTIC and CUBIC as the options suitable for
+real robot execution; QUINTIC does not run in v0.7.7 (D5); CUBIC is the remaining one.
+**Consequence, known before the runs:** cuRobo's CUBIC output ends still moving. Its CPU path fits a not-a-knot cubic
+spline through the optimiser's knots and cuts it at its last step; in run D3 every one of the 147 trajectories it
+returned ended at more than the gate's 0.01 rad/s (median 0.15 rad/s at the last sample), and every one was rejected
+"not at rest". The rule is applied unchanged; the tables say how many cuRobo runs fail on the rest condition alone. LINEAR_CUDA, cuRobo's
+default, stays as a second row, "cuRobo v0.7, default output" (entry `curobo-default`): what a user who does not change
+the setting gets. The patched build (tables only) uses CUBIC too, so that it differs from the main row in the fix only.
+
+**cuRobo V2 and PyRoki.** cuRobo V2 optimises a B-spline and evaluates it at 1 ms itself; it has no output setting
+like v0.7's. PyRoki returns timed knots that the harness splines (a C2 cubic). Both are judged on their positions like
+every entry; neither has a second row.
+
+**fig_recheck.** The figure of implied peak acceleration against the differencing window is drawn from the new
+results: cuRobo v0.7 with CUBIC (the main row) and with LINEAR_CUDA (the default-output row), with the gate's step
+marked. D3's LINEAR line stays in D3's own table in docs/results.md.

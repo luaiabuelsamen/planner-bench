@@ -39,14 +39,21 @@ def test_ptp_is_synchronised_and_within_velocity_and_acceleration(setup):
     q = setup.queries[0]                         # free: [0, 0] -> [-1, 0.5]
     tr, _ = PTP(setup, {}).plan(q)
     r = gate.check(setup.robot, Scene(), tr, setup.limits, q.start, q.goal)
-    assert r["max_vel_ratio"] <= 1 + 1e-9 and r["max_acc_ratio"] <= 1 + 1e-9
+    qd, qdd, _ = gate.derivatives(tr)             # the profile's own velocity and acceleration
+    v, a = np.asarray(setup.limits["velocity"]), np.asarray(setup.limits["acceleration"])
+    assert (np.abs(qd) / v).max() <= 1 + 1e-9 and (np.abs(qdd) / a).max() <= 1 + 1e-9
+    assert r["max_vel_ratio"] <= 1 + 1e-9 and r["max_acc_ratio"] <= 1 + 1e-9      # differenced positions: no higher
     assert r["reasons"] == ["jerk"]              # a trapezoid's acceleration jumps: the jerk limit is what it breaks
     moving = np.abs(tr.qd[:, 0]) > 1e-9
     np.testing.assert_allclose(tr.qd[moving, 1] / tr.qd[moving, 0], -0.5, atol=1e-9)   # both joints on one profile
     assert tr.duration == pytest.approx(1.0 / 2.0 + 2.0 / 10.0, abs=2 * DT)            # the 1 rad joint decides: d/v + v/a
+    # Until decision 2 (2026-11-26) the gate took jerk from the profile's own acceleration, and one uniform slow-down
+    # fixed it. Judged on positions, an acceleration jump's jerk falls only as 1/s^2 when the trajectory is played s
+    # times slower, while the slow-down factor assumes 1/s^3 (cube root): one slow-down lowers it but does not pass.
     s = gate.slow_down_factor(r)
     from planner_bench.traj import slow_down
-    assert gate.check(setup.robot, Scene(), slow_down(tr, s), setup.limits, q.start, q.goal)["valid"]
+    r2 = gate.check(setup.robot, Scene(), slow_down(tr, s), setup.limits, q.start, q.goal)
+    assert r2["reasons"] == ["jerk"] and 1 < r2["max_jerk_ratio"] < r["max_jerk_ratio"] / s ** 1.5
 
 
 def test_ptp_goes_through_the_wall(setup):
@@ -88,8 +95,11 @@ def test_lin_on_the_ur5e_follows_the_line_or_says_why():
     off = (x - a) - ((x - a) @ u)[:, None] * u
     assert np.linalg.norm(off, axis=1).max() < 1e-4             # the tool origin stays on the straight line
     np.testing.assert_allclose(x[-1], b, atol=1e-4)             # and reaches the goal's tool position
+    qd, qdd, _ = gate.derivatives(tr)             # LIN's own profile is within the limits ...
+    assert (np.abs(qd) / np.asarray(s.limits["velocity"])).max() <= 1.001 and (np.abs(qdd) / np.asarray(s.limits["acceleration"])).max() <= 1.01
+    # ... but the gate judges its positions (decision 2), which differential IK leaves with a kink: more acceleration
     r = gate.check(s.robot, Scene(), tr, s.limits)
-    assert r["max_vel_ratio"] <= 1.001 and r["max_acc_ratio"] <= 1.01
+    assert r["max_vel_ratio"] <= 1.001 and r["max_acc_ratio"] >= (np.abs(qdd) / np.asarray(s.limits["acceleration"])).max()
     assert isinstance(info["same_configuration_as_goal"], bool)
 
 

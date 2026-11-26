@@ -7,8 +7,9 @@
 #
 # Runs per query on the five full problem sets (docs/runs.md, R10): 5 for every CPU entry (given on the command line,
 # or *five where the entry has its own `seeds:` for the six-query examples), 3 for every GPU entry (*three).
-five: &five {mbm_panda: {seeds: 5}, mbm_ur5: {seeds: 5}, rail_pillars: {seeds: 5}, rail_free: {seeds: 5}, ur5e_pillars: {seeds: 5}}
-three: &three {mbm_panda: {seeds: 3}, mbm_ur5: {seeds: 3}, rail_pillars: {seeds: 3}, rail_free: {seeds: 3}, ur5e_pillars: {seeds: 3}}
+# The UR5e example (ur5e_cell) runs the same way since R11 (docs/runs.md); the Panda example keeps 3 runs per query.
+five: &five {mbm_panda: {seeds: 5}, mbm_ur5: {seeds: 5}, rail_pillars: {seeds: 5}, rail_free: {seeds: 5}, ur5e_pillars: {seeds: 5}, ur5e_cell: {seeds: 5}}
+three: &three {mbm_panda: {seeds: 3}, mbm_ur5: {seeds: 3}, rail_pillars: {seeds: 3}, rail_free: {seeds: 3}, ur5e_pillars: {seeds: 3}, ur5e_cell: {seeds: 3}}
 planners:
   # baselines that do not plan around obstacles
   straight-line: {by_set: *five}                        # jerk-limited joint-space line (Ruckig)
@@ -46,8 +47,10 @@ planners:
       LD_LIBRARY_PATH: "${PYROKI_CUDNN}:/usr/local/cuda/lib64"
       XLA_FLAGS: --xla_gpu_autotune_level=0
       XLA_PYTHON_CLIENT_PREALLOCATE: "false"
-  curobo: {python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_SRC}"}, by_set: *three}
-  curobo-patched: {planner: curobo, label: "cuRobo (patched)", python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_PATCHED_SRC}"}, by_set: *three}
+  # cuRobo v0.7: the main row outputs cubic-spline positions; its default (linear_cuda) is the second row (docs/decisions.md, 2)
+  curobo: {python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_SRC}"}, interpolation_type: cubic, by_set: *three}
+  curobo-default: {planner: curobo, label: "cuRobo v0.7, default output", python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_SRC}"}, by_set: *three}
+  curobo-patched: {planner: curobo, label: "cuRobo (patched)", python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_PATCHED_SRC}"}, interpolation_type: cubic, by_set: *three}
   curobo-v2: {seeds: 3, python: "${CUROBO_V2_PYTHON}", by_set: *three}   # cuRoboV2 (v0.8): a different library under the same import name
 
 # What each entry is, for tables and figures: read by src/planner_bench/entries.py, never passed to a planner.
@@ -81,5 +84,6 @@ about:
   trajopt-margin: {kind: planner, family: optimisation, name: "TrajOpt, example settings", fig: "TrajOpt, example settings", runs_on: CPU, of: trajopt, stops: "convergence or 200 iterations"}
   pyroki: {kind: planner, family: optimisation, name: "PyRoki", fig: "PyRoki", runs_on: GPU, stops: "its own check passes, 4 attempts or 30 s", own_timing: true}
   curobo: {kind: planner, family: optimisation, name: "cuRobo v0.7", fig: "cuRobo v0.7", runs_on: GPU, stops: "success, 20 attempts or 30 s", own_timing: true}
+  curobo-default: {kind: planner, family: optimisation, name: "cuRobo v0.7, default output", fig: "cuRobo v0.7, default output", figure: false, runs_on: GPU, of: curobo, stops: "success, 20 attempts or 30 s", own_timing: true}
   curobo-patched: {kind: planner, family: optimisation, name: "cuRobo v0.7, patched optimiser", fig: "cuRobo v0.7, patched", figure: false, runs_on: GPU, of: curobo, stops: "success, 20 attempts or 30 s", own_timing: true}
   curobo-v2: {kind: planner, family: optimisation, name: "cuRobo V2", fig: "cuRobo V2", runs_on: GPU, stops: "success, 20 attempts or 30 s", own_timing: true}

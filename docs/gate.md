@@ -5,9 +5,19 @@ Every trajectory from every planner goes through the same check (`src/planner_be
 The trajectory is sampled every 1 ms. At every sample:
 - No robot sphere penetrates an obstacle, and no sphere pair checked for self-collision penetrates (see the tolerance below).
 - Every joint is within its position limits.
-- |velocity|, |acceleration| and |jerk| are at most 1.01 times the limits.
+- |velocity| is at most 1.01 times its limit, |acceleration| and |jerk| at most 1.05 times theirs.
 
-The trajectory must also start at the start configuration and end at the goal at rest, both within 10⁻³ rad.
+The trajectory must also start at the start configuration and end at the goal (within 10⁻³ rad), at rest (under
+0.01 rad/s at its last sample).
+
+**Positions only, for every planner** ([decisions.md](decisions.md), 2). Velocity, acceleration and jerk are central
+differences of the 1 kHz positions at one step, h = 2 ms: v = [q(t+h) − q(t−h)] / 2h, a = [q(t+h) − 2q(t) + q(t−h)] / h²,
+j = [q(t+2h) − 2q(t+h) + 2q(t−h) − q(t−2h)] / 2h³; the rest condition uses the second-order backward difference at the
+same step. Velocity or acceleration a planner reports beside its positions is never used: a controller that is sent
+positions sees what the positions imply. For a trajectory whose samples are exact, each difference is a weighted
+average of the true derivative, so a trajectory within its limits passes. The 5% on acceleration and jerk covers the
+rounding of single-precision positions (up to 45 rad/s³ in jerk at this step). Until v0.5 the gate used a planner's
+own velocity and acceleration where it supplied them.
 
 **One penetration rule for every planner, two counts.** For every run that returned a trajectory the results give the deepest penetration of an obstacle and of a checked sphere pair at any sample. Success is then counted twice:
 - **at the stated tolerance, 0.1 mm:** a penetration of at most 0.1 mm does not fail the trajectory. This is the count the figures show. 0.1 mm is the pose repeatability of the least repeatable arm in the benchmark (Panda and UR5: ±0.1 mm; UR5e: ±0.03 mm; manufacturers' figures): a commanded penetration smaller than that cannot be told from contact on the robot. The value and the reason were written down before any count was made ([runs.md](runs.md), G1).
@@ -19,7 +29,7 @@ Obstacles are checked with their exact shapes. A planner may represent a shape m
 - VAMP checks cylinders as capsules.
 - cuRobo gets each cylinder and each sphere as its bounding box: its PRIMITIVE collision checker loads boxes only.
 
-**As returned, and after slow-down.** "As returned" is the trajectory exactly as the planner produced it. If it fails only on velocity, acceleration or jerk, "after slow-down" plays the same trajectory uniformly slower. The slow-down factor is the smallest that brings the worst ratio to 1, and the time to rescale counts toward the time to trajectory. A query is solved only if its trajectory passes and was ready within `budget_s`.
+**As returned, and after slow-down.** "As returned" is the trajectory exactly as the planner produced it. If it fails only on velocity, acceleration or jerk, "after slow-down" plays the same trajectory uniformly slower. The slow-down factor is the smallest that brings the worst ratio to 1, and the time to rescale counts toward the time to trajectory. The factor assumes that velocity, acceleration and jerk fall as 1/s, 1/s² and 1/s³; positions with steps in velocity or acceleration (a trapezoidal profile, piecewise-linear interpolation) fall more slowly and can still fail after it. The rest condition is not a limit: a trajectory that ends moving is not slowed down. A query is solved only if its trajectory passes and was ready within `budget_s`.
 
 **Timing.** Each planner is built, then plans the first query once, untimed. The build time and that warm-up are reported in `results.json`. Every query is then timed, including the first. Times are wall-clock times on your machine, so compare planners run on the same machine.
 
