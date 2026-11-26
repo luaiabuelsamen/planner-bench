@@ -1,10 +1,12 @@
 # Roadmap
 
-What planner-bench covers today, what a survey of existing benchmarks says is missing, and the order the gaps will be closed in. Written 2026-11-23.
+What planner-bench covers today, what a survey of existing benchmarks says is missing, and the order the gaps were to be closed in. Written 2026-11-23; "Today" updated 2026-11-25.
 
 ## Today
 
 Point-to-point planning in static, exactly known scenes: 16 planners in 20 planner entries beside 3 baselines, three arms (one of them also on a rail) on five problem sets, one 1 kHz check applied to every planner's timed trajectory, on a Jetson Orin NX.
+
+The five tracks of the order of work below are built and have results ([results.md](results.md); `planner-bench track NAME`): payload and torque feasibility on every entry's stored trajectories; Cartesian tool paths with the track's own entries (Pilz, MoveIt's Cartesian path, cuRobo, Descartes with TrajOpt, and a baseline); controller in the loop on a subsample of UR5e trajectories; whole pick-and-place cycles and a scene-error sweep with every entry. The controller track is preliminary: it ran on an emulated controller simulator in one of its two modes ([LIMITATIONS.md](LIMITATIONS.md)). What remains open is in [LIMITATIONS.md](LIMITATIONS.md).
 
 ## What a survey of the field found
 
@@ -17,7 +19,7 @@ Claims here come from a literature and issue-tracker survey. Items marked (abstr
 - **Robustness has no accepted protocol.** Perception noise, calibration error and execution on a real controller are each tested ad hoc, one paper at a time.
 - **A vocabulary already exists.** ISO 9283 clause 8 names path accuracy, path repeatability, cornering deviations and path velocity characteristics. Those are measured-robot criteria, so they are borrowed here as definitions for planned and commanded paths, not claimed as measured accuracy.
 
-## Order of work
+## Order of work (all five done; the third is preliminary)
 
 1. **Payload and torque feasibility** on the existing problems: inverse dynamics on stored trajectories, at several payloads.
 2. **Cartesian industrial track:** lines, arcs and blended waypoint sequences, scored for path deviation, corner rounding and overshoot, and tool-speed accuracy and fluctuation.

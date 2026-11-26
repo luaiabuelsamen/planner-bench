@@ -19,6 +19,25 @@ SET_SHORT = {"mbm_panda": "Panda MBM", "mbm_ur5": "UR5 MBM", "rail_pillars": "Ra
              "ur5e_pillars": "UR5e, pillars", "panda_mbm": "Panda example", "ur5e_cell": "UR5e example"}
 
 
+# The main run (docs/runs.md, R10) measured every trajectory and then deleted it, keeping those of every KEEP_EVERY-th
+# problem of each set's subsample (scripts/run_r10.sh, KEEP=10; `bench --drop-trajectories --keep-every 10`).
+KEEP_EVERY = 10
+
+
+def kept_note(results):
+    """What of the main run's trajectories was kept on disk, and why; counts from the result files."""
+    full = {st: r for st, r in results.items() if r.get("tier") == "full"}
+    if not full:
+        return ""
+    kept = {st: -(-r["queries"] // KEEP_EVERY) for st, r in full.items()}
+    return (f"\n**Only every {KEEP_EVERY}th problem's trajectories of the main run were kept** (problems 1, {1 + KEEP_EVERY}, {1 + 2 * KEEP_EVERY}, … of each "
+            f"set's subsample: {' + '.join(str(v) for v in kept.values())} = {sum(kept.values())} of {sum(r['queries'] for r in full.values())} problems, "
+            "every run of every entry). Every trajectory was measured, with every measure in these tables, as soon as its planner had finished, and the "
+            "others were then deleted: keeping all of them would have taken the board's disk below the free space it must keep. So a measure added "
+            "later can be computed on the kept tenth only, and the tracks that reuse stored trajectories (torque, controller) rest on the earlier run's, "
+            "which were all kept ([runs.md](runs.md), R10).\n")
+
+
 def main_sets(results):
     """The sets the headline table and figures are about: the full problem sets when any has results, else all."""
     full = {st: r for st, r in results.items() if r.get("tier") == "full"}
@@ -305,6 +324,7 @@ def results_md(results):
              "\n## Problem sets\n",
              md(["Set", "Robot joints", "Queries run", "Scene families", "Results file"],
                 [[f"{SET_TITLES.get(st, st)} (`{st}`)", str(r["dof"]), sample_note(r), ", ".join(r["scenes"]), f"`results/{st}.json`"] for st, r in results.items()]),
+             kept_note(results),
              "\n## Figures\n",
              "All drawn by the same command from the same files (`src/planner_bench/plots.py`)" +
              (", for the full problem sets; the same figures for the two six-query examples are in `results/figures/demo/`. " if demo else ". ") +

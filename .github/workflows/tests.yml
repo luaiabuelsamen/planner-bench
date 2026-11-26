@@ -5,6 +5,7 @@ name: tests
 on:
   push:
   pull_request:
+  workflow_dispatch:
 jobs:
   tests:
     runs-on: ubuntu-22.04
@@ -22,3 +23,5 @@ jobs:
           python -m pip install -e ".[test,ompl,torque]"
       - name: Test
         run: python -m pytest -q -p no:cacheprovider
+      - name: The bundled demo runs (reference planner only)
+        run: planner-bench demo --planners straight-line --out demo_out

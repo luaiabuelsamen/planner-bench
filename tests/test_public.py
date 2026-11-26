@@ -83,3 +83,28 @@ def test_counts_in_the_readme_and_roadmap_follow_the_planners_file():
             ok = {"planner entries": c["planner_entries"], "planners": c["planners"], "baselines": c["baselines"]}[what]
             assert int(n) == ok, f"{doc}: '{n} {what}', the planners file has {ok}"
     assert want in (ROOT / "README.md").read_text()
+
+
+def test_limitations_are_written_for_a_reader_and_the_working_log_is_gone():
+    """docs/LIMITATIONS.md is the reader's list of limitations and open decisions: impersonal, no working-log words."""
+    s = (ROOT / "docs" / "LIMITATIONS.md").read_text()
+    for w in (r"\bI\b", r"\bI'", r"\bmy\b", r"\bjobs?\b", r"\bowner\b", r"\bsessions?\b", r"\bwe\b"):
+        assert not re.search(w, s), w
+    assert "## Open decisions" in s
+    assert not (ROOT / "docs" / "dev" / "STATUS.md").exists()
+
+
+def test_the_package_licence_names_the_non_commercial_files():
+    s = (ROOT / "pyproject.toml").read_text()
+    lic = re.search(r'^license = \{text = "([^"]*)"\}', s, re.M)
+    assert lic and "NOTICE" in lic.group(1) and "NVIDIA" in lic.group(1) and "non-commercial" in lic.group(1)
+
+
+def test_the_citation_version_is_the_package_version():
+    v = re.search(r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(), re.M).group(1)
+    assert re.search(rf"^version: {re.escape(v)}$", (ROOT / "CITATION.cff").read_text(), re.M)
+
+
+def test_one_test_workflow():
+    names = [re.search(r"^name: (.+)$", f.read_text(), re.M).group(1) for f in sorted((ROOT / ".github" / "workflows").glob("*.yml"))]
+    assert len(names) == len(set(names)), names

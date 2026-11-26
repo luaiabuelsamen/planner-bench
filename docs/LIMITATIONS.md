@@ -1,0 +1,48 @@
+# Known limitations and open decisions
+
+What the results do not show, what could not be measured, and the decisions that are still open. Numbers are in [results.md](results.md); every run, with its plan written before it ran, is in [runs.md](runs.md).
+
+## Scope
+
+- **A subsample, on one board.** The figures and main tables rest on 230 of the 1,697 problems of the five problem sets, a stratified subsample drawn before any planner ran ([runs.md](runs.md), R9), with 5 runs per problem for CPU entries and 3 for GPU entries (R10). The whole would need on the order of 60 GB of disk and over 100 hours of board time; `planner-bench bench --sets full` runs it. Everything ran on one Jetson Orin NX 16 GB.
+- **Not every trajectory is kept.** Every trajectory of the main run was measured and then deleted, except those of every tenth problem ([results.md](results.md), "Problem sets"). A measure added later can be computed on that tenth only.
+- **Spreads need five repeats.** The GPU entries ran three times per problem, so they have no time or path spread.
+- **Scaling** with the number of joints is not isolated: the sets differ in robot and scenes as well. Scaling with the number of obstacles is a rank correlation over three to seven scene families.
+
+## Time
+
+- **OMPL's times are upper bounds.** The OMPL entries run through OMPL's Python bindings and pay a Python call per collision check: about 3.4 times a compiled OMPL with the same checker for RRT-Connect (D4), inferred for the other OMPL entries. The compiled driver links OMPL 1.6 and the bindings are 2.0.1, so part of the ratio may be the version.
+- **Time to trajectory includes the harness's own Python work** (time-parameterisation and sampling at 1 kHz). Planning time is reported separately and is the column the figures rank.
+- **STOMP's and TrajOpt's planning time in the main run includes the harness's spline** (about 5 ms and 2 ms): their adapters stopped the clock after it. The adapters are fixed for later runs; the main run's numbers are as measured (R10 result).
+- **Budgets differ by entry,** and some caps are iteration counts, not times. Which entries ran to their cap on every run is read from the results ([planners.md](planners.md)).
+- **The board was shared.** Energy per plan is the whole board's power above idle; differences below about a factor of two are not resolved.
+
+## Trajectories
+
+- **No time law that passes through waypoints.** The Ruckig installed (community edition 0.19.4) computes trajectories through intermediate waypoints only through a remote service, which a benchmark cannot depend on, and TOPP-RA is not installed. The harness therefore stops at every waypoint of the sampling planners' paths, so their trajectory durations are upper bounds, and jerk is reported only for the entries that time their own trajectory.
+- **cuRobo v0.7's 1 ms positions and its reported acceleration disagree.** The gate uses the velocity and acceleration cuRobo reports beside its positions; the positions-only re-check differences the positions. How far they disagree depends on cuRobo's output interpolation and on the differencing window ([planners.md](planners.md), "cuRobo"; D3). A controller that takes only positions sees what the re-check sees.
+- **The torque track and the controller track score trajectories as the gate passed them:** for most entries that is the harness's time law, not the planner's; cuRobo is judged on the acceleration it reports.
+
+## Tracks
+
+- **Controller in the loop: preliminary.** Universal Robots' controller simulator ran under processor emulation (amd64 on arm64) without its user interface, in one of its two registered modes. The second mode (targets in a controller program, no client in the timing loop) would separate the controller's behaviour from the client's and was not run. On the board's kernel each start of an emulated container with an in-memory image store pins about 1.5 GB of memory until reboot (T3 amendment 3). The cause of the large deviations on plans near the joint speed limit is inferred, not shown. The section in [results.md](results.md) says so; it has no figure.
+- **Torque:** inertias and limits from the manufacturers' description files, not identified on a robot; no friction or motor inertia, so real torques are higher. The Panda is judged only at 0 and 1 kg and the UR5 at up to 3 kg (gripper plus payload within the rating). The rail's force is not judged. The UR5e sets' robot files carry UR5 link masses; planning does not use them and the torque track uses Universal Robots' own values.
+- **Cartesian:** values are properties of the plan, not measured robot accuracy. Pilz and MoveIt return sparse waypoints; the 1 kHz stream is the harness's quintic interpolation of them. Two "too fast" problems were mislabelled by the generator and are withdrawn from scoring (T2 amendment 1); the generator should test the middle half of the path. Only the patched cuRobo v0.7 build ran on this track.
+- **Whole cycles:** every entry was timed on a board with its memory free (T4b for 16 entries, T4 completion for the other 7). Cycle times are over each entry's own completed cycles, so they are not comparable between entries that complete different cycles. Every leg is planned on its own; no planner is told about the cycle.
+- **Scene error:** translations only; no rotation, size error, missing obstacle or sensor noise.
+
+## Models and limits
+
+- **UR5e limits.** The benchmark holds the UR5e to cuRobo's 12 rad/s² and to 3.14 rad/s. With 5 kg at the tool, 12 rad/s² asks for more torque than Universal Robots' description file allows (T1), and plans that run near the speed limit were not followed by the simulated controller (T3, preliminary). Lower limits would change every UR5e number.
+- **Collision models.** VAMP checks cylinders as capsules (stricter than the gate); cuRobo receives cylinders and spheres as their bounding boxes; CHOMP plans on MoveIt's 2 cm distance field. The gate judges every trajectory on the same sphere model.
+- **Not included:** planners that need Drake (no Linux aarch64 wheel). STOMP's task (noise, cost, filter) is a re-implementation of MoveIt's stomp_moveit, which does not exist for ROS 2 Humble.
+
+## Open decisions
+
+- **Licence of the UR5e sphere models.** The collision spheres of the three UR5e sets (`src/planner_bench/sets/rail_pillars`, `rail_free`, `ur5e_pillars`: `ur5e_rail_spherized.urdf`, `ur5e_spherized.urdf`, their SRDFs, and `scripts/vamp_modules/ur5e_paper.hh`, `ur5e_rail.hh`) derive from cuRobo's configs and are under NVIDIA's licence, non-commercial use only ([NOTICE](../NOTICE)). They are packaged with the rest, and the package's MIT licence does not cover them. A replacement fitted to Universal Robots' meshes (BSD-3-Clause) is included and not used: it changes the gate's verdict on 35% of the stored UR5e trajectories, all from pass to fail (S1). The options: publish with the non-commercial files, stated as such; refit with a margin tighter than 30 mm and test again (a new registered run); or switch and re-run the three UR5e sets (every UR5e number changes).
+- **The gate and cuRobo's positions.** Whether the gate should judge every planner on positions only, or keep using a planner's reported velocity and acceleration where it supplies them.
+- **The UR5e limits** above.
+- **The controller track's second mode,** which needs the simulator again: on an x86 machine, or on this board with a reboot after each start.
+- **A fair speed comparison with OMPL** needs the OMPL entries moved to the compiled driver (or the bindings' version matched).
+- **A time law through waypoints** needs TOPP-RA installed or another local implementation.
+- **vamp-bench,** the earlier study this benchmark grew from: whether to freeze it and point it here, and two checks to make there first. Its `bench/v2_timing.py` times paths with the same Ruckig call that bent segments here (CHANGELOG 0.2.0), and its UR5e-on-a-rail results may understate VAMP's success; and its statement that cuRobo v1's trajectories are smoother rests on the acceleration cuRobo reports.
