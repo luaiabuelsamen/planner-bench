@@ -57,7 +57,7 @@ planners:
 #   of:      this entry is a second setting or build of that entry, not another planner
 #   figure:  false if the entry is not a row of the figures (it is in the tables of docs/results.md)
 #   stops:   when the entry stops planning one query, besides the 30 s budget every entry has (docs/planners.md)
-#   fixed_effort: true if it always runs to a fixed time or iteration count (so a small time spread says nothing)
+#   (whether an entry always runs to its iteration or time cap is read from the results: tables.effort, docs/planners.md)
 #   own_timing: true if the 1 kHz trajectory's timing is the planner's own (the others are timed by the harness)
 about:
   straight-line: {kind: baseline, name: "Straight line (baseline)", runs_on: CPU, stops: "nothing to stop: one profile"}
@@ -65,15 +65,15 @@ about:
   lin: {kind: baseline, name: "LIN, trapezoidal (baseline)", runs_on: CPU, stops: "at the end of the line, a singularity or a joint limit", own_timing: true}
   vamp: {kind: planner, family: vamp, name: "VAMP RRT-Connect", fig: "RRT-Connect", runs_on: CPU, stops: "first solution, or VAMP's default cap of 100,000 iterations"}
   vamp-prm: {kind: planner, family: vamp, name: "VAMP PRM", fig: "PRM", runs_on: CPU, stops: "first solution, or 10,000 iterations (set here: VAMP has no time limit)"}
-  vamp-fcit: {kind: planner, family: vamp, name: "VAMP FCIT*", fig: "FCIT*", runs_on: CPU, stops: "10,000 iterations, always", fixed_effort: true}
-  vamp-aorrtc: {kind: planner, family: vamp, name: "VAMP AORRTC", fig: "AORRTC", runs_on: CPU, stops: "10,000 iterations, always", fixed_effort: true}
-  vamp-grrtstar: {kind: planner, family: vamp, name: "VAMP RRT*", fig: "RRT*", runs_on: CPU, stops: "10,000 iterations, always", fixed_effort: true}
+  vamp-fcit: {kind: planner, family: vamp, name: "VAMP FCIT*", fig: "FCIT*", runs_on: CPU, stops: "10,000 samples, added in batches of 1,000 with a search after each; it does not stop at a first solution"}
+  vamp-aorrtc: {kind: planner, family: vamp, name: "VAMP AORRTC", fig: "AORRTC", runs_on: CPU, stops: "10,000 iterations, or at once when the straight line between start and goal is free"}
+  vamp-grrtstar: {kind: planner, family: vamp, name: "VAMP RRT*", fig: "RRT*", runs_on: CPU, stops: "10,000 iterations"}
   ompl-rrtconnect: {kind: planner, family: ompl, name: "OMPL RRT-Connect", fig: "RRT-Connect", runs_on: CPU, stops: "first solution, or 30 s"}
   ompl-rrtconnect-fine: {kind: planner, family: ompl, name: "OMPL RRT-Connect, fine edge check", fig: "RRT-Connect, fine edge check", figure: false, runs_on: CPU, of: ompl-rrtconnect, stops: "first solution, or 30 s"}
   ompl-prm: {kind: planner, family: ompl, name: "OMPL PRM", fig: "PRM", runs_on: CPU, stops: "first solution, or 30 s"}
   ompl-kpiece: {kind: planner, family: ompl, name: "OMPL KPIECE", fig: "KPIECE", runs_on: CPU, stops: "first solution, or 30 s"}
-  ompl-rrtstar: {kind: planner, family: ompl, name: "OMPL RRT*, 1 s", fig: "RRT*, 1 s", runs_on: CPU, stops: "1 s, always", fixed_effort: true}
-  ompl-bitstar: {kind: planner, family: ompl, name: "OMPL BIT*, 1 s", fig: "BIT*, 1 s", runs_on: CPU, stops: "1 s, always", fixed_effort: true}
+  ompl-rrtstar: {kind: planner, family: ompl, name: "OMPL RRT*, 1 s", fig: "RRT*, 1 s", runs_on: CPU, stops: "1 s"}
+  ompl-bitstar: {kind: planner, family: ompl, name: "OMPL BIT*, 1 s", fig: "BIT*, 1 s", runs_on: CPU, stops: "1 s, or earlier when its solution cannot improve (the free straight line)"}
   chomp: {kind: planner, family: optimisation, name: "CHOMP", fig: "CHOMP", runs_on: CPU, stops: "200 iterations per attempt, up to 5 recovery attempts, 10 s per attempt"}
   chomp-det: {kind: planner, family: optimisation, name: "CHOMP, deterministic", fig: "CHOMP, deterministic", runs_on: CPU, of: chomp, stops: "200 iterations per attempt, up to 5 recovery attempts, 10 s per attempt"}
   stomp: {kind: planner, family: optimisation, name: "STOMP (library optimiser, task re-implemented)", fig: "STOMP*", runs_on: CPU, stops: "first valid trajectory, 1,000 iterations or 10 s"}

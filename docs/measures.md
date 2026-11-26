@@ -71,7 +71,7 @@ Over the solved runs of one query (then the median over queries):
 - **Time spread and length spread:** standard deviation ÷ mean.
 - **Distance between repeated paths:** each pair of runs is compared at 64 equal fractions of arc length; the mean joint-space distance, averaged over pairs. Zero means the same path every time. Also given as a share of the path length.
 - **Five repeats or nothing.** A spread is given only for an entry that planned every query at least five times, over the queries it solved all five times. With fewer the cell is empty.
-- A planner that does not use the seed returns the same path each time, so only its time spread says anything. The table marks which planners use the seed. An entry that always runs to a fixed time or iteration count has a small time spread because it runs out its clock; it is never marked best for it.
+- A planner that does not use the seed returns the same path each time, so only its time spread says anything. The table marks which planners use the seed. An entry that ran to its time or iteration cap in more than half its runs has a small time spread because it mostly runs out its clock; it is never marked best for it. Which entries did is read from the results, not assumed ([planners.md](planners.md), the column "Its cap, in the results"). An entry whose repeats returned the same path every time is never marked best for either spread.
 
 ## Cost against time (improving planners)
 

@@ -270,10 +270,11 @@ def same_path_every_time(k):
 
 
 SAME_PATH = [k for k in ROWS if same_path_every_time(k)]
-EFFORT = {k: {"fixed_effort": ABOUT[k].get("fixed_effort")} for k in ROWS}      # entries that always run to a fixed time or iteration count
+from planner_bench import tables as _tables  # noqa: E402
+EFFORT = _tables.effort(D)                   # which entries ran to their iteration or time cap on every run: from the results
 rowfig([
     col("Time spread", "% across 5 repeats", lambda k: rep(k, "time_s"), log=True, better="low", xlim=(0.03, 300), ticks=[0.1, 1, 10, 100], tl=["0.1", "1", "10", "100"],
-        no_ring=lambda k: bool((EFFORT.get(k) or {}).get("fixed_effort")) or k in SAME_PATH, mmd=5, mmd_text="5 percentage points of the coefficient of variation"),
+        no_ring=lambda k: bool((EFFORT.get(k) or {}).get("mostly_at_cap")) or k in SAME_PATH, mmd=5, mmd_text="5 percentage points of the coefficient of variation"),
     col("Path spread", "% between 5 repeats", lambda k: rep(k, "path_dispersion_rel"), better="low", xlim=(0, 40), ticks=[0, 20, 40],
         no_ring=lambda k: k in SAME_PATH, mmd=1, mmd_text="1 percentage point"),
     col("Fails strict re-check", "% of solved runs", lambda k: share_cell(by_problem(sol(k), lambda r: float(bool(r["metrics"].get("recheck", {}).get("violations"))))) if sol(k) else None,
@@ -557,7 +558,7 @@ Drawn by `scripts/figs.py` and `scripts/fig_system.py` from `results/*.json`; na
 - The dot is the median over that planner's own solved runs and the bar is the middle half of them. In a column that is a share (a percentage), the bar is the 95% interval of the share.
 - "Solved" means the trajectory passed the 1 kHz gate within 30 s, with a penetration of at most {TOL_MM:g} mm accepted (the stated tolerance, the same for every planner; the zero-tolerance counts are in the tables).
 - A bar or dot that would leave the axis is cut there and marked with a small arrowhead.
-- **The black ring** marks the best entry of a column only where (1) its 95% interval and the runner-up's do not overlap, (2) the two values differ by at least the column's minimum meaningful difference (listed at the end of this page), and (3) both entries solve at least half their runs. Otherwise there is no ring. Intervals: for a share, the wider of the Wilson interval on runs and a bootstrap over problems; for a median, a bootstrap over problems. Time is ringed only on the planner's own planning time, never on a time that includes the harness's. A column whose values have no interval, or that has no stated difference, never has a ring. In the spread columns, an entry whose repeats returned the same path every time (SAME_PATH_LIST, read from the results) is never ringed, and neither is an entry that ran to its iteration or time cap on every run (FIXED_LIST) for its time spread.
+- **The black ring** marks the best entry of a column only where (1) its 95% interval and the runner-up's do not overlap, (2) the two values differ by at least the column's minimum meaningful difference (listed at the end of this page), and (3) both entries solve at least half their runs. Otherwise there is no ring. Intervals: for a share, the wider of the Wilson interval on runs and a bootstrap over problems; for a median, a bootstrap over problems. Time is ringed only on the planner's own planning time, never on a time that includes the harness's. A column whose values have no interval, or that has no stated difference, never has a ring. In the spread columns, an entry whose repeats returned the same path every time (SAME_PATH_LIST, read from the results) is never ringed, and neither is an entry that ran to its iteration or time cap in more than half its runs (FIXED_LIST, read from the results: [docs/planners.md](../planners.md)) for its time spread.
 - **STOMP\\*** is the ros-industrial STOMP library's optimiser with the task (noise, cost, filter) of MoveIt's stomp_moveit re-implemented here, because stomp_moveit does not exist for this ROS version ([docs/planners.md](../planners.md)).
 - OMPL's times include a Python call per collision check and are upper bounds for OMPL: OMPL_SENTENCE ([docs/planners.md](../planners.md)).
 
@@ -577,7 +578,7 @@ Drawn by `scripts/figs.py` and `scripts/fig_system.py` from `results/*.json`; na
 ![Planner by scene family grid](fig_scenes.png)
 
 ## Solved within time
-{S}. One labelled line per family and problem set: the family's entry that solves most there; the band is the range of the family's other entries. This is where the entries' different budgets show: the dotted lines are the time budgets in use (1 s for OMPL RRT\\* and BIT\\*, 10 s per attempt for CHOMP and STOMP; every entry stops at 30 s, the right edge), and the entries with an iteration cap instead are listed in [docs/planners.md](../planners.md).
+{S}. One labelled line per family and problem set: the family's entry that solves most there; the band is the range of the family's other entries. This is where the entries' different budgets show: the dotted lines are the time budgets in use (1 s for OMPL RRT\\*, at most 1 s for BIT\\*, 10 s per attempt for CHOMP and STOMP; every entry stops at 30 s, the right edge), and the entries with an iteration cap instead are listed in [docs/planners.md](../planners.md).
 ![Share of runs solved within a given time, per problem set](fig_time.png)
 
 ## What cuRobo v0.7's 1 ms positions imply, by output setting and by window
@@ -616,7 +617,7 @@ The controller-in-the-loop track (run T3) is preliminary and has no figure; its 
         figs.setdefault(f, []).append(f"  - {c}: {m}" + (f"; ringed: {ABOUT[b]['name'] if b in ABOUT else b}" if b else ""))
     rings = "\n\n## Minimum meaningful difference, per figure and column\n\nTwo values closer than this are not called different, whatever their intervals. Each line also names the entry ringed, if any.\n\n" + "\n".join(
         f"- `{f}`\n" + "\n".join(v) for f, v in figs.items()) + "\n"
-    Path("docs/figs/README.md").write_text(t.replace("RECHECK_SENTENCE", sent).replace("OMPL_SENTENCE", ompl).replace("SAME_PATH_LIST", names(SAME_PATH)).replace("FIXED_LIST", names([k for k in ROWS if (EFFORT.get(k) or {}).get("fixed_effort")])) + rings)
+    Path("docs/figs/README.md").write_text(t.replace("RECHECK_SENTENCE", sent).replace("OMPL_SENTENCE", ompl).replace("SAME_PATH_LIST", names(SAME_PATH)).replace("FIXED_LIST", names([k for k in ROWS if (EFFORT.get(k) or {}).get("mostly_at_cap")])) + rings)
 
 
 gallery()

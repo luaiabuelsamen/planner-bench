@@ -1,7 +1,9 @@
 """What each benchmark entry is: read from the `about:` section of benchmark/planners.yaml, so that tables, figures
 and the README take every name and every count from one place.
 
-    about()     {entry: {kind, family, name, fig, runs_on, of, stops, fixed_effort, own_timing}} in the file's order
+    about()     {entry: {kind, family, name, fig, runs_on, of, stops, own_timing, options}} in the file's order; options are
+                the entry's settings from the planners: block (machine paths removed). Whether an entry runs to a fixed
+                effort is not stated here: tables.effort() reads it from the results.
     counts()    {"entries", "baselines", "planner_entries", "planners", "second_settings"}
     name(k), fig(k), family(k), is_baseline(k)
 """
@@ -25,6 +27,7 @@ def _load(path):
     for k in d.get("planners", {}):
         a = dict((d.get("about") or {}).get(k) or {})
         a.setdefault("kind", "planner"); a.setdefault("name", k); a.setdefault("fig", a["name"]); a.setdefault("runs_on", "CPU")
+        a["options"] = dict(d["planners"][k] or {})
         out[k] = a
     return out
 
