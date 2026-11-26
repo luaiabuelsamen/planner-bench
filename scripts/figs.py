@@ -595,7 +595,7 @@ RECHECK_SENTENCE
 ![Peak acceleration implied by the 1 ms positions against the differencing window, for each output interpolation of cuRobo v0.7](fig_recheck.png)
 
 ## Track: payload and torque feasibility
-Share of each planner's solved runs whose joint torques stay within the manufacturer's limits with 0, 1, 3 and 5 kg at the tool, by inverse dynamics on stored trajectories; inertias and limits are from description files, not identified on a robot. {TQS}.
+Share of each planner's solved runs whose joint torques stay within the manufacturer's limits with 0, 1, 3 and 5 kg at the tool, by inverse dynamics on stored trajectories; inertias and limits are from description files, not identified on a robot. The timing scored is the trajectory as it passed the gate: the harness's time law for VAMP, OMPL, CHOMP, STOMP and TrajOpt (a stop at every waypoint, or a cubic spline through their positions), the planner's own only for cuRobo and PyRoki; cuRobo is judged on the acceleration it reports, not on what its positions imply. So these shares say as much about the time law as about the planner, and the figure has no ring. {TQS}.
 ![Share of solved runs within torque limits at four payloads, and peak torque over limit at 5 kg](fig_torque.png)
 
 ## Track: Cartesian tool paths

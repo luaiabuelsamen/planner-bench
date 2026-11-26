@@ -34,7 +34,12 @@ def torque_section(res):
              "Joint torques by inverse dynamics (" + res["library"] + ") on every stored trajectory that passed the gate, with a point mass at the tool. "
              "**Link inertias and torque limits are taken from the manufacturers' description files; they were not identified on a real robot, "
              "and friction and motor inertia are not modelled, so real torques are higher.** A run is within the limits when the peak of "
-             "|torque| ÷ limit over joints and time is at most 1. Shares are over each planner's own solved runs. Plan: [runs.md](runs.md), T1; "
+             "|torque| ÷ limit over joints and time is at most 1. Shares are over each planner's own solved runs. "
+             "**The timing scored is the trajectory as it passed the gate, so for most entries it is the harness's, not the planner's:** "
+             "the harness's time law for VAMP and OMPL (a stop at every waypoint) and for CHOMP, STOMP and TrajOpt (a cubic spline through "
+             "their positions), after the gate's uniform slow-down where that was needed; only cuRobo and PyRoki are scored on their own "
+             "timing. Velocity and acceleration are those the gate used: the planner's own where it supplies them, so **cuRobo is judged "
+             "on the acceleration it reports**, not on what its 1 ms positions imply (see the diagnostic above). Plan: [runs.md](runs.md), T1; "
              "definitions: [measures.md](measures.md).\n",
              "\n### Robots, sources and which payloads are within the rating\n",
              md(["Set", "Model", "Gripper in the model", "Rated payload"] + [kg(m) for m in P] + ["Inertias and limits from"],
@@ -253,7 +258,12 @@ def controller_section(res):
              "is compared with the plan, in the controller's own time. **The simulator runs the real controller software against a simulated arm with no "
              "real physics (the simulated arm follows the commanded stream exactly), here under processor emulation and without the PolyScope user "
              "interface. These numbers say what the controller commands, not how accurately a robot would move.** Median over the trajectories, the "
-             "largest in brackets. Plan and amendment: [runs.md](runs.md), T3; definitions: [measures.md](measures.md).\n"]
+             "largest in brackets. "
+             "**The trajectories sent are stored ones that passed the gate, timed as the gate passed them:** by the harness's time law for "
+             "VAMP, OMPL, CHOMP, STOMP and TrajOpt (a stop at every waypoint, or a cubic spline through the positions), not by the planner; "
+             "cuRobo and PyRoki by their own timing. The gate judged cuRobo on the acceleration it reports; the controller is sent positions "
+             "only, which for cuRobo v0.7 imply much larger accelerations (see the diagnostic above). "
+             "Plan and amendment: [runs.md](runs.md), T3; definitions: [measures.md](measures.md).\n"]
     for mode in res["modes"]:
         keys = []
         for r in res["records"]:

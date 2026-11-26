@@ -22,7 +22,7 @@ A benchmark for robot-arm motion planners: every planner gets the same robot mod
 
 **Beyond point-to-point planning,** five tracks, each with its plan in [docs/runs.md](docs/runs.md) (T1 to T5) and its limits in [docs/measures.md](docs/measures.md); they rest on one or two runs per problem. The fifth, a UR controller simulator in the loop, ran under processor emulation in one of its two modes and is preliminary: tables only, in [docs/results.md](docs/results.md).
 
-**Torque with a payload.** Share of solved runs within the manufacturer's torque limits, by inverse dynamics on the earlier run's stored trajectories (the same subsample; 1 or 2 runs per problem); inertias are from description files, not identified on a robot.
+**Torque with a payload.** Share of solved runs within the manufacturer's torque limits, by inverse dynamics on the earlier run's stored trajectories (the same subsample; 1 or 2 runs per problem); inertias are from description files, not identified on a robot. Torques are of the trajectory as the gate passed it, so for most entries they score the harness's time law, not the planner's; cuRobo is judged on the acceleration it reports.
 ![Share of solved runs within torque limits at four payloads, and peak torque over limit at 5 kg](docs/figs/fig_torque.png)
 
 **Cartesian tool paths.** Lines, arcs and blended sequences at a commanded tool speed, scored on the plan (not measured accuracy); † takes no tool speed.
