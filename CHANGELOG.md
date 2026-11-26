@@ -3,6 +3,7 @@
 ## Unreleased (2026-11-25, local; after a second outside review)
 
 - **The controller-in-the-loop track is preliminary.** It ran under processor emulation, in one of its two registered modes, and the cause of its largest deviations is inferred. Its figure is removed from the README and the gallery; its tables stay in `docs/results.md` under a "preliminary" heading that says why (`tracks.PRELIMINARY`). Corrected: the fast plans that leave their path do so by 217 mm in the median over those 19; the 90 mm given before was the median over all 23 fast plans.
+- **Cycle track re-timed** (run T4b): the 16 entries timed in T4 on a board with about 1 GB of memory and a full swap ran again on the idle board, so all 23 entries are timed in the same board state. Medians moved by −6% to +2%; cycles completed did not change (`scripts/run_t4b.sh`).
 
 ## 0.5.0 (2026-11-25, local; runs D3, G1, R10, D4, S1)
 

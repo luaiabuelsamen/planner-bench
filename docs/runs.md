@@ -649,3 +649,10 @@ Item 2 of the second review of 2026-11-25. In T4, 16 of the 23 entries were time
 - **This replaces the 16 entries' rows** of `results/tracks/cycle.json`, the cycle table in `docs/results.md` and `docs/figs/fig_cycle.png`. T4's earlier numbers stay in git history and in the T4 result above.
 - **If an entry starts with less than 10 GB available or more than 256 MB of swap in use** (the board log shows it), the result says so and that entry is run again once the board is back; if it cannot be, its row is marked.
 - **Expected duration:** about an hour (the 16 entries took 54 minutes in T4).
+
+### T4b result (2026-11-25 20:34 to 21:29, 55 min)
+
+- **Conditions, as registered:** all 16 entries ran, nothing skipped, no crash. From the minute-by-minute board log: memory available never below 10.9 GB, swap in use 1 MB throughout, load average (one minute) at most 1.38. One planner at a time; nothing else of this work ran on the board but file edits. All 23 entries of the cycle track are now timed on a board with its memory back.
+- **The board state of T4 barely mattered.** For the 16 entries, the median planning time moved by −6% to +2% (median ratio 1.00), the 95th and 99th percentiles by similar amounts, except OMPL PRM's 95th percentile (25.1 s → 27.3 s, a tail made of runs that use the whole 30 s budget). Cycles completed are the same for all 16, and legs solved are the same for 15.
+- **OMPL PRM is the one entry whose output changed between runs, as expected of it:** 87 legs solved of 90 (85 in T4), and 71 of 86 legs returned twice are identical bit for bit (80 of 85 in T4). The other 15 entries returned the same trajectories bit for bit as in T4 on every leg.
+- **Output:** `results/tracks/cycle.json`, the cycle table in `docs/results.md`, `docs/figs/fig_cycle.png`. T4's records for these 16 entries are kept in `runs/cycle/lowmem_2026-11-24/`; the comparison above is computed from them.
