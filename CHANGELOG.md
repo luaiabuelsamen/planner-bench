@@ -4,6 +4,7 @@
 
 - **The controller-in-the-loop track is preliminary.** It ran under processor emulation, in one of its two registered modes, and the cause of its largest deviations is inferred. Its figure is removed from the README and the gallery; its tables stay in `docs/results.md` under a "preliminary" heading that says why (`tracks.PRELIMINARY`). Corrected: the fast plans that leave their path do so by 217 mm in the median over those 19; the 90 mm given before was the median over all 23 fast plans.
 - **Cycle track re-timed** (run T4b): the 16 entries timed in T4 on a board with about 1 GB of memory and a full swap ran again on the idle board, so all 23 entries are timed in the same board state. Medians moved by −6% to +2%; cycles completed did not change (`scripts/run_t4b.sh`).
+- **The ring rule, tightened.** A ring now also needs the best and the runner-up to differ by at least a minimum meaningful difference stated per column (`docs/figs/README.md`, generated with the figures). Time is ringed on planning time only, never on time to trajectory, cycle time or planning share, which include the harness's time. Entries whose five repeats returned the same path every time (read from the results) are never ringed for a spread. The torque columns lose their rings: how a trajectory was timed sets its torque, and who timed it differs.
 
 ## 0.5.0 (2026-11-25, local; runs D3, G1, R10, D4, S1)
 

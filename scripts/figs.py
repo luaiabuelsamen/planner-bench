@@ -8,8 +8,11 @@ Rules that every row figure follows (docs/figs/README.md states them for the rea
   - the dot is the median over the entry's solved runs and the bar the middle half; in a column that is a share, the
     bar is the 95% interval of the share;
   - a bar or dot beyond the axis is cut at the axis and marked with a small arrowhead there;
-  - the black ring marks the best entry of a column only if its 95% interval and the runner-up's do not overlap,
-    among the entries that solve at least half their runs; a column whose values have no interval has no ring.
+  - the black ring marks the best entry of a column only if its 95% interval and the runner-up's do not overlap and
+    their values differ by at least the column's minimum meaningful difference (`mmd`, listed in the gallery), among
+    the entries that solve at least half their runs; a column with no stated difference, or whose values have no
+    interval, has no ring. Time columns ring on the planner's own planning time only, never on a time that includes
+    the harness's; spread columns never ring an entry whose repeats return the same path every time.
 """
 import json
 import os
@@ -126,20 +129,29 @@ def layout(groups=None):
     return rows, heads, y - 0.35
 
 
-def col(title, unit, get, log=False, better=None, xlim=(0, 100), ticks=(0, 50, 100), tl=None, no_ring=None, mark=None):
-    """One column of a row figure. get(key) -> cell | None. better: 'high', 'low' or None (no ring in this column).
-    no_ring(key): this entry is never ringed here. mark(key): a second value shown as a small open tick."""
-    return dict(title=title, unit=unit, get=get, log=log, better=better, xlim=xlim, ticks=list(ticks), tl=tl, no_ring=no_ring, mark=mark)
+def col(title, unit, get, log=False, better=None, xlim=(0, 100), ticks=(0, 50, 100), tl=None, no_ring=None, mark=None, mmd=None, mmd_text=None, why=None):
+    """One column of a row figure. get(key) -> cell | None. better: 'high', 'low' or None (the arrow under the title).
+    mmd: the minimum meaningful difference, in the column's own unit (mmd_text says it in words); without one the
+    column has no ring, and why says why. no_ring(key): this entry is never ringed here. mark(key): a second value
+    shown as a small open tick."""
+    return dict(title=title, unit=unit, get=get, log=log, better=better, xlim=xlim, ticks=list(ticks), tl=tl, no_ring=no_ring, mark=mark,
+                mmd=mmd, mmd_text=mmd_text, why=why)
 
 
-def ring_of(vals, better, eligible, no_ring=None):
-    """The entry to ring: the best by its dot among the eligible ones, if its interval and the runner-up's do not overlap."""
-    if not better:
+RINGS = []          # (figure, column, minimum meaningful difference or why none, the entry ringed or None): for the gallery
+
+
+def ring_of(vals, better, eligible, no_ring=None, mmd=None):
+    """The entry to ring: the best by its dot among the eligible ones, if its interval and the runner-up's do not
+    overlap and the two dots differ by at least mmd. No mmd, no ring."""
+    if not better or mmd is None:
         return None
     c = [k for k, v in vals.items() if v and v.get("ci") and eligible(k) and not (no_ring and no_ring(k))]
     if len(c) < 2:
         return None
     c.sort(key=lambda k: vals[k]["m"], reverse=(better == "high"))
+    if abs(vals[c[0]]["m"] - vals[c[1]]["m"]) < mmd:
+        return None
     return c[0] if stats.separated(vals[c[0]]["ci"], vals[c[1]]["ci"]) else None
 
 
@@ -157,7 +169,8 @@ def rowfig(COLS, name, height=3.95, groups=None, eligible=half, axes=(0.085, 0.8
         for t in ticks:
             ax.axvline(t, color=RULE, lw=0.5, zorder=1)
         vals = {k: C["get"](k) for _, k, _, _ in rows}
-        best = ring_of(vals, C["better"], eligible, C["no_ring"])
+        best = ring_of(vals, C["better"], eligible, C["no_ring"], C["mmd"])
+        RINGS.append((name, C["title"], C["mmd_text"] if C["mmd"] is not None else f"none: {C['why'] or 'no ring in this column'}", best))
         cl = lambda x: min(max(x, xlim[0]), xlim[1])
         for yy, k, lab, f in rows:
             v = vals.get(k); c = FAM[f]
@@ -202,16 +215,19 @@ PCT = dict(xlim=(0, 100), ticks=[0, 50, 100])
 
 # ---------- 1. quality: the main figure ----------
 rowfig([
-    col("Solved", f"% of runs, {TOL_MM:g} mm tol.", solved_share, better="high", **PCT,
+    col("Solved", f"% of runs, {TOL_MM:g} mm tol.", solved_share, better="high", **PCT, mmd=5, mmd_text="5 percentage points",
         mark=lambda k: (lambda c: c and c["m"])(solved_share(k, "solved_r1"))),
-    col("Planning time", "the planner's own", lambda k: med(k, lambda r: (r.get("info") or {}).get("t_plan_s")), better="low", **TIME),
-    col("Time to trajectory", "planning + harness", lambda k: med(k, tt), better="low", **TIME),
-    col("Path length", r"$\div$ best known", lambda k: med(k, lambda r: r["metrics"]["length_ratio_best"]), better="low", xlim=(0.95, 2.3), ticks=[1, 1.5, 2], tl=["1.0", "1.5", "2.0"]),
+    col("Planning time", "the planner's own", lambda k: med(k, lambda r: (r.get("info") or {}).get("t_plan_s")), better="low", **TIME, mmd=1e-3, mmd_text="1 ms"),
+    col("Time to trajectory", "planning + harness", lambda k: med(k, tt), better="low", **TIME,
+        why="it includes the harness's own time-parameterisation; the planning-time column is the one ringed"),
+    col("Path length", r"$\div$ best known", lambda k: med(k, lambda r: r["metrics"]["length_ratio_best"]), better="low", xlim=(0.95, 2.3), ticks=[1, 1.5, 2], tl=["1.0", "1.5", "2.0"],
+        mmd=0.02, mmd_text="0.02 (2% of the best known length)"),
     col("Closest approach", "mm to an obstacle", lambda k: med(k, lambda r: None if r["metrics"].get("clearance_min_m") is None else 1e3 * r["metrics"]["clearance_min_m"]),
-        better="high", xlim=(0, 45), ticks=[0, 20, 40]),
+        better="high", xlim=(0, 45), ticks=[0, 20, 40], mmd=1, mmd_text="1 mm"),
     # seconds of motion of the trajectory that passed the gate: the planner's own timing where it has one, otherwise the
     # harness's time law (for the sampling planners it stops at every waypoint: docs/measures.md). No ring: who timed it differs.
-    col("Trajectory duration", "s of motion, as executed", lambda k: med(k, lambda r: r.get("t_exec_r2_s")), xlim=(0, 8), ticks=[0, 4, 8])],
+    col("Trajectory duration", "s of motion, as executed", lambda k: med(k, lambda r: r.get("t_exec_r2_s")), xlim=(0, 8), ticks=[0, 4, 8],
+        why="who timed the trajectory differs between entries")],
     "fig_quality")
 
 
@@ -245,15 +261,26 @@ def energy(b):
     return e.get("net_j_per_plan") if e.get("reliable") and e.get("net_j_per_plan", 0) > 0 else None
 
 
+def same_path_every_time(k):
+    """True if every query the entry ran five times gave the same path on all five (path spread exactly 0): its spreads
+    say nothing about the planner, so it is never ringed for them. Read from the results, not assumed."""
+    d = [x for s in SETS for x in [((P[s].get(k) or {}).get("repeat") or {}).get(q, {}).get("path_dispersion_rel") for q in ((P[s].get(k) or {}).get("repeat") or {})]
+         if x is not None]
+    return bool(d) and all(x == 0 for x in d)
+
+
+SAME_PATH = [k for k in ROWS if same_path_every_time(k)]
+EFFORT = {k: {"fixed_effort": ABOUT[k].get("fixed_effort")} for k in ROWS}      # entries that always run to a fixed time or iteration count
 rowfig([
     col("Time spread", "% across 5 repeats", lambda k: rep(k, "time_s"), log=True, better="low", xlim=(0.03, 300), ticks=[0.1, 1, 10, 100], tl=["0.1", "1", "10", "100"],
-        no_ring=lambda k: bool(ABOUT[k].get("fixed_effort"))),
-    col("Path spread", "% between 5 repeats", lambda k: rep(k, "path_dispersion_rel"), better="low", xlim=(0, 40), ticks=[0, 20, 40]),
+        no_ring=lambda k: bool((EFFORT.get(k) or {}).get("fixed_effort")) or k in SAME_PATH, mmd=5, mmd_text="5 percentage points of the coefficient of variation"),
+    col("Path spread", "% between 5 repeats", lambda k: rep(k, "path_dispersion_rel"), better="low", xlim=(0, 40), ticks=[0, 20, 40],
+        no_ring=lambda k: k in SAME_PATH, mmd=1, mmd_text="1 percentage point"),
     col("Fails strict re-check", "% of solved runs", lambda k: share_cell(by_problem(sol(k), lambda r: float(bool(r["metrics"].get("recheck", {}).get("violations"))))) if sol(k) else None,
-        better="low", **PCT),
-    col("Build and warm-up", "s, once per start", startup, log=True, better="low", xlim=(0.1, 400), ticks=[1, 10, 100], tl=["1", "10", "100"]),
-    col("Peak memory", "MB", lambda k: board(k, lambda b: b.get("peak_rss_mb")), log=True, better="low", xlim=(50, 8000), ticks=[100, 1000], tl=["100", "1000"]),
-    col("Energy per plan", "J above idle", lambda k: board(k, energy), log=True, better="low", xlim=(3e-3, 200), ticks=[1e-2, 1, 1e2])],
+        better="low", **PCT, mmd=5, mmd_text="5 percentage points"),
+    col("Build and warm-up", "s, once per start", startup, log=True, better="low", xlim=(0.1, 400), ticks=[1, 10, 100], tl=["1", "10", "100"], why="one reading per set, no interval"),
+    col("Peak memory", "MB", lambda k: board(k, lambda b: b.get("peak_rss_mb")), log=True, better="low", xlim=(50, 8000), ticks=[100, 1000], tl=["100", "1000"], why="one reading per set, no interval"),
+    col("Energy per plan", "J above idle", lambda k: board(k, energy), log=True, better="low", xlim=(3e-3, 200), ticks=[1e-2, 1, 1e2], why="one reading per set, no interval")],
     "fig_cost")
 
 # ---------- 3. which scene families each planner solves ----------
@@ -397,11 +424,12 @@ if TQ:
         return [r["peak_ratio"][i] for s in TQ["sets"].values() if s["payload_within_rating"][i] for r in (s["planners"].get(k) or {}).get("records", [])]
     within = lambda i: (lambda k: share_cell(one([float(x <= 1) for x in tq(k, i)])) if tq(k, i) else None)
     rowfig([
-        col("No payload", "% within torque limits", within(0), better="high", **PCT),
-        col("1 kg at the tool", "% within torque limits", within(1), better="high", **PCT),
-        col("3 kg (UR5, UR5e)", "% within torque limits", within(2), better="high", **PCT),
-        col("5 kg (UR5e)", "% within torque limits", within(3), better="high", **PCT),
-        col("Peak torque, 5 kg", r"$\div$ limit", lambda k: med_cell(one(tq(k, 3))), better="low", xlim=(0.4, 1.6), ticks=[0.5, 1, 1.5], tl=["0.5", "1", "1.5"])], "fig_torque")
+        col("No payload", "% within torque limits", within(0), better="high", **PCT, why="how a trajectory was timed sets its torque, and who timed it differs between entries"),
+        col("1 kg at the tool", "% within torque limits", within(1), better="high", **PCT, why="how a trajectory was timed sets its torque, and who timed it differs between entries"),
+        col("3 kg (UR5, UR5e)", "% within torque limits", within(2), better="high", **PCT, why="how a trajectory was timed sets its torque, and who timed it differs between entries"),
+        col("5 kg (UR5e)", "% within torque limits", within(3), better="high", **PCT, why="how a trajectory was timed sets its torque, and who timed it differs between entries"),
+        col("Peak torque, 5 kg", r"$\div$ limit", lambda k: med_cell(one(tq(k, 3))), better="low", xlim=(0.4, 1.6), ticks=[0.5, 1, 1.5], tl=["0.5", "1", "1.5"],
+            why="how a trajectory was timed sets its torque, and who timed it differs between entries")], "fig_torque")
 
 # ---------- 7. Cartesian tool paths (run T2): one row per entry ----------
 CT = track("cartesian")
@@ -430,11 +458,14 @@ if CT:
         return v
     pct = lambda k, expect, outcome: share_cell(one([float(r["outcome"] == outcome) for r in scored(k, expect)])) if scored(k, expect) else None
     rowfig([
-        col("Path and speed held", "% of holdable paths", lambda k: pct(k, "feasible", "held"), better="high", **PCT),
-        col("Path deviation", "largest, mm", lambda k: med_cell(one([1e3 * x for x in cval(k, "path_dev_max_m")])), log=True, better="low", xlim=(5e-4, 2), ticks=[1e-3, 1e-2, 1e-1, 1], tl=["0.001", "", "0.1", "1"]),
-        col("Corner round-off", "mm", lambda k: med_cell(one([1e3 * x for x in cval(k, "round_off_m", True)])), xlim=(-0.5, 11), ticks=[0, 5, 10]),
-        col("Speed error", "% of commanded", lambda k: med_cell(one([100 * abs(x) for x in cval(k, "speed_accuracy")])), log=True, better="low", xlim=(5e-3, 5e3), ticks=[1e-2, 1, 1e2], tl=["0.01", "1", "100"]),
-        col("Honest refusal", "% of unholdable paths", lambda k: pct(k, "cannot", "refused"), better="high", **PCT)],
+        col("Path and speed held", "% of holdable paths", lambda k: pct(k, "feasible", "held"), better="high", **PCT, mmd=5, mmd_text="5 percentage points"),
+        col("Path deviation", "largest, mm", lambda k: med_cell(one([1e3 * x for x in cval(k, "path_dev_max_m")])), log=True, better="low", xlim=(5e-4, 2), ticks=[1e-3, 1e-2, 1e-1, 1], tl=["0.001", "", "0.1", "1"],
+            mmd=0.1, mmd_text="0.1 mm"),
+        col("Corner round-off", "mm", lambda k: med_cell(one([1e3 * x for x in cval(k, "round_off_m", True)])), xlim=(-0.5, 11), ticks=[0, 5, 10],
+            why="rounding a corner is what a blend radius asks for, so less is not better"),
+        col("Speed error", "% of commanded", lambda k: med_cell(one([100 * abs(x) for x in cval(k, "speed_accuracy")])), log=True, better="low", xlim=(5e-3, 5e3), ticks=[1e-2, 1, 1e2], tl=["0.01", "1", "100"],
+            mmd=1, mmd_text="1 percentage point"),
+        col("Honest refusal", "% of unholdable paths", lambda k: pct(k, "cannot", "refused"), better="high", **PCT, mmd=5, mmd_text="5 percentage points")],
         "fig_cartesian", height=1.75, groups=CG, eligible=lambda k: CE[k]["speed_input"], axes=(0.19, 0.56))   # the ring: only entries that take a tool speed
 
 # ---------- the controller track (run T3) is preliminary and has no figure: docs/results.md says why ----------
@@ -470,11 +501,15 @@ if CY:
         det = cyc(k)[3]
         return share_cell(one([float(d["identical"]) for d in det])) if det else None
     rowfig([
-        col("Cycles completed", f"% of {len({(st, r['cycle']) for st, s in CY['sets'].items() for p in s['planners'].values() for r in p.get('records', [])})} cycles", ccomp, better="high", **PCT),
-        col("Cycle time", "s, planning + motion", ctime, better="low", xlim=(0, 60), ticks=[0, 20, 40, 60]),
-        col("Planning share", "% of cycle time", cshare, log=True, better="low", xlim=(0.01, 100), ticks=[0.1, 1, 10, 100], tl=["0.1", "1", "10", "100"]),
-        col("Planning time", "median to 99th pct.", cp99, log=True, better="low", xlim=(1e-3, 60), ticks=[1e-2, 1e-1, 1, 10], tl=["10 ms", "", "1 s", ""]),
-        col("Same twice", "% identical bit for bit", csame, better="high", **PCT)], "fig_cycle", height=3.95)
+        col("Cycles completed", f"% of {len({(st, r['cycle']) for st, s in CY['sets'].items() for p in s['planners'].values() for r in p.get('records', [])})} cycles", ccomp, better="high", **PCT,
+            mmd=5, mmd_text="5 percentage points"),
+        col("Cycle time", "s, planning + motion", ctime, better="low", xlim=(0, 60), ticks=[0, 20, 40, 60],
+            why="it includes the harness's own time-parameterisation and the harness's time law, and is over each entry's own completed cycles"),
+        col("Planning share", "% of cycle time", cshare, log=True, better="low", xlim=(0.01, 100), ticks=[0.1, 1, 10, 100], tl=["0.1", "1", "10", "100"],
+            why="its median is over completed cycles only and hides the tail of the planning time (next column)"),
+        col("Planning time", "median to 99th pct.", cp99, log=True, better="low", xlim=(1e-3, 60), ticks=[1e-2, 1e-1, 1, 10], tl=["10 ms", "", "1 s", ""],
+            why="a percentile with no interval; it is also the time until the planner answered, harness included"),
+        col("Same twice", "% identical bit for bit", csame, better="high", **PCT, mmd=5, mmd_text="5 percentage points")], "fig_cycle", height=3.95)
 
 # ---------- 10. scene-error sweep (run T5) ----------
 SE = track("scene_error")
@@ -486,8 +521,8 @@ if SE:
     def sclear(k):
         return med_cell(one([1e3 * r["clearance_m"] for s in SE["sets"].values() for r in (s["planners"].get(k) or {}).get("no_error", []) if r["clearance_m"] is not None]))
     whole = lambda k: all(k in s["planners"] for s in SE["sets"].values()) and half(k)   # the ring: run on every set, and solves half of the main run
-    rowfig([col(f"{mm} mm error", "% that collide", (lambda mm: (lambda k: serr(k, mm)))(mm), better="low", **PCT) for mm in SE["errors_mm"]]
-           + [col("Closest approach", "mm, with no error", sclear, better="high", xlim=(0, 45), ticks=[0, 20, 40])], "fig_scene_error", eligible=whole)
+    rowfig([col(f"{mm} mm error", "% that collide", (lambda mm: (lambda k: serr(k, mm)))(mm), better="low", **PCT, mmd=5, mmd_text="5 percentage points") for mm in SE["errors_mm"]]
+           + [col("Closest approach", "mm, with no error", sclear, better="high", xlim=(0, 45), ticks=[0, 20, 40], mmd=1, mmd_text="1 mm")], "fig_scene_error", eligible=whole)
 
 
 
@@ -522,7 +557,7 @@ Drawn by `scripts/figs.py` and `scripts/fig_system.py` from `results/*.json`; na
 - The dot is the median over that planner's own solved runs and the bar is the middle half of them. In a column that is a share (a percentage), the bar is the 95% interval of the share.
 - "Solved" means the trajectory passed the 1 kHz gate within 30 s, with a penetration of at most {TOL_MM:g} mm accepted (the stated tolerance, the same for every planner; the zero-tolerance counts are in the tables).
 - A bar or dot that would leave the axis is cut there and marked with a small arrowhead.
-- **The black ring** marks the best entry of a column only where its 95% interval and the runner-up's do not overlap, among the entries that solve at least half their runs. Where they overlap there is no ring. Intervals: for a share, the wider of the Wilson interval on runs and a bootstrap over problems; for a median, a bootstrap over problems. A column whose values have no interval (one reading per problem set: memory, energy, build time) never has a ring, and an entry that always runs to a fixed time or iteration count is never ringed for its time spread.
+- **The black ring** marks the best entry of a column only where (1) its 95% interval and the runner-up's do not overlap, (2) the two values differ by at least the column's minimum meaningful difference (listed at the end of this page), and (3) both entries solve at least half their runs. Otherwise there is no ring. Intervals: for a share, the wider of the Wilson interval on runs and a bootstrap over problems; for a median, a bootstrap over problems. Time is ringed only on the planner's own planning time, never on a time that includes the harness's. A column whose values have no interval, or that has no stated difference, never has a ring. In the spread columns, an entry whose repeats returned the same path every time (SAME_PATH_LIST, read from the results) is never ringed, and neither is an entry that ran to its iteration or time cap on every run (FIXED_LIST) for its time spread.
 - **STOMP\\*** is the ros-industrial STOMP library's optimiser with the task (noise, cost, filter) of MoveIt's stomp_moveit re-implemented here, because stomp_moveit does not exist for this ROS version ([docs/planners.md](../planners.md)).
 - OMPL's times include a Python call per collision check and are upper bounds for OMPL: OMPL_SENTENCE ([docs/planners.md](../planners.md)).
 
@@ -575,7 +610,13 @@ The controller-in-the-loop track (run T3) is preliminary and has no figure; its 
     if os.path.exists(D4F):
         from planner_bench import tables
         ompl = tables.d4_sentence(json.load(open(D4F)), short=True)
-    Path("docs/figs/README.md").write_text(t.replace("RECHECK_SENTENCE", sent).replace("OMPL_SENTENCE", ompl))
+    names = lambda ks: ", ".join(ABOUT[k]["name"] for k in ks) or "none"
+    figs = {}
+    for f, c, m, b in RINGS:
+        figs.setdefault(f, []).append(f"  - {c}: {m}" + (f"; ringed: {ABOUT[b]['name'] if b in ABOUT else b}" if b else ""))
+    rings = "\n\n## Minimum meaningful difference, per figure and column\n\nTwo values closer than this are not called different, whatever their intervals. Each line also names the entry ringed, if any.\n\n" + "\n".join(
+        f"- `{f}`\n" + "\n".join(v) for f, v in figs.items()) + "\n"
+    Path("docs/figs/README.md").write_text(t.replace("RECHECK_SENTENCE", sent).replace("OMPL_SENTENCE", ompl).replace("SAME_PATH_LIST", names(SAME_PATH)).replace("FIXED_LIST", names([k for k in ROWS if (EFFORT.get(k) or {}).get("fixed_effort")])) + rings)
 
 
 gallery()

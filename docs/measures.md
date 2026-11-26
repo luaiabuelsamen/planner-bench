@@ -23,7 +23,7 @@ A **run** is one query planned once. A planner plans every query several times (
 - **n** is given with every share: runs solved of runs made.
 - **A share's 95% interval** is given two ways: the Wilson interval on runs, and a percentile bootstrap that resamples whole problems (2,000 resamples). Runs of one problem are not independent: a planner that fails a problem on one seed tends to fail it on the others, and an entry that ignores the seed repeats itself exactly. The Wilson interval is then too narrow, so the figures draw, and the ring uses, the wider of the two.
 - **A median's 95% interval** is the same bootstrap over problems.
-- **The ring** in a figure marks the best entry of a column only if its interval and the runner-up's do not overlap, among entries that solve at least half their runs. Otherwise the column has no ring. See [figs/README.md](figs/README.md).
+- **The ring** in a figure marks the best entry of a column only if its interval and the runner-up's do not overlap, the two values differ by at least the column's stated minimum meaningful difference (for example 1 ms for planning time, 0.1 mm for path deviation), and both entries solve at least half their runs. Otherwise the column has no ring. Time is ringed on the planner's own planning time, never on a time that includes the harness's; spread columns never ring an entry whose repeats returned the same path every time. The differences, column by column, are in [figs/README.md](figs/README.md).
 
 ## Path length
 

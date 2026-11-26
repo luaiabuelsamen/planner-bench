@@ -5,7 +5,7 @@ A benchmark for robot-arm motion planners: every planner gets the same robot mod
 **How it works.**
 ![Block diagram: the problem, the planners, one gate for every planner, and the measures](docs/figs/fig_system.png)
 
-**Quality.** <!-- sample:start -->230 of 1,697 problems, pre-registered subsample; 5 runs per problem for CPU entries, 3 runs per problem for GPU entries<!-- sample:end -->. One row per planner entry, one column per measure; the dot is the median over solved runs and the bar the middle half (on Solved, the 95% interval). A black ring marks the best of a column only where its interval is clear of the runner-up's.
+**Quality.** <!-- sample:start -->230 of 1,697 problems, pre-registered subsample; 5 runs per problem for CPU entries, 3 runs per problem for GPU entries<!-- sample:end -->. One row per planner entry, one column per measure; the dot is the median over solved runs and the bar the middle half (on Solved, the 95% interval). A black ring marks the best of a column only where its interval is clear of the runner-up's and the two differ by at least a stated minimum ([docs/figs/README.md](docs/figs/README.md)); time is ringed on planning time only.
 ![Solved, planning time, time to trajectory, path length, closest approach and trajectory duration, one row per planner entry](docs/figs/fig_quality.png)
 
 **Cost and repeatability.** <!-- sample:start -->230 of 1,697 problems, pre-registered subsample; 5 runs per problem for CPU entries, 3 runs per problem for GPU entries<!-- sample:end -->. A spread needs five repeats, so entries with fewer have none.

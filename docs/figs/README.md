@@ -9,7 +9,7 @@ Drawn by `scripts/figs.py` and `scripts/fig_system.py` from `results/*.json`; na
 - The dot is the median over that planner's own solved runs and the bar is the middle half of them. In a column that is a share (a percentage), the bar is the 95% interval of the share.
 - "Solved" means the trajectory passed the 1 kHz gate within 30 s, with a penetration of at most 0.1 mm accepted (the stated tolerance, the same for every planner; the zero-tolerance counts are in the tables).
 - A bar or dot that would leave the axis is cut there and marked with a small arrowhead.
-- **The black ring** marks the best entry of a column only where its 95% interval and the runner-up's do not overlap, among the entries that solve at least half their runs. Where they overlap there is no ring. Intervals: for a share, the wider of the Wilson interval on runs and a bootstrap over problems; for a median, a bootstrap over problems. A column whose values have no interval (one reading per problem set: memory, energy, build time) never has a ring, and an entry that always runs to a fixed time or iteration count is never ringed for its time spread.
+- **The black ring** marks the best entry of a column only where (1) its 95% interval and the runner-up's do not overlap, (2) the two values differ by at least the column's minimum meaningful difference (listed at the end of this page), and (3) both entries solve at least half their runs. Otherwise there is no ring. Intervals: for a share, the wider of the Wilson interval on runs and a bootstrap over problems; for a median, a bootstrap over problems. Time is ringed only on the planner's own planning time, never on a time that includes the harness's. A column whose values have no interval, or that has no stated difference, never has a ring. In the spread columns, an entry whose repeats returned the same path every time (CHOMP, CHOMP, deterministic, TrajOpt, defaults, TrajOpt, example settings, cuRobo V2, read from the results) is never ringed, and neither is an entry that ran to its iteration or time cap on every run (VAMP FCIT*, VAMP AORRTC, VAMP RRT*, OMPL RRT*, 1 s, OMPL BIT*, 1 s) for its time spread.
 - **STOMP\*** is the ros-industrial STOMP library's optimiser with the task (noise, cost, filter) of MoveIt's stomp_moveit re-implemented here, because stomp_moveit does not exist for this ROS version ([docs/planners.md](../planners.md)).
 - OMPL's times include a Python call per collision check and are upper bounds for OMPL: about 3.4 times a compiled OMPL's with the same collision checker (2.7 to 6.0 over the five sets; measured for RRT-Connect, inferred for the other OMPL entries) ([docs/planners.md](../planners.md)).
 
@@ -53,3 +53,47 @@ The controller-in-the-loop track (run T3) is preliminary and has no figure; its 
 ## Track: scene-error sweep
 35 queries of the earlier run's problem sets (run T5), each planned against a scene whose obstacles are shifted by 2, 5, 10 or 20 mm and checked against the true scene (one run per problem and error size, zero tolerance): the share of its solved runs that collide, beside its closest approach to an obstacle when there is no error.
 ![Share of solved runs that collide with the true scene at four error sizes, and closest approach without error](fig_scene_error.png)
+
+
+## Minimum meaningful difference, per figure and column
+
+Two values closer than this are not called different, whatever their intervals. Each line also names the entry ringed, if any.
+
+- `fig_quality`
+  - Solved: 5 percentage points
+  - Planning time: 1 ms
+  - Time to trajectory: none: it includes the harness's own time-parameterisation; the planning-time column is the one ringed
+  - Path length: 0.02 (2% of the best known length)
+  - Closest approach: 1 mm
+  - Trajectory duration: none: who timed the trajectory differs between entries
+- `fig_cost`
+  - Time spread: 5 percentage points of the coefficient of variation; ringed: VAMP RRT-Connect
+  - Path spread: 1 percentage point; ringed: VAMP AORRTC
+  - Fails strict re-check: 5 percentage points
+  - Build and warm-up: none: one reading per set, no interval
+  - Peak memory: none: one reading per set, no interval
+  - Energy per plan: none: one reading per set, no interval
+- `fig_torque`
+  - No payload: none: how a trajectory was timed sets its torque, and who timed it differs between entries
+  - 1 kg at the tool: none: how a trajectory was timed sets its torque, and who timed it differs between entries
+  - 3 kg (UR5, UR5e): none: how a trajectory was timed sets its torque, and who timed it differs between entries
+  - 5 kg (UR5e): none: how a trajectory was timed sets its torque, and who timed it differs between entries
+  - Peak torque, 5 kg: none: how a trajectory was timed sets its torque, and who timed it differs between entries
+- `fig_cartesian`
+  - Path and speed held: 5 percentage points
+  - Path deviation: 0.1 mm
+  - Corner round-off: none: rounding a corner is what a blend radius asks for, so less is not better
+  - Speed error: 1 percentage point
+  - Honest refusal: 5 percentage points
+- `fig_cycle`
+  - Cycles completed: 5 percentage points
+  - Cycle time: none: it includes the harness's own time-parameterisation and the harness's time law, and is over each entry's own completed cycles
+  - Planning share: none: its median is over completed cycles only and hides the tail of the planning time (next column)
+  - Planning time: none: a percentile with no interval; it is also the time until the planner answered, harness included
+  - Same twice: 5 percentage points
+- `fig_scene_error`
+  - 2 mm error: 5 percentage points
+  - 5 mm error: 5 percentage points
+  - 10 mm error: 5 percentage points
+  - 20 mm error: 5 percentage points
+  - Closest approach: 1 mm
