@@ -315,7 +315,7 @@ def results_md(results):
              fig("success_vs_budget", "Share of runs solved within a time budget, one panel per planner family and problem set"),
              fig("tradeoff_by_set", "Speed against path quality, one panel per problem set"),
              fig("grid", "Planner by scene family: runs solved"),
-             fig("distributions", "Distributions of path length over best known, closest approach and dimensionless jerk, per planner"),
+             fig("distributions", "Distributions of path length over best known and closest approach, per planner, and jerk as executed for the entries that time their own trajectory"),
              fig("board_cost", "Board cost: warm-up, memory and energy per plan"),
              fig("cost_vs_time", "Improving planners: cost against planning time")]
     for st, res in results.items():

@@ -25,6 +25,7 @@ import numpy as np
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.transforms import offset_copy  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from planner_bench import entries, stats  # noqa: E402
@@ -180,11 +181,17 @@ def rowfig(COLS, name, height=3.95, groups=None, eligible=half, axes=(0.085, 0.8
             if hi > lo:
                 ax.plot([cl(lo), cl(hi)], [yy, yy], color=TINT[f], lw=1.6, solid_capstyle="butt", zorder=3)
             ax.plot(cl(m), yy, "o", ms=5.6 if isb else 4.0, mfc=c, mec=(INK if isb else "white"), mew=(1.1 if isb else 0.5), zorder=4, clip_on=False)
-            # cut at the axis: a small arrowhead says the bar or the dot goes on beyond it
-            if hi > xlim[1] * (1 + 1e-9):
-                ax.plot(xlim[1], yy, marker=">", ms=3.0, mfc=c, mec=c, mew=0, zorder=5, clip_on=False)
-            if lo < xlim[0] * (1 - 1e-9) - (0 if log else 1e-9):
-                ax.plot(xlim[0], yy, marker="<", ms=3.0, mfc=c, mec=c, mew=0, zorder=5, clip_on=False)
+            # cut at the axis: a small arrowhead says the bar or the dot goes on beyond it; where the dot itself is cut,
+            # the arrowhead sits outside the dot (shifted by the dot's radius and a gap), so the dot cannot hide it
+            out_hi, out_lo = hi > xlim[1] * (1 + 1e-9), lo < xlim[0] * (1 - 1e-9) - (0 if log else 1e-9)
+            dot_hi, dot_lo = m > xlim[1] * (1 + 1e-9), m < xlim[0] * (1 - 1e-9) - (0 if log else 1e-9)
+            gap = (5.6 if isb else 4.0) / 2 + 2.2
+            if out_hi:
+                ax.plot(xlim[1], yy, marker=">", ms=3.0, mfc=c, mec=c, mew=0, zorder=5, clip_on=False,
+                        transform=offset_copy(ax.transData, fig=fig, x=gap if dot_hi else 0, y=0, units="points"))
+            if out_lo:
+                ax.plot(xlim[0], yy, marker="<", ms=3.0, mfc=c, mec=c, mew=0, zorder=5, clip_on=False,
+                        transform=offset_copy(ax.transData, fig=fig, x=-gap if dot_lo else 0, y=0, units="points"))
             if C["mark"]:
                 x2 = C["mark"](k)
                 if x2 is not None and abs(x2 - m) > 0.5:
@@ -375,7 +382,8 @@ save(fig, "fig_time")
 D3F = "results/diagnostics/curobo_interpolation.json"
 if os.path.exists(D3F):
     D3 = json.load(open(D3F)); W = [w for w in D3["windows_ms"]]
-    fig, ax = plt.subplots(figsize=(3.5, 2.6)); ax.axhspan(1e-2, 1, color="#f1f1f1", lw=0); ax.axhline(1, color=MUTE, lw=0.6, ls=(0, (2, 2)))
+    # the region within the limit: a light grey tint drawn over the bands, so that it covers all of it, bands included
+    fig, ax = plt.subplots(figsize=(3.5, 2.6)); ax.axhspan(1e-2, 1, color="#000000", alpha=0.07, lw=0, zorder=2.5); ax.axhline(1, color=MUTE, lw=0.6, ls=(0, (2, 2)), zorder=2.6)
     STY = {"linear_cuda": "-", "linear": (0, (4, 1.5)), "cubic": (0, (1, 1.2)), "quintic": (0, (4, 1.2, 1, 1.2))}
     ends = []
     for name, o in D3["options"].items():

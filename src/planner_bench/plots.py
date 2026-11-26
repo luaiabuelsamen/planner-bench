@@ -5,8 +5,8 @@
   tradeoff_by_set.png     the same, one panel per problem set
   success_vs_budget.png   share of runs solved within a time budget
   grid.png                planner by scene family: share of runs solved
-  distributions.png       path length / best known, closest approach to an obstacle, jerk under the common time law,
-                          every solved run of every set
+  distributions.png       path length / best known and closest approach to an obstacle for every solved run of every
+                          set, and jerk as executed only for the entries that time their own trajectory
   board_cost.png          warm-up, memory and energy per plan
   cost_vs_time.png        the improving planners: path cost against planning time
 
@@ -238,7 +238,9 @@ def distributions(results, path):
     """One row per planner, one dot per solved run of every set, a tick at the median."""
     plt = _plt()
     cols = [("length_ratio_best", "path length ÷ best known", False, None), ("clearance_min_m", "closest approach to an obstacle (mm)", False, 1e3),
-            ("jerk_dimensionless", "dimensionless jerk (log; 720 = straight line)", True, None)]
+            ("jerk_int_sq", "∫jerk² as executed (rad²/s⁵, log),\nonly entries that time their own trajectory", True, None)]
+    from . import entries
+    own = lambda n: bool(entries.about().get(n, {}).get("own_timing"))      # docs/measures.md: jerk of anyone else is the harness's time law
     recs, label = {}, {}
     for res in results.values():
         for n, p in res["planners"].items():
@@ -252,6 +254,8 @@ def distributions(results, path):
         ax = axes[0, j]
         for y, n in enumerate(names):
             s = style(n)
+            if key == "jerk_int_sq" and not own(n):
+                ax.text(0.02, y, "timed by the harness: not shown", transform=ax.get_yaxis_transform(), fontsize=6.5, color=MUTED, va="center"); continue
             v = np.array([r["metrics"][key] for r in recs[n] if r["metrics"].get(key) is not None], float)
             if scale:
                 v = v * scale

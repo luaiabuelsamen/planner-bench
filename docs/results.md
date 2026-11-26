@@ -33,7 +33,7 @@ All drawn by the same command from the same files (`src/planner_bench/plots.py`)
 ![Planner by scene family: runs solved](../results/figures/grid.png)
 
 
-![Distributions of path length over best known, closest approach and dimensionless jerk, per planner](../results/figures/distributions.png)
+![Distributions of path length over best known and closest approach, per planner, and jerk as executed for the entries that time their own trajectory](../results/figures/distributions.png)
 
 
 ![Board cost: warm-up, memory and energy per plan](../results/figures/board_cost.png)
