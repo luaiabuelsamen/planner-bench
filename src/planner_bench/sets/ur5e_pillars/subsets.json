@@ -46,5 +46,40 @@
    "random_92",
    "random_95"
   ]
+ },
+ "r11": {
+  "queries": [
+   "exact_0",
+   "exact_1",
+   "exact_2",
+   "random_7",
+   "random_18",
+   "random_19",
+   "random_20",
+   "random_22",
+   "random_23",
+   "random_27",
+   "random_30",
+   "random_31",
+   "random_36",
+   "random_40",
+   "random_43",
+   "random_46",
+   "random_49",
+   "random_53",
+   "random_65",
+   "random_66",
+   "random_69",
+   "random_72",
+   "random_74",
+   "random_75",
+   "random_76",
+   "random_77",
+   "random_86",
+   "random_87",
+   "random_92",
+   "random_95"
+  ],
+  "rule": "r9 without the problems whose start or goal collides on the UR5e model of 2026-11-26 (scripts/make_ur5e_spheres.py) (problems.json, collide_on_model); scripts/make_r11_subset.py; nothing drawn anew"
  }
 }

@@ -31,7 +31,7 @@ Obstacles are checked with their exact shapes. A planner may represent a shape m
 
 ## What the benchmark does not do
 
-- **No meshes at run time.** The robot must be described by spheres, and obstacles must be boxes, spheres or cylinders. To make spheres from meshes, use `scripts/spherize_urdf.py`. It covers each link's collision mesh, reaching at most about `--margin` past it, and was used for the UR5e example. Other options are [foam](https://github.com/CoMMALab/foam) and cuRobo's sphere-fitting tools.
+- **No meshes at run time.** The robot must be described by spheres, and obstacles must be boxes, spheres or cylinders. To make spheres from meshes: the UR5e files are made with [foam](https://github.com/CoMMALab/foam) by `scripts/make_ur5e_spheres.py` (cover each link's collision mesh, then grow the spheres until a dense sample of the mesh is inside; [decisions.md](decisions.md), 1); `scripts/spherize_urdf.py` is a simpler cover with a stated margin.
 - **No pose goals and no IK.** Queries are joint-space start and goal configurations.
 - **No dynamics.** Joint torque limits, payload and tracking error are not checked. The gate checks kinematic limits only.
 - **A subsample, not the whole sets.** The five full problem sets hold 1,697 problems; the results are for a pre-registered stratified subsample of them ([runs.md](runs.md), R9), because the whole does not fit this board's disk and time. The two example sets have six queries each.

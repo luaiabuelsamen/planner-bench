@@ -9,6 +9,7 @@ runs/
 local/
 .chomp_build/
 .vamp_build_full/
+.vamp_build_r11/
 .scratch/
 .cartesian_build/
 .ompl_build/

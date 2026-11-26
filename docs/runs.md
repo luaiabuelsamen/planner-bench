@@ -656,3 +656,31 @@ Item 2 of the second review of 2026-11-25. In T4, 16 of the 23 entries were time
 - **The board state of T4 barely mattered.** For the 16 entries, the median planning time moved by −6% to +2% (median ratio 1.00), the 95th and 99th percentiles by similar amounts, except OMPL PRM's 95th percentile (25.1 s → 27.3 s, a tail made of runs that use the whole 30 s budget). Cycles completed are the same for all 16, and legs solved are the same for 15.
 - **OMPL PRM is the one entry whose output changed between runs, as expected of it:** 87 legs solved of 90 (85 in T4), and 71 of 86 legs returned twice are identical bit for bit (80 of 85 in T4). The other 15 entries returned the same trajectories bit for bit as in T4 on every leg.
 - **Output:** `results/tracks/cycle.json`, the cycle table in `docs/results.md`, `docs/figs/fig_cycle.png`. T4's records for these 16 entries are kept in `runs/cycle/lowmem_2026-11-24/`; the comparison above is computed from them.
+
+## S2: the new UR5e model against the stored trajectories, and the problems it rules out (planned 2026-11-26; logged before running)
+
+Decision 1 (docs/decisions.md): the UR5e sphere models derived from cuRobo are replaced by one made from Universal
+Robots' meshes with foam and Universal Robots' own self-collision pairs (plus one pair shown never to touch). Run S1
+found that a covering model changes many verdicts; this measures the model actually adopted, before anything is
+planned on it.
+
+- **Verdicts** (`scripts/regate_spheres_s2.py`, output `results/diagnostics/ur5e_spheres_s2.json`): every stored
+  trajectory of the three UR5e sets (R9's, all of them, in `runs/<set>/`, and R10's kept tenth in `runs/r10/<set>/`;
+  every entry; nothing planned) is judged by the gate as of the commit before decision 2 (so that only the model
+  changes), on three models: the replaced one (`old`), the new one (`new`), and the new spheres with Universal Robots'
+  pairs only (`new_ur`, to show what the added pair does). Counted per set and per entry: verdicts that change at the
+  stated tolerance, in which direction, and for each change from pass to fail whether the new model fails it on an
+  obstacle, on self-collision or on both. As in S1, the trajectories were planned on the old model: this says how
+  different the models are along the paths planners took, not how planners do on the new one.
+- **Problems ruled out** (`scripts/make_r11_subset.py`): every problem of the three sets whose start or goal collides on
+  the new model at zero tolerance (the rule `tests/test_sets.py` has always applied to every start and goal) is listed
+  in the set's `problems.json` (`collide_on_model`, with the reason); the queries are not changed. Subsample **`r11`** is
+  `r9`, in its order, without those problems; nothing is drawn anew. The UR5e runs that follow use `r11`. Expected,
+  from the fits tried while choosing the model: tens of problems per set, more on `rail_pillars` (its floor is 4 cm
+  below the mounting plane and its pick poses are near it).
+- **The six-query UR5e example** is checked the same way; its queries are not changed. If a start or goal collides,
+  that query stays in, fails for every planner, and the result says so.
+- **Afterwards, for disk:** the stored trajectories this run reads (R9's in `runs/rail_pillars`, `runs/rail_free`,
+  `runs/ur5e_pillars`, 1.4 GB; R10's kept tenth of the three sets in `runs/r10/`, 0.4 GB) and `runs/ur5e_cell` (0.26 GB,
+  the example's runs up to R9) were planned on the replaced model and are not used by anything after S2; they are
+  deleted, so that the UR5e runs keep 8 GB of disk free. R9's and R10's results files stay in git history.

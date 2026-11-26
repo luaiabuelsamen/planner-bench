@@ -1,0 +1,145 @@
+{
+ "spheres": 48,
+ "links": {
+  "panda_link0": {
+   "spheres": 4,
+   "foam_branch": 4,
+   "foam_uncovered_max_m": 0.0022612314638194436,
+   "grown_max_m": 0.0022622314638194446,
+   "uncovered_max_m": 0.00014224623033623485,
+   "reach_past_mesh_mean_m": 0.026724939264184126,
+   "reach_past_mesh_median_m": 0.027773526679114147,
+   "reach_past_mesh_max_m": 0.046524842029188024,
+   "volume_ratio": 2.371408496613837,
+   "mesh_closed": false
+  },
+  "panda_link1": {
+   "spheres": 4,
+   "foam_branch": 4,
+   "foam_uncovered_max_m": 0.0006302017360388795,
+   "grown_max_m": 0.0006312017360388805,
+   "uncovered_max_m": 0.0001361487795206867,
+   "reach_past_mesh_mean_m": 0.012231858840954244,
+   "reach_past_mesh_median_m": 0.011734620293255081,
+   "reach_past_mesh_max_m": 0.0236535531571053,
+   "volume_ratio": 1.535155987386052,
+   "mesh_closed": false
+  },
+  "panda_link2": {
+   "spheres": 4,
+   "foam_branch": 4,
+   "foam_uncovered_max_m": 0.00042554277134648766,
+   "grown_max_m": 0.00042654277134648866,
+   "uncovered_max_m": 2.6912091287453754e-05,
+   "reach_past_mesh_mean_m": 0.01246734453690049,
+   "reach_past_mesh_median_m": 0.011994482997145796,
+   "reach_past_mesh_max_m": 0.023181111016551244,
+   "volume_ratio": 1.5309072582776553,
+   "mesh_closed": false
+  },
+  "panda_link3": {
+   "spheres": 4,
+   "foam_branch": 4,
+   "foam_uncovered_max_m": 0.00036650456883022264,
+   "grown_max_m": 0.00036750456883022364,
+   "uncovered_max_m": 3.930393861589776e-05,
+   "reach_past_mesh_mean_m": 0.012678742619999262,
+   "reach_past_mesh_median_m": 0.012815643014398763,
+   "reach_past_mesh_max_m": 0.025039748884998186,
+   "volume_ratio": 1.5759998446091346,
+   "mesh_closed": false
+  },
+  "panda_link4": {
+   "spheres": 4,
+   "foam_branch": 4,
+   "foam_uncovered_max_m": 0.0004390847904933437,
+   "grown_max_m": 0.0004400847904933447,
+   "uncovered_max_m": 9.820544500015183e-05,
+   "reach_past_mesh_mean_m": 0.013992009689791116,
+   "reach_past_mesh_median_m": 0.014480055194166752,
+   "reach_past_mesh_max_m": 0.024923445353145064,
+   "volume_ratio": 1.6334396042216721,
+   "mesh_closed": false
+  },
+  "panda_link5": {
+   "spheres": 8,
+   "foam_branch": 8,
+   "foam_uncovered_max_m": 0.000744508895765203,
+   "grown_max_m": 0.000745508895765204,
+   "uncovered_max_m": 0.00011845246697554657,
+   "reach_past_mesh_mean_m": 0.012501424597660633,
+   "reach_past_mesh_median_m": 0.012767664255142247,
+   "reach_past_mesh_max_m": 0.02247323425515812,
+   "volume_ratio": 1.561891983289238,
+   "mesh_closed": false
+  },
+  "panda_link6": {
+   "spheres": 4,
+   "foam_branch": 4,
+   "foam_uncovered_max_m": 0.0,
+   "grown_max_m": 0.0,
+   "uncovered_max_m": 0.0,
+   "reach_past_mesh_mean_m": 0.018727767623101733,
+   "reach_past_mesh_median_m": 0.019793283319181287,
+   "reach_past_mesh_max_m": 0.02952641373311251,
+   "volume_ratio": 2.2110058671146415,
+   "mesh_closed": false
+  },
+  "panda_link7": {
+   "spheres": 4,
+   "foam_branch": 4,
+   "foam_uncovered_max_m": 0.0,
+   "grown_max_m": 0.0,
+   "uncovered_max_m": 0.0,
+   "reach_past_mesh_mean_m": 0.016749043649121453,
+   "reach_past_mesh_median_m": 0.01722548707040907,
+   "reach_past_mesh_max_m": 0.025596373471835337,
+   "volume_ratio": 2.69605185013347,
+   "mesh_closed": false
+  },
+  "panda_hand": {
+   "spheres": 8,
+   "foam_branch": 8,
+   "foam_uncovered_max_m": 0.0013221176652199532,
+   "grown_max_m": 0.0013231176652199542,
+   "uncovered_max_m": 7.508836245388034e-05,
+   "reach_past_mesh_mean_m": 0.009209581904197357,
+   "reach_past_mesh_median_m": 0.008926610455714268,
+   "reach_past_mesh_max_m": 0.018613269170598978,
+   "volume_ratio": 1.7659556704105788,
+   "mesh_closed": false
+  },
+  "panda_leftfinger": {
+   "spheres": 2,
+   "foam_branch": 2,
+   "foam_uncovered_max_m": 0.0002765054316431863,
+   "grown_max_m": 0.0002775054316431873,
+   "uncovered_max_m": 0.0,
+   "reach_past_mesh_mean_m": 0.00592172797196795,
+   "reach_past_mesh_median_m": 0.006244664411615933,
+   "reach_past_mesh_max_m": 0.010226002751309861,
+   "volume_ratio": 2.7412332513977034,
+   "mesh_closed": false
+  },
+  "panda_rightfinger": {
+   "spheres": 2,
+   "foam_branch": 2,
+   "foam_uncovered_max_m": 0.00022564782516367246,
+   "grown_max_m": 0.00022664782516367346,
+   "uncovered_max_m": 2.2768515351719032e-05,
+   "reach_past_mesh_mean_m": 0.005975870039629595,
+   "reach_past_mesh_median_m": 0.006182618753984436,
+   "reach_past_mesh_max_m": 0.010521629409948483,
+   "volume_ratio": 2.756904159477952,
+   "mesh_closed": false
+  }
+ },
+ "problems": 699,
+ "r9": 70,
+ "start_or_goal_collides": {
+  "any": 687,
+  "self": 685,
+  "obstacle": 141,
+  "any_r9": 69
+ }
+}

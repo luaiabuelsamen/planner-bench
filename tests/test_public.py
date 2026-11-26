@@ -94,10 +94,40 @@ def test_limitations_are_written_for_a_reader_and_the_working_log_is_gone():
     assert not (ROOT / "docs" / "dev" / "STATUS.md").exists()
 
 
-def test_the_package_licence_names_the_non_commercial_files():
+def test_the_package_licence_names_the_third_party_files():
+    # Until 2026-11-26 this test required the licence field to name the NVIDIA-licensed (non-commercial) UR5e sphere
+    # files. They were removed (docs/decisions.md, decision 1); the field must now point to NOTICE and the provenance
+    # table, and name no NVIDIA licence.
     s = (ROOT / "pyproject.toml").read_text()
     lic = re.search(r'^license = \{text = "([^"]*)"\}', s, re.M)
-    assert lic and "NOTICE" in lic.group(1) and "NVIDIA" in lic.group(1) and "non-commercial" in lic.group(1)
+    assert lic and "NOTICE" in lic.group(1) and "LICENSES.md" in lic.group(1) and "NVIDIA" not in lic.group(1)
+
+
+# The NVIDIA licence header of cuRobo v0.7's files, as its configs and sources carry it. Documentation may quote it
+# (docs/decisions.md and docs/LICENSES.md do, to say why files were removed); no other tracked file may contain it.
+NVIDIA_MARKERS = ("NVIDIA CORPORATION", "without an express license agreement from NVIDIA",
+                  "NVIDIA CORPORATION, its affiliates and licensors retain all intellectual")
+QUOTING_DOCS = {"docs/decisions.md", "docs/LICENSES.md", "tests/test_public.py"}
+
+
+def test_no_tracked_file_carries_the_nvidia_licence_header():
+    import subprocess
+    files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+    bad = []
+    for f in files:
+        if f in QUOTING_DOCS or not (ROOT / f).is_file():
+            continue
+        try:
+            t = (ROOT / f).read_text(errors="ignore")
+        except OSError:
+            continue
+        if any(m in t for m in NVIDIA_MARKERS):
+            bad.append(f)
+    assert not bad, f"tracked files with NVIDIA's licence header: {bad}"
+
+
+def test_no_nvidia_licence_file_ships():
+    assert not list((ROOT / "licenses").glob("*NVIDIA*")) and not list((ROOT / "licenses").glob("*nvidia*"))
 
 
 def test_the_citation_version_is_the_package_version():

@@ -46,5 +46,31 @@
    "random_84",
    "random_86"
   ]
+ },
+ "r11": {
+  "queries": [
+   "exact_0",
+   "exact_1",
+   "exact_2",
+   "random_8",
+   "random_9",
+   "random_22",
+   "random_23",
+   "random_36",
+   "random_38",
+   "random_40",
+   "random_43",
+   "random_45",
+   "random_46",
+   "random_48",
+   "random_50",
+   "random_58",
+   "random_60",
+   "random_63",
+   "random_69",
+   "random_84",
+   "random_86"
+  ],
+  "rule": "r9 without the problems whose start or goal collides on the UR5e model of 2026-11-26 (scripts/make_ur5e_spheres.py) (problems.json, collide_on_model); scripts/make_r11_subset.py; nothing drawn anew"
  }
 }

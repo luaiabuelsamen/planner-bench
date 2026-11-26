@@ -1,0 +1,15 @@
+{
+  "name": "UR5ePaper",
+  "urdf": "../../src/planner_bench/sets/ur5e_pillars/ur5e_spherized.urdf",
+  "srdf": "../../src/planner_bench/sets/ur5e_pillars/ur5e.srdf",
+  "end_effector": "tool0",
+  "resolution": 32,
+  "template": "CRICKET/resources/templates/fk_template.hh",
+  "subtemplates": [
+    {
+      "name": "ccfk",
+      "template": "CRICKET/resources/templates/ccfk_template.hh"
+    }
+  ],
+  "output": "ur5e_paper.hh"
+}

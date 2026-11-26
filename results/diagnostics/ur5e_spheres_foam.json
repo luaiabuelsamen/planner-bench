@@ -1,0 +1,206 @@
+{
+ "description": "Universal_Robots_ROS2_Description 0eb1a86 (BSD-3-Clause), UR5e collision meshes",
+ "tool": "foam 116928f (MIT) with SphereTree's makeTreeMedial; used as a tool, not vendored",
+ "self_collision_pairs": "ur_moveit_config 2.7.0 srdf/ur_macro.srdf.xacro (Apache-2.0), plus pairs never in contact on UR's meshes (results/diagnostics/ur5e_never_pairs.json)",
+ "foam_params": {
+  "depth": 1,
+  "method": "medial",
+  "testerLevels": 2,
+  "numCover": 5000,
+  "minCover": 5,
+  "initSpheres": 1000,
+  "minSpheres": 200,
+  "erFact": 2,
+  "expand": true,
+  "merge": true,
+  "burst": false,
+  "optimise": true,
+  "maxOptLevel": 1,
+  "balExcess": 0.05,
+  "verify": true,
+  "num_samples": 500,
+  "min_samples": 1
+ },
+ "foam_process": {
+  "manifold_leaves": 1000,
+  "ratio": 0.2
+ },
+ "tolerance_m": 0.001,
+ "seed": 0,
+ "fit_samples": 100000,
+ "check_samples": 200000,
+ "links": {
+  "shoulder_link": {
+   "spheres": 4,
+   "foam_branch": 4,
+   "foam_uncovered_max_m": 6.325669419382507e-07,
+   "grown_max_m": 1.6325669419392508e-06,
+   "uncovered_max_m": 0.0,
+   "reach_past_mesh_mean_m": 0.01340518381187018,
+   "reach_past_mesh_median_m": 0.013642608503240394,
+   "reach_past_mesh_max_m": 0.02370122001340867,
+   "volume_ratio": 1.6684109458524132
+  },
+  "upper_arm_link": {
+   "spheres": 8,
+   "foam_branch": 8,
+   "foam_uncovered_max_m": 0.0019367700950682215,
+   "grown_max_m": 0.0019377700950682225,
+   "uncovered_max_m": 0.0003269232898925889,
+   "reach_past_mesh_mean_m": 0.01919182100907221,
+   "reach_past_mesh_median_m": 0.019525722621007012,
+   "reach_past_mesh_max_m": 0.03767547040091637,
+   "volume_ratio": 1.7029930282891186
+  },
+  "forearm_link": {
+   "spheres": 8,
+   "foam_branch": 8,
+   "foam_uncovered_max_m": 0.0031799554154172405,
+   "grown_max_m": 0.0031809554154172415,
+   "uncovered_max_m": 0.00011334112787690642,
+   "reach_past_mesh_mean_m": 0.0201779279620434,
+   "reach_past_mesh_median_m": 0.020648198914661218,
+   "reach_past_mesh_max_m": 0.03436938785350718,
+   "volume_ratio": 2.063034250055195
+  },
+  "wrist_1_link": {
+   "spheres": 4,
+   "foam_branch": 4,
+   "foam_uncovered_max_m": 0.0,
+   "grown_max_m": 0.0,
+   "uncovered_max_m": 0.0,
+   "reach_past_mesh_mean_m": 0.01261879213042408,
+   "reach_past_mesh_median_m": 0.012911111593340222,
+   "reach_past_mesh_max_m": 0.02029073458549078,
+   "volume_ratio": 1.9043779127467348
+  },
+  "wrist_2_link": {
+   "spheres": 4,
+   "foam_branch": 4,
+   "foam_uncovered_max_m": 0.0,
+   "grown_max_m": 0.0,
+   "uncovered_max_m": 0.0,
+   "reach_past_mesh_mean_m": 0.013051051496193056,
+   "reach_past_mesh_median_m": 0.01365346690682847,
+   "reach_past_mesh_max_m": 0.020111252343642375,
+   "volume_ratio": 2.0263934191304687
+  },
+  "wrist_3_link": {
+   "spheres": 2,
+   "foam_branch": 2,
+   "foam_uncovered_max_m": 0.00019883091370720418,
+   "grown_max_m": 0.00019983091370720518,
+   "uncovered_max_m": 7.477669753225974e-05,
+   "reach_past_mesh_mean_m": 0.009576146048310667,
+   "reach_past_mesh_median_m": 0.00866451227553121,
+   "reach_past_mesh_max_m": 0.02102614771411806,
+   "volume_ratio": 2.086185861900996
+  }
+ },
+ "compared": {
+  "model": "replaced model (cuRobo-derived, before 2026-11-26)",
+  "links": {
+   "shoulder_link": {
+    "spheres": 1,
+    "uncovered_max_m": 0.0,
+    "reach_past_mesh_mean_m": 0.02549603108284588,
+    "reach_past_mesh_max_m": 0.04070327169550248
+   },
+   "upper_arm_link": {
+    "spheres": 8,
+    "uncovered_max_m": 0.03813743542214165,
+    "reach_past_mesh_mean_m": 0.0036758687922238673,
+    "reach_past_mesh_max_m": 0.02259682527661849
+   },
+   "forearm_link": {
+    "spheres": 9,
+    "uncovered_max_m": 0.021621681415360798,
+    "reach_past_mesh_mean_m": 0.007863826661309616,
+    "reach_past_mesh_max_m": 0.04233734610104013
+   },
+   "wrist_1_link": {
+    "spheres": 4,
+    "uncovered_max_m": 0.012727955974695913,
+    "reach_past_mesh_mean_m": 0.00566289676999508,
+    "reach_past_mesh_max_m": 0.025434616323064166
+   },
+   "wrist_2_link": {
+    "spheres": 4,
+    "uncovered_max_m": 0.01178529934183728,
+    "reach_past_mesh_mean_m": 0.009443759767545943,
+    "reach_past_mesh_max_m": 0.03687198840094165
+   },
+   "wrist_3_link": {
+    "spheres": 1,
+    "uncovered_max_m": 0.002328181496886378,
+    "reach_past_mesh_mean_m": 0.007210797027502579,
+    "reach_past_mesh_max_m": 0.026233102314769524
+   }
+  }
+ },
+ "spheres": 30,
+ "uncovered_max_m": 0.0003269232898925889,
+ "reach_past_mesh_mean_m": 0.0146701537429856,
+ "disabled_pairs": [
+  [
+   "base_link",
+   "base_link_inertia",
+   "Adjacent"
+  ],
+  [
+   "base_link_inertia",
+   "shoulder_link",
+   "Adjacent"
+  ],
+  [
+   "tool0",
+   "wrist_1_link",
+   "Never"
+  ],
+  [
+   "tool0",
+   "wrist_2_link",
+   "Never"
+  ],
+  [
+   "tool0",
+   "wrist_3_link",
+   "Adjacent"
+  ],
+  [
+   "forearm_link",
+   "upper_arm_link",
+   "Adjacent"
+  ],
+  [
+   "forearm_link",
+   "wrist_1_link",
+   "Adjacent"
+  ],
+  [
+   "shoulder_link",
+   "upper_arm_link",
+   "Adjacent"
+  ],
+  [
+   "wrist_1_link",
+   "wrist_2_link",
+   "Adjacent"
+  ],
+  [
+   "wrist_1_link",
+   "wrist_3_link",
+   "Never"
+  ],
+  [
+   "wrist_2_link",
+   "wrist_3_link",
+   "Adjacent"
+  ],
+  [
+   "forearm_link",
+   "wrist_2_link",
+   "Never: UR's meshes cannot touch at any wrist_1_joint and wrist_2_joint angle (closest 8.2 mm; scripts/ur5e_never_pairs.py)"
+  ]
+ ]
+}

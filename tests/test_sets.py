@@ -24,11 +24,19 @@ def test_set_loads_whole_with_no_start_or_goal_in_collision(name):
     fam = {q.scene_name for q in s.queries}
     assert fam == ({"exact", "random"} if name in ("rail_pillars", "rail_free", "ur5e_pillars") else
                    {"bookshelf_small", "bookshelf_tall", "bookshelf_thin", "box", "cage", "table_pick", "table_under_pick"})
+    # Since the UR5e model of 2026-11-26 (docs/decisions.md, 1), the UR5e sets list the problems whose start or goal
+    # collides on it (problems.json, collide_on_model). The list must be exact: every listed problem collides, every
+    # other start and goal is free, as every start and goal had to be before.
+    ruled_out = json.loads((SETS[name].parent / "problems.json").read_text()).get("collide_on_model", {}).get("queries", {})
+    if name.startswith("mbm"):
+        assert not ruled_out
     for q in s.queries:
+        hit = False
         for c in (q.start, q.goal):
             assert np.all(c >= r.lower - 1e-6) and np.all(c <= r.upper + 1e-6), q.name
-            assert (q.scene.distance(r.spheres(c[None])) - r.sphere_radius).min() >= 0, q.name
-            assert r.self_distance(c[None])[0] >= 0, q.name
+            free = (not q.scene.shapes or (q.scene.distance(r.spheres(c[None])) - r.sphere_radius).min() >= 0) and r.self_distance(c[None])[0] >= 0
+            hit |= not free
+        assert hit == (q.name in ruled_out), q.name
 
 
 def test_mbm_box_scene_has_the_cylinder_as_its_bounding_box():

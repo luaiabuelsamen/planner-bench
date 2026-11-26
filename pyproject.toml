@@ -7,7 +7,7 @@ name = "planner-bench"
 version = "0.5.0"
 description = "A motion-planning benchmark: many planners, one robot model, one 1 kHz trajectory gate, and measures beyond time"
 readme = "README.md"
-license = {text = "MIT, except the bundled third-party files listed in NOTICE. Among them, the UR5e collision-sphere models of the problem sets rail_pillars, rail_free and ur5e_pillars (packaged as package data) are under the NVIDIA License, non-commercial use only (licenses/NVIDIA_cuRobo_LICENSE.txt), and are not covered by the MIT licence."}
+license = {text = "MIT, except the bundled third-party files listed in NOTICE and docs/LICENSES.md (Apache-2.0, BSD-3-Clause and MIT; their licence texts are in licenses/)."}
 authors = [{name = "Luai Abuelsamen"}]
 requires-python = ">=3.10"
 dependencies = ["numpy", "scipy", "pyyaml", "matplotlib", "ruckig"]

@@ -1,0 +1,821 @@
+{
+ "tolerance_m": 0.001,
+ "models": {
+  "src/planner_bench/examples/panda_mbm/panda_spherized.urdf": {
+   "cuRobo v0.7 (NVIDIA License)": {
+    "config": "spheres/franka_mesh_inside.yml",
+    "equal": 51,
+    "spheres": 59,
+    "per_link": {
+     "panda_link0": [
+      0,
+      1
+     ],
+     "panda_link1": [
+      4,
+      4
+     ],
+     "panda_link2": [
+      4,
+      4
+     ],
+     "panda_link3": [
+      4,
+      4
+     ],
+     "panda_link4": [
+      4,
+      4
+     ],
+     "panda_link5": [
+      12,
+      12
+     ],
+     "panda_link6": [
+      0,
+      3
+     ],
+     "panda_link7": [
+      5,
+      5
+     ],
+     "panda_hand": [
+      18,
+      18
+     ],
+     "panda_leftfinger": [
+      0,
+      2
+     ],
+     "panda_rightfinger": [
+      0,
+      2
+     ]
+    }
+   },
+   "cuRobo V2 (Apache-2.0)": {
+    "config": "franka.yml",
+    "equal": 7,
+    "spheres": 59,
+    "per_link": {
+     "panda_link0": [
+      0,
+      1
+     ],
+     "panda_link1": [
+      3,
+      4
+     ],
+     "panda_link2": [
+      0,
+      4
+     ],
+     "panda_link3": [
+      2,
+      4
+     ],
+     "panda_link4": [
+      0,
+      4
+     ],
+     "panda_link5": [
+      0,
+      12
+     ],
+     "panda_link6": [
+      0,
+      3
+     ],
+     "panda_link7": [
+      2,
+      5
+     ],
+     "panda_hand": [
+      0,
+      18
+     ],
+     "panda_leftfinger": [
+      0,
+      2
+     ],
+     "panda_rightfinger": [
+      0,
+      2
+     ]
+    }
+   }
+  },
+  "src/planner_bench/examples/ur5e_cell/ur5e_spherized.urdf": {
+   "cuRobo v0.7 (NVIDIA License)": {
+    "config": "dual_ur10e.yml",
+    "equal": 0,
+    "spheres": 30,
+    "per_link": {
+     "shoulder_link": [
+      0,
+      4
+     ],
+     "upper_arm_link": [
+      0,
+      8
+     ],
+     "forearm_link": [
+      0,
+      8
+     ],
+     "wrist_1_link": [
+      0,
+      4
+     ],
+     "wrist_2_link": [
+      0,
+      4
+     ],
+     "wrist_3_link": [
+      0,
+      2
+     ]
+    }
+   },
+   "cuRobo V2 (Apache-2.0)": {
+    "config": "dual_ur10e.yml",
+    "equal": 0,
+    "spheres": 30,
+    "per_link": {
+     "shoulder_link": [
+      0,
+      4
+     ],
+     "upper_arm_link": [
+      0,
+      8
+     ],
+     "forearm_link": [
+      0,
+      8
+     ],
+     "wrist_1_link": [
+      0,
+      4
+     ],
+     "wrist_2_link": [
+      0,
+      4
+     ],
+     "wrist_3_link": [
+      0,
+      2
+     ]
+    }
+   }
+  },
+  "src/planner_bench/sets/mbm_panda/panda_spherized.urdf": {
+   "cuRobo v0.7 (NVIDIA License)": {
+    "config": "spheres/franka_mesh_inside.yml",
+    "equal": 51,
+    "spheres": 59,
+    "per_link": {
+     "panda_link0": [
+      0,
+      1
+     ],
+     "panda_link1": [
+      4,
+      4
+     ],
+     "panda_link2": [
+      4,
+      4
+     ],
+     "panda_link3": [
+      4,
+      4
+     ],
+     "panda_link4": [
+      4,
+      4
+     ],
+     "panda_link5": [
+      12,
+      12
+     ],
+     "panda_link6": [
+      0,
+      3
+     ],
+     "panda_link7": [
+      5,
+      5
+     ],
+     "panda_hand": [
+      18,
+      18
+     ],
+     "panda_leftfinger": [
+      0,
+      2
+     ],
+     "panda_rightfinger": [
+      0,
+      2
+     ]
+    }
+   },
+   "cuRobo V2 (Apache-2.0)": {
+    "config": "franka.yml",
+    "equal": 7,
+    "spheres": 59,
+    "per_link": {
+     "panda_link0": [
+      0,
+      1
+     ],
+     "panda_link1": [
+      3,
+      4
+     ],
+     "panda_link2": [
+      0,
+      4
+     ],
+     "panda_link3": [
+      2,
+      4
+     ],
+     "panda_link4": [
+      0,
+      4
+     ],
+     "panda_link5": [
+      0,
+      12
+     ],
+     "panda_link6": [
+      0,
+      3
+     ],
+     "panda_link7": [
+      2,
+      5
+     ],
+     "panda_hand": [
+      0,
+      18
+     ],
+     "panda_leftfinger": [
+      0,
+      2
+     ],
+     "panda_rightfinger": [
+      0,
+      2
+     ]
+    }
+   }
+  },
+  "src/planner_bench/sets/mbm_ur5/ur5_spherized.urdf": {
+   "cuRobo v0.7 (NVIDIA License)": {
+    "config": "dual_ur10e.yml",
+    "equal": 0,
+    "spheres": 40,
+    "per_link": {
+     "base_link": [
+      0,
+      1
+     ],
+     "shoulder_link": [
+      0,
+      1
+     ],
+     "upper_arm_link": [
+      0,
+      5
+     ],
+     "forearm_link": [
+      0,
+      9
+     ],
+     "wrist_1_link": [
+      0,
+      3
+     ],
+     "wrist_2_link": [
+      0,
+      3
+     ],
+     "wrist_3_link": [
+      0,
+      1
+     ],
+     "fts_robotside": [
+      0,
+      1
+     ],
+     "robotiq_85_base_link": [
+      0,
+      2
+     ],
+     "robotiq_85_left_knuckle_link": [
+      0,
+      1
+     ],
+     "robotiq_85_left_finger_link": [
+      0,
+      3
+     ],
+     "robotiq_85_left_inner_knuckle_link": [
+      0,
+      1
+     ],
+     "robotiq_85_left_finger_tip_link": [
+      0,
+      2
+     ],
+     "robotiq_85_right_inner_knuckle_link": [
+      0,
+      1
+     ],
+     "robotiq_85_right_finger_tip_link": [
+      0,
+      2
+     ],
+     "robotiq_85_right_knuckle_link": [
+      0,
+      1
+     ],
+     "robotiq_85_right_finger_link": [
+      0,
+      3
+     ]
+    }
+   },
+   "cuRobo V2 (Apache-2.0)": {
+    "config": "dual_ur10e.yml",
+    "equal": 0,
+    "spheres": 40,
+    "per_link": {
+     "base_link": [
+      0,
+      1
+     ],
+     "shoulder_link": [
+      0,
+      1
+     ],
+     "upper_arm_link": [
+      0,
+      5
+     ],
+     "forearm_link": [
+      0,
+      9
+     ],
+     "wrist_1_link": [
+      0,
+      3
+     ],
+     "wrist_2_link": [
+      0,
+      3
+     ],
+     "wrist_3_link": [
+      0,
+      1
+     ],
+     "fts_robotside": [
+      0,
+      1
+     ],
+     "robotiq_85_base_link": [
+      0,
+      2
+     ],
+     "robotiq_85_left_knuckle_link": [
+      0,
+      1
+     ],
+     "robotiq_85_left_finger_link": [
+      0,
+      3
+     ],
+     "robotiq_85_left_inner_knuckle_link": [
+      0,
+      1
+     ],
+     "robotiq_85_left_finger_tip_link": [
+      0,
+      2
+     ],
+     "robotiq_85_right_inner_knuckle_link": [
+      0,
+      1
+     ],
+     "robotiq_85_right_finger_tip_link": [
+      0,
+      2
+     ],
+     "robotiq_85_right_knuckle_link": [
+      0,
+      1
+     ],
+     "robotiq_85_right_finger_link": [
+      0,
+      3
+     ]
+    }
+   }
+  },
+  "src/planner_bench/sets/rail_free/ur5e_rail_spherized.urdf": {
+   "cuRobo v0.7 (NVIDIA License)": {
+    "config": "dual_ur10e.yml",
+    "equal": 0,
+    "spheres": 30,
+    "per_link": {
+     "shoulder_link": [
+      0,
+      4
+     ],
+     "upper_arm_link": [
+      0,
+      8
+     ],
+     "forearm_link": [
+      0,
+      8
+     ],
+     "wrist_1_link": [
+      0,
+      4
+     ],
+     "wrist_2_link": [
+      0,
+      4
+     ],
+     "wrist_3_link": [
+      0,
+      2
+     ]
+    }
+   },
+   "cuRobo V2 (Apache-2.0)": {
+    "config": "dual_ur10e.yml",
+    "equal": 0,
+    "spheres": 30,
+    "per_link": {
+     "shoulder_link": [
+      0,
+      4
+     ],
+     "upper_arm_link": [
+      0,
+      8
+     ],
+     "forearm_link": [
+      0,
+      8
+     ],
+     "wrist_1_link": [
+      0,
+      4
+     ],
+     "wrist_2_link": [
+      0,
+      4
+     ],
+     "wrist_3_link": [
+      0,
+      2
+     ]
+    }
+   }
+  },
+  "src/planner_bench/sets/rail_pillars/ur5e_rail_spherized.urdf": {
+   "cuRobo v0.7 (NVIDIA License)": {
+    "config": "dual_ur10e.yml",
+    "equal": 0,
+    "spheres": 30,
+    "per_link": {
+     "shoulder_link": [
+      0,
+      4
+     ],
+     "upper_arm_link": [
+      0,
+      8
+     ],
+     "forearm_link": [
+      0,
+      8
+     ],
+     "wrist_1_link": [
+      0,
+      4
+     ],
+     "wrist_2_link": [
+      0,
+      4
+     ],
+     "wrist_3_link": [
+      0,
+      2
+     ]
+    }
+   },
+   "cuRobo V2 (Apache-2.0)": {
+    "config": "dual_ur10e.yml",
+    "equal": 0,
+    "spheres": 30,
+    "per_link": {
+     "shoulder_link": [
+      0,
+      4
+     ],
+     "upper_arm_link": [
+      0,
+      8
+     ],
+     "forearm_link": [
+      0,
+      8
+     ],
+     "wrist_1_link": [
+      0,
+      4
+     ],
+     "wrist_2_link": [
+      0,
+      4
+     ],
+     "wrist_3_link": [
+      0,
+      2
+     ]
+    }
+   }
+  },
+  "src/planner_bench/sets/ur5e_pillars/ur5e_spherized.urdf": {
+   "cuRobo v0.7 (NVIDIA License)": {
+    "config": "dual_ur10e.yml",
+    "equal": 0,
+    "spheres": 30,
+    "per_link": {
+     "shoulder_link": [
+      0,
+      4
+     ],
+     "upper_arm_link": [
+      0,
+      8
+     ],
+     "forearm_link": [
+      0,
+      8
+     ],
+     "wrist_1_link": [
+      0,
+      4
+     ],
+     "wrist_2_link": [
+      0,
+      4
+     ],
+     "wrist_3_link": [
+      0,
+      2
+     ]
+    }
+   },
+   "cuRobo V2 (Apache-2.0)": {
+    "config": "dual_ur10e.yml",
+    "equal": 0,
+    "spheres": 30,
+    "per_link": {
+     "shoulder_link": [
+      0,
+      4
+     ],
+     "upper_arm_link": [
+      0,
+      8
+     ],
+     "forearm_link": [
+      0,
+      8
+     ],
+     "wrist_1_link": [
+      0,
+      4
+     ],
+     "wrist_2_link": [
+      0,
+      4
+     ],
+     "wrist_3_link": [
+      0,
+      2
+     ]
+    }
+   }
+  },
+  "removed 2026-11-26: sets/ur5e_pillars/ur5e_spherized.urdf (git 05c40aa)": {
+   "cuRobo v0.7 (NVIDIA License)": {
+    "config": "ur5e.yml",
+    "equal": 27,
+    "spheres": 27,
+    "per_link": {
+     "shoulder_link": [
+      1,
+      1
+     ],
+     "upper_arm_link": [
+      8,
+      8
+     ],
+     "forearm_link": [
+      9,
+      9
+     ],
+     "wrist_1_link": [
+      4,
+      4
+     ],
+     "wrist_2_link": [
+      4,
+      4
+     ],
+     "wrist_3_link": [
+      1,
+      1
+     ]
+    }
+   },
+   "cuRobo V2 (Apache-2.0)": {
+    "config": "dual_ur10e.yml",
+    "equal": 0,
+    "spheres": 27,
+    "per_link": {
+     "shoulder_link": [
+      0,
+      1
+     ],
+     "upper_arm_link": [
+      0,
+      8
+     ],
+     "forearm_link": [
+      0,
+      9
+     ],
+     "wrist_1_link": [
+      0,
+      4
+     ],
+     "wrist_2_link": [
+      0,
+      4
+     ],
+     "wrist_3_link": [
+      0,
+      1
+     ]
+    }
+   }
+  },
+  "removed 2026-11-26: sets/rail_*/ur5e_rail_spherized.urdf (git 05c40aa)": {
+   "cuRobo v0.7 (NVIDIA License)": {
+    "config": "ur5e.yml",
+    "equal": 27,
+    "spheres": 27,
+    "per_link": {
+     "shoulder_link": [
+      1,
+      1
+     ],
+     "upper_arm_link": [
+      8,
+      8
+     ],
+     "forearm_link": [
+      9,
+      9
+     ],
+     "wrist_1_link": [
+      4,
+      4
+     ],
+     "wrist_2_link": [
+      4,
+      4
+     ],
+     "wrist_3_link": [
+      1,
+      1
+     ]
+    }
+   },
+   "cuRobo V2 (Apache-2.0)": {
+    "config": "dual_ur10e.yml",
+    "equal": 0,
+    "spheres": 27,
+    "per_link": {
+     "shoulder_link": [
+      0,
+      1
+     ],
+     "upper_arm_link": [
+      0,
+      8
+     ],
+     "forearm_link": [
+      0,
+      9
+     ],
+     "wrist_1_link": [
+      0,
+      4
+     ],
+     "wrist_2_link": [
+      0,
+      4
+     ],
+     "wrist_3_link": [
+      0,
+      1
+     ]
+    }
+   }
+  },
+  "replaced 2026-11-26: examples/ur5e_cell/ur5e_spherized.urdf (git 05c40aa)": {
+   "cuRobo v0.7 (NVIDIA License)": {
+    "config": "dual_ur10e.yml",
+    "equal": 0,
+    "spheres": 67,
+    "per_link": {
+     "base_link_inertia": [
+      0,
+      21
+     ],
+     "shoulder_link": [
+      0,
+      3
+     ],
+     "upper_arm_link": [
+      0,
+      23
+     ],
+     "forearm_link": [
+      0,
+      15
+     ],
+     "wrist_1_link": [
+      0,
+      3
+     ],
+     "wrist_2_link": [
+      0,
+      1
+     ],
+     "wrist_3_link": [
+      0,
+      1
+     ]
+    }
+   },
+   "cuRobo V2 (Apache-2.0)": {
+    "config": "dual_ur10e.yml",
+    "equal": 0,
+    "spheres": 67,
+    "per_link": {
+     "base_link_inertia": [
+      0,
+      21
+     ],
+     "shoulder_link": [
+      0,
+      3
+     ],
+     "upper_arm_link": [
+      0,
+      23
+     ],
+     "forearm_link": [
+      0,
+      15
+     ],
+     "wrist_1_link": [
+      0,
+      3
+     ],
+     "wrist_2_link": [
+      0,
+      1
+     ],
+     "wrist_3_link": [
+      0,
+      1
+     ]
+    }
+   }
+  }
+ }
+}

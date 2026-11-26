@@ -10,7 +10,11 @@ from planner_bench.tracks import cycle
 
 @pytest.mark.parametrize("st", cycle.SETS)
 def test_cycles_are_closed_loops_of_five_legs_with_free_endpoints(st):
-    setup = load_setup(cycle.setup_path(st)); raw = json.loads((cycle.HERE / st / "problems.json").read_text())["queries"]
+    doc = json.loads((cycle.HERE / st / "problems.json").read_text()); raw = doc["queries"]
+    setup = load_setup(cycle.setup_path(st))
+    # Generated 5 mm clear on the robot model of the time; legs less clear on the UR5e model of 2026-11-26 are listed
+    # (below_clearance_on_model). The list must be exact; every other leg is still 5 mm clear.
+    low = (doc.get("below_clearance_on_model") or {}).get("queries", {})
     assert len(setup.queries) == 30
     for k in range(6):
         legs = setup.queries[5 * k: 5 * k + 5]
@@ -19,8 +23,8 @@ def test_cycles_are_closed_loops_of_five_legs_with_free_endpoints(st):
             assert np.array_equal(a.goal, b.start), "each leg starts where the one before ended, and the last returns home"
         for q in legs:
             assert q.scene.to_dict() == legs[0].scene.to_dict()
-            for c in (q.start, q.goal):
-                assert (q.scene.distance(setup.robot.spheres(c[None])) - setup.robot.sphere_radius).min() >= 0.005
+            clear = min((q.scene.distance(setup.robot.spheres(c[None])) - setup.robot.sphere_radius).min() for c in (q.start, q.goal))
+            assert (clear < 0.005) == (q.name in low), q.name
         # the pick and place legs are existing queries of the bundled set
         src = raw[5 * k]["from"]; base = {q.name: q for q in load_setup(setup.path.parents[3] / "sets" / st / "setup.yaml").queries}
         assert np.array_equal(legs[1].start, base[src["scene_and_pick"]].start) and np.array_equal(legs[1].goal, base[src["scene_and_pick"]].goal)

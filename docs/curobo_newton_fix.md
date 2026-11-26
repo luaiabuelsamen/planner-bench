@@ -22,44 +22,10 @@ The main trajectory-optimization stage, with collision weighted 1e5, had succeed
 
 In `src/curobo/opt/newton/newton_base.py`, start `best_cost` at +inf instead of 5e6, so the first iterate is always accepted. The CUDA `update_best` kernel accepts a new solution when `(best - cost) > delta_threshold && cost < best * relative_threshold`. Both comparisons are well defined with `best = +inf`.
 
-```diff
---- a/src/curobo/opt/newton/newton_base.py
-+++ b/src/curobo/opt/newton/newton_base.py
-@@ -126,7 +126,7 @@ class NewtonOptBase(Optimizer, NewtonOptConfig):
- 
-     def _shift(self, shift_steps=1):
-         # TODO: shift best q?:
--        self.best_cost[:] = 5000000.0
-+        self.best_cost[:] = float("inf")
-         self.best_iteration[:] = 0
-         self.current_iteration[:] = 0
-         return True
-@@ -160,7 +160,10 @@ class NewtonOptBase(Optimizer, NewtonOptConfig):
-         with profiler.record_function("newton/reset"):
-             self.i = -1
-             self._opt_finished = False
--            self.best_cost[:] = 5000000.0
-+            # +inf, not a fixed large value: if every cost stayed above that value (e.g. a large
-+            # constant collision cost from fixed base spheres near an obstacle), no iterate would be
-+            # accepted and the zero-initialized best_q would be returned as the solution.
-+            self.best_cost[:] = float("inf")
-             self.best_iteration[:] = 0
-             self.current_iteration[:] = 0
- 
-@@ -472,10 +475,9 @@ class NewtonOptBase(Optimizer, NewtonOptConfig):
-             dtype=self.tensor_args.dtype,
-         )
-         self.best_cost = (
--            torch.ones(
--                (n_problems, 1), device=self.tensor_args.device, dtype=self.tensor_args.dtype
-+            torch.full(
-+                (n_problems, 1), float("inf"), device=self.tensor_args.device, dtype=self.tensor_args.dtype
-             )
--            * 5000000.0
-         )
-         self.best_q = torch.zeros(
-             (n_problems, self.d_opt), device=self.tensor_args.device, dtype=self.tensor_args.dtype
-```
+The change touches three places in that file (described here rather than quoted, because the file is under NVIDIA's
+licence): the two methods that reset the optimiser (`_shift` and `reset`) set `best_cost` to `float("inf")` where
+they set it to 5000000.0, and the buffer that holds `best_cost` is created filled with `float("inf")` (`torch.full`)
+instead of ones times 5000000.0. Nothing else changes. The patched build is kept outside this repository.
 
 **Results with the fix:**
 - **UR5e example:** cuRobo solves 4 of 6 queries, all passing the gate (`docs/results_ur5e_curobo_fixed.json`). The other two:

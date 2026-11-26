@@ -18,8 +18,9 @@ One change to geometry, the one VAMP itself makes (vamp.problem_dict_to_vamp): i
 cylinder is replaced by its bounding box, because a capsule over-approximation would block the top-down grasp. Here
 the box is what every planner and the gate get. (The six-query Panda example keeps that cylinder.)
 
-Robot models: the Panda and UR5 are VAMP's (Apache 2.0). The UR5e and UR5e-on-a-rail sphere sets come from cuRobo's
-robot configs by way of vamp-bench (NVIDIA licence, non-commercial use only): see NOTICE.
+Robot models: the Panda and UR5 are VAMP's (Apache 2.0). The UR5e and UR5e-on-a-rail models are not imported: they
+are written by scripts/make_ur5e_spheres.py from Universal Robots' description files (the models vamp-bench ran came
+from cuRobo's configs and were removed: docs/LICENSES.md).
 Limits: Panda as the example. UR5 and UR5e: 180 deg/s on every arm joint (datasheets; VAMP's UR5 URDF says 0.5 rad/s,
 which no planner here uses), 12 rad/s^2 and 500 rad/s^3 (cuRobo's UR5e values; UR publishes none). Rail: 1 m/s,
 12 m/s^2, 500 m/s^3 (vamp-bench configs/v2_limits.yaml).
@@ -54,26 +55,23 @@ SETS = {
         limits_note="180 deg/s (UR5 datasheet; the URDF's 0.5 rad/s is not used), 12 rad/s^2 and 500 rad/s^3 (cuRobo's UR values; UR publishes none)"),
     "rail_pillars": dict(
         title="UR5e on a linear rail, floor and two pillars (103 problems; the paper scene `gantry_pillars` of vamp-bench)",
-        pkl="problems/gantry_pillars.pkl", urdf=VB / "configs/ur5e_rail_spherized.urdf", srdf=VB / "configs/ur5e_rail.srdf",
+        pkl="problems/gantry_pillars.pkl", urdf="ur5e_rail_spherized.urdf", srdf="ur5e_rail.srdf",
         robot={"end_effector": "tool0", "vamp_module": "ur5e_rail"},
         limits={"velocity": [1.0] + [PI] * 6, "acceleration": 12.0, "jerk": 500.0},
         limits_note="arm as the UR5e sets; rail 1 m/s, 12 m/s^2, 500 m/s^3 (vamp-bench configs/v2_limits.yaml)"),
     "rail_free": dict(
         title="UR5e on a linear rail, no obstacles (103 problems; the paper scene `gantry_free` of vamp-bench)",
-        pkl="problems/gantry_free.pkl", urdf=VB / "configs/ur5e_rail_spherized.urdf", srdf=VB / "configs/ur5e_rail.srdf",
+        pkl="problems/gantry_free.pkl", urdf="ur5e_rail_spherized.urdf", srdf="ur5e_rail.srdf",
         robot={"end_effector": "tool0", "vamp_module": "ur5e_rail"},
         limits={"velocity": [1.0] + [PI] * 6, "acceleration": 12.0, "jerk": 500.0},
         limits_note="arm as the UR5e sets; rail 1 m/s, 12 m/s^2, 500 m/s^3 (vamp-bench configs/v2_limits.yaml)"),
     "ur5e_pillars": dict(
         title="UR5e, table and two pillars (103 problems; the paper scene `ur5e_pillars` of vamp-bench)",
-        pkl="problems/ur5e_pillars.pkl", urdf=VB / "configs/ur5e_spherized.urdf", srdf=VB / "configs/ur5e.srdf",
+        pkl="problems/ur5e_pillars.pkl", urdf="ur5e_spherized.urdf", srdf="ur5e.srdf",
         robot={"end_effector": "tool0", "vamp_module": "ur5e_paper"},
         limits={"velocity": PI, "acceleration": 12.0, "jerk": 500.0},
         limits_note="180 deg/s (UR5e datasheet), 12 rad/s^2 and 500 rad/s^3 (cuRobo's UR5e values; UR publishes none)"),
 }
-NVIDIA = ("<!-- The collision spheres in this file come from cuRobo's robot configs (NVlabs/curobo, ur5e.yml), by way of\n"
-          "     vamp-bench. NVIDIA License: non-commercial (research or evaluation) use only. See NOTICE and\n"
-          "     licenses/NVIDIA_cuRobo_LICENSE.txt. The kinematics come from Universal Robots' description files. -->\n")
 L = lambda a: [float(x) for x in a]
 
 
@@ -106,10 +104,8 @@ for name, S in SETS.items():
                             "scene": scene_of(p)})
     assert len({q["name"] for q in queries}) == len(queries)
     for kind, src in (("urdf", S["urdf"]), ("srdf", S["srdf"])):
-        text = Path(src).read_text()
-        if "ur5e" in Path(src).name and "NVIDIA License" not in text:
-            text = NVIDIA + text
-        (d / Path(src).name).write_text(text)
+        if isinstance(src, Path):              # the UR5e sets' robot files are a bare name: scripts/make_ur5e_spheres.py writes them
+            (d / src.name).write_text(src.read_text())
     (d / "problems.json").write_text(json.dumps({"source": "vamp-bench " + S["pkl"], "left_out_invalid_upstream": left_out, "queries": queries}))
     setup = {"robot": {"urdf": Path(S["urdf"]).name, "srdf": Path(S["srdf"]).name, **S["robot"]}, "limits": S["limits"], "budget_s": 30,
              "problems": "problems.json"}

@@ -18,6 +18,10 @@ tool in a named region, each goal joint shifted by whole turns to the value near
 joint-space line between them collides.
 Limits: velocity 180 deg/s on every joint (UR5e datasheet). UR publishes no joint acceleration or jerk limits; 12 rad/s^2
 and 500 rad/s^3 are cuRobo's UR5e values, also used by vamp-bench.
+
+Since 2026-11-26 the example's robot files (ur5e_spherized.urdf, ur5e.srdf) are written by scripts/make_ur5e_spheres.py,
+the same files as the UR5e sets'; steps 1 and 2 above, and this script's robot output, are how v0.1 and v0.2 were made.
+To rebuild the scenes and queries only, keep the robot files: --queries-only.
 """
 import argparse
 import sys
