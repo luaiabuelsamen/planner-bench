@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (2026-11-25, local; after a second outside review)
+
+- **The controller-in-the-loop track is preliminary.** It ran under processor emulation, in one of its two registered modes, and the cause of its largest deviations is inferred. Its figure is removed from the README and the gallery; its tables stay in `docs/results.md` under a "preliminary" heading that says why (`tracks.PRELIMINARY`). Corrected: the fast plans that leave their path do so by 217 mm in the median over those 19; the 90 mm given before was the median over all 23 fast plans.
+
 ## 0.5.0 (2026-11-25, local; runs D3, G1, R10, D4, S1)
 
 Changes made after an outside review of the results. Plans and results of each run: `docs/runs.md`.

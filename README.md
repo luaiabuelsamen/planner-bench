@@ -20,16 +20,13 @@ A benchmark for robot-arm motion planners: every planner gets the same robot mod
 **What cuRobo v0.7's 1 ms positions imply, by output setting and by window.** <!-- d3:start -->230 of 1,697 problems, pre-registered subsample, one run per problem and output setting. With `linear_cuda` and `linear` as its output interpolation, cuRobo v0.7's 1 ms positions fail the positions-only re-check on acceleration (differenced over 4 ms) in at least 95% of the trajectories it returns. With `cubic` 11% do. The size of the implied acceleration depends on the window: with `linear_cuda` (cuRobo's default, which the benchmark's cuRobo v0.7 entries use) the median peak is 15.8 times the limit at 4 ms, 3.3 times at 20 ms and 0.7 times at 100 ms, and its optimiser's knots are 60 ms apart in the median run. The acceleration cuRobo reports beside those positions peaks at 1.00 times the limit.<!-- d3:end -->
 ![Peak acceleration implied by the 1 ms positions against the differencing window, for each output interpolation of cuRobo v0.7](docs/figs/fig_recheck.png)
 
-**Beyond point-to-point planning,** five tracks, each with its plan in [docs/runs.md](docs/runs.md) (T1 to T5) and its limits in [docs/measures.md](docs/measures.md); they rest on one or two runs per problem:
+**Beyond point-to-point planning,** five tracks, each with its plan in [docs/runs.md](docs/runs.md) (T1 to T5) and its limits in [docs/measures.md](docs/measures.md); they rest on one or two runs per problem. The fifth, a UR controller simulator in the loop, ran under processor emulation in one of its two modes and is preliminary: tables only, in [docs/results.md](docs/results.md).
 
 **Torque with a payload.** Share of solved runs within the manufacturer's torque limits, by inverse dynamics on the earlier run's stored trajectories (the same subsample; 1 or 2 runs per problem); inertias are from description files, not identified on a robot.
 ![Share of solved runs within torque limits at four payloads, and peak torque over limit at 5 kg](docs/figs/fig_torque.png)
 
 **Cartesian tool paths.** Lines, arcs and blended sequences at a commanded tool speed, scored on the plan (not measured accuracy); † takes no tool speed.
 ![Path and speed held, path deviation, corner round-off, speed error and honest refusal for five Cartesian entries](docs/figs/fig_cartesian.png)
-
-**Controller in the loop.** What a simulated UR controller commands when sent the plan, against the plan; no real physics, so not robot accuracy.
-![Completed, lag, deviation in time, off the path and added duration on a simulated UR controller](docs/figs/fig_controller.png)
 
 **Whole pick-and-place cycles.** Five legs each, planned twice.
 ![Cycles completed, cycle time, planning share, planning time to the 99th percentile and determinism](docs/figs/fig_cycle.png)

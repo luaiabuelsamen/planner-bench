@@ -44,9 +44,7 @@ Share of each planner's solved runs whose joint torques stay within the manufact
 Lines, arcs and blended sequences at a commanded tool speed: how often each entry holds path and speed, how far its plan leaves the path, how much it rounds corners, how far its speed is off, and whether it refuses paths that cannot be held; entries marked † take no tool speed and are scored on the path only (cuRobo v0.7, the patched build the track registered, also takes only lines at a fixed orientation); 42 tool paths of the track's own pre-registered set (run T2), one run each; all values are properties of the plan, not measured robot accuracy.
 ![Path and speed held, path deviation, corner round-off, speed error and honest refusal for five Cartesian entries](fig_cartesian.png)
 
-## Track: controller in the loop
-What Universal Robots' controller simulator commands when a plan is streamed to it, against the plan (66 stored UR5e trajectories, 40 of the earlier run's and 26 of the Cartesian track's; run T3): share of trajectories that reach the plan's end, lag, deviation at the same time, distance from the planned path, and added duration; the simulator has no real physics and ran here under emulation without its user interface, so this is not robot accuracy.
-![Completed, lag, deviation in time, off the path and added duration on a simulated UR controller](fig_controller.png)
+The controller-in-the-loop track (run T3) is preliminary and has no figure; its tables, and the reasons, are in [docs/results.md](../results.md).
 
 ## Track: whole pick-and-place cycles
 18 cycles of five legs built from existing queries of the problem sets (their own pre-registered problem set, run T4), every leg planned twice in fresh processes, judged at zero tolerance: cycles completed, planning plus motion time, the planning share of it, planning time from the median to the 99th percentile, and how often two runs of the same input give the same trajectory bit for bit.

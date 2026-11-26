@@ -437,28 +437,7 @@ if CT:
         col("Honest refusal", "% of unholdable paths", lambda k: pct(k, "cannot", "refused"), better="high", **PCT)],
         "fig_cartesian", height=1.75, groups=CG, eligible=lambda k: CE[k]["speed_input"], axes=(0.19, 0.56))   # the ring: only entries that take a tool speed
 
-# ---------- 8. controller in the loop (run T3): one row per planner whose trajectories were sent ----------
-CL = track("controller")
-if CL:
-    MODE = "program" if "program" in CL["modes"] else "stream"      # the mode without a client in the timing loop, when it was run
-    crec = lambda k, tr: [r for r in CL["records"] if r["mode"] == MODE and r["planner"] == k and r["track"] == tr and not r.get("error")]
-    KG = [("Sampling, VAMP (CPU)", [(("vamp", "point to point"), "RRT-Connect")], 0), ("Sampling, OMPL (CPU)", [(("ompl-rrtconnect", "point to point"), "RRT-Connect")], 1),
-          ("Optimisation", [((k, "point to point"), figname(k)) for k in ("chomp-det", "stomp", "trajopt-margin", "pyroki", "curobo-patched", "curobo-v2")], 2),
-          ("Tool paths, interpolation (CPU)", [((k, "tool path"), n) for k, n in (("lin", "LIN/CIRC baseline"), ("pilz", "Pilz (MoveIt)"), ("moveit-cartesian", "MoveIt Cartesian path"))], 0),
-          ("Tool paths, optimisation", [((k, "tool path"), n) for k, n in (("descartes-trajopt", "Descartes + TrajOpt (CPU)"), ("curobo", "cuRobo v0.7 patched, lines (GPU)"))], 2)]
-    KG = [(t, [(k, n) for k, n in items if crec(*k)], f) for t, items, f in KG]; KG = [g for g in KG if g[1]]
-    cv = lambda key, sc: (lambda k: med_cell(one([sc * abs(r[key]) for r in crec(*k) if r.get(key) is not None])))
-
-    def cdone(k):
-        R = [r for r in CL["records"] if r["mode"] == MODE and r["planner"] == k[0] and r["track"] == k[1]]
-        return share_cell(one([float(bool(r.get("completed"))) for r in R])) if R else None
-    rowfig([
-        col("Completed", "% reaching the plan's end", cdone, better="high", **PCT),
-        col("Lag", "ms behind the plan", cv("lag_s", 1e3), better="low", xlim=(0, 220), ticks=[0, 100, 200]),
-        col("Deviation in time", "mm at the tool, same time", cv("tool_dev_max_m", 1e3), log=True, better="low", xlim=(0.5, 1000), ticks=[1, 10, 100, 1000], tl=["1", "10", "100", "1000"]),
-        col("Off the path", "mm at the tool", cv("tool_path_dev_max_m", 1e3), log=True, better="low", xlim=(0.03, 2000), ticks=[1e-1, 1, 10, 100, 1000], tl=["0.1", "1", "10", "100", "1000"]),
-        col("Added duration", "ms", cv("added_duration_s", 1e3), better="low", xlim=(0, 600), ticks=[0, 200, 400, 600])],
-        "fig_controller", height=3.6, groups=KG, eligible=lambda k: True, axes=(0.09, 0.79))
+# ---------- the controller track (run T3) is preliminary and has no figure: docs/results.md says why ----------
 
 # ---------- 9. whole pick-and-place cycles (run T4) ----------
 CY = track("cycle")
@@ -578,9 +557,7 @@ Share of each planner's solved runs whose joint torques stay within the manufact
 Lines, arcs and blended sequences at a commanded tool speed: how often each entry holds path and speed, how far its plan leaves the path, how much it rounds corners, how far its speed is off, and whether it refuses paths that cannot be held; entries marked † take no tool speed and are scored on the path only (cuRobo v0.7, the patched build the track registered, also takes only lines at a fixed orientation); 42 tool paths of the track's own pre-registered set (run T2), one run each; all values are properties of the plan, not measured robot accuracy.
 ![Path and speed held, path deviation, corner round-off, speed error and honest refusal for five Cartesian entries](fig_cartesian.png)
 
-## Track: controller in the loop
-What Universal Robots' controller simulator commands when a plan is streamed to it, against the plan (66 stored UR5e trajectories, 40 of the earlier run's and 26 of the Cartesian track's; run T3): share of trajectories that reach the plan's end, lag, deviation at the same time, distance from the planned path, and added duration; the simulator has no real physics and ran here under emulation without its user interface, so this is not robot accuracy.
-![Completed, lag, deviation in time, off the path and added duration on a simulated UR controller](fig_controller.png)
+The controller-in-the-loop track (run T3) is preliminary and has no figure; its tables, and the reasons, are in [docs/results.md](../results.md).
 
 ## Track: whole pick-and-place cycles
 {cyc.capitalize()} cycles of five legs built from existing queries of the problem sets (their own pre-registered problem set, run T4), every leg planned twice in fresh processes, judged at zero tolerance: cycles completed, planning plus motion time, the planning share of it, planning time from the median to the 99th percentile, and how often two runs of the same input give the same trajectory bit for bit.

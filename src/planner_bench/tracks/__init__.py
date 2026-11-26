@@ -11,6 +11,17 @@ import json
 from pathlib import Path
 
 NAMES = ("torque", "cartesian", "controller", "cycle", "scene_error")
+# Tracks whose results are preliminary: a section in docs/results.md that says so and why, and no figure.
+PRELIMINARY = {
+    "controller": [
+        "Universal Robots' controller simulator ran under processor emulation (its amd64 images on an arm64 board, slower "
+        "than wall-clock time) and without its PolyScope user interface, not on an x86 machine or a real controller.",
+        "Only one of the two registered ways of sending was run: streamed by a client over RTDE. The other, the same targets "
+        "inside a controller program with no client in the timing loop, was stopped early (runs.md, T3 amendment 3), so "
+        "whether the lag and the deviations come from the controller or from the client is not settled.",
+        "The cause of the large deviations on plans that run near the joint speed limit is inferred, not shown.",
+    ],
+}
 
 
 def load(results_dir="results"):

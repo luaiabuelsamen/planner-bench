@@ -223,7 +223,10 @@ MODE_TITLE = {"stream": "Streamed: one target per controller cycle sent over RTD
 def controller_section(res):
     from .controller import summarize
     med = lambda v, sc=1e3, f="{:.0f}": "–" if not v else f"{f.format(sc * float(np.median(v)))} ({f.format(sc * float(max(v, key=abs)))})"
-    parts = ["\n## Track: controller in the loop\n",
+    from . import PRELIMINARY
+    parts = ["\n## Track: controller in the loop (preliminary)\n",
+             "**Preliminary, and not drawn in the figures,** for three reasons:\n\n"
+             + "".join(f"- {x}\n" for x in PRELIMINARY["controller"]) + "\n"
              "Can a UR controller realise the plan? A subsample of UR5e trajectories from the point-to-point benchmark and from the Cartesian track is sent "
              "to Universal Robots' controller simulator as one `servoj` target per 2 ms controller cycle, and the controller's own commanded joint stream "
              "is compared with the plan, in the controller's own time. **The simulator runs the real controller software against a simulated arm with no "
@@ -254,11 +257,13 @@ def controller_section(res):
             G = [r for r in R if f(r["plan_peak_speed_rad_s"])]
             if G:
                 off = [1e3 * r["tool_path_dev_max_m"] for r in G]
+                left = [o for o in off if o > 1.5]
                 split.append([name, str(len(G)), share(sum(bool(r["completed"]) for r in G), len(G)), share(sum(o <= 1.5 for o in off), len(G)),
-                              f"{np.median(off):.2f} ({max(off):.1f})", f"{max(r['stream_peak_speed_rad_s'] for r in G):.2f}"])
+                              f"{np.median(off):.2f} ({max(off):.1f})", f"{np.median(left):.1f} ({len(left)})" if left else "–",
+                              f"{max(r['stream_peak_speed_rad_s'] for r in G):.2f}"])
         parts += ["\n#### By the plan's own peak joint speed\n",
-                  md(["Plan's peak joint speed", "Trajectories", "Completed", "Within 1.5 mm of the planned path", "Off the planned path (mm), median (largest)",
-                      "Largest joint speed in the commanded stream (rad/s)"], split)]
+                  md(["Plan's peak joint speed", "Trajectories", "Completed", "Within 1.5 mm of the planned path", "Off the planned path (mm), median over all (largest)",
+                      "Off the planned path (mm), median over those more than 1.5 mm off it (how many)", "Largest joint speed in the commanded stream (rad/s)"], split)]
     return parts
 
 

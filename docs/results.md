@@ -2548,7 +2548,13 @@ Pilz returns a point every 0.1 s (its last step is shorter) and MoveIt's functio
 | `sequence_too_fast_0` | the fast section is outside the middle half of the path | held | refused | held | not supported | held |
 
 
-## Track: controller in the loop
+## Track: controller in the loop (preliminary)
+
+**Preliminary, and not drawn in the figures,** for three reasons:
+
+- Universal Robots' controller simulator ran under processor emulation (its amd64 images on an arm64 board, slower than wall-clock time) and without its PolyScope user interface, not on an x86 machine or a real controller.
+- Only one of the two registered ways of sending was run: streamed by a client over RTDE. The other, the same targets inside a controller program with no client in the timing loop, was stopped early (runs.md, T3 amendment 3), so whether the lag and the deviations come from the controller or from the client is not settled.
+- The cause of the large deviations on plans that run near the joint speed limit is inferred, not shown.
 
 Can a UR controller realise the plan? A subsample of UR5e trajectories from the point-to-point benchmark and from the Cartesian track is sent to Universal Robots' controller simulator as one `servoj` target per 2 ms controller cycle, and the controller's own commanded joint stream is compared with the plan, in the controller's own time. **The simulator runs the real controller software against a simulated arm with no real physics (the simulated arm follows the commanded stream exactly), here under processor emulation and without the PolyScope user interface. These numbers say what the controller commands, not how accurately a robot would move.** Median over the trajectories, the largest in brackets. Plan and amendment: [runs.md](runs.md), T3; definitions: [measures.md](measures.md).
 
@@ -2577,10 +2583,10 @@ Controller version 10.255.0.0; servoj(q, t=0.002, lookahead_time=0.03, gain=2000
 
 #### By the plan's own peak joint speed
 
-| Plan's peak joint speed | Trajectories | Completed | Within 1.5 mm of the planned path | Off the planned path (mm), median (largest) | Largest joint speed in the commanded stream (rad/s) |
-|---|---|---|---|---|---|
-| below 2.8 rad/s | 43 | 41/43 (95%) | 42/43 (98%) | 0.33 (152.3) | 2.80 |
-| 2.8 rad/s or more (the benchmark's limit for this robot is 3.14) | 23 | 15/23 (65%) | 4/23 (17%) | 89.88 (1150.5) | 3.34 |
+| Plan's peak joint speed | Trajectories | Completed | Within 1.5 mm of the planned path | Off the planned path (mm), median over all (largest) | Off the planned path (mm), median over those more than 1.5 mm off it (how many) | Largest joint speed in the commanded stream (rad/s) |
+|---|---|---|---|---|---|---|
+| below 2.8 rad/s | 43 | 41/43 (95%) | 42/43 (98%) | 0.33 (152.3) | 152.3 (1) | 2.80 |
+| 2.8 rad/s or more (the benchmark's limit for this robot is 3.14) | 23 | 15/23 (65%) | 4/23 (17%) | 89.88 (1150.5) | 217.5 (19) | 3.34 |
 
 
 ## Track: whole pick-and-place cycles

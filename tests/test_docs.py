@@ -44,5 +44,20 @@ def test_every_track_with_results_has_a_table_a_figure_and_a_plan():
     from planner_bench import tracks
     doc = (ROOT / "docs" / "results.md").read_text(); runs = (ROOT / "docs" / "runs.md").read_text()
     for name in tracks.load(ROOT / "results"):
-        assert "## Track: " in doc and (ROOT / "docs" / "figs" / f"fig_{name}.png").exists(), name
         assert f"results/tracks/{name}.json" in runs, f"{name}: no plan in docs/runs.md"
+        if name in tracks.PRELIMINARY:
+            continue                                   # tested below: a section that says why it is preliminary, and no figure
+        assert "## Track: " in doc and (ROOT / "docs" / "figs" / f"fig_{name}.png").exists(), name
+
+
+def test_a_preliminary_track_says_so_and_why_and_has_no_figure():
+    from planner_bench import tracks
+    doc = (ROOT / "docs" / "results.md").read_text(); readme = (ROOT / "README.md").read_text()
+    gallery = (ROOT / "docs" / "figs" / "README.md").read_text()
+    for name, why in tracks.PRELIMINARY.items():
+        if name not in tracks.load(ROOT / "results"):
+            continue
+        sec = doc[doc.index("## Track: "):]
+        assert "(preliminary)" in sec and all(w in doc for w in why), name
+        assert f"fig_{name}" not in readme and f"fig_{name}" not in gallery, name
+        assert not (ROOT / "docs" / "figs" / f"fig_{name}.png").exists(), name
