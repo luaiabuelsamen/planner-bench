@@ -1,0 +1,11 @@
+{
+ "setup": "ur5e_pillars",
+ "query": "exact_0",
+ "interpolation_type": "quintic",
+ "curobo": "0.7.7.post1.dev5",
+ "raised": true,
+ "error_type": "ValueError",
+ "error": "Unknown interpolation type",
+ "where": "trajectory.py:224 in get_batch_interpolated_trajectory",
+ "stage": "build"
+}

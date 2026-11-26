@@ -55,7 +55,8 @@ def init(code, st, subset, old_dir):
     sys.path.insert(0, code)
     gate, load_setup, load_robot, load_traj, _ = mods()
     setup = load_setup(ROOT / "src/planner_bench/sets" / st / "setup.yaml", subset); d = setup.path.parent; u, s = FILES[st]
-    ur_only = Path(G.get("tmp", "/tmp")) / f"{st}_ur_only.srdf"
+    import os
+    ur_only = Path(G.get("tmp", "/tmp")) / f"{st}_ur_only_{os.getpid()}.srdf"      # one per process: the workers start at once
     txt = (d / s).read_text(); never = re.findall(r'<disable_collisions [^>]*reason="Never: UR\'s meshes[^"]*" />', txt)
     for n in never:
         txt = txt.replace(n, "")
@@ -115,7 +116,8 @@ def main():
         print(st, S, flush=True)
     out["total"] = dict(T, new_changed_share=T["new_changed"] / max(1, T["trajectories"]),
                         new_ur_changed_share=T["new_ur_changed"] / max(1, T["trajectories"]))
-    Path(ROOT / a.out).parent.mkdir(parents=True, exist_ok=True); Path(ROOT / a.out).write_text(json.dumps(out, indent=1))
+    Path(ROOT / a.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(ROOT / a.out).write_text(json.dumps(out, indent=1, default=lambda o: o.item() if hasattr(o, "item") else str(o)))
     print("total", out["total"])
 
 

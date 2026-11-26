@@ -9,7 +9,7 @@ import numpy as np
 
 # Fixed per planner (checked for colour-vision deficiency separation); the reference line is neutral grey.
 # planner hues: validated as a categorical set (all pairs, incl. colour-vision deficiency); the reference line is grey
-COLOR = {"straight-line": "#8c8c8c", "vamp": "#2a78d6", "pyroki": "#eb6834", "curobo": "#4a3aa7", "curobo-patched": "#1baf7a"}
+COLOR = {"straight-line": "#8c8c8c", "vamp": "#2a78d6", "pyroki": "#eb6834", "curobo": "#4a3aa7", "curobo-default": "#8a7fd0", "curobo-patched": "#1baf7a"}
 EXTRA = ["#3f8f5a", "#b8442a", "#555555"]
 
 

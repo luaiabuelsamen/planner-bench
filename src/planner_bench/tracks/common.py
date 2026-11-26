@@ -26,7 +26,7 @@ MIN_FREE_GB = 8.5
 # Board memory (GB) that must be available before a planner starts: what the planner was measured to take in R9 (the rise
 # in board memory while it ran) plus a margin of about 0.4 GB. The board is shared, and a planner that runs it out of
 # memory can get someone else's process killed. GPU planners take 1.1 to 2.0 GB of the Jetson's unified memory.
-NEED_GB = {"vamp-fcit": 1.7, "chomp": 1.3, "chomp-det": 1.3, "curobo": 2.5, "curobo-patched": 2.5, "curobo-v2": 2.5, "pyroki": 2.5}
+NEED_GB = {"vamp-fcit": 1.7, "chomp": 1.3, "chomp-det": 1.3, "curobo": 2.5, "curobo-default": 2.5, "curobo-patched": 2.5, "curobo-v2": 2.5, "pyroki": 2.5}
 NEED_DEFAULT_GB = 0.5
 
 
@@ -60,7 +60,7 @@ def planner_options(cfg, name):
     return {k: v for k, v in (cfg[name] or {}).items() if k not in ("by_set", "sets", "seeds")}
 
 
-GPU_PLANNERS = ("curobo", "curobo-patched", "curobo-v2", "pyroki")
+GPU_PLANNERS = ("curobo", "curobo-default", "curobo-patched", "curobo-v2", "pyroki")
 
 
 def run_planner(setup_path, name, cfg, out, log, gpu_wait_s=3600):

@@ -38,7 +38,7 @@ STYLE = {
     "vamp-aorrtc": ("VAMP", "D", "-."), "vamp-grrtstar": ("VAMP", "v", (0, (5, 1, 1, 1, 1, 1))),
     "ompl-rrtconnect": ("OMPL", "o", "-"), "ompl-rrtconnect-fine": ("OMPL", "D", (0, (3, 1, 1, 1))), "ompl-prm": ("OMPL", "s", "--"), "ompl-kpiece": ("OMPL", "P", (0, (1, 1))),
     "ompl-rrtstar": ("OMPL", "v", "-."), "ompl-bitstar": ("OMPL", "^", ":"),
-    "curobo": ("cuRobo", "o", "-"), "curobo-patched": ("cuRobo", "s", "--"), "curobo-v2": ("cuRobo", "^", ":"),
+    "curobo": ("cuRobo", "o", "-"), "curobo-default": ("cuRobo", "D", "-."), "curobo-patched": ("cuRobo", "s", "--"), "curobo-v2": ("cuRobo", "^", ":"),
     "pyroki": ("PyRoki", "o", "-"), "chomp": (OPT, "o", "-"), "chomp-det": (OPT, "s", "--"),
     "stomp": (OPT, "^", ":"), "trajopt": (OPT, "D", "-."), "trajopt-margin": (OPT, "v", (0, (5, 1, 1, 1, 1, 1))),
 }

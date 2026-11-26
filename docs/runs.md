@@ -693,3 +693,141 @@ benchmark's cuRobo adapter (cuRobo v0.7 as released) with `interpolation_type: q
 file and line), or what it returns. Output `results/diagnostics/curobo_quintic.json`. Expected from D3's smoke test:
 "Unknown interpolation type" from `get_batch_interpolated_trajectory`. Whatever happens, QUINTIC is not added as an
 entry in this round.
+
+### S2 result (2026-11-26 13:01 to 13:09; no planner run)
+
+- **Verdicts changed by the new model, at the stated tolerance: 874 of 3,891 stored trajectories (22%)**, every one from
+  pass to fail: 730 on an obstacle only, 59 on self-collision only, 85 on both. Per set: `ur5e_pillars` 359 of 1,240,
+  `rail_pillars` 515 of 1,269, `rail_free` 0 of 1,382 (S1's 30 mm model changed 105 there, all through
+  self-collision). Per entry from 0 (LIN) to 81 (OMPL BIT\*) (`results/diagnostics/ur5e_spheres_s2.json`).
+- **With Universal Robots' pairs alone** (`new_ur`, without the pair shown never to touch): 1,785 (46%), 970 of them on
+  self-collision only, `rail_free` 382. Universal Robots' own test goal `pos1` self-collides there by 7.6 mm; with the
+  added pair it is 86 mm clear. So the added pair removes most of the self-collision changes, as intended, and what
+  is left is mostly the covering model being fatter than the one it replaces near obstacles.
+- **Problems ruled out** (`collide_on_model`, zero tolerance): `rail_pillars` 40 of 103, all on an obstacle (the floor,
+  4 cm below the mounting plane, near the pick poses); `ur5e_pillars` 1; `rail_free` 0; none in self-collision. In the
+  subsample: 9 of `rail_pillars`' 30, none of the others. So **`r11` has 21 + 30 + 30 = 81 problems**. With Universal
+  Robots' pairs alone the subsample would also have lost 12, 7 and 7 problems to self-collision. The example's six
+  queries are all free. The cycle track's `rail_pillars` legs: 18 of 30 now less than 5 mm clear (14 colliding);
+  `ur5e_pillars`' none (`below_clearance_on_model`).
+- **Deviations:** the first start computed everything but failed writing its result file (a NumPy integer in the JSON);
+  the second failed at once (worker processes sharing one temporary file). Both fixed in the script, which then ran
+  as registered; nothing else changed.
+- **Disk, as registered:** the trajectories S2 read on the replaced model are deleted after this result is written
+  (below, R11).
+
+### D5 result (2026-11-26 13:00; one query)
+
+- cuRobo v0.7.7 with `interpolation_type: quintic` raises while the planner is being built, before any query:
+  `ValueError: Unknown interpolation type`, from `get_batch_interpolated_trajectory` (`trajectory.py`, line 224), the
+  same as D3's smoke test (`results/diagnostics/curobo_quintic.json`). QUINTIC stays out.
+
+## R11: the UR5e sets and the UR5e example again, on the new model, the position rule and the new limits (planned 2026-11-26; logged before running)
+
+Decisions 1 to 3 (docs/decisions.md) change every UR5e number: the sphere model (1), how the gate judges a trajectory
+(2) and the acceleration limit (3). This plans the UR5e problems again with every entry, as R10 did.
+
+- **Problems:** subsample `r11` of `rail_pillars`, `rail_free` and `ur5e_pillars` (R9's `r9` without the problems the new
+  model rules out: 21 + 30 + 30 = 81 problems, S2), and the six queries of the UR5e example (`ur5e_cell`), which have
+  no subsample.
+- **Model:** the files of decision 1 for every planner: VAMP and the OMPL entries through VAMP modules regenerated from
+  them (`scripts/make_vamp_modules.sh`, then `scripts/build_vamp.sh` into a new build directory named in `local/env.sh`,
+  which also holds VAMP's own Panda and UR5 modules, unchanged; the old build is kept), the other entries through their
+  adapters from the setup's URDF and SRDF. VAMP's modules were checked against the setup's model on 20 random
+  configurations per set: largest sphere mismatch 0.0003 mm.
+- **Limits:** 180°/s, 5 rad/s², 500 rad/s³ (the rail: 1 m/s, 5 m/s², 500 m/s³): `setup.yaml` of each set.
+- **Gate:** positions only, central differences at 2 ms (decision 2); tolerances 1.01 (velocity), 1.05 (acceleration,
+  jerk); penetration rule as G1.
+- **Entries: all 24** of `benchmark/planners.yaml`: the 23 of R10 with their options unchanged, except that cuRobo v0.7
+  as released (`curobo`) and the patched build now output CUBIC positions, plus `curobo-default` (cuRobo v0.7 as
+  released with its default LINEAR_CUDA output, which `curobo` was in R10).
+- **Runs per query and seeds as R10:** 5 for every CPU entry, 3 for every GPU entry, seed indices from 0; on the
+  example too (it had 3 for some entries before).
+- **Expected for cuRobo v0.7, written down now:** in D3 every trajectory cuRobo returned with CUBIC failed the gate on
+  "not at rest" (its positions end moving: 0.14 rad/s at the last sample in the median of D3's stored trajectories,
+  where the gate accepts 0.01). The rest condition is not a limit, so the slow-down does not apply to it, and the
+  position rule does not change it. So the main cuRobo v0.7 row and the patched row are expected to solve few or no
+  queries. The rule is applied unchanged; the tables give, for every cuRobo row, how many runs fail on the rest
+  condition alone, so that the effect of that one condition is visible.
+- **Smoke test before this entry** (scratch directory, nothing kept, no count taken from it): VAMP and CHOMP,
+  deterministic, on the first two problems of `ur5e_pillars`, through planning, measuring, the torque step and the
+  deletion; cuRobo v0.7 with CUBIC and with its default output on the first problem, three runs each. CUBIC returned
+  trajectories rejected on "not at rest" and acceleration (1.16 times the limit); the default output on acceleration
+  (about 30 times) and jerk (about 75 times), still after its slow-down (factor 5.5): a position stream made of
+  straight segments does not become smooth by being played slower, so the slow-down's scaling does not hold for it.
+  **So both cuRobo v0.7 rows are expected to solve few or no queries**, for different reasons, both visible in the
+  positions. The rule is not adjusted for that.
+- **Conditions** (`scripts/run_r11.sh`, log `runs/logs/R11.log`): one planner timed at a time; before each, at least 8 GB
+  of disk (else the run stops) and at least 10 GB of memory available (else it waits up to an hour, then goes on and
+  logs it), load average logged at its start and end, GPU idle for 60 s before every GPU entry (it waits, never
+  interrupts anyone). No figure is drawn and no test run while a planner is timed (`runs/r11/PAUSE`). Runs from a frozen
+  copy of the code at the commit that registers this plan (a git worktree).
+- **Measured, then deleted:** each planner's trajectories are measured as soon as it has finished on a set (six at
+  once, nothing timed then), then the torque track's records are computed from them (`scripts/torque_then_drop.py`,
+  decision 2's differences), then they are deleted except every tenth problem's in the set's order (all runs), kept in
+  `runs/r11/`. Every measure of R10 is taken (`metrics.py` as of the registering commit).
+- **Statistics, rings and best known lengths:** as R10.
+- **Output:** `results/rail_pillars.json`, `rail_free.json`, `ur5e_pillars.json` and `ur5e_cell.json`, replacing R10's
+  (and, for the example, R9's and earlier) for every entry; `docs/results.md`; the figures. R10's files stay in git
+  history; their rows are not mixed with R11's.
+- **If it cannot finish** (a planner skipped for a busy GPU, the disk floor, a crash twice): what did not run is listed,
+  and no R10 number is put in its place.
+- **Order of the runs of this round:** R11, then R11s, then G2's planning, then T6, one at a time; G2's re-gating of
+  stored trajectories (no planning) runs while nothing is timed.
+- **Disk before R11** (registered in S2): the trajectories S2 read are deleted (`.npz` files only; the timing and
+  measurement files stay).
+
+## R11s: the same at 12 rad/s² (sensitivity; planned 2026-11-26; logged before running)
+
+Decision 3: 12 rad/s², the acceleration used up to v0.5 (from cuRobo's config), as a sensitivity run on the same
+problems, reported in docs/results.md only.
+
+- Exactly R11 (problems, model, gate, entries, runs per query, conditions), with `setup_acc12.yaml` in place of
+  `setup.yaml` in each set's directory and in the example's (acceleration 12 rad/s² and 12 m/s² for the rail; nothing
+  else differs). `SETUP=setup_acc12.yaml TAG=R11s RUNS=runs/r11s scripts/run_r11.sh`; log `runs/logs/R11s.log`.
+- Runs after R11. No torque records are used from it (the torque track rests on R11).
+- **Output:** `results/sensitivity_acc12/<set>.json`; one table in docs/results.md per set: solved share, median
+  trajectory duration and median planning time per entry at 5 and at 12 rad/s². It is in no figure and not in the
+  README.
+
+## G2: the Panda and UR5 sets under the position rule (planned 2026-11-26; logged before running)
+
+Decision 2 applies to every set. R10's Panda and UR5 trajectories were deleted after measuring, except every tenth
+problem's (`runs/r10/mbm_panda`, `runs/r10/mbm_ur5`: 7 problems each, all runs of every entry).
+
+- **Re-gated from the kept tenth:** every kept trajectory goes through the gate twice, R10's rule (the code of the
+  commit before decision 2) and the position rule, with the same model and limits (`scripts/regate_g2.py`; output
+  `results/diagnostics/g2_position_rule.json`). Counted per entry and set: verdict changes at both tolerances, and
+  changes of trajectory duration (after slow-down).
+- **Planned again, on the 70 + 70 problems of `r9`:** the entries whose trajectories carried velocity and acceleration
+  of their own, the ones the position rule judges differently: `curobo`, `curobo-default`, `curobo-patched`, `curobo-v2`
+  (3 runs per query) and `ptp`, `lin` (5). Same conditions and script as R11 (`SETS="mbm_panda mbm_ur5" SUB=r9`,
+  log `runs/logs/G2.log`, `runs/g2/`). Their rows replace R10's in `results/mbm_panda.json` and `mbm_ur5.json`.
+- **Kept from R10:** every other entry (the harness times their output with Ruckig or a C2 spline, whose exact samples
+  differenced at 2 ms never exceed the analytic peaks the old rule checked). Their records are marked with the rule
+  they were judged under. **Rule fixed now:** if the kept tenth shows any change of verdict for one of these entries on
+  a set, that entry is planned again on that set too, in the same way, and the result says so.
+- The Panda and UR5 rows of the torque track stay T1's (R9's trajectories, the old rule); their table says so.
+
+## T6: the tracks for the UR5e again (planned 2026-11-26; logged before running)
+
+After R11 and R11s, on the new model, the position rule and 5 rad/s² (the tracks' UR5e setups,
+`src/planner_bench/tracks/*/ur5e_pillars` and `rail_pillars`, carry the same robot files and limits):
+
+- **Torque:** from R11's runs (computed before their trajectories were deleted): every solved run of every entry on the
+  three UR5e sets, at 0, 1, 3 and 5 kg, against Universal Robots' torque limits (150, 150, 150, 28, 28, 28 N·m).
+  `planner-bench track torque --sets rail_pillars,rail_free,ur5e_pillars --runs runs/r11 --results <R11 results>`; the
+  Panda and UR5 rows stay T1's.
+- **Cartesian:** the 42 UR5e tool-path problems, every entry of `benchmark/cartesian.yaml`, options as in T2 (cuRobo
+  v0.7 there is the patched build with its default output). Judged as T2 registered: Pilz and MoveIt's waypoint
+  planners on their own waypoints' velocity and acceleration, every other entry by the gate, which now judges
+  positions (decision 2). Problems whose start collides on the new model are counted and reported.
+- **Whole cycles:** the cycles of `ur5e_pillars` and `rail_pillars` (two of the three sets of T4), every entry of
+  `benchmark/planners.yaml` (24), two passes, as T4. The Panda cycles stay T4b's. Legs whose start or goal collides on
+  the new model are counted and reported; no leg is removed.
+- **Scene-error sweep:** the `ur5e_pillars` part of T5, every entry, as T5. The Panda and UR5 parts stay T5's.
+- **Conditions:** one planner at a time; memory, load, disk and GPU checked and logged as in R11
+  (`scripts/run_t6.sh`, log `runs/logs/T6.log`); the earlier UR5e records are moved to `runs/<track>/before_r11/`, not
+  deleted.
+- **The controller track is not run** (decision 4); its UR5e rows rest on the replaced model and the old limits, and its
+  section says so.

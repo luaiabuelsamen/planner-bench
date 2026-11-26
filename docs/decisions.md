@@ -69,9 +69,10 @@ sphere-by-sphere comparison with cuRobo's configs (`scripts/audit_spheres.py`,
 (`srdf/ur_macro.srdf.xacro`, Apache-2.0): the 11 pairs it disables, unchanged. Not from cuRobo's file, which skipped
 the forearm against both outer wrist links.
 - With Universal Robots' pairs alone, a covering sphere model puts the forearm into wrist 2 in many ordinary
-  configurations where UR's meshes are a few centimetres apart, because the two covers reach 10 to 20 mm towards each other. Run S2
-  counts the starts and goals this rules out with Universal Robots' pairs alone, and checks Universal Robots' own test
-  goal `pos1` (below), which collides on them. This is what
+  configurations where UR's meshes are a few centimetres apart, because the two covers reach 10 to 20 mm towards each other. With those
+  pairs alone, 26 of the 90 problems of the subsample would have a start or goal in self-collision, 46% of the stored
+  UR5e trajectories would change verdict (970 of them on self-collision only), and Universal Robots' own test goal
+  `pos1` (below) self-collides by 7.6 mm (run S2). This is what
   turned the obstacle-free set's verdicts in run S1.
 - The forearm and wrist 2 are three links apart; their relative pose depends only on the wrist 1 and wrist 2 joints.
   `scripts/ur5e_never_pairs.py` searched every combination of those two joints over their whole range on UR's meshes
@@ -98,7 +99,10 @@ a fresh history; the history is not rewritten here.
 **Problems that the new model rules out.** The starts and goals of the three UR5e sets were computed with cuRobo's
 IK against the replaced model. On the new one some collide (with an obstacle, or the arm with itself); those problems
 are listed in each set's `problems.json` (`collide_on_model`) and left out of the subsample the runs use (`r11`, the
-pre-registered `r9` without them). Counts: run S2 (docs/runs.md).
+pre-registered `r9` without them): 40 of `rail_pillars`' 103 problems (all on its floor, 4 cm below the mounting plane;
+9 of the subsample's 30), 1 of `ur5e_pillars`' (not in the subsample), none of `rail_free`'s; none in self-collision.
+On the stored trajectories of R9 and R10 the new model changes 874 of 3,891 verdicts (22%), all from pass to fail, 730
+of them on an obstacle only; on `rail_free` none (run S2).
 
 **Open: the Panda.** See [LICENSES.md](LICENSES.md), "Open": 51 of the 59 spheres of VAMP's Panda equal spheres of a
 cuRobo v0.7 config; replacing them the same way was tried and makes the start or goal of 687 of the 699 Panda
