@@ -1,8 +1,10 @@
 # UR5e, table and two pillars (103 problems; the paper scene `ur5e_pillars` of vamp-bench).
-# Limits: 180 deg/s (UR5e datasheet), 12 rad/s^2 and 500 rad/s^3 (cuRobo's UR5e values; UR publishes none).
+# Limits (docs/decisions.md, 3): 180 deg/s on every joint (UR5e datasheet; Universal Robots' ur_description joint_limits.yaml);
+# 5 rad/s^2, Universal Robots' ur_moveit_config joint_limits.yaml (chosen conservatively; UR publishes no acceleration limit);
+# 500 rad/s^3: no published source, one value for every planner.
 # The queries and their scenes are in problems.json; pre-registered subsamples, if any, in subsets.json.
 # Written by scripts/import_vamp_bench_sets.py.
 robot: {urdf: ur5e_spherized.urdf, srdf: ur5e.srdf, end_effector: tool0, vamp_module: ur5e_paper}
-limits: {velocity: 3.14159265, acceleration: 12.0, jerk: 500.0}
+limits: {velocity: 3.14159265, acceleration: 5.0, jerk: 500.0}
 budget_s: 30
 problems: problems.json

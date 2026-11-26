@@ -39,6 +39,11 @@ DST = REPO / "src/planner_bench/sets"
 PI = 3.14159265
 PANDA = REPO / "src/planner_bench/examples/panda_mbm"
 
+ARM_NOTE = ("(docs/decisions.md, 3): 180 deg/s on every joint (UR5e datasheet; Universal Robots' ur_description joint_limits.yaml);\n"
+            "# 5 rad/s^2, Universal Robots' ur_moveit_config joint_limits.yaml (chosen conservatively; UR publishes no acceleration limit);\n"
+            "# 500 rad/s^3: no published source, one value for every planner")
+RAIL_NOTE = ("(docs/decisions.md, 3): arm 180 deg/s, 5 rad/s^2 (Universal Robots' ur_moveit_config), 500 rad/s^3 (no published\n"
+             "# source); rail 1 m/s (VentionMotionPlanner's rail model), 5 m/s^2 and 500 m/s^3 as the arm (no published source)")
 SETS = {
     "mbm_panda": dict(
         title="Panda, MotionBenchMaker (699 problems in 7 scenes; from VAMP's resources, Apache 2.0)",
@@ -52,25 +57,25 @@ SETS = {
         pkl="third_party/vamp/resources/ur5/problems.pkl", urdf=VB / "third_party/vamp/resources/ur5/ur5_spherized.urdf",
         srdf=VB / "third_party/vamp/resources/ur5/ur5.srdf", robot={"end_effector": "tool0", "vamp_module": "ur5"},
         limits={"velocity": PI, "acceleration": 12.0, "jerk": 500.0},
-        limits_note="180 deg/s (UR5 datasheet; the URDF's 0.5 rad/s is not used), 12 rad/s^2 and 500 rad/s^3 (cuRobo's UR values; UR publishes none)"),
+        limits_note="180 deg/s (UR5 datasheet; the URDF's 0.5 rad/s is not used), 12 rad/s^2 and 500 rad/s^3 (no Universal Robots source: UR publishes none; the values came from cuRobo; kept, docs/decisions.md, 3)"),
     "rail_pillars": dict(
         title="UR5e on a linear rail, floor and two pillars (103 problems; the paper scene `gantry_pillars` of vamp-bench)",
         pkl="problems/gantry_pillars.pkl", urdf="ur5e_rail_spherized.urdf", srdf="ur5e_rail.srdf",
         robot={"end_effector": "tool0", "vamp_module": "ur5e_rail"},
-        limits={"velocity": [1.0] + [PI] * 6, "acceleration": 12.0, "jerk": 500.0},
-        limits_note="arm as the UR5e sets; rail 1 m/s, 12 m/s^2, 500 m/s^3 (vamp-bench configs/v2_limits.yaml)"),
+        limits={"velocity": [1.0] + [PI] * 6, "acceleration": 5.0, "jerk": 500.0},
+        limits_note=RAIL_NOTE),
     "rail_free": dict(
         title="UR5e on a linear rail, no obstacles (103 problems; the paper scene `gantry_free` of vamp-bench)",
         pkl="problems/gantry_free.pkl", urdf="ur5e_rail_spherized.urdf", srdf="ur5e_rail.srdf",
         robot={"end_effector": "tool0", "vamp_module": "ur5e_rail"},
-        limits={"velocity": [1.0] + [PI] * 6, "acceleration": 12.0, "jerk": 500.0},
-        limits_note="arm as the UR5e sets; rail 1 m/s, 12 m/s^2, 500 m/s^3 (vamp-bench configs/v2_limits.yaml)"),
+        limits={"velocity": [1.0] + [PI] * 6, "acceleration": 5.0, "jerk": 500.0},
+        limits_note=RAIL_NOTE),
     "ur5e_pillars": dict(
         title="UR5e, table and two pillars (103 problems; the paper scene `ur5e_pillars` of vamp-bench)",
         pkl="problems/ur5e_pillars.pkl", urdf="ur5e_spherized.urdf", srdf="ur5e.srdf",
         robot={"end_effector": "tool0", "vamp_module": "ur5e_paper"},
-        limits={"velocity": PI, "acceleration": 12.0, "jerk": 500.0},
-        limits_note="180 deg/s (UR5e datasheet), 12 rad/s^2 and 500 rad/s^3 (cuRobo's UR5e values; UR publishes none)"),
+        limits={"velocity": PI, "acceleration": 5.0, "jerk": 500.0},
+        limits_note=ARM_NOTE),
 }
 L = lambda a: [float(x) for x in a]
 
@@ -109,7 +114,7 @@ for name, S in SETS.items():
     (d / "problems.json").write_text(json.dumps({"source": "vamp-bench " + S["pkl"], "left_out_invalid_upstream": left_out, "queries": queries}))
     setup = {"robot": {"urdf": Path(S["urdf"]).name, "srdf": Path(S["srdf"]).name, **S["robot"]}, "limits": S["limits"], "budget_s": 30,
              "problems": "problems.json"}
-    hdr = (f"# {S['title']}.\n# Limits: {S['limits_note']}.\n"
+    hdr = (f"# {S['title']}.\n# Limits{'' if S['limits_note'].startswith('(') else ':'} {S['limits_note']}{'' if S['limits_note'].startswith('(') else '.'}\n"
            "# The queries and their scenes are in problems.json; pre-registered subsamples, if any, in subsets.json.\n"
            "# Written by scripts/import_vamp_bench_sets.py.\n")
     (d / "setup.yaml").write_text(hdr + yaml.safe_dump(setup, sort_keys=False, default_flow_style=None, width=140))

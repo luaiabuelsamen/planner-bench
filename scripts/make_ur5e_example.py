@@ -16,8 +16,8 @@ was at least 5 cm below the mounting plane; every scene here has its mounting su
 those configurations first. Needs trimesh and python-fcl. Queries: start and goal configurations sampled (fixed seed) with the
 tool in a named region, each goal joint shifted by whole turns to the value nearest the start's (v0.2), the moving links at least 1 cm from every obstacle and from self-collision, and chosen so that the straight
 joint-space line between them collides.
-Limits: velocity 180 deg/s on every joint (UR5e datasheet). UR publishes no joint acceleration or jerk limits; 12 rad/s^2
-and 500 rad/s^3 are cuRobo's UR5e values, also used by vamp-bench.
+Limits: velocity 180 deg/s on every joint (UR5e datasheet), 5 rad/s^2 (Universal Robots' ur_moveit_config), 500 rad/s^3
+(no published source): docs/decisions.md, 3. (Up to v0.5: 12 rad/s^2, cuRobo's value.)
 
 Since 2026-11-26 the example's robot files (ur5e_spherized.urdf, ur5e.srdf) are written by scripts/make_ur5e_spheres.py,
 the same files as the UR5e sets'; steps 1 and 2 above, and this script's robot output, are how v0.1 and v0.2 were made.
@@ -221,15 +221,16 @@ def build(dst, seed=0, skip=None):
         queries.append({"name": name, "scene": sn, "start": [round(float(x), 6) for x in pick[0]], "goal": [round(float(x), 6) for x in pick[1]]})
         print(f"{name}: start {queries[-1]['start']}, goal {queries[-1]['goal']}")
     setup = {"version": EXAMPLE_VERSION, "robot": {"urdf": "ur5e_spherized.urdf", "srdf": "ur5e.srdf", "end_effector": "tool0", "vamp_module": "ur5e"},
-             "limits": {"velocity": 3.14159265, "acceleration": 12.0, "jerk": 500.0}, "budget_s": 30,
+             "limits": {"velocity": 3.14159265, "acceleration": 5.0, "jerk": 500.0}, "budget_s": 30,
              "scenes": sc, "queries": queries,
              "planners": {"straight-line": {}, "vamp": {"module": "ur5e"}, "pyroki": {}, "curobo": {}}}
     hdr = (f"# UR5e example v{EXAMPLE_VERSION}: three cells (a shelf, pillars under a beam, a bin on a table), six queries.\n"
            "# v0.2: goals are the 2π-equivalent nearest the start (v0.1's shelf_mid_to_side had no solution).\n"
-           "# Robot: Universal Robots' UR5e description (BSD-3-Clause), with spheres fitted to its collision meshes.\n"
-           "# Limits: velocity 180 deg/s on every joint (UR5e datasheet); UR publishes no joint acceleration or jerk limits,\n"
-           "# so 12 rad/s^2 and 500 rad/s^3 (cuRobo's UR5e values, also used by vamp-bench).\n"
-           "# The SRDF assumes the mounting surface: keep the 'mount' box in every scene.\n"
+           "# Robot: Universal Robots' UR5e description (BSD-3-Clause), with foam spheres fitted to its collision meshes and Universal\n"
+           "# Robots' self-collision pairs (scripts/make_ur5e_spheres.py; the same files as the UR5e sets).\n"
+           "# Limits (docs/decisions.md, 3): 180 deg/s on every joint (UR5e datasheet; Universal Robots' ur_description joint_limits.yaml);\n"
+           "# 5 rad/s^2, Universal Robots' ur_moveit_config joint_limits.yaml (chosen conservatively; UR publishes no acceleration limit);\n"
+           "# 500 rad/s^3: no published source, one value for every planner.\n"
            "# VAMP needs a build with the ur5e module: scripts/build_vamp.sh. Written by scripts/make_ur5e_example.py.\n")
     return hdr + yaml.safe_dump(setup, sort_keys=False, default_flow_style=None, width=140)
 

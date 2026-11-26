@@ -165,3 +165,28 @@ every entry; neither has a second row.
 **fig_recheck.** The figure of implied peak acceleration against the differencing window is drawn from the new
 results: cuRobo v0.7 with CUBIC (the main row) and with LINEAR_CUDA (the default-output row), with the gate's step
 marked. D3's LINEAR line stays in D3's own table in docs/results.md.
+
+## 3. UR5e limits
+
+**Decision (2026-11-26).** Velocity 180°/s on every joint. Acceleration 5 rad/s², from Universal Robots'
+ur_moveit_config, as the main setting; 12 rad/s² as a sensitivity run on the same problems, reported in
+docs/results.md only. Jerk: no source exists; one value for every planner. Torque limits from Universal Robots'
+article. The Panda's and UR5's limits audited the same way and changed only if wrong.
+
+**Sources** (copies installed with ROS 2 Humble on the board, and the UR description checkout):
+
+| Limit | Value | Source |
+|---|---|---|
+| UR5e velocity | 180°/s (3.1416 rad/s), every joint | UR5e datasheet; Universal Robots' `ur_description` `config/ur5e/joint_limits.yaml` (max_velocity 180°, citing the UR5e user manual 5.8) |
+| UR5e acceleration | **5 rad/s²**, every joint | Universal Robots' `ur_moveit_config` 2.7.0 `config/joint_limits.yaml`: max_acceleration 5.0, "chosen conservatively to work in most use cases"; `ur_description`'s file: "acceleration limits are not publicly available", has_acceleration_limits false |
+| UR5e acceleration, sensitivity run | 12 rad/s² | the value used up to v0.5, from cuRobo's `ur5e.yml`; no Universal Robots source |
+| UR5e jerk | 500 rad/s³, every joint and planner | **no published source**: Universal Robots publishes none; 500 is the value used up to v0.5 (from cuRobo's `ur5e.yml`), kept so that every planner and both acceleration settings share one value |
+| UR5e torque (torque track) | 150, 150, 150, 28, 28, 28 N·m | Universal Robots' article "Max. joint torques", as `ur_description` `config/ur5e/joint_limits.yaml` cites it; the article adds that the full value cannot be used in an application |
+| Rail (`base_x`) | 1 m/s; acceleration and jerk as the arm's (5 m/s², 500 m/s³; 12 m/s² in the sensitivity run) | velocity from the rail's model in VentionMotionPlanner (`ur5e_x.urdf`, MuJoCo); no published acceleration or jerk; before, 12 and 500 from cuRobo's `ur5e_x.yml` |
+| UR5 velocity | 180°/s, every joint | UR5 (CB3) datasheet; `ur_description` `config/ur5/joint_limits.yaml` (180°, citing the UR5 user manual 3.13). **Correct; unchanged** |
+| UR5 acceleration, jerk | 12 rad/s², 500 rad/s³ | no Universal Robots source (the UR5 file says acceleration limits are not publicly available; `ur_moveit_config`'s 5.0 applies to every UR). Not contradicted by a published limit, so **unchanged**, and stated as unsourced (docs/LIMITATIONS.md) |
+| Panda velocity, acceleration, jerk | 2.175/2.61 rad/s, 15/7.5/10/12.5/15/20/20 rad/s², 7500/3750/5000/6250/7500/10000/10000 rad/s³ | Franka's own limits as its control library libfranka encodes them (`include/franka/rate_limiting.h`: kMaxJointVelocity, kMaxJointAcceleration, kMaxJointJerk, without the safety margins), copied by vamp-bench from libfranka e88d08f with that citation. **Not re-checked in this audit**: neither libfranka nor Franka's datasheet could be fetched (no network beyond the named repositories) or is installed on the board. **Unchanged** |
+
+**What changes.** Every UR5e number: the three UR5e sets and the UR5e example are planned again at 5 rad/s² (run R11),
+and once more at 12 rad/s² for the sensitivity table (R11s). Lower acceleration makes every trajectory longer and lowers
+the torque a trajectory asks for.

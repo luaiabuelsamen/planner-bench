@@ -3,7 +3,7 @@
 robot: {urdf: ../../../sets/rail_pillars/ur5e_rail_spherized.urdf, srdf: ../../../sets/rail_pillars/ur5e_rail.srdf, end_effector: tool0, vamp_module: ur5e_rail}
 limits:
   velocity: [1.0, 3.14159265, 3.14159265, 3.14159265, 3.14159265, 3.14159265, 3.14159265]
-  acceleration: 12.0
+  acceleration: 5.0
   jerk: 500.0
 budget_s: 30
 problems: problems.json

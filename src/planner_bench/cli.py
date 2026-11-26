@@ -103,7 +103,9 @@ def bench(a):
     from .config import load_subsets
     Path(a.results).mkdir(parents=True, exist_ok=True)
     for st in sets:
-        setup_path = ALL_SETS[st]
+        setup_path = ALL_SETS[st].with_name(a.setup_name)    # another setup file of the same set: same problems, other limits
+        if not setup_path.exists():
+            raise SystemExit(f"{st}: no {a.setup_name}")
         subset = a.subset if a.subset and a.subset in load_subsets(setup_path) else None    # sets without that subsample run whole
         setup = load_setup(setup_path, subset); out = Path(a.runs) / st; out.mkdir(parents=True, exist_ok=True)
         if not a.collect_only:
@@ -121,7 +123,7 @@ def bench(a):
         for n, p in res["planners"].items():
             if (cfg.get(n) or {}).get("label"):
                 p["label"] = cfg[n]["label"]
-        res["setup"] = f"src/planner_bench/{'sets' if st in SETS else 'examples'}/{st}/setup.yaml"; res["problem_set"] = st
+        res["setup"] = f"src/planner_bench/{'sets' if st in SETS else 'examples'}/{st}/{a.setup_name}"; res["problem_set"] = st
         res["tier"] = "full" if st in SETS else "demo"
         import json
         from .paths import relativise
@@ -179,6 +181,7 @@ def main(argv=None):
     b.add_argument("--planners", help="comma-separated (default: every planner in the file)")
     b.add_argument("--sets", default="demo", help=f"demo (the examples: {','.join(EXAMPLES)}), full ({','.join(SETS)}), all, or a comma-separated list")
     b.add_argument("--subset", help="run only this pre-registered subsample (subsets.json in the set's directory)")
+    b.add_argument("--setup-name", default="setup.yaml", help="the setup file in each set's directory (e.g. setup_acc12.yaml: same problems, other limits)")
     b.add_argument("--jobs", type=int, default=1, help="measure this many trajectories at once, after planning (default 1)")
     b.add_argument("--drop-trajectories", action="store_true", help="delete each trajectory once it is measured (the measures are then the record of the run)")
     b.add_argument("--keep-every", type=int, default=0, help="with --drop-trajectories: keep the trajectories of every N-th query of the run")
@@ -193,6 +196,7 @@ def main(argv=None):
     k.add_argument("name", choices=["torque", "cartesian", "controller", "cycle", "scene-error"])
     k.add_argument("--results", default="results"); k.add_argument("--runs", default="runs"); k.add_argument("--jobs", type=int, default=1)
     k.add_argument("--planners-file", default="benchmark/planners.yaml"); k.add_argument("--planners"); k.add_argument("--collect-only", action="store_true")
+    k.add_argument("--sets", help="comma-separated problem sets to recompute (torque; the others are kept as they are)")
     x = sub.add_parser("export-ompl", help="results as OMPL benchmark logs (for ompl_benchmark_statistics.py and Planner Arena)")
     x.add_argument("--results", default="results"); x.add_argument("--out", default="results/ompl")
     m = sub.add_parser("import-mbm", help="a MotionBenchMaker problem set in VAMP's form (problems.pkl) as a setup directory")
