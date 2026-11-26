@@ -2487,7 +2487,7 @@ Joint torques by inverse dynamics (Pinocchio 4.1.0, recursive Newton-Euler) on e
 | LIN/CIRC baseline (trapezoidal, stops at corners) | yes | 22 | 8 | 0 | 0 | 0 | 0/2 (2 warned) | 0/4 (4 silent) | 4/4 | 757 ms | 42/42 |
 | Pilz (MoveIt): LIN, CIRC, blended sequence | yes | 22 | 0 | 8 | 0 | 0 | 2/2 | 4/4 | 4/4 | 19 ms | 42/42 |
 | MoveIt computeCartesianPath (no tool-speed input) | no | 30 | 0 | 0 | 0 | 0 | not scored (no speed input) | 4/4 | 4/4 | 30 ms | 42/42 |
-| cuRobo v0.7, line constraint (no tool-speed input) | no | 0 | 0 | 6 | 0 | 24 | not scored (no speed input) | 1/1 | 2/2 | 282 ms | 4/11 |
+| cuRobo v0.7, patched optimiser, line constraint (no tool-speed input) | no | 0 | 0 | 6 | 0 | 24 | not scored (no speed input) | 1/1 | 2/2 | 282 ms | 4/11 |
 | Descartes + TrajOpt (joint path timed like the baseline) | yes | 22 | 8 | 0 | 0 | 0 | 0/2 (2 warned) | 4/4 | 4/4 | 639 ms | 42/42 |
 
 
@@ -2507,7 +2507,7 @@ For an entry that takes no tool speed, *held* means the path was held; its speed
 | MoveIt computeCartesianPath (no tool-speed input) | line | 10 | 0.117 (0.233) | 0.021 (0.045) | 0.039 (0.056) | +1566.3 (+2089.9) | 865.9 (1397.6) | 20.70 (24.94) |
 | MoveIt computeCartesianPath (no tool-speed input) | arc | 10 | 0.092 (0.195) | 0.025 (0.044) | 0.033 (0.046) | +645.0 (+1250.8) | 540.1 (1127.3) | 11.36 (17.82) |
 | MoveIt computeCartesianPath (no tool-speed input) | sequence | 10 | 0.172 (0.246) | 0.026 (0.047) | 0.036 (0.072) | +344.1 (+716.0) | 742.1 (1437.3) | 8.64 (15.97) |
-| cuRobo v0.7, line constraint (no tool-speed input) | line | 6 | 0.305 (0.415) | 0.130 (0.162) | 0.919 (1.341) | +1760.8 (+2131.5) | 387.0 (552.2) | 20.01 (24.56) |
+| cuRobo v0.7, patched optimiser, line constraint (no tool-speed input) | line | 6 | 0.305 (0.415) | 0.130 (0.162) | 0.919 (1.341) | +1760.8 (+2131.5) | 387.0 (552.2) | 20.01 (24.56) |
 | Descartes + TrajOpt (joint path timed like the baseline) | line | 10 | 0.000 (0.000) | 0.000 (0.000) | 0.000 (0.000) | -0.0 (+0.0) | 0.0 (0.0) | 1.00 (1.00) |
 | Descartes + TrajOpt (joint path timed like the baseline) | arc | 10 | 0.000 (0.000) | 0.000 (0.000) | 0.000 (0.000) | -0.0 (-0.0) | 0.0 (0.0) | 1.00 (1.00) |
 | Descartes + TrajOpt (joint path timed like the baseline) | sequence | 10 | 0.000 (0.000) | 0.000 (0.000) | 0.000 (0.001) | -6.5 (-31.1) | 99.8 (99.9) | 1.00 (1.00) |
@@ -2536,13 +2536,13 @@ Pilz returns a point every 0.1 s (its last step is shorter) and MoveIt's functio
 | LIN/CIRC baseline (trapezoidal, stops at corners) | plans at 1 kHz | plans at 1 kHz | 0.25 (0.45) | – | -6.5 (-31.1) |
 | Pilz (MoveIt): LIN, CIRC, blended sequence | 0.39 | 0.64 | 1.05 (11.28) | +7.3 (-18.3) | +8.2 (-17.9) |
 | MoveIt computeCartesianPath (no tool-speed input) | 1.00 | 1.00 | 2.89 (4.20) | +438.3 (+915.7) | +344.1 (+716.0) |
-| cuRobo v0.7, line constraint (no tool-speed input) | plans at 1 kHz | plans at 1 kHz | 1.00 (1.00) | – | – |
+| cuRobo v0.7, patched optimiser, line constraint (no tool-speed input) | plans at 1 kHz | plans at 1 kHz | 1.00 (1.00) | – | – |
 | Descartes + TrajOpt (joint path timed like the baseline) | plans at 1 kHz | plans at 1 kHz | 0.25 (0.45) | – | -6.5 (-31.1) |
 
 
 ### Problems withdrawn after the run (not scored)
 
-| Problem | Why | LIN/CIRC baseline (trapezoidal, stops at corners) | Pilz (MoveIt): LIN, CIRC, blended sequence | MoveIt computeCartesianPath (no tool-speed input) | cuRobo v0.7, line constraint (no tool-speed input) | Descartes + TrajOpt (joint path timed like the baseline) |
+| Problem | Why | LIN/CIRC baseline (trapezoidal, stops at corners) | Pilz (MoveIt): LIN, CIRC, blended sequence | MoveIt computeCartesianPath (no tool-speed input) | cuRobo v0.7, patched optimiser, line constraint (no tool-speed input) | Descartes + TrajOpt (joint path timed like the baseline) |
 |---|---|---|---|---|---|---|
 | `arc_too_fast_0` | the fast section is outside the middle half of the path | warned | refused | held | not supported | warned |
 | `sequence_too_fast_0` | the fast section is outside the middle half of the path | held | refused | held | not supported | held |

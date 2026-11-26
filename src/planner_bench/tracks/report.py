@@ -68,9 +68,30 @@ def _ml(v, scale=1.0, fmt="{:.2f}", pick=max):
     return "–" if not len(v) else f"{fmt.format(scale * float(np.median(v)))} ({fmt.format(scale * float(pick(v)))})"
 
 
+def cartesian_patched(k, path=None):
+    """True if the Cartesian track's entry k ran cuRobo's patched build: its environment in benchmark/cartesian.yaml
+    points at the patched source (CUROBO_PATCHED_SRC). Read from the file, so a label can never claim the release."""
+    import re
+    from pathlib import Path
+    import yaml
+    f = Path(path or Path(__file__).resolve().parents[3] / "benchmark" / "cartesian.yaml")
+    if not f.exists():
+        return False
+    raw = yaml.safe_load(re.sub(r"\$\{(\w+)\}", r"<\1>", f.read_text())) or {}
+    e = (raw.get("planners") or {}).get(k) or {}
+    return "<CUROBO_PATCHED_SRC>" in str((e.get("env") or {}).get("PYTHONPATH", ""))
+
+
+def cartesian_label(k, label):
+    """The entry's label, with the cuRobo build named where it is the patched one."""
+    if cartesian_patched(k) and "patched" not in label:
+        return label.replace("cuRobo v0.7", "cuRobo v0.7, patched optimiser", 1)
+    return label
+
+
 def cartesian_section(res):
     from . import cartesian as C
-    E = res["entries"]; tol = res["tolerances"]; tasks = res["tasks"]
+    E = {k: dict(e, label=cartesian_label(k, e["label"])) for k, e in res["entries"].items()}; tol = res["tolerances"]; tasks = res["tasks"]
     n_ok = sum(t["expect"] == "feasible" and t["name"] not in res["withdrawn"] for t in tasks)
     n_bad = {k: sum(t["expect"] == k and t["name"] not in res["withdrawn"] for t in tasks) for k in C.CANNOT}
 

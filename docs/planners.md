@@ -109,7 +109,7 @@ Trajectory optimisation over 50 knots with limits as constraints and swept-spher
 
 ## cuRobo (GPU)
 
-- `curobo` ("cuRobo v0.7"): cuRobo v0.7.7 as released, `MotionGen.plan_single_js`, interpolated at 1 ms with its default interpolation (`linear_cuda`). This is the row the figures show.
+- `curobo` ("cuRobo v0.7"): cuRobo v0.7.7 as released, `MotionGen.plan_single_js`, interpolated at 1 ms with its default interpolation (`linear_cuda`). This is the row the figures show; the one exception is the Cartesian track, which ran only the patched build, and its figure and table say so.
 - `curobo-patched` ("cuRobo v0.7, patched optimiser"): the same source with a one-line fix to its optimiser ([curobo_newton_fix.md](curobo_newton_fix.md)). It is in the tables of [results.md](results.md) only. On the six-query UR5e example, with that example's sphere model, the release solves no query and the patched build solves half; on the three UR5e problem sets, which use another sphere model and other queries, the release solves about as many as the patched build (the counts are side by side in the tables). The fix matters on some models and not on others; it is not needed for cuRobo to solve UR5e problems in general.
 - `curobo-v2`: cuRoboV2 (v0.8), a different library under the same import name, with the settings of NVIDIA's own benchmark script and at most 20 attempts (NVIDIA uses 100, so its success here is a lower bound).
 - Obstacles reach cuRobo as boxes (cylinders and spheres as their bounding boxes): its primitive checker loads boxes only.

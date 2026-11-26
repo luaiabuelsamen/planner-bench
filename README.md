@@ -70,7 +70,7 @@ Write one class with a `plan(query)` method that returns a 1 kHz trajectory, reg
 
 - [docs/gate.md](docs/gate.md): what the 1 kHz gate checks, and what the benchmark does not do.
 - [docs/runs.md](docs/runs.md): every run, written down before it was run. [docs/history.md](docs/history.md): the earlier results.
-- [docs/curobo_newton_fix.md](docs/curobo_newton_fix.md): the cuRobo optimiser fix behind the "patched" rows of the tables (the figures show cuRobo v0.7 as released).
+- [docs/curobo_newton_fix.md](docs/curobo_newton_fix.md): the cuRobo optimiser fix behind the "patched" rows of the tables (every figure shows cuRobo v0.7 as released, except the Cartesian one, where only the patched build ran and is labelled so).
 - The method (one gate, time to an executable trajectory) comes from [vamp-bench](https://github.com/luaiabuelsamen/vamp-bench).
 
 MIT, except bundled models: the Panda and UR5 sets come from VAMP (Apache 2.0), the UR5e example from Universal Robots' description (BSD-3-Clause), and the sphere models of the three UR5e sets from cuRobo's configs (NVIDIA licence, non-commercial use only; a BSD-licensed replacement fitted to Universal Robots' meshes is included, not yet used). See `NOTICE`.

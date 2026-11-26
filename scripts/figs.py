@@ -434,9 +434,10 @@ if TQ:
 
 # ---------- 7. Cartesian tool paths (run T2): one row per entry ----------
 CT = track("cartesian")
+from planner_bench.tracks.report import cartesian_patched  # noqa: E402   (which cuRobo build the track ran: benchmark/cartesian.yaml)
 if CT:
     CE = CT["entries"]; SHORT = {"lin": "LIN/CIRC baseline", "pilz": "Pilz (MoveIt)", "moveit-cartesian": "MoveIt Cartesian path †",
-                                 "curobo": "cuRobo v0.7 patched, lines † (GPU)", "descartes-trajopt": "Descartes + TrajOpt (CPU)"}
+                                 "curobo": ("cuRobo v0.7 patched" if cartesian_patched("curobo") else "cuRobo v0.7") + ", lines † (GPU)", "descartes-trajopt": "Descartes + TrajOpt (CPU)"}
     CG = [("Tool-space interpolation (CPU)", [(k, SHORT[k]) for k in ("lin", "pilz", "moveit-cartesian") if k in CE], 0),
           ("Optimisation", [(k, SHORT[k]) for k in ("descartes-trajopt", "curobo") if k in CE], 2)]
 
