@@ -276,8 +276,8 @@ class TrajOpt(Planner):
             info["status"] = f"TrajOpt did not converge: {kv['status']}"
             info["t_plan_s"] = time.perf_counter() - t0
             return None, info
+        info["t_plan_s"] = time.perf_counter() - t0          # the planner's own output ends here; the spline is the harness's
         tr = spline_timed(q, self.setup.limits)
-        info["t_plan_s"] = time.perf_counter() - t0
         return tr, info
 
     def _row(self):

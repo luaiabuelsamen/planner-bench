@@ -5,16 +5,16 @@ A benchmark for robot-arm motion planners: every planner gets the same robot mod
 **How it works.**
 ![Block diagram: the problem, the planners, one gate for every planner, and the measures](docs/figs/fig_system.png)
 
-**Quality.** <!-- sample:start -->230 of 1,697 problems, pre-registered subsample; 1 or 2 runs per problem for CPU entries, 1 run per problem for GPU entries<!-- sample:end -->. One row per planner entry, one column per measure; the dot is the median over solved runs and the bar the middle half (on Solved, the 95% interval). A black ring marks the best of a column only where its interval is clear of the runner-up's.
+**Quality.** <!-- sample:start -->230 of 1,697 problems, pre-registered subsample; 5 runs per problem for CPU entries, 3 runs per problem for GPU entries<!-- sample:end -->. One row per planner entry, one column per measure; the dot is the median over solved runs and the bar the middle half (on Solved, the 95% interval). A black ring marks the best of a column only where its interval is clear of the runner-up's.
 ![Solved, planning time, time to trajectory, path length, closest approach and trajectory duration, one row per planner entry](docs/figs/fig_quality.png)
 
-**Cost and repeatability.** <!-- sample:start -->230 of 1,697 problems, pre-registered subsample; 1 or 2 runs per problem for CPU entries, 1 run per problem for GPU entries<!-- sample:end -->. A spread needs five repeats, so entries with fewer have none.
+**Cost and repeatability.** <!-- sample:start -->230 of 1,697 problems, pre-registered subsample; 5 runs per problem for CPU entries, 3 runs per problem for GPU entries<!-- sample:end -->. A spread needs five repeats, so entries with fewer have none.
 ![Time spread, path spread, strict re-check failures, build and warm-up time, peak memory and energy per plan](docs/figs/fig_cost.png)
 
-**Which scene families each planner solves.** <!-- sample:start -->230 of 1,697 problems, pre-registered subsample; 1 or 2 runs per problem for CPU entries, 1 run per problem for GPU entries<!-- sample:end -->.
+**Which scene families each planner solves.** <!-- sample:start -->230 of 1,697 problems, pre-registered subsample; 5 runs per problem for CPU entries, 3 runs per problem for GPU entries<!-- sample:end -->.
 ![Planner by scene family grid](docs/figs/fig_scenes.png)
 
-**Solved within time.** <!-- sample:start -->230 of 1,697 problems, pre-registered subsample; 1 or 2 runs per problem for CPU entries, 1 run per problem for GPU entries<!-- sample:end -->. One line per family (its entry that solves most) and a band for the family's range; entries stop by different rules ([docs/planners.md](docs/planners.md)), and this figure is where those budgets are compared.
+**Solved within time.** <!-- sample:start -->230 of 1,697 problems, pre-registered subsample; 5 runs per problem for CPU entries, 3 runs per problem for GPU entries<!-- sample:end -->. One line per family (its entry that solves most) and a band for the family's range; entries stop by different rules ([docs/planners.md](docs/planners.md)), and this figure is where those budgets are compared.
 ![Share of runs solved within a given time, per problem set](docs/figs/fig_time.png)
 
 **What cuRobo v0.7's 1 ms positions imply, by output setting and by window.** <!-- d3:start -->230 of 1,697 problems, pre-registered subsample, one run per problem and output setting. With `linear_cuda` and `linear` as its output interpolation, cuRobo v0.7's 1 ms positions fail the positions-only re-check on acceleration (differenced over 4 ms) in at least 95% of the trajectories it returns. With `cubic` 11% do. The size of the implied acceleration depends on the window: with `linear_cuda` (cuRobo's default, which the benchmark's cuRobo v0.7 entries use) the median peak is 15.8 times the limit at 4 ms, 3.3 times at 20 ms and 0.7 times at 100 ms, and its optimiser's knots are 60 ms apart in the median run. The acceleration cuRobo reports beside those positions peaks at 1.00 times the limit.<!-- d3:end -->
@@ -49,7 +49,7 @@ Every number and figure is generated from `results/*.json`. All tables and figur
 pip install -e ".[vamp,ompl]"     # VAMP has no aarch64 wheel: about 8 minutes to compile on a Jetson
 planner-bench demo                # the Panda set with the planners installed here; writes planner_bench_out/
 planner-bench bench --planners vamp,ompl-rrtconnect,ptp --seeds 5   # the two six-query examples
-planner-bench bench --sets full --subset r9 --seeds 2              # what the figures show (runs per GPU entry: benchmark/planners.yaml)
+planner-bench bench --sets full --subset r9 --seeds 5              # what the figures show (GPU entries: 3 runs, set in benchmark/planners.yaml)
 planner-bench track cartesian     # a track: torque, cartesian, controller, cycle or scene-error
 planner-bench report              # docs/results.md and results/figures/, from results/*.json
 ```

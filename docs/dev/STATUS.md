@@ -142,8 +142,8 @@ An outside review found the benchmark not ready to show to the planners' authors
 | 0 | Finish tracks 4 and 5 after the reboot | **done** (4ca1f58) |
 | 1 | cuRobo v0.7: the release in the figures; what its positions imply, per output setting and window (D3) | **done** |
 | 2 | One penetration rule for every planner: depth for every run, counts at 0 and at 0.1 mm (G1) | **done** |
-| 3 | Statistics: five runs per problem on the CPU, three on the GPU (R10); intervals; ring rule; spreads need five | **R10 running** (started 2026-11-24 22:47; about 19 h estimated) |
-| 4 | Time: planning time split from harness time (R10), OMPL's Python overhead measured (D4), one budget table, build and warm-up column, Panda re-timed on an idle board (R10) | D4, the budget table and the column **done**; the split and the re-timing come with R10 |
+| 3 | Statistics: five runs per problem on the CPU, three on the GPU (R10); intervals; ring rule; spreads need five | **done** (R10, 2026-11-24 22:47 to 2026-11-25 16:37, nothing skipped) |
+| 4 | Time: planning time split from harness time (R10), OMPL's Python overhead measured (D4), one budget table, build and warm-up column, Panda re-timed on an idle board (R10) | **done**; STOMP's and TrajOpt's planning time in R10 includes the harness's spline (2 to 5 ms; adapters fixed for later runs) |
 | 5 | Entries named for what they are; planners counted without baselines | **done** |
 | 6 | Trajectory duration replaces jerk in the main figure; jerk only for self-timed entries, in the tables | **done**; no pass-through-waypoints law (below) |
 | 7 | Figures: names and counts read from files; one line per family in the time figure; hollow small scene columns; arrowheads; sample and runs in every caption | **done** |
@@ -157,7 +157,7 @@ An outside review found the benchmark not ready to show to the planners' authors
 
 ## Running now
 
-R10 (`scripts/run_r10.sh`, log `runs/logs/R10.log`), from a frozen copy of the code in `.scratch/r10_code`. No container of this job is running.
+Nothing. No container of this job is running.
 
 ## What the third job needs from the owner
 
@@ -183,4 +183,4 @@ R10 (`scripts/run_r10.sh`, log `runs/logs/R10.log`), from a frozen copy of the c
 - **OMPL's times include a Python call per collision check.** A C++ harness would be needed for a fair speed comparison with VAMP.
 - **The public repo:** the proposal above needs a yes or no, and the two checks in it need someone to run them in vamp-bench.
 
-Updated: 2026-11-24 20:15
+Updated: 2026-11-25 17:00

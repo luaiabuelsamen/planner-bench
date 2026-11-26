@@ -9,35 +9,37 @@ Every entry of `benchmark/planners.yaml`, what it runs, and what its time includ
 
 | Entry (`benchmark/planners.yaml`) | Name in tables | In figures | Runs on | Stops planning a query at | Runs per problem in the results |
 |---|---|---|---|---|---|
-| `straight-line` | Straight line (baseline) | not drawn (baseline) | CPU | nothing to stop: one profile | 1 |
-| `ptp` | PTP, trapezoidal (baseline) | not drawn (baseline) | CPU | nothing to stop: one profile | 1 |
-| `lin` | LIN, trapezoidal (baseline) | not drawn (baseline) | CPU | at the end of the line, a singularity or a joint limit | 1 |
-| `vamp` | VAMP RRT-Connect | RRT-Connect | CPU | first solution, or VAMP's default cap of 100,000 iterations | 2 |
-| `vamp-prm` | VAMP PRM | PRM | CPU | first solution, or 10,000 iterations (set here: VAMP has no time limit) | 2 |
-| `vamp-fcit` | VAMP FCIT* | FCIT* | CPU | 10,000 iterations, always | 2 |
-| `vamp-aorrtc` | VAMP AORRTC | AORRTC | CPU | 10,000 iterations, always | 2 |
-| `vamp-grrtstar` | VAMP RRT* | RRT* | CPU | 10,000 iterations, always | 2 |
-| `ompl-rrtconnect` | OMPL RRT-Connect | RRT-Connect | CPU | first solution, or 30 s | 2 |
-| `ompl-rrtconnect-fine` | OMPL RRT-Connect, fine edge check (a second setting or build of `ompl-rrtconnect`) | not drawn: in the tables only | CPU | first solution, or 30 s | 2 |
-| `ompl-prm` | OMPL PRM | PRM | CPU | first solution, or 30 s | 2 |
-| `ompl-kpiece` | OMPL KPIECE | KPIECE | CPU | first solution, or 30 s | 2 |
-| `ompl-rrtstar` | OMPL RRT*, 1 s | RRT*, 1 s | CPU | 1 s, always | 2 |
-| `ompl-bitstar` | OMPL BIT*, 1 s | BIT*, 1 s | CPU | 1 s, always | 2 |
-| `chomp` | CHOMP | CHOMP | CPU | 200 iterations per attempt, up to 5 recovery attempts, 10 s per attempt | 2 |
-| `chomp-det` | CHOMP, deterministic (a second setting or build of `chomp`) | CHOMP, deterministic | CPU | 200 iterations per attempt, up to 5 recovery attempts, 10 s per attempt | 1 |
-| `stomp` | STOMP (library optimiser, task re-implemented) | STOMP* | CPU | first valid trajectory, 1,000 iterations or 10 s | 2 |
-| `trajopt` | TrajOpt, defaults | TrajOpt, defaults | CPU | convergence or 50 iterations | 1 |
-| `trajopt-margin` | TrajOpt, example settings (a second setting or build of `trajopt`) | TrajOpt, example settings | CPU | convergence or 200 iterations | 1 |
-| `pyroki` | PyRoki | PyRoki | GPU | its own check passes, 4 attempts or 30 s | 1 |
-| `curobo` | cuRobo v0.7 | cuRobo v0.7 | GPU | success, 20 attempts or 30 s | 1 |
-| `curobo-patched` | cuRobo v0.7, patched optimiser (a second setting or build of `curobo`) | not drawn: in the tables only | GPU | success, 20 attempts or 30 s | 1 |
-| `curobo-v2` | cuRobo V2 | cuRobo V2 | GPU | success, 20 attempts or 30 s | 1 |
+| `straight-line` | Straight line (baseline) | not drawn (baseline) | CPU | nothing to stop: one profile | 5 |
+| `ptp` | PTP, trapezoidal (baseline) | not drawn (baseline) | CPU | nothing to stop: one profile | 5 |
+| `lin` | LIN, trapezoidal (baseline) | not drawn (baseline) | CPU | at the end of the line, a singularity or a joint limit | 5 |
+| `vamp` | VAMP RRT-Connect | RRT-Connect | CPU | first solution, or VAMP's default cap of 100,000 iterations | 5 |
+| `vamp-prm` | VAMP PRM | PRM | CPU | first solution, or 10,000 iterations (set here: VAMP has no time limit) | 5 |
+| `vamp-fcit` | VAMP FCIT* | FCIT* | CPU | 10,000 iterations, always | 5 |
+| `vamp-aorrtc` | VAMP AORRTC | AORRTC | CPU | 10,000 iterations, always | 5 |
+| `vamp-grrtstar` | VAMP RRT* | RRT* | CPU | 10,000 iterations, always | 5 |
+| `ompl-rrtconnect` | OMPL RRT-Connect | RRT-Connect | CPU | first solution, or 30 s | 5 |
+| `ompl-rrtconnect-fine` | OMPL RRT-Connect, fine edge check (a second setting or build of `ompl-rrtconnect`) | not drawn: in the tables only | CPU | first solution, or 30 s | 5 |
+| `ompl-prm` | OMPL PRM | PRM | CPU | first solution, or 30 s | 5 |
+| `ompl-kpiece` | OMPL KPIECE | KPIECE | CPU | first solution, or 30 s | 5 |
+| `ompl-rrtstar` | OMPL RRT*, 1 s | RRT*, 1 s | CPU | 1 s, always | 5 |
+| `ompl-bitstar` | OMPL BIT*, 1 s | BIT*, 1 s | CPU | 1 s, always | 5 |
+| `chomp` | CHOMP | CHOMP | CPU | 200 iterations per attempt, up to 5 recovery attempts, 10 s per attempt | 5 |
+| `chomp-det` | CHOMP, deterministic (a second setting or build of `chomp`) | CHOMP, deterministic | CPU | 200 iterations per attempt, up to 5 recovery attempts, 10 s per attempt | 5 |
+| `stomp` | STOMP (library optimiser, task re-implemented) | STOMP* | CPU | first valid trajectory, 1,000 iterations or 10 s | 5 |
+| `trajopt` | TrajOpt, defaults | TrajOpt, defaults | CPU | convergence or 50 iterations | 5 |
+| `trajopt-margin` | TrajOpt, example settings (a second setting or build of `trajopt`) | TrajOpt, example settings | CPU | convergence or 200 iterations | 5 |
+| `pyroki` | PyRoki | PyRoki | GPU | its own check passes, 4 attempts or 30 s | 3 |
+| `curobo` | cuRobo v0.7 | cuRobo v0.7 | GPU | success, 20 attempts or 30 s | 3 |
+| `curobo-patched` | cuRobo v0.7, patched optimiser (a second setting or build of `curobo`) | not drawn: in the tables only | GPU | success, 20 attempts or 30 s | 3 |
+| `curobo-v2` | cuRobo V2 | cuRobo V2 | GPU | success, 20 attempts or 30 s | 3 |
 <!-- entries-table:end -->
 
 - **Budgets differ, and that is part of what is compared.** Some entries stop at the first solution, some after a fixed time or iteration count whether or not they have one, some after a number of attempts. Nothing was tuned per problem set. The share of runs solved within a given time ([figs/fig_time.png](figs/fig_time.png), and the budget tables of [results.md](results.md)) is where entries with different budgets can be compared on equal terms: read it at the time you can afford.
 - **An iteration cap is not a time budget.** VAMP's planners take no time limit; at 10,000 iterations its improving planners take from a few milliseconds to seconds depending on the scene.
 
 ## How a path becomes a trajectory
+
+- **Planning time in R10 for STOMP and TrajOpt includes the harness's spline** (about 5 ms and 2 ms): their adapters stopped the clock after it. Fixed for later runs; R10's numbers are as measured ([runs.md](runs.md), R10 result).
 
 The gate checks a 1 kHz trajectory, so each adapter has to produce one. Time to trajectory includes this step.
 

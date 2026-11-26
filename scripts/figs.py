@@ -181,7 +181,10 @@ def rowfig(COLS, name, height=3.95, groups=None, eligible=half, axes=(0.085, 0.8
         ax.text(0.5, ty, C["title"], transform=ax.transAxes, ha="center", va="bottom", fontsize=7.0 if len(COLS) > 5 else 7.6, fontweight="bold")
         ax.text(0.5, uy, C["unit"] + arrow, transform=ax.transAxes, ha="center", va="bottom", fontsize=6.0 if len(COLS) > 5 else 6.3, color=MUTE)
         if ci == 0:
-            rowlabels(ax, rows, heads, -1.63 * 5 / len(COLS), -1.55 * 5 / len(COLS))
+            # row labels at the same place in every row figure (figure x 0.026 for the family square, 0.040 for the text),
+            # whatever the number of columns, so a long name never runs into the first column
+            x0, aw = L + 0.010, W - 0.020
+            rowlabels(ax, rows, heads, (0.026 - x0) / aw, (0.040 - x0) / aw)
     save(fig, name)
 
 
@@ -243,7 +246,7 @@ def energy(b):
 
 
 rowfig([
-    col("Time spread", "% across 5 repeats", lambda k: rep(k, "time_s"), log=True, better="low", xlim=(0.3, 300), ticks=[1, 10, 100], tl=["1", "10", "100"],
+    col("Time spread", "% across 5 repeats", lambda k: rep(k, "time_s"), log=True, better="low", xlim=(0.03, 300), ticks=[0.1, 1, 10, 100], tl=["0.1", "1", "10", "100"],
         no_ring=lambda k: bool(ABOUT[k].get("fixed_effort"))),
     col("Path spread", "% between 5 repeats", lambda k: rep(k, "path_dispersion_rel"), better="low", xlim=(0, 40), ticks=[0, 20, 40]),
     col("Fails strict re-check", "% of solved runs", lambda k: share_cell(by_problem(sol(k), lambda r: float(bool(r["metrics"].get("recheck", {}).get("violations"))))) if sol(k) else None,
