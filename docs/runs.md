@@ -861,7 +861,7 @@ After R11 and R11s, on the new model, the position rule and 5 rad/s² (the track
 
 - Completed as planned: the same 96 planner-and-set runs at 12 rad/s² (`setup_acc12.yaml`), no crash, no second attempt,
   no skip, no wait for memory; GPU idle before every GPU entry. Free disk 9.6 to 10.8 GB (lowest while CHOMP's long
-  trajectories were being measured), memory available 11.3 to 11.4 GB. Output `results/sensitivity_acc12/<set>.json`; the
+  trajectories were being measured), memory available 11.2 to 11.4 GB; load average 0.20 to 3.75 at a planner's start. Output `results/sensitivity_acc12/<set>.json`; the
   comparison table is in docs/results.md (its only place, as registered).
 
 ### G2 amendment 1 (2026-11-26 20:50; logged before G2 plans anything)
