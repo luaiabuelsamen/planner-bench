@@ -882,3 +882,20 @@ After R11 and R11s, on the new model, the position rule and 5 rad/s² (the track
   and R11s's results stand as run. cuRobo's CUBIC trajectories still end moving under it.
 - **So, by G2's registered rule, no carried entry is planned again**; G2 plans the six entries registered, from the
   commit that logs this amendment.
+
+### G2 result (re-gating 2026-11-26 20:45 to 20:55; planning 20:58 to 22:45)
+
+- **Kept tenth, after amendment 1** (`results/diagnostics/g2_position_rule.json`): of the 18 entries carried from R10 on
+  each set, none changes verdict or executed duration by more than 0.5% under the position rule (Panda 549 and UR5 552
+  kept runs of those entries). So none is planned again, and their rows in `results/mbm_panda.json` and `mbm_ur5.json` are
+  R10's, marked `gate_rule` (scripts/merge_g2.py); the tables say so.
+- **Planned again** (12 planner-and-set runs, no crash or skip, GPU idle before each GPU entry; load average 0.26 to 4.82 at
+  a planner's start, the high values just after a measuring step, as in R10; the first, PTP on the Panda, started while
+  the re-gating had just ended): solved, R10 → G2. Panda: PTP 25 → 25 of 350; LIN 0 → 0; cuRobo v0.7 201 → 0 of 210
+  (patched 201 → 0); cuRobo v0.7, default output 0 of 210 (new row); cuRobo V2 189 → 189. UR5: PTP 5 → 0 of 350; LIN 0;
+  cuRobo v0.7 49 → 0 (patched 50 → 0); default output 0; cuRobo V2 96 → 96.
+- **Why cuRobo v0.7 solves nothing:** on the Panda, CUBIC trajectories end still moving (154 runs fail on that alone, 47
+  also on acceleration); the default output fails acceleration and jerk on its positions after the slow-down (201 runs).
+  On the UR5, with CUBIC cuRobo rejects its own result in its last optimisation step (`FINETUNE_TRAJOPT_FAIL`) in the 46
+  runs where the default output returns a trajectory; those 54 default-output trajectories fail acceleration and jerk.
+  cuRobo V2's counts are R10's exactly, now judged on its positions.
