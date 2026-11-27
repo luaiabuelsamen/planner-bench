@@ -197,6 +197,7 @@ def main(argv=None):
     k.add_argument("--results", default="results"); k.add_argument("--runs", default="runs"); k.add_argument("--jobs", type=int, default=1)
     k.add_argument("--planners-file", default="benchmark/planners.yaml"); k.add_argument("--planners"); k.add_argument("--collect-only", action="store_true")
     k.add_argument("--sets", help="comma-separated problem sets to recompute (torque; the others are kept as they are)")
+    k.add_argument("--label", help="the run the recomputed sets rest on, recorded in the track's file (torque)")
     x = sub.add_parser("export-ompl", help="results as OMPL benchmark logs (for ompl_benchmark_statistics.py and Planner Arena)")
     x.add_argument("--results", default="results"); x.add_argument("--out", default="results/ompl")
     m = sub.add_parser("import-mbm", help="a MotionBenchMaker problem set in VAMP's form (problems.pkl) as a setup directory")

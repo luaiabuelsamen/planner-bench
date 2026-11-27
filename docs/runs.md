@@ -831,3 +831,28 @@ After R11 and R11s, on the new model, the position rule and 5 rad/s² (the track
   deleted.
 - **The controller track is not run** (decision 4); its UR5e rows rest on the replaced model and the old limits, and its
   section says so.
+
+### R11 result (2026-11-26 13:15 to 17:06, 3 h 51 min)
+
+- **Completed as planned:** all 24 entries on the three UR5e sets (`r11`, 81 problems) and the six-query example: 96
+  planner-and-set runs, five runs per problem for the 19 CPU entries and three for the 5 GPU entries. No crash, no
+  second attempt, no planner skipped, no wait for memory; the GPU was idle before every GPU entry.
+- **Conditions:** one planner timed at a time; 1-minute load average 0.17 to 3.83 at a planner's start (the high values
+  just after a measuring step) and 0.43 to 2.98 at its end; free disk 10.0 to 11.6 GB; memory available 11.3 to 11.4 GB.
+  Nothing else of this work ran on the board while a planner was timed (file edits only). Kept tenth: 764 MB in
+  `runs/r11/`. Torque records for every solved run were computed before the deletions (`results/tracks/torque.json`).
+- **Solved, three sets together, at the stated tolerance (R10 on the replaced model and limits, 90 problems, beside it):**
+  the sampling planners 94 to 100% (R10: 93 to 100%), e.g. VAMP RRT-Connect 403 of 405 runs (445 of 450), OMPL RRT-Connect
+  405 of 405; CHOMP, deterministic 83% (81%); STOMP 71% (71%); TrajOpt, example settings 69% (69%); PyRoki 168 of 243
+  (69%; 64%); cuRobo V2 240 of 243 (99%; 99%). **cuRobo v0.7 as released, patched, and with its default output: 0 of 243
+  each** (R10: 236 and 237 of 270, judged then on the acceleration cuRobo reports). CUBIC (the main and patched rows):
+  every returned trajectory ends still moving; 57 and 54 of the runs fail on that alone, the rest also on acceleration.
+  Default output: acceleration and jerk on 229 runs, after the slow-down. **PTP: 0 of 405** (240 of 450): its trapezoid's
+  jerk, judged on positions, is not brought within the limit by the slow-down (decision 2's known-answer test). LIN: 0, as
+  before.
+- **On the example** (6 queries): the sampling planners 26 to 30 of 30; cuRobo V2 12 of 18; CHOMP, deterministic 25 of 30;
+  PyRoki 0 of 18 (1 of 18 before); every cuRobo v0.7 row 0.
+- **Trajectory durations are longer at 5 rad/s²:** median 3.7 s against 2.6 s for VAMP RRT-Connect on `ur5e_pillars`, 3.0
+  against 2.0 s for cuRobo V2 (R10's model and limits for the second number).
+- **As registered,** both cuRobo v0.7 rows solve nothing, for different reasons visible in the positions; the rule was
+  not adjusted. Output: `results/rail_pillars.json`, `rail_free.json`, `ur5e_pillars.json`, `ur5e_cell.json`.

@@ -224,7 +224,7 @@ def store(setup_path, subset, pdir, result_planner):
     return recs
 
 
-def run(results_dir="results", runs_dir="runs", sets=None, jobs=1):
+def run(results_dir="results", runs_dir="runs", sets=None, jobs=1, label=None):
     """Every solved run of every planner in results/<set>.json whose robot has a dynamics model -> results/tracks/torque.json.
     sets: recompute only these; the other sets of an existing torque.json are kept as they are, each with the run it
     rests on (`rests_on`). A planner whose runs directory holds torque.json (store()) is read from it."""
@@ -258,7 +258,7 @@ def run(results_dir="results", runs_dir="runs", sets=None, jobs=1):
                            "payload_within_rating": [dyn.rated(m) for m in PAYLOADS_KG],
                            "planners": {n: {"label": r["planners"][n].get("label"), "runs": len(r["planners"][n]["records"]), "records": d}
                                         for n, d in zip(names, done)},
-                           "rests_on": r.get("run") or r.get("note") or ""}
+                           "rests_on": label or r.get("note") or ""}
         print(f"torque: {st}: {sum(len(d) for d in done)} solved runs of {len(names)} planners", flush=True)
     prev = Path(results_dir) / "tracks" / "torque.json"
     if sets and prev.exists():                                   # keep the sets not recomputed, as they were
@@ -282,5 +282,5 @@ def summarize(res, planner, sets=None):
 
 def main(a):
     sets = [x.strip() for x in a.sets.split(",")] if getattr(a, "sets", None) else None
-    print(run(a.results, a.runs, sets=sets, jobs=a.jobs))
+    print(run(a.results, a.runs, sets=sets, jobs=a.jobs, label=getattr(a, "label", None)))
     return 0
