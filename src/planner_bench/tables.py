@@ -34,8 +34,9 @@ def kept_note(results):
             f"set's subsample: {' + '.join(str(v) for v in kept.values())} = {sum(kept.values())} of {sum(r['queries'] for r in full.values())} problems, "
             "every run of every entry). Every trajectory was measured, with every measure in these tables, as soon as its planner had finished, and the "
             "others were then deleted: keeping all of them would have taken the board's disk below the free space it must keep. So a measure added "
-            "later can be computed on the kept tenth only, and the tracks that reuse stored trajectories (torque, controller) rest on the earlier run's, "
-            "which were all kept ([runs.md](runs.md), R10).\n")
+            "later can be computed on the kept tenth only. The main runs are R10 for the Panda and UR5 and R11 for the UR5e ([runs.md](runs.md)). "
+            "The torque track's UR5e rows were computed from R11's trajectories before they were deleted; its Panda and UR5 rows, and the "
+            "controller track, rest on R9's trajectories, which were all kept.\n")
 
 
 def main_sets(results):
@@ -192,6 +193,64 @@ def jerk_table(rows):
     return md(head, out) if out else ""
 
 
+def carried_note(rows, st=None, results_dir="results"):
+    """Entries whose records were judged under the gate rule before decision 2 (docs/runs.md, G2), and what the
+    position rule did to their kept tenth (results/diagnostics/g2_position_rule.json)."""
+    c = [r for r in rows if (r.get("gate_rule") or "").startswith("R10")]
+    if not c:
+        return ""
+    f = Path(results_dir) / "diagnostics" / "g2_position_rule.json"
+    g = (json.loads(f.read_text())["sets"].get(st) or {}) if f.exists() else {}
+    n = sum(g.get(r["planner"], {}).get("trajectories", 0) for r in c)
+    ch = sum(g.get(r["planner"], {}).get("changed", 0) for r in c)
+    du = sum(g.get(r["planner"], {}).get("duration_changed_over_0_5pct", 0) for r in c)
+    test = (f" Under the position rule, R10's kept tenth of their trajectories ({n:,} runs) changes {ch} verdict{'s' if ch != 1 else ''}, "
+            f"and the executed duration of {du} by more than 0.5% (`results/diagnostics/g2_position_rule.json`)." if g else "")
+    return ("\n**Judged under the rule before decision 2:** " + ", ".join(r["label"] for r in c) + ". These entries were not planned "
+            "again (docs/runs.md, G2): their records are R10's, judged on the harness's own velocity and acceleration for its Ruckig "
+            "or spline time law, which differences of its exact samples never exceed." + test + " The other entries of this set were "
+            "planned again and are judged on their positions.\n")
+
+
+def rest_note(rows):
+    """How many runs fail on the rest condition alone (decision 2: positions that end still moving)."""
+    r_ = [r for r in rows if r.get("rest_only")]
+    if not r_:
+        return ""
+    return ("\nRuns rejected for one reason only, that the trajectory ends still moving (faster than 0.01 rad/s at its last sample, "
+            "from the positions): " + "; ".join(f"{r['label']} {r['rest_only']} of {r['runs']}" for r in r_) + ".\n")
+
+
+SENS_DIR = "sensitivity_acc12"
+
+
+def sensitivity_section(results_dir, main):
+    """The UR5e at 12 rad/s^2 against 5 rad/s^2 on the same problems (docs/runs.md, R11s; docs/decisions.md, 3)."""
+    d = Path(results_dir) / SENS_DIR
+    if not d.exists():
+        return []
+    from .report import measures
+    sens = load_results(d)
+    out = ["\n## UR5e acceleration limit: 5 rad/s² (the results above) against 12 rad/s² (sensitivity)\n",
+           "The same problems, entries and runs per query planned again with 12 rad/s² (the value used up to v0.5, from cuRobo's "
+           "configuration; docs/runs.md, R11s), everything else unchanged. Reported here only. Solved: runs passing the gate at "
+           "the stated tolerance; medians over each setting's own solved runs.\n"]
+    for st, r12 in sens.items():
+        if st not in main:
+            continue
+        a = {r["planner"]: r for r in measures(main[st])}; b = {r["planner"]: r for r in measures(r12)}
+        rows = []
+        for k, x in a.items():
+            y = b.get(k)
+            if y is None:
+                continue
+            rows.append([x["label"], f"{x['solved']} / {x['runs']}", f"{y['solved']} / {y['runs']}", num(x["t_exec_s"]), num(y["t_exec_s"]),
+                         t(x["t_plan_s"]), t(y["t_plan_s"])])
+        out += [f"\n### {SET_TITLES.get(st, st)} (`{st}`)\n",
+                md(["Planner", "Solved, 5 rad/s²", "Solved, 12 rad/s²", "Duration (s), 5", "Duration (s), 12", "Planning time, 5", "Planning time, 12"], rows)]
+    return out
+
+
 def recheck_table(rows):
     names = {"collision": "collision", "self_collision": "self-collision", "joint_limit": "joint limit", "velocity": "velocity",
              "acceleration": "acceleration", "jerk": "jerk"}
@@ -346,7 +405,8 @@ def results_md(results):
                   f"each planner planned every query {' or '.join(str(s) for s in seeds)} time{'s' if seeds != [1] else ''}. Medians are over runs that passed the gate "
                   f"with penetrations of at most {(res.get('gate') or {}).get('penetration_tolerance_m', 0) * 1e3:g} mm accepted (the stated tolerance, "
                   "[gate.md](gate.md)); the zero-tolerance count is beside it.\n",
-                  "\n### Success\n", success_table(rows),
+                  carried_note(rows, st, getattr(results, "dir", None) or "results"),
+                  "\n### Success\n", success_table(rows), rest_note(rows),
                   "\n### Time\n", time_table(rows),
                   "\n### Share of runs solved within a time budget\n", budget_table(rows),
                   "\n### Planner by scene (runs solved · median time to trajectory)\n", scene_table(res),
@@ -371,6 +431,7 @@ def results_md(results):
               scaling_table(results)]
     if getattr(results, "dir", None) is not None:              # the tracks (results/tracks/*.json), each its own section
         from .tracks.report import sections
+        parts += sensitivity_section(results.dir, results)
         parts += d3_section(results.dir)
         parts += sections(results.dir)
     return "\n".join(parts)
@@ -482,6 +543,8 @@ def d3_sentence(d, short=False):
                      + (f", and its optimiser's knots are {o['knot_dt_ms']['median']:.0f} ms apart in the median run" if o.get("knot_dt_ms") else "")
                      + (f". The acceleration cuRobo reports beside those positions peaks at {o['reported_acc_ratio_max']:.2f} times the limit."
                         if o.get("reported_acc_ratio_max") is not None else "."))
+    parts.append("Since decision 2 the gate judges every planner's positions this way, acceleration over 4 ms: cuRobo v0.7's main row "
+                 "outputs `cubic`, and `linear_cuda` is its 'default output' row.")
     if short:
         return " ".join(parts)
     nosup = [k for k, o in d["options"].items() if o.get("returned") and not o.get("supplies_derivatives")]

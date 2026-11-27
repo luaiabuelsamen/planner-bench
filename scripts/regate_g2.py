@@ -22,8 +22,11 @@ from planner_bench.traj import slow_down  # noqa: E402
 G = {}
 
 
-def init(st):
-    s = load_setup(ROOT / "src/planner_bench/sets" / st / "setup.yaml", "r9")
+def init(st, subset="r9", setup_name="setup.yaml"):
+    d = ROOT / "src/planner_bench/sets" / st
+    if not d.exists():
+        d = ROOT / "src/planner_bench/examples" / st
+    s = load_setup(d / setup_name, subset if (d / "subsets.json").exists() else None)
     G.update(setup=s, queries={q.name: q for q in s.queries})
 
 
@@ -45,12 +48,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--runs", default="runs/r10"); ap.add_argument("--results", default="results"); ap.add_argument("--jobs", type=int, default=6)
     ap.add_argument("--out", default="results/diagnostics/g2_position_rule.json")
+    ap.add_argument("--sets", default="mbm_panda,mbm_ur5"); ap.add_argument("--subset", default="r9"); ap.add_argument("--setup-name", default="setup.yaml")
     a = ap.parse_args()
     out = {"what": __doc__.split("\n\n")[0], "gate": {"step_ms": gate.H_STEP, "tol_velocity": gate.TOL, "tol_fd": gate.TOL_FD}, "sets": {}}
-    for st in ("mbm_panda", "mbm_ur5"):
+    for st in a.sets.split(","):
         res = json.loads((ROOT / a.results / f"{st}.json").read_text())
         S = out["sets"][st] = {}
-        with ProcessPoolExecutor(a.jobs, initializer=init, initargs=(st,)) as ex:
+        with ProcessPoolExecutor(a.jobs, initializer=init, initargs=(st, a.subset, a.setup_name)) as ex:
             for name, p in res["planners"].items():
                 pdir = ROOT / a.runs / st / name
                 if not (pdir / "timings.json").exists():

@@ -38,8 +38,8 @@ def torque_section(res):
              "**The timing scored is the trajectory as it passed the gate, so for most entries it is the harness's, not the planner's:** "
              "the harness's time law for VAMP and OMPL (a stop at every waypoint) and for CHOMP, STOMP and TrajOpt (a cubic spline through "
              "their positions), after the gate's uniform slow-down where that was needed; only cuRobo and PyRoki are scored on their own "
-             "timing. Velocity and acceleration are those the gate used: the planner's own where it supplies them, so **cuRobo is judged "
-             "on the acceleration it reports**, not on what its 1 ms positions imply (see the diagnostic above). Plan: [runs.md](runs.md), T1; "
+             "timing. Velocity and acceleration: for the UR5e sets (R11) the positions differenced at 2 ms, as the gate judges them since "
+             "decision 2; for the Panda and UR5 (R9) those the gate used then, the planner's own where it supplied them. Plan: [runs.md](runs.md), T1 and T6; "
              "definitions: [measures.md](measures.md).\n",
              "\n### Robots, sources and which payloads are within the rating\n",
              md(["Set", "Model", "Gripper in the model", "Rated payload"] + [kg(m) for m in P] + ["Inertias and limits from"],
@@ -261,7 +261,7 @@ def controller_section(res):
              "largest in brackets. "
              "**The trajectories sent are stored ones that passed the gate, timed as the gate passed them:** by the harness's time law for "
              "VAMP, OMPL, CHOMP, STOMP and TrajOpt (a stop at every waypoint, or a cubic spline through the positions), not by the planner; "
-             "cuRobo and PyRoki by their own timing. The gate judged cuRobo on the acceleration it reports; the controller is sent positions "
+             "cuRobo and PyRoki by their own timing. The gate of the time (before decision 2) judged cuRobo on the acceleration it reports; the controller is sent positions "
              "only, which for cuRobo v0.7 imply much larger accelerations (see the diagnostic above). "
              "Plan and amendment: [runs.md](runs.md), T3; definitions: [measures.md](measures.md).\n"]
     for mode in res["modes"]:

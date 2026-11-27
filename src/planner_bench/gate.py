@@ -6,7 +6,7 @@ A trajectory passes only if, at every 1 ms sample:
   - every joint is within its position limits (1e-5 tolerance);
   - |velocity| is at most 1.01 times its limit, |acceleration| and |jerk| at most 1.05 times theirs;
 and it starts at the query's start and ends at its goal (1e-3 rad per joint), at rest (under 0.01 rad/s at the last
-sample, by a second-order backward difference of the positions at the same step).
+sample, by a third-order backward difference of the positions at the same step, exact for a constant-jerk end).
 
 Positions only (docs/decisions.md, decision 2). Velocity, acceleration and jerk are central differences of the 1 kHz
 positions at one step for every planner, H_STEP = 2 samples (2 ms):
@@ -66,14 +66,16 @@ def position_derivatives(q, h=H_STEP):
 
 
 def end_velocity(q, h=H_STEP):
-    """Largest |joint velocity| at the last sample, from the positions: the second-order backward difference at the
-    gate's step, [3 q(T) - 4 q(T-h) + q(T-2h)] / 2h, exact for a trajectory that is a parabola over its last 2h. (A
-    one-sided first difference reads a trajectory that stops with nonzero acceleration, as a clamped spline does, as
-    still moving: a h / 2.)"""
+    """Largest |joint velocity| at the last sample, from the positions: the third-order backward difference at the
+    gate's step, [11 q(T) - 18 q(T-h) + 9 q(T-2h) - 2 q(T-3h)] / 6h, exact when the trajectory's last 3h is a cubic, i.e.
+    of constant jerk, as a jerk-limited profile's last phase and a clamped spline's last segment are. (G2 amendment 1:
+    the second-order difference used at first is exact only for a parabola; a Ruckig profile's final constant-jerk phase
+    at the Panda's jerk limits, up to 10,000 rad/s^3, read as up to 0.01 rad/s of velocity there. A one-sided first
+    difference reads a stop with nonzero acceleration as motion.)"""
     q = np.asarray(q, float)
-    if len(q) <= 2 * h:
+    if len(q) <= 3 * h:
         return float(np.abs(q[-1] - q[0]).max()) / max(DT, (len(q) - 1) * DT) if len(q) > 1 else 0.0
-    return float(np.abs(3 * q[-1] - 4 * q[-1 - h] + q[-1 - 2 * h]).max()) / (2 * h * DT)
+    return float(np.abs(11 * q[-1] - 18 * q[-1 - h] + 9 * q[-1 - 2 * h] - 2 * q[-1 - 3 * h]).max()) / (6 * h * DT)
 
 
 def check(robot, scene, tr: Trajectory, limits, start=None, goal=None):

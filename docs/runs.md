@@ -856,3 +856,29 @@ After R11 and R11s, on the new model, the position rule and 5 rad/s² (the track
   against 2.0 s for cuRobo V2 (R10's model and limits for the second number).
 - **As registered,** both cuRobo v0.7 rows solve nothing, for different reasons visible in the positions; the rule was
   not adjusted. Output: `results/rail_pillars.json`, `rail_free.json`, `ur5e_pillars.json`, `ur5e_cell.json`.
+
+### R11s result (2026-11-26 17:06 to 20:44, 3 h 38 min)
+
+- Completed as planned: the same 96 planner-and-set runs at 12 rad/s² (`setup_acc12.yaml`), no crash, no second attempt,
+  no skip, no wait for memory; GPU idle before every GPU entry. Free disk 9.6 to 10.8 GB (lowest while CHOMP's long
+  trajectories were being measured), memory available 11.3 to 11.4 GB. Output `results/sensitivity_acc12/<set>.json`; the
+  comparison table is in docs/results.md (its only place, as registered).
+
+### G2 amendment 1 (2026-11-26 20:50; logged before G2 plans anything)
+
+- **Found by G2's re-gating of R10's kept tenth** (no planning): under decision 2's gate as committed, 25 Panda runs of
+  entries timed by the harness's Ruckig (VAMP RRT-Connect, PRM and RRT\*, OMPL RRT-Connect in both settings, PRM, KPIECE and
+  BIT\*) failed "not at rest" alone. They end at rest. The rest condition read the last sample's velocity with a
+  second-order backward difference of the positions, which is exact only for a parabola; a Ruckig profile ends in a
+  constant-jerk phase, and at the Panda's jerk limits (up to 10,000 rad/s³) the difference reads that phase as about
+  0.01 rad/s, the threshold. For the UR5e (500 rad/s³) the same error is under 0.001 rad/s.
+- **Amendment:** the rest condition uses the third-order backward difference at the same 2 ms step,
+  [11 q(T) − 18 q(T−h) + 9 q(T−2h) − 2 q(T−3h)] / 6h, exact for a constant-jerk end (`gate.end_velocity`).
+  Nothing else in the gate changes.
+- **Checked on stored trajectories before going on:** with the amended condition, R10's kept tenth changes verdict only
+  for the two cuRobo v0.7 rows, which G2 plans again anyway; none of the carried entries changes, on either set, in
+  verdict or in duration (`results/diagnostics/g2_position_rule.json`). R11's kept tenth (993 runs) and R11s's (994):
+  no verdict and no duration changes (`results/diagnostics/g2_amendment_r11.json`, `g2_amendment_r11s.json`), so R11's
+  and R11s's results stand as run. cuRobo's CUBIC trajectories still end moving under it.
+- **So, by G2's registered rule, no carried entry is planned again**; G2 plans the six entries registered, from the
+  commit that logs this amendment.

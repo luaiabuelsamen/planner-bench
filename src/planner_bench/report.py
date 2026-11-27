@@ -197,6 +197,10 @@ def measures(res):
             "repeat_path_dispersion_rad": _med([v["path_dispersion_rad"] for v in rep]),
             "repeat_path_dispersion_rel": _med([v["path_dispersion_rel"] for v in rep]),
             "build_s": p.get("build_s"), "warmup_s": p.get("warmup_s"),
+            # runs rejected for one reason only: the trajectory ends still moving (the gate's rest condition)
+            "rest_only": sum(1 for r in recs if not r["solved_r2"] and "R1" in r
+                             and (r.get("R2") or r["R1"])["reasons_tol"] == ["not at rest"] and r["t_ready_s"] <= res["budget_s"]),
+            "gate_rule": p.get("gate_rule"),
         }
         b = p.get("board") or {}; e = b.get("energy") or {}
         row.update(peak_rss_mb=b.get("peak_rss_mb"), board_ram_rise_mb=b.get("board_ram_rise_mb"),

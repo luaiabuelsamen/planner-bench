@@ -394,14 +394,17 @@ if os.path.exists(D3F):
         mid = np.nanmedian(A, axis=0); lo, hi = np.nanpercentile(A, 5, axis=0), np.nanpercentile(A, 95, axis=0)
         ax.fill_between(W, lo, hi, color=TINT[2], alpha=0.35, lw=0, zorder=2)
         ax.plot(W, mid, color=FAM[2], lw=1.2, ls=STY.get(name, "-"), zorder=3)
-        ends.append([mid[1], name + (" (default)" if name == "linear_cuda" else ""), FAM[2]])
+        ends.append([mid[1], name + {"linear_cuda": " (default output row)", "cubic": " (main row)"}.get(name, ""), FAM[2]])
     V2 = [r for r in sol("curobo-v2") if (r["metrics"].get("recheck") or {}).get("by_window")]
     if V2:
         A = np.array([[r["metrics"]["recheck"]["by_window"].get(str(w)) or np.nan for w in W] for r in V2], float)
         ax.plot(W, np.nanmedian(A, axis=0), color=MUTE, lw=1.0, zorder=3); ends.append([np.nanmedian(A, axis=0)[1], "cuRobo V2", MUTE])
     ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(W[0], W[-1]); ax.set_ylim(0.2, 60)
     ax.set_xticks(W); ax.set_xticklabels([str(w) for w in W]); ax.set_yticks([1, 10]); ax.set_yticklabels(["1", "10"])
-    ax.set_xlabel("differencing window (ms); the re-check uses 4"); ax.set_ylabel(r"peak acceleration $\div$ limit," + "\nfrom the 1 ms positions")
+    # the gate's window: since decision 2 it differences every planner's positions at 2 ms, acceleration over 4 ms
+    ax.axvline(4, color=INK, lw=0.7, ls=(0, (1, 1.5)), zorder=2.7)
+    ax.text(4 * 1.04, 45, "the gate's\nwindow", fontsize=5.8, color=INK, ha="left", va="top")
+    ax.set_xlabel("differencing window (ms)"); ax.set_ylabel(r"peak acceleration $\div$ limit," + "\nfrom the 1 ms positions")
     # labels where the lines are apart (the short windows); options whose medians coincide there share one label
     ends.sort(key=lambda e: -e[0]); grp = []
     for e in ends:
@@ -553,8 +556,8 @@ def gallery():
     c = entries.counts(); S = sample_phrase(); few = sorted({f for _, f in FEW})
     TQS = "Not computed"
     if TQ:                                                  # the torque track rests on the stored trajectories of the earlier run
-        TQS = (f"Computed on the stored trajectories of the earlier run (R9): the same {sum(D[s]['queries'] for s in SETS)} of "
-               f"{sum(D[s].get('queries_in_set') or D[s]['queries'] for s in SETS):,} problems, pre-registered subsample; 1 or 2 runs per problem")
+        TQS = ("Computed on stored trajectories: for the UR5e sets every solved run of the UR5e re-run (R11, before its trajectories were "
+               "deleted), for the Panda and UR5 those of the earlier run (R9; 1 or 2 runs per problem)")
     cyc = f"{len({(st, r['cycle']) for st, s in CY['sets'].items() for p in s['planners'].values() for r in p.get('records', [])})}" if CY else "the"
     t = f"""# Figures
 
@@ -595,7 +598,7 @@ RECHECK_SENTENCE
 ![Peak acceleration implied by the 1 ms positions against the differencing window, for each output interpolation of cuRobo v0.7](fig_recheck.png)
 
 ## Track: payload and torque feasibility
-Share of each planner's solved runs whose joint torques stay within the manufacturer's limits with 0, 1, 3 and 5 kg at the tool, by inverse dynamics on stored trajectories; inertias and limits are from description files, not identified on a robot. The timing scored is the trajectory as it passed the gate: the harness's time law for VAMP, OMPL, CHOMP, STOMP and TrajOpt (a stop at every waypoint, or a cubic spline through their positions), the planner's own only for cuRobo and PyRoki; cuRobo is judged on the acceleration it reports, not on what its positions imply. So these shares say as much about the time law as about the planner, and the figure has no ring. {TQS}.
+Share of each planner's solved runs whose joint torques stay within the manufacturer's limits with 0, 1, 3 and 5 kg at the tool, by inverse dynamics on stored trajectories; inertias and limits are from description files, not identified on a robot. The timing scored is the trajectory as it passed the gate: the harness's time law for VAMP, OMPL, CHOMP, STOMP and TrajOpt (a stop at every waypoint, or a cubic spline through their positions), the planner's own only for cuRobo and PyRoki. The UR5e rows take velocity and acceleration from the positions, as the gate does since decision 2; the Panda and UR5 rows (R9) used a planner's own where it reported them. So these shares say as much about the time law as about the planner, and the figure has no ring. {TQS}.
 ![Share of solved runs within torque limits at four payloads, and peak torque over limit at 5 kg](fig_torque.png)
 
 ## Track: Cartesian tool paths
