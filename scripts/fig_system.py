@@ -61,7 +61,7 @@ for i,(c,name,mem) in enumerate(rowsB):
 T(274,49,f"{COUNT['planners']} planners in {COUNT['planner_entries']} entries, and {COUNT['baselines']} baselines;",fontsize=6.0,ha="center",color=MUTE); T(274,40,"each returns a path, or its own timed trajectory",fontsize=6.0,ha="center",color=MUTE)
 # C gate
 panel(390,Y0,170,H,"C) One gate for every planner")
-steps=["to a timed trajectory: the planner's\nown timing, or the harness's","sample at 1 kHz","one check of every sample: collision,\njoint range, velocity, acceleration, jerk"]
+steps=["to a timed trajectory: the planner's\nown timing, or the harness's","sample at 1 kHz","one check of every sample: collision,\njoint range; velocity, acceleration\nand jerk from the positions"]
 ys=[158,118,66]; hs=[36,24,36]
 for s,y,h in zip(steps,ys,hs):
     box(400,y,150,h); T(475,y+h/2,s,fontsize=6.4,ha="center",va="center",linespacing=1.15)

@@ -926,3 +926,14 @@ After R11 and R11s, on the new model, the position rule and 5 rad/s² (the track
   Pilz 18, cuRobo v0.7 (patched, line constraint) 0 (31 not supported, 8 returned and failing the position rule, 3
   refused).
 - Output: `results/tracks/torque.json`, `cycle.json`, `scene_error.json`, `cartesian.json`; the tables in docs/results.md.
+
+### G2 amendment 2 (2026-11-27 03:20; logged before running): the Panda example, re-gated from its stored trajectories
+
+The six-query Panda example (`panda_mbm`) was not in the registered plan, but every trajectory its entries returned up
+to R9 is stored (`runs/panda_mbm/`), so it is re-gated under the position rule (`bench --sets panda_mbm --collect-only`;
+nothing planned). Its cuRobo v0.7 trajectories were made with cuRobo's default output (the setting before decision 2),
+so they become the `curobo-default` row; the patched build's, also default output, match no current row and are moved
+to `runs/panda_mbm_unused/curobo-patched` and left out. The main and patched cuRobo v0.7 rows (CUBIC) are not run on
+this example.
+- **Result (03:22):** every entry keeps its solved count except cuRobo v0.7's default output, 24 → 0 of 30 (acceleration
+  and jerk from the positions); nothing else changes. `results/panda_mbm.json`.

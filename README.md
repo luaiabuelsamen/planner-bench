@@ -5,19 +5,19 @@ A benchmark for robot-arm motion planners: every planner gets the same robot mod
 **How it works.**
 ![Block diagram: the problem, the planners, one gate for every planner, and the measures](docs/figs/fig_system.png)
 
-**Quality.** <!-- sample:start -->230 of 1,697 problems, pre-registered subsample; 5 runs per problem for CPU entries, 3 runs per problem for GPU entries<!-- sample:end -->. One row per planner entry, one column per measure; the dot is the median over solved runs and the bar the middle half (on Solved, the 95% interval). A black ring marks the best of a column only where its interval is clear of the runner-up's and the two differ by at least a stated minimum ([docs/figs/README.md](docs/figs/README.md)); time is ringed on planning time only.
+**Quality.** <!-- sample:start -->221 of 1,697 problems, pre-registered subsample; 5 runs per problem for CPU entries, 3 runs per problem for GPU entries<!-- sample:end -->. One row per planner entry, one column per measure; the dot is the median over solved runs and the bar the middle half (on Solved, the 95% interval). A black ring marks the best of a column only where its interval is clear of the runner-up's and the two differ by at least a stated minimum ([docs/figs/README.md](docs/figs/README.md)); time is ringed on planning time only.
 ![Solved, planning time, time to trajectory, path length, closest approach and trajectory duration, one row per planner entry](docs/figs/fig_quality.png)
 
-**Cost and repeatability.** <!-- sample:start -->230 of 1,697 problems, pre-registered subsample; 5 runs per problem for CPU entries, 3 runs per problem for GPU entries<!-- sample:end -->. A spread needs five repeats, so entries with fewer have none.
+**Cost and repeatability.** <!-- sample:start -->221 of 1,697 problems, pre-registered subsample; 5 runs per problem for CPU entries, 3 runs per problem for GPU entries<!-- sample:end -->. A spread needs five repeats, so entries with fewer have none.
 ![Time spread, path spread, strict re-check failures, build and warm-up time, peak memory and energy per plan](docs/figs/fig_cost.png)
 
-**Which scene families each planner solves.** <!-- sample:start -->230 of 1,697 problems, pre-registered subsample; 5 runs per problem for CPU entries, 3 runs per problem for GPU entries<!-- sample:end -->.
+**Which scene families each planner solves.** <!-- sample:start -->221 of 1,697 problems, pre-registered subsample; 5 runs per problem for CPU entries, 3 runs per problem for GPU entries<!-- sample:end -->.
 ![Planner by scene family grid](docs/figs/fig_scenes.png)
 
-**Solved within time.** <!-- sample:start -->230 of 1,697 problems, pre-registered subsample; 5 runs per problem for CPU entries, 3 runs per problem for GPU entries<!-- sample:end -->. One line per family (its entry that solves most) and a band for the family's range; entries stop by different rules ([docs/planners.md](docs/planners.md)), and this figure is where those budgets are compared.
+**Solved within time.** <!-- sample:start -->221 of 1,697 problems, pre-registered subsample; 5 runs per problem for CPU entries, 3 runs per problem for GPU entries<!-- sample:end -->. One line per family (its entry that solves most) and a band for the family's range; entries stop by different rules ([docs/planners.md](docs/planners.md)), and this figure is where those budgets are compared.
 ![Share of runs solved within a given time, per problem set](docs/figs/fig_time.png)
 
-**What cuRobo v0.7's 1 ms positions imply, by output setting and by window.** <!-- d3:start -->230 of 1,697 problems, pre-registered subsample, one run per problem and output setting. With `linear_cuda` and `linear` as its output interpolation, cuRobo v0.7's 1 ms positions fail the positions-only re-check on acceleration (differenced over 4 ms) in at least 95% of the trajectories it returns. With `cubic` 11% do. The size of the implied acceleration depends on the window: with `linear_cuda` (cuRobo's default; since decision 2 the row 'cuRobo v0.7, default output') the median peak is 15.8 times the limit at 4 ms, 3.3 times at 20 ms and 0.7 times at 100 ms, and its optimiser's knots are 60 ms apart in the median run. The acceleration cuRobo reports beside those positions peaks at 1.00 times the limit.<!-- d3:end -->
+**What cuRobo v0.7's 1 ms positions imply, by output setting and by window.** <!-- d3:start -->230 of 1,697 problems, pre-registered subsample, one run per problem and output setting. With `linear_cuda` and `linear` as its output interpolation, cuRobo v0.7's 1 ms positions fail the positions-only re-check on acceleration (differenced over 4 ms) in at least 95% of the trajectories it returns. With `cubic` 11% do. The size of the implied acceleration depends on the window: with `linear_cuda` (cuRobo's default; since decision 2 the row 'cuRobo v0.7, default output') the median peak is 15.8 times the limit at 4 ms, 3.3 times at 20 ms and 0.7 times at 100 ms, and its optimiser's knots are 60 ms apart in the median run. The acceleration cuRobo reports beside those positions peaks at 1.00 times the limit. Since decision 2 the gate judges every planner's positions this way, acceleration over 4 ms: cuRobo v0.7's main row outputs `cubic`, and `linear_cuda` is its 'default output' row.<!-- d3:end -->
 ![Peak acceleration implied by the 1 ms positions against the differencing window, for each output interpolation of cuRobo v0.7](docs/figs/fig_recheck.png)
 
 **Beyond point-to-point planning,** five tracks, each with its plan in [docs/runs.md](docs/runs.md) (T1 to T5) and its limits in [docs/measures.md](docs/measures.md); they rest on one or two runs per problem. The fifth, a UR controller simulator in the loop, ran under processor emulation in one of its two modes and is preliminary: tables only, in [docs/results.md](docs/results.md).
@@ -28,10 +28,10 @@ A benchmark for robot-arm motion planners: every planner gets the same robot mod
 **Cartesian tool paths.** Lines, arcs and blended sequences at a commanded tool speed, scored on the plan (not measured accuracy); † takes no tool speed.
 ![Path and speed held, path deviation, corner round-off, speed error and honest refusal for five Cartesian entries](docs/figs/fig_cartesian.png)
 
-**Whole pick-and-place cycles.** Five legs each, planned twice.
+**Whole pick-and-place cycles.** Five legs each, planned twice. UR5e cycles on the current model, limits and gate; the Panda's from the earlier run, under the gate before positions-only judging ([docs/runs.md](docs/runs.md), T4b and T6).
 ![Cycles completed, cycle time, planning share, planning time to the 99th percentile and determinism](docs/figs/fig_cycle.png)
 
-**Scene-error sweep.** Plans made against obstacles shifted by 2 to 20 mm, checked against the true scene.
+**Scene-error sweep.** Plans made against obstacles shifted by 2 to 20 mm, checked against the true scene. UR5e rows current; Panda and UR5 rows from the earlier run (T5).
 ![Share of solved runs that collide with the true scene at four error sizes, and closest approach without error](docs/figs/fig_scene_error.png)
 
 - **Problem sets:** Panda and UR5 in seven MotionBenchMaker scenes, and a UR5e on a rail with pillars, on a rail without obstacles, and fixed with pillars. The figures are for a pre-registered stratified subsample ([docs/runs.md](docs/runs.md), R9 and R10), on a Jetson Orin NX 16 GB; the whole does not fit the board's disk and time.

@@ -729,7 +729,7 @@
    "build_s": 1.5455996617674828e-05,
    "warmup_s": 0.6685937049915083,
    "error": null,
-   "python": "/home/jetson3/projects/planner-bench/.venv/bin/python",
+   "python": ".venv/bin/python",
    "repeats": 3,
    "loadavg_start": [
     "0.82",
@@ -2825,7 +2825,7 @@
    "build_s": 0.5443196450069081,
    "warmup_s": 0.044899372005602345,
    "error": null,
-   "python": "/home/jetson3/projects/planner-bench/.venv/bin/python",
+   "python": ".venv/bin/python",
    "repeats": 3,
    "loadavg_start": [
     "1.19",
@@ -4873,7 +4873,7 @@
    "build_s": 0.4745550049992744,
    "warmup_s": 0.01840022500255145,
    "error": null,
-   "python": "/home/jetson3/projects/planner-bench/.venv/bin/python",
+   "python": ".venv/bin/python",
    "repeats": 3,
    "loadavg_start": [
     "1.18",
@@ -7302,7 +7302,7 @@
    "build_s": 1.9238292849913705,
    "warmup_s": 0.31070011400152,
    "error": null,
-   "python": "/home/jetson3/projects/curobo_berkeley/venv/bin/python",
+   "python": "../curobo_berkeley/venv/bin/python",
    "repeats": 3,
    "loadavg_start": [
     "0.70",
@@ -8254,7 +8254,7 @@
    "build_s": 0.27936174799106084,
    "warmup_s": 0.818491954007186,
    "error": null,
-   "python": "/home/jetson3/projects/planner-bench/.venv/bin/python",
+   "python": ".venv/bin/python",
    "repeats": 3,
    "loadavg_start": [
     "0.93",

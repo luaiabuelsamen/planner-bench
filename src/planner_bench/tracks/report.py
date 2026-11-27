@@ -126,7 +126,8 @@ def cartesian_section(res):
              "**Here they are computed on the planned 1 kHz trajectory through the kinematic model: they are properties of the plan, not measured robot accuracy.** "
              f"A run *holds* a path when the tool stays within {1e3 * tol['path_m']:g} mm and {np.rad2deg(tol['orientation_rad']):g}° of it, reaches its end, keeps the "
              f"mean tool speed over the middle half within {100 * tol['speed']:g}% of the commanded speed, and passes the 1 kHz check. "
-             "A returned trajectory that does not is *warned* if the planner said so itself and *silent* if not. Plan and amendment: [runs.md](runs.md), T2; "
+             "A returned trajectory that does not is *warned* if the planner said so itself and *silent* if not. Since run T6 on the UR5e model, limits "
+             "and position rule of decisions 1 to 3 (docs/decisions.md). Plan and amendment: [runs.md](runs.md), T2 and T6; "
              "definitions: [measures.md](measures.md).\n",
              "\n### Verdicts\n",
              md(["Entry", "Takes a tool speed", f"Can be held ({n_ok}): held", "warned", "silent", "refused", "not supported",
@@ -200,7 +201,10 @@ def cycle_section(res):
             ". Each leg is planned on its own, twice, in two fresh processes with the same input and seed. A cycle is completed when all five legs "
             "pass the gate; its time is planning plus motion over the five legs. Planning time is the time until the planner answered, over every answer "
             "of both passes, solved or not. Cycle times are over each planner's own completed cycles, so they are not comparable between planners that "
-            "complete different cycles. Plan: [runs.md](runs.md), T4; definitions: [measures.md](measures.md).\n",
+            "complete different cycles. The UR5e cycles are run T6's (the UR5e model, limits and position rule of decisions 1 to 3; legs whose "
+            "start or goal collides on that model are kept, so some cycles cannot be completed by any entry); the Panda's are T4 and T4b's "
+            "(the gate before decision 2), except cuRobo v0.7's default output, run in T6. Plan: [runs.md](runs.md), T4, T4b and T6; "
+            "definitions: [measures.md](measures.md).\n",
             "\n### Cycles, cycle time, tail of the planning time, determinism\n",
             md(["Planner", "Legs solved", "Cycles completed", "Cycle time, s: median (largest)", "Planning share of cycle time, median",
                 "Planning time: median", "95th percentile", "99th percentile", "largest", "answers",
@@ -227,7 +231,8 @@ def scene_error_section(res):
             f"each planned against a scene whose every obstacle is moved by {', '.join(str(mm) for mm in E)} mm in a fixed random direction, then checked "
             "against the true scene. *Solved* is in the scene the planner was given; *collides* is against the true scene, among the solved. "
             "Queries whose start or goal ends up inside a shifted obstacle cannot be solved by anyone: "
-            + ", ".join(f"{blocked[mm]} at {mm} mm" for mm in E) + ". Plan: [runs.md](runs.md), T5; definitions: [measures.md](measures.md).\n",
+            + ", ".join(f"{blocked[mm]} at {mm} mm" for mm in E) + ". The UR5e rows are run T6's (decisions 1 to 3); the Panda and UR5 rows T5's (the gate before decision 2), except cuRobo v0.7's "
+            "default output, run in T6. Plan: [runs.md](runs.md), T5 and T6; definitions: [measures.md](measures.md).\n",
             "\n### Solved in the given scene, and collisions with the true scene\n",
             md(["Planner"] + [f"solved, {mm} mm" for mm in E] + [f"collides, {mm} mm" for mm in E] + ["Deepest penetration (mm)"], rows),
             "\n### Against the planner's closest approach with no error (same queries, main run)\n",

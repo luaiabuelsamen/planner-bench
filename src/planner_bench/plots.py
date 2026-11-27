@@ -227,7 +227,7 @@ def grid(results, path):
         ax.grid(which="minor", color="white", lw=2); ax.tick_params(which="both", length=0)
         ax.set_title(_title(st) if len(scenes) > 3 else SET_SHORT.get(st, st)); ax.set_frame_on(False)
         if ax is axes[0][0]:
-            ax.set_yticks(range(len(names)), [label.get(n, n) for n in names], fontsize=8, color=INK)
+            ax.set_yticks(range(len(names)), [label.get(n) or _entry_name(n) for n in names], fontsize=8, color=INK)
         else:
             ax.set_yticks([])
     fig.suptitle("Runs solved, planner by scene family (gate-passing runs / runs)", fontsize=10.5, fontweight="bold")
@@ -372,3 +372,12 @@ def write_all(results, out="results/figures"):
             if fn(demo, p) is not False:
                 made.append(str(p))
     return made
+
+
+def _entry_name(k):
+    """An entry's name from the planners file, for rows absent from the first set of a figure."""
+    try:
+        from . import entries
+        return entries.name(k)
+    except Exception:
+        return k

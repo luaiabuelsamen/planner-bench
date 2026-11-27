@@ -1,5 +1,43 @@
 # Changelog
 
+## Unreleased (2026-11-26, local; the four open decisions; runs S2, D5, R11, R11s, G2, T6)
+
+The owner settled the four decisions that were open in docs/LIMITATIONS.md; each is in docs/decisions.md with its
+sources, and was committed on its own before anything was run on it.
+
+- **UR5e collision model replaced (decision 1).** The UR5e files are now made only from Universal Robots' description
+  (BSD-3-Clause) and foam (MIT, used as a tool): 30 spheres that cover UR's collision meshes (no point more than 1 mm
+  outside; largest gap 0.33 mm), reaching past them by 10 to 20 mm on average per link, and Universal Robots' own
+  self-collision pairs plus one pair proven never to touch (`scripts/make_ur5e_spheres.py`, `scripts/ur5e_never_pairs.py`).
+  VAMP's UR5e modules are regenerated from them. The cuRobo-derived files, the NVIDIA licence file and the cuRobo
+  source quoted in a document are gone, and a test keeps NVIDIA's licence header out of tracked files; the git history
+  still has them. docs/LICENSES.md gives the source and licence of every model file. Problems whose start or goal
+  collides on the new model are listed and left out (subsample `r11`).
+- **Every planner judged on its positions (decision 2).** The gate differences the 1 kHz positions at 2 ms for every
+  planner and never uses reported derivatives. cuRobo v0.7's main row outputs CUBIC; LINEAR_CUDA is the new row
+  "cuRobo v0.7, default output". QUINTIC raises in v0.7.7 (D5).
+- **UR5e limits (decision 3):** 180°/s, 5 rad/s² (Universal Robots' MoveIt configuration), 500 rad/s³ (no published
+  source); 12 rad/s² as a sensitivity run in docs/results.md.
+- **Controller track (decision 4):** stays preliminary; how to run it on x86 is in docs/running.md, and a GitHub Actions
+  workflow runs it on manual dispatch only.
+- **Results, UR5e (R11; docs/runs.md).** On the new model, gate and limits, the sampling planners solve 94 to 100% of
+  the UR5e runs (93 to 100% before), cuRobo V2 99% (99%), PyRoki 69% (64%), CHOMP, STOMP and TrajOpt within two points
+  of before; trajectories take longer at 5 rad/s² (VAMP RRT-Connect's median 3.7 s against 2.6 s). **Every cuRobo v0.7
+  row solves nothing** (87% before, judged then on the acceleration cuRobo reports): its CUBIC output ends still moving,
+  and its default output's positions imply many times the acceleration limit. The PTP baseline drops from 53% to 0: its
+  trapezoid's jerk, judged on positions, is not fixed by a slow-down.
+- **Panda and UR5 (G2):** the entries timed by the harness keep R10's records (on R10's kept tenth the position rule
+  changes none of their verdicts, after amendment 1); cuRobo v0.7 drops from 201 and 49 of 210 to 0 on both sets;
+  cuRobo V2 unchanged. Amendment 1: the rest condition uses a third-order difference, so that a jerk-limited stop reads
+  as at rest.
+- **The model change itself (S2):** on the stored UR5e trajectories planned on the old model, 22% of the verdicts change,
+  all from pass to fail, mostly near obstacles; none on the obstacle-free set.
+- **Tracks (T6):** at 5 rad/s² 99 to 100% of UR5e trajectories stay within Universal Robots' torque limits with 5 kg
+  (49 to 66% before, at 12 rad/s²); fewer UR5e cycles complete, mostly because 14 of `rail_pillars`' 30 legs collide on
+  the new model; cuRobo v0.7 holds no Cartesian path.
+- **Open:** VAMP's Panda spheres equal a cuRobo v0.7 config's in 51 of 59 spheres (a replacement trial makes 687 of 699
+  Panda problems collide); the UR5's 12 rad/s² has no source; the git history must be dropped before a public release.
+
 ## Unreleased (2026-11-25, local; after a second outside review)
 
 - **The controller-in-the-loop track is preliminary.** It ran under processor emulation, in one of its two registered modes, and the cause of its largest deviations is inferred. Its figure is removed from the README and the gallery; its tables stay in `docs/results.md` under a "preliminary" heading that says why (`tracks.PRELIMINARY`). Corrected: the fast plans that leave their path do so by 217 mm in the median over those 19; the 90 mm given before was the median over all 23 fast plans.

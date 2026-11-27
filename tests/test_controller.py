@@ -66,7 +66,10 @@ def test_tool_deviation_of_a_one_joint_arm_is_radius_times_angle():
 def test_the_subsample_is_the_registered_one():
     import pathlib
     root = pathlib.Path(__file__).resolve().parents[1]
-    if not (root / "runs" / K.P2P_SET).exists() or not (root / "results" / "tracks" / "cartesian.json").exists():
+    # the track rests on R9's UR5e trajectories (run T3); since run S2 (2026-11-26) deleted them, as registered, with
+    # the model they were planned on, the subsample can no longer be rebuilt here: then this test cannot run
+    stored = any(next((root / "runs" / K.P2P_SET / p).glob("*.npz"), None) is not None for p in K.P2P_PLANNERS)
+    if not stored or not (root / "results" / "tracks" / "cartesian.json").exists():
         import pytest
         pytest.skip("the stored trajectories are not on this machine")
     items = K.subsample(root / "results", root / "runs")

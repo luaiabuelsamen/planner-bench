@@ -1,6 +1,6 @@
 # Roadmap
 
-What planner-bench covers today, what a survey of existing benchmarks says is missing, and the order the gaps were to be closed in. Written 2026-11-23; "Today" updated 2026-11-25.
+What planner-bench covers today, what a survey of existing benchmarks says is missing, and the order the gaps were to be closed in. Written 2026-11-23; "Today" updated 2026-11-27 (after the four decisions of [decisions.md](decisions.md)).
 
 ## Today
 
