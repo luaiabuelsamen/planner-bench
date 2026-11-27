@@ -899,3 +899,30 @@ After R11 and R11s, on the new model, the position rule and 5 rad/s² (the track
   On the UR5, with CUBIC cuRobo rejects its own result in its last optimisation step (`FINETUNE_TRAJOPT_FAIL`) in the 46
   runs where the default output returns a trajectory; those 54 default-output trajectories fail acceleration and jerk.
   cuRobo V2's counts are R10's exactly, now judged on its positions.
+
+### T6 result (2026-11-26 22:46 to 2026-11-27 03:03, 4 h 17 min)
+
+- **Completed as planned,** one entry at a time, nothing skipped; memory available 11.3 to 11.6 GB at the start of every
+  entry; in the minute-by-minute log 34 minutes below 10 GB (lowest 8.05 GB), all while the entry being timed held the
+  memory itself (VAMP FCIT\*'s cycles on `rail_pillars`, 23:00 to 23:59, and the GPU entries); swap in use 228 MB
+  throughout; about 10 GB of disk free (`runs/logs/T6.log`, `T6_board.log`). VAMP FCIT\* took an hour on the
+  `rail_pillars` cycles (30 minutes per pass), most of it on legs whose start or goal collides: it has an iteration cap
+  and no time limit. The earlier UR5e records are in
+  `runs/cycle/before_r11/`, `runs/scene_error/before_r11/` and `runs/cartesian/before_r11/`.
+- **Deviation, not planned:** the cycle and scene-error tracks run every entry of the planners file on every one of
+  their sets that has no record for it. The new entry `curobo-default` had none on the Panda cycles and on the Panda and
+  UR5 scene-error sets, so it was run there too, under decision 2's gate; every other Panda and UR5 row of those tracks
+  is T4b's or T5's, judged under the gate of its time. The tables say which rows rest on which run.
+- **Torque (UR5e, from R11's runs):** with 5 kg at the tool, 99 to 100% of each entry's solved runs stay within Universal
+  Robots' torque limits (VAMP RRT-Connect 398 of 403, OMPL RRT-Connect 399 of 405, cuRobo V2 240 of 240), against 49 to
+  66% of those entries in T1 (VAMP 86 of 175, OMPL 110 of 179, cuRobo V2 59 of 89; R9's trajectories at 12 rad/s² on the
+  replaced model).
+- **Whole cycles (UR5e, pass 1):** cycles completed of 12: VAMP RRT-Connect 8 (11 before), OMPL RRT-Connect 8 (12), cuRobo
+  V2 7 (12), CHOMP, deterministic 3 (4), STOMP 2 (3), PyRoki 2 (2), every cuRobo v0.7 row 0 (5). 14 of `rail_pillars`' 30
+  legs start or end in collision on the new model (S2), so several of its cycles cannot be completed by any entry.
+- **Scene error (`ur5e_pillars`):** among solved runs, those that collide with the true scene at 20 mm of error: VAMP
+  RRT-Connect 0 of 6, OMPL RRT-Connect 1 of 7, cuRobo V2 4 of 7.
+- **Cartesian (42 UR5e tool paths):** paths held: MoveIt's Cartesian path 33, LIN baseline 21, Descartes with TrajOpt 21,
+  Pilz 18, cuRobo v0.7 (patched, line constraint) 0 (31 not supported, 8 returned and failing the position rule, 3
+  refused).
+- Output: `results/tracks/torque.json`, `cycle.json`, `scene_error.json`, `cartesian.json`; the tables in docs/results.md.
