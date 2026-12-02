@@ -51,6 +51,10 @@ What the results do not show, what could not be measured, and the decisions that
 - **The base against the upper arm** is not checked (above); please confirm.
 
 - **Panda sphere provenance.** 51 of the 59 spheres of VAMP's Panda model (the Panda set and the Panda example) equal spheres of cuRobo v0.7's `spheres/franka_mesh_inside.yml`, which is under NVIDIA's licence; VAMP distributes them under Apache-2.0 and they carry no NVIDIA header. If they count as derived, decision 1 asks for their replacement. The same method on the Panda's collision meshes makes the start or goal of 687 of the 699 Panda problems collide, 685 of them in self-collision with VAMP's SRDF (`results/diagnostics/panda_foam_trial.json`): a replacement needs its own self-collision analysis and a choice of whether the Panda set stays MotionBenchMaker's problems. Not done; [LICENSES.md](LICENSES.md), "Open".
+- **SphereTree's notice and the UR5e spheres** (an open question for a lawyer, not resolved here): the UR5e arm spheres
+  were computed with foam, which runs SphereTree, whose notice permits use "for educational, research and non-profit
+  purposes". Whether that limits the use or distribution of the numbers it computed is recorded in
+  [LICENSES.md](LICENSES.md), "Open".
 - **The git history** still holds the removed NVIDIA-derived UR5e files: a public release must start from a fresh history (decision 1). The history has not been rewritten.
 - **The controller track's second mode, and the track itself on x86.** It stays preliminary (decision 4); `.github/workflows/controller.yml` runs it on GitHub's x86 runner on manual dispatch only, and has not been dispatched. The UR5e rows it has rest on the replaced model and the old limits (T3).
 - **A fair speed comparison with OMPL** needs the OMPL entries moved to the compiled driver (or the bindings' version matched).

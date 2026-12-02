@@ -54,6 +54,9 @@
   `carried` (`scripts/merge_r12.py`); fig_quality's caption and each results table name them and give what G3 did to
   their stored trajectories (from `results/diagnostics/g3_rejudge.json`). The 12 rad/s² sensitivity table says it was
   judged under decision 2's rule and not run again.
+- **Item 7f, SphereTree.** docs/LICENSES.md records that the UR5e arm spheres were computed with foam running
+  SphereTree, whose notice permits use for educational, research and non-profit purposes, as an open question for a
+  lawyer (not resolved).
 
 ## Unreleased (2026-11-26, local; the four open decisions; runs S2, D5, R11, R11s, G2, T6)
 

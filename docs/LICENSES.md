@@ -72,3 +72,14 @@ repository from the current tree); the history has not been rewritten here.
   analysis and a decision on what the Panda set is for. The files stay, carry no NVIDIA header, and are listed here
   and in docs/LIMITATIONS.md as an open decision.
 
+- **The UR5e spheres and SphereTree's notice (an open question for a lawyer; not resolved here).** The 30 spheres of
+  the UR5e's moving links were computed with foam (MIT), whose sphere-tree step runs SphereTree's `makeTreeMedial`
+  (built from foam's `external/spheretree` on the board). SphereTree's notice (Copyright 2003 Image Synthesis Group,
+  Trinity College Dublin) grants permission "to use, copy, modify and distribute this software and its documentation
+  for educational, research and non-profit purposes, without fee, and without a written agreement". No SphereTree code
+  is in this repository; the sphere centres and radii it computed (then grown by `scripts/make_ur5e_spheres.py` to
+  cover the meshes) are in the UR5e model files. Whether running SphereTree under that notice to produce data, and
+  distributing that data under this repository's licence, is limited to educational, research and non-profit use is a
+  legal question this work cannot answer: it is recorded here and in docs/LIMITATIONS.md for a lawyer. The base spheres
+  added in the third review (`scripts/add_ur5e_base_spheres.py`) were not made with SphereTree or foam (a ring of
+  spheres fitted by a grid search in this repository's own code).
