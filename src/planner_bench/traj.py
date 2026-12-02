@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.interpolate import CubicSpline, make_interp_spline
+from scipy.interpolate import CubicSpline, PchipInterpolator, make_interp_spline
 
 DT = 1e-3
 
@@ -96,13 +96,15 @@ def ruckig_through(path, vmax, amax, jmax):
 def slow_down(traj: Trajectory, s: float) -> Trajectory:
     """Play traj s >= 1 times slower: q2(t) = q(t / s), derivatives scaled by 1/s and 1/s^2. The new duration is s times
     the old rounded up to a whole millisecond, so that the last sample is the last position (up to v0.6 the last
-    sample could fall up to 1 ms before the end)."""
+    sample could fall up to 1 ms before the end). Resampled with a shape-preserving piecewise cubic (PCHIP; G3
+    amendment 1), which never leaves the range of the two samples it is between: a not-a-knot spline overshot at the
+    kinks of piecewise-linear positions, past joint limits the samples themselves kept."""
     if s <= 1.0:
         return traj
     n = len(traj.q); t = np.arange(n) * DT; T = t[-1]
     m = max(int(np.ceil(T * s / DT - 1e-9)), 1)
     ts = np.linspace(0.0, T, m + 1); s_eff = m * DT / T if T > 0 else s
-    sp = CubicSpline(t, traj.q, axis=0)
+    sp = PchipInterpolator(t, traj.q, axis=0)
     q = sp(ts); q[0], q[-1] = traj.q[0], traj.q[-1]
     qd = (np.stack([np.interp(ts, t, traj.qd[:, j]) for j in range(q.shape[1])], 1) / s_eff) if traj.qd is not None else None
     qdd = (np.stack([np.interp(ts, t, traj.qdd[:, j]) for j in range(q.shape[1])], 1) / s_eff ** 2) if traj.qdd is not None else None

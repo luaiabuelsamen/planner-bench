@@ -1046,3 +1046,23 @@ record is under G3, or carried by the rule below; any other row is left out and 
 - **Conditions:** as T6 (`scripts/run_t7.sh`, log `runs/logs/T7.log`): one entry at a time, memory, load, disk and GPU
   checked and logged; runs after R12; the earlier records are moved to `runs/<track>/before_g3/`, not deleted.
 - **The controller track is not run** (decision 4); its records are marked `v0.5` and it has no figure.
+
+### G3 amendment 1 (2026-12-02 00:10; logged before applying, before anything is planned under G3)
+
+- **Found by the G3 re-judge** (`results/diagnostics/g3_rejudge.json`, first pass): 4 stored cuRobo trajectories with
+  LINEAR_CUDA output (R9 and D3, UR5 set) that pass the limits after the slow-down search fail on **joint limits** after
+  it, by more than the 10⁻⁵ rad tolerance. Their positions are straight segments that reach a joint limit; `traj.slow_down`
+  resamples the slowed trajectory with a not-a-knot cubic spline through the 1 kHz samples, which overshoots at the
+  kinks. The overshoot is the harness's, not the planner's.
+- **Amendment:** `traj.slow_down` resamples with a shape-preserving piecewise cubic (PCHIP), which never leaves the range
+  of the two samples it interpolates between, so slowing a trajectory down cannot carry it past a joint limit or a
+  sample it did not already reach. On smooth positions at 1 kHz the two interpolations differ by far less than the
+  gate's tolerances (checked by `tests/test_gate.py::test_slow_down_scales_derivatives`). Nothing else changes.
+- **Also found:** with the search, cuRobo v0.7's LINEAR_CUDA positions pass the judged limits at slow-downs of 5.7 to
+  9.9 (median about 6 to 9 by set), within the registered cap of 10; on the UR5 and UR5e jerk is no longer judged. The
+  cap stays as registered. The spline-timed entries' stored trajectories (the clamped cubic) fail the new rest
+  condition on acceleration at both ends, as expected; they are planned again in R12. No Ruckig-timed entry and no
+  cuRobo V2 trajectory changes verdict on any stored set. The Cartesian track's stored trajectories: most "held"
+  outcomes of Descartes with TrajOpt, the LIN baseline, MoveIt's Cartesian path and 4 of Pilz's become failures on
+  start or end acceleration (their profiles start and stop with acceleration steps).
+- The re-judge runs again after the amendment and its second pass is the one reported.
