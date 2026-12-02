@@ -9,6 +9,7 @@
       velocity: [...]
       acceleration: [...]
       jerk: [...]
+      jerk_judged: true               # false: jerk is reported, not pass/fail (where no published jerk limit exists)
     budget_s: 30                      # a query counts as solved only if its trajectory is ready within this time
     scenes:                           # boxes, spheres, cylinders (position, orientation_quat_xyzw, sizes)
       shelf: {box: [...], sphere: [...], cylinder: [...]}
@@ -92,6 +93,8 @@ def load_setup(path, subset=None) -> Setup:
         if not np.all(np.isfinite(v)) or np.any(v <= 0):
             raise ValueError(f"{path}: limits.{k} must be positive and finite, got {v}")
         lim[k] = v
+    # G3 (docs/runs.md): jerk is pass/fail only where the jerk limit is published; `jerk_judged: false` makes it reported only
+    lim["jerk_judged"] = np.bool_(bool(L.get("jerk_judged", True)))
     scenes = {name: Scene.from_dict(d) for name, d in (raw.get("scenes") or {}).items()}
     if "scene" in raw:
         scenes["default"] = Scene.from_dict(raw["scene"])

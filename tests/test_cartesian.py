@@ -158,7 +158,11 @@ def test_baseline_holds_a_free_line_and_warns_when_it_slows(track):
     meta, tasks, setup = track; B = Baseline(setup)
     t = next(t for t in tasks if t.kind == "line" and t.family == "free")
     tr, info = B.plan(t); j = C.judge(t, setup.robot, meta["tool_link"], setup.limits, tr, info)
-    assert j["outcome"] == "held" and j["measures"]["path_dev_max_m"] < 1e-4 and abs(j["measures"]["speed_accuracy"]) < 0.01
+    assert j["measures"]["path_dev_max_m"] < 1e-4 and abs(j["measures"]["speed_accuracy"]) < 0.01
+    # G3 (CHANGELOG 0.7.0): path and speed are held, but its trapezoid stops with more than a quarter of the UR5e's
+    # acceleration limit left (and starts with as much), which the rest condition fails on a robot without a judged
+    # jerk limit. Up to v0.6: "held".
+    assert j["violations"] == ["start acceleration", "end acceleration"] and j["outcome"] == "silent"
     t = next(t for t in tasks if t.expect == "too_fast" and t.kind == "line")
     tr, info = B.plan(t)
     assert tr is not None and "slowed" in info["warning"]
@@ -166,7 +170,7 @@ def test_baseline_holds_a_free_line_and_warns_when_it_slows(track):
     assert "speed" in j["violations"] and j["measures"]["path_dev_max_m"] < 1e-4
     # G3 (CHANGELOG 0.7.0): its trapezoid in path length stops with the acceleration it braked at, which the rest
     # condition now fails, so its warning (about speed) no longer covers everything wrong with it. Up to v0.6: "warned".
-    assert "end acceleration" in j["violations"] and j["outcome"] == "silent"
+    assert {"start acceleration", "end acceleration"} <= set(j["violations"]) and j["outcome"] == "silent"
 
 
 def test_baseline_refuses_an_unreachable_path_and_runs_into_a_blocking_box(track):

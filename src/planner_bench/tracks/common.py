@@ -93,20 +93,18 @@ def gate_run(setup, query, tr, t_ready, scene=None):
     """The gate's verdict on one returned trajectory, as runner.py applies it (R1 as returned; R2 slowed down if only
     the limits failed), without the path measures. Returns (record, the trajectory that would be executed)."""
     scene = scene if scene is not None else query.scene
-    r1 = gate.check(setup.robot, scene, tr, setup.limits, query.start, query.goal)
-    rec = {"solved": False, "t_ready_s": t_ready, "t_plan_ready_s": t_ready, "t_exec_s": None, "why": None, "min_clearance_m": r1["min_clearance_m"]}
-    executed = tr; in_budget = t_ready is not None and t_ready <= setup.budget_s
+    r1, r2, executed, t_scale = gate.judge(setup.robot, scene, tr, setup.limits, query.start, query.goal, tol=False)
+    rec = {"solved": False, "t_ready_s": t_ready, "t_plan_ready_s": t_ready, "t_exec_s": None, "why": None,
+           "min_clearance_m": r1["min_clearance_m"], "gate_rule": gate.RULE}
+    in_budget = t_ready is not None and t_ready <= setup.budget_s
     if r1["valid"]:
         rec.update(solved=bool(in_budget), t_exec_s=r1["duration_s"])
         if not in_budget:
             rec["why"] = "over budget"
-        return rec, executed
-    s = gate.slow_down_factor(r1)
-    if s is None:
-        rec["why"] = ", ".join(r1["reasons"]); return rec, executed
-    t0 = time.perf_counter(); executed = slow_down(tr, s); t_scale = time.perf_counter() - t0
-    r2 = gate.check(setup.robot, scene, executed, setup.limits, query.start, query.goal)
-    rec.update(t_ready_s=t_ready + t_scale, t_exec_s=r2["duration_s"], min_clearance_m=r2["min_clearance_m"], scale=float(s))
+        return rec, tr
+    if r2 is None:
+        rec["why"] = ", ".join(r1["reasons"]); return rec, tr
+    rec.update(t_ready_s=t_ready + t_scale, t_exec_s=r2["duration_s"], min_clearance_m=r2["min_clearance_m"], scale=r2.get("scale"))
     rec["solved"] = bool(r2["valid"] and rec["t_ready_s"] <= setup.budget_s)
     if not rec["solved"]:
         rec["why"] = "over budget" if r2["valid"] else ", ".join(r2["reasons"])

@@ -6,6 +6,6 @@
 # The queries and their scenes are in problems.json; pre-registered subsamples, if any, in subsets.json.
 # Written by scripts/import_vamp_bench_sets.py.
 robot: {urdf: ur5e_spherized.urdf, srdf: ur5e.srdf, end_effector: tool0, vamp_module: ur5e_paper}
-limits: {velocity: 3.14159265, acceleration: 12.0, jerk: 500.0}
+limits: {velocity: 3.14159265, acceleration: 12.0, jerk: 500.0, jerk_judged: false}
 budget_s: 30
 problems: problems.json

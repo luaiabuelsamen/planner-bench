@@ -16,16 +16,17 @@ def test_ruckig_line_passes(two_link):
     assert r["max_jerk_ratio"] <= 1.0 + 1e-6 and r["n_samples"] == len(tr.q)
 
 
-@pytest.mark.xfail(strict=True, reason="third review item 2: the one-shot factor assumes jerk falls as 1/s^3; replaced by a search in the next commit")
 def test_too_fast_fails_on_limits_and_slow_down_fixes_it(two_link):
     t = np.linspace(0, 0.3, 7); q = np.linspace(S, G, 7)
     tr = spline_through(t, q)
     r1 = gate.check(two_link, Scene(), tr, LIM, S, G)
     assert not r1["valid"] and set(r1["reasons"]) <= gate.LIMIT_REASONS | gate.END_ACC_REASONS   # G3: a too-fast stop reads as accelerating
-    s = gate.slow_down_factor(r1); assert s > 1
+    s, _ = gate.slow_down_search(tr, LIM); assert s > 1                 # G3: a bisection, not the one-shot factor
     r2 = gate.check(two_link, Scene(), slow_down(tr, s), LIM, S, G)
     assert r2["valid"], r2
     assert abs(slow_down(tr, s).duration - s * tr.duration) < 2 * DT
+    _, j2, ex, _ = gate.judge(two_link, Scene(), tr, LIM, S, G)
+    assert j2["valid"] and j2["scale"] == s and len(ex.q) == len(slow_down(tr, s).q)
 
 
 def test_collision_is_not_fixed_by_slowing_down(two_link):
@@ -193,3 +194,61 @@ def test_ruckig_stops_pass_rest_at_the_pandas_jerk_limits(two_link):
     tr = ruckig_through([S, G], *lim.values())
     r = gate.check(two_link, Scene(), tr, lim, S, G)
     assert r["valid"], r
+
+
+# G3, third review item 2: the slow-down is the smallest factor that passes, found by search; jerk is pass/fail only
+# where a published jerk limit exists.
+UR = dict(LIM, jerk_judged=np.bool_(False))
+
+
+def _trapezoid():
+    from planner_bench.planners.industrial import trapezoid
+    s, sd, sdd = trapezoid(1.0, 1.5, 10.0)                  # one joint profile reaching 10 rad/s^2: acceleration jumps
+    d = G - S
+    return Trajectory(S + s[:, None] * d, sd[:, None] * d, sdd[:, None] * d)
+
+
+def test_a_trapezoid_passes_with_enough_slow_down(two_link):
+    tr = _trapezoid()
+    r1 = gate.check(two_link, Scene(), tr, LIM, S, G)
+    assert "jerk" in r1["reasons"] and gate.slowable(r1)      # its acceleration steps: jerk far beyond 200 rad/s^3
+    old = gate.slow_down_factor(r1)                          # v0.6: one factor assuming jerk falls as 1/s^3 ...
+    assert not gate.check(two_link, Scene(), slow_down(tr, old), LIM, S, G)["valid"]   # ... which is too small
+    _, r2, ex, _ = gate.judge(two_link, Scene(), tr, LIM, S, G)
+    assert r2["valid"], r2                                   # the search finds one that passes
+    assert old < r2["scale"] <= gate.SLOW_CAP and r2["trials"] > 1
+    s_less = r2["scale"] / (1 + 2 * gate.SLOW_REL_TOL)       # and nothing much smaller passes the limits
+    assert gate.limit_failures(gate.limit_ratios(slow_down(tr, s_less).q, LIM), LIM)
+
+
+def test_a_run_that_needs_more_than_the_cap_fails_with_its_reason(two_link):
+    t = np.arange(0, 0.4 + 1e-9, DT); n = len(t)
+    q = np.linspace(S, G, n); q[: n // 2] = q[0]; q[n // 2:] = q[-1]       # one jump: no slow-down within 10 fixes it
+    q[n // 2 - 3: n // 2 + 3] = np.linspace(S, G, 6)
+    r1, r2, _, _ = gate.judge(two_link, Scene(), Trajectory(q), LIM, S, G)
+    assert gate.slowable(r1) and r2["scale"] is None and "slow-down cap" in r2["reasons"] and not r2["valid"]
+
+
+def test_jerk_is_not_pass_fail_where_no_published_limit_exists(two_link):
+    tr = _trapezoid()
+    j, u = gate.check(two_link, Scene(), tr, LIM, S, G), gate.check(two_link, Scene(), tr, UR, S, G)
+    assert j["max_jerk_ratio"] == u["max_jerk_ratio"] > 1.05  # reported the same way ...
+    assert "jerk" in j["reasons"] and "jerk" not in u["reasons"] and u["jerk_judged"] is False   # ... judged only on the first
+
+
+def test_the_ur_setups_do_not_judge_jerk_and_the_panda_setups_do():
+    from pathlib import Path
+    from planner_bench.config import load_setup
+    root = Path(gate.__file__).parent
+    for st, judged in (("mbm_panda", True), ("mbm_ur5", False), ("ur5e_pillars", False), ("rail_pillars", False), ("rail_free", False)):
+        lim = load_setup(root / "sets" / st / "setup.yaml").limits
+        assert gate.jerk_judged(lim) is judged, st
+
+
+def test_a_clamped_spline_fails_rest_on_a_robot_without_a_jerk_limit(two_link):
+    """Without a judged jerk limit nothing else sees the stop's acceleration step; the rest condition does, and since
+    the trajectory is within its limits it is not slowed down."""
+    tr, _ = _clamped()
+    r1, r2, _, _ = gate.judge(two_link, Scene(), tr, UR, S, G)
+    assert {"start acceleration", "end acceleration"} <= set(r1["reasons"]) and not set(r1["reasons"]) & gate.LIMIT_REASONS
+    assert r2 is None and not r1["valid"]

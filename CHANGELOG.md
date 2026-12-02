@@ -19,6 +19,17 @@
     fails on its start and end acceleration.
   - `tests/test_cartesian.py::test_baseline_holds_a_free_line_and_warns_when_it_slows`: the Cartesian baseline's
     slowed trapezoid stops with acceleration left; its outcome is "silent", not "warned".
+- **Item 2, slow-down search and jerk (G3).** The one-shot slow-down factor (which assumed jerk falls as 1/s³; for an
+  acceleration step at a fixed sampling step it falls as 1/s²) is replaced by a bisection for the smallest factor in
+  [1, 10] that passes the judged limits, recorded per run with its number of trials. Jerk is pass/fail only where a
+  published limit exists (the Panda, Franka's libfranka limits); on the UR5 and UR5e (500 rad/s³, unsourced) it is
+  reported, not judged (`limits.jerk_judged: false` in their setups). Tests: the expected-failure mark of item 1 is
+  removed (the search fixes that trajectory); new: a trapezoid passes with enough slow-down where the old factor does
+  not, a run needing more than the cap fails with "slow-down cap", jerk is not pass/fail on the UR setups and is on the
+  Panda's, a clamped stop fails rest on a robot without a jerk limit. `test_ptp_is_synchronised...` keeps its check
+  that the old factor fails and adds that the search passes. `test_baseline_holds_a_free_line...` (Cartesian): on the
+  UR5e the baseline's trapezoid starts and stops with more than a quarter of the acceleration limit, so its free line is
+  no longer "held" (changed openly; the trapezoid is what the baseline is).
 
 ## Unreleased (2026-11-26, local; the four open decisions; runs S2, D5, R11, R11s, G2, T6)
 

@@ -55,6 +55,9 @@ def test_ptp_is_synchronised_and_within_velocity_and_acceleration(setup):
     from planner_bench.traj import slow_down
     r2 = gate.check(setup.robot, Scene(), slow_down(tr, s), setup.limits, q.start, q.goal)
     assert "jerk" in r2["reasons"] and 1 < r2["max_jerk_ratio"] < r["max_jerk_ratio"] / s ** 1.5
+    # G3 (third review item 2): the gate searches for the smallest slow-down that passes instead, and finds one
+    _, r3, _, _ = gate.judge(setup.robot, Scene(), tr, setup.limits, q.start, q.goal)
+    assert r3["valid"] and r3["scale"] > s
 
 
 def test_ptp_goes_through_the_wall(setup):

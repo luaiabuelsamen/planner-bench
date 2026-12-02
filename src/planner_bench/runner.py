@@ -1,7 +1,7 @@
 """Run planners (each in its own process and, if configured, its own Python), then gate every trajectory here.
 
 R1  the trajectory exactly as the planner returned it.
-R2  if R1 fails only on velocity/acceleration/jerk: the same trajectory played uniformly slower, by the smallest
+R2  if R1 fails only on judged limits: the same trajectory played uniformly slower, by the smallest
     factor that brings the worst ratio to 1. The rescaling time is added to the time to trajectory.
 A query counts as solved only if its trajectory passes the gate and was ready within the budget.
 """
@@ -61,7 +61,7 @@ def board_cost(meta):
     return out
 
 
-CACHE_VERSION = "3"    # raise when gate.py or metrics.py change what they compute (3: positions only, decision 2)
+CACHE_VERSION = "4"    # raise when gate.py or metrics.py change what they compute (3: positions only, decision 2; 4: G3)
 
 
 def gate_planner(setup, pdir, limit=0, cache=False, pool=None, drop=False, keep_every=0):
@@ -121,20 +121,19 @@ def gate_record(setup, q, r, pdir, old=None):
     if not r["returned"]:
         rec["why"] = rec["why_zero"] = "no trajectory"
         return rec, None
-    tr = load_traj(pdir / r["file"]); executed = tr
-    r1 = gate.check(setup.robot, q.scene, tr, setup.limits, q.start, q.goal)
+    tr = load_traj(pdir / r["file"])
+    # R1 as returned; R2, if R1 fails only on judged limits (penetrations up to PEN_TOL accepted), the full gate on the
+    # trajectory slowed down by the smallest factor that passes the limits (gate.slow_down_search, G3)
+    r1, r2, executed, t_scale = gate.judge(setup.robot, q.scene, tr, setup.limits, q.start, q.goal, tol=True)
     rec["R1"] = r1
     in_budget = r["t_ready_s"] <= setup.budget_s
     rec["solved_r1"] = bool(r1["valid_tol"] and in_budget); rec["solved_r1_zero"] = bool(r1["valid"] and in_budget)
-    limits_only_zero = set(r1["reasons"]) <= gate.LIMIT_REASONS
-    s = gate.slow_down_factor(r1, tol=True)
+    limits_only_zero = gate.slowable(r1, tol=False)
     if r1["valid_tol"]:
         rec["solved_r2"], rec["solved_r2_zero"] = rec["solved_r1"], rec["solved_r1_zero"]
         rec["t_ready_r2_s"], rec["t_exec_r2_s"] = r["t_ready_s"], r1["duration_s"]
-    elif s is not None:
-        t0 = time.perf_counter(); tr2 = slow_down(tr, s); t_scale = time.perf_counter() - t0
-        r2 = gate.check(setup.robot, q.scene, tr2, setup.limits, q.start, q.goal)
-        r2.update(scale=float(s), t_scale_s=t_scale); rec["R2"] = r2; executed = tr2
+    elif r2 is not None:
+        rec["R2"] = r2
         rec["t_ready_r2_s"] = r["t_ready_s"] + t_scale; rec["t_exec_r2_s"] = r2["duration_s"]
         in_budget = rec["t_ready_r2_s"] <= setup.budget_s
         rec["solved_r2"] = bool(r2["valid_tol"] and in_budget)

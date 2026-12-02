@@ -1,6 +1,6 @@
 # Queries of `mbm_ur5` with every obstacle shifted by a calibration error (scripts/make_scene_error_problems.py, seed 20261124).
 # Robot, limits and budget are those of sets/mbm_ur5/setup.yaml.
 robot: {urdf: ../../../sets/mbm_ur5/ur5_spherized.urdf, srdf: ../../../sets/mbm_ur5/ur5.srdf, end_effector: tool0, vamp_module: ur5}
-limits: {velocity: 3.14159265, acceleration: 12.0, jerk: 500.0}
+limits: {velocity: 3.14159265, acceleration: 12.0, jerk: 500.0, jerk_judged: false}
 budget_s: 30
 problems: problems.json

@@ -5,5 +5,6 @@ limits:
   velocity: [1.0, 3.14159265, 3.14159265, 3.14159265, 3.14159265, 3.14159265, 3.14159265]
   acceleration: 5.0
   jerk: 500.0
+  jerk_judged: false   # no published jerk limit: reported, not pass/fail (G3)
 budget_s: 30
 problems: problems.json

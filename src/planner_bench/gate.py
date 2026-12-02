@@ -4,13 +4,15 @@ A trajectory passes only if:
   - at every 1 ms sample no robot sphere penetrates an obstacle (exact shapes) and no checked sphere pair penetrates
     each other (two verdicts: at zero tolerance, `valid`, and with penetrations of at most PEN_TOL accepted,
     `valid_tol`), and every joint is within its position limits (BOUND_TOL);
-  - it starts at the query's start and ends at its goal (END_TOL per joint), and has at least MIN_SAMPLES samples;
+  - it starts at the query's start and ends at its goal (END_TOL per joint);
   - judged on its positions held still for PAD samples before its first and after its last sample ("padded"):
-    |velocity| is at most TOL times its limit and |acceleration| and |jerk| at most TOL_FD times theirs everywhere;
+    |velocity| is at most TOL times its limit and |acceleration| at most TOL_FD times its limit everywhere, and
+    |jerk| at most TOL_FD times its limit where the setup's jerk limit is judged (`jerk_judged`; only a published jerk
+    limit is: the Panda's, from Franka). Elsewhere jerk is reported (`max_jerk_ratio`) and does not fail;
   - it starts and ends at rest: at its first and at its last sample, |velocity| under REST_TOL ("start not at rest",
     "not at rest") and |acceleration| ("start acceleration", "end acceleration") under
-    REST_ACC_FRAC times its limit or, if larger, the change of acceleration the jerk limit allows over the
-    difference's span (the padded jerk then judges the stop), both read from the unpadded
+    REST_ACC_FRAC times its limit (where jerk is judged, the larger of that and the change of acceleration the jerk
+    limit allows over the difference's span: the padded jerk then judges the stop), both read from the unpadded
     positions by one-sided differences at the gate's step that are exact for a cubic end.
 
 Padding makes the start and the end of every trajectory part of what the limits judge, by the same mechanism for every
@@ -29,13 +31,18 @@ peak: a trajectory within its limits (and at rest at both ends, so that the padd
 single-precision positions near pi are rounded by up to 1.2e-7 rad, which the jerk difference turns into up to
 3 * 1.2e-7 / h^3: 360 rad/s^3 at h = 1 ms, 45 rad/s^3 at 2 ms.
 
-Slow-down (R2): unchanged from v0.6 (slow_down_factor).
+Slow-down (R2): a trajectory that fails only on judged limits is played uniformly slower (traj.slow_down) by the
+smallest factor in [1, SLOW_CAP] that passes the limits, found by bisection to SLOW_REL_TOL (slow_down_search), and
+judged again in full. A failure of anything else (collision, joint limits, start, goal, rest, length) is not slowed.
+Up to v0.6 the factor was computed once from the ratios, assuming velocity, acceleration and jerk fall as 1/s, 1/s^2
+and 1/s^3; positions that step in acceleration fall only as 1/s^2 in jerk, and steps in velocity as 1/s in
+acceleration, so the one-shot factor could be too small.
 """
 from __future__ import annotations
 
 import numpy as np
 
-from .traj import DT, Trajectory
+from .traj import DT, Trajectory, slow_down
 
 RULE = "G3"      # the gate's rule (docs/runs.md): recorded with every verdict
 TOL = 1.01       # velocity
@@ -46,6 +53,8 @@ END_TOL = 1e-3
 BOUND_TOL = 1e-5
 REST_TOL = 1e-2       # rad/s at the first and the last sample
 REST_ACC_FRAC = 0.25  # of the acceleration limit, at the first and the last sample
+SLOW_CAP = 10.0       # the largest slow-down tried
+SLOW_REL_TOL = 0.005  # the bisection stops when the bracket is narrower than 0.5%
 # The stated penetration tolerance, the same for every planner (docs/runs.md, run G1): 0.1 mm, the pose repeatability
 # of the least repeatable robot in the benchmark. A sphere that enters an obstacle, or another sphere, by no more than
 # this is reported with its depth and does not fail the `_tol` verdict; the zero-tolerance verdict is kept beside it.
@@ -60,13 +69,16 @@ END_ACC_REASONS = {"start acceleration", "end acceleration"}
 
 
 def rule_summary():
-    """The rule, as recorded in every results file's `gate` block."""
+    """The full rule, as recorded in every results file's `gate` block."""
     return {"rule": RULE, "rate_hz": 1000, "step_ms": H_STEP, "padding_ms": PAD, "differences": "central, positions only",
             "velocity_tolerance": TOL, "acceleration_tolerance": TOL_FD, "jerk_tolerance": TOL_FD,
+            "jerk_pass_fail": "only where the setup's jerk limit is published (limits.jerk_judged); otherwise reported",
             "rest": {"velocity_rad_s": REST_TOL, "acceleration_fraction_of_limit": REST_ACC_FRAC, "at": "first and last sample",
                      "difference": "one-sided, third order, at the gate's step"},
-            "end_tolerance_rad": END_TOL, "bound_tolerance_rad": BOUND_TOL, "penetration_tolerance_m": PEN_TOL,
-            "slow_down": "one factor from the ratios (v0.6)"}
+            "end_tolerance_rad": END_TOL, "bound_tolerance_rad": BOUND_TOL,
+            "penetration_tolerance_m": PEN_TOL,
+            "slow_down": {"search": "bisection on the judged limits, then the full gate", "cap": SLOW_CAP, "relative_tolerance": SLOW_REL_TOL,
+                          "applies_when": "every failure is a judged limit"}}
 
 
 def derivatives(tr: Trajectory):
@@ -115,7 +127,14 @@ def end_acceleration(q, h=H_STEP):
 
 def rest_acceleration_tolerance(limits, h=H_STEP):
     amax = np.asarray(limits["acceleration"], float)
-    return np.maximum(REST_ACC_FRAC * amax, np.asarray(limits["jerk"], float) * 3 * h * DT)
+    tol = REST_ACC_FRAC * amax
+    if jerk_judged(limits):
+        tol = np.maximum(tol, np.asarray(limits["jerk"], float) * 3 * h * DT)
+    return tol
+
+
+def jerk_judged(limits):
+    return bool(np.asarray(limits.get("jerk_judged", True)).item())
 
 
 def rest(q, limits):
@@ -140,7 +159,11 @@ def limit_ratios(q, limits):
 
 
 def limit_failures(ratios, limits):
-    return [name for name, r, tol in zip(("velocity", "acceleration", "jerk"), ratios, (TOL, TOL_FD, TOL_FD)) if r > tol]
+    rv, ra, rj = ratios
+    out = [name for name, r, tol in (("velocity", rv, TOL), ("acceleration", ra, TOL_FD)) if r > tol]
+    if jerk_judged(limits) and rj > TOL_FD:
+        out.append("jerk")
+    return out
 
 
 def check(robot, scene, tr: Trajectory, limits, start=None, goal=None):
@@ -192,14 +215,60 @@ def check(robot, scene, tr: Trajectory, limits, start=None, goal=None):
             "penetration_m": pen, "self_penetration_m": self_pen,
             "n_samples": int(len(q)), "duration_s": float((len(q) - 1) * DT),
             "colliding_samples": scene_hits, "self_colliding_samples": self_hits, "bound_violation": bound,
-            "max_vel_ratio": ratios[0], "max_acc_ratio": ratios[1], "max_jerk_ratio": ratios[2],
+            "max_vel_ratio": ratios[0], "max_acc_ratio": ratios[1], "max_jerk_ratio": ratios[2], "jerk_judged": jerk_judged(limits),
             "min_clearance_m": scene_min if np.isfinite(scene_min) else None, "rule": RULE, **rs, **ends}
 
 
 def slow_down_factor(r, tol=False):
-    """Uniform time scaling that brings vel/acc/jerk ratios to 1 (ratios from the padded positions, as judged), or None
-    if the failure is not limits-only. tol=True: judged on the verdict that accepts penetrations of at most PEN_TOL."""
-    valid, reasons = (r["valid_tol"], r["reasons_tol"]) if tol else (r["valid"], r["reasons"])
-    if valid or not set(reasons) <= LIMIT_REASONS | END_ACC_REASONS or not set(reasons) & LIMIT_REASONS:
+    """The v0.6 one-shot factor (max of the velocity ratio, the square root of the acceleration ratio and the cube
+    root of the jerk ratio), kept to describe what it did; the gate uses slow_down_search."""
+    if not slowable(r, tol):
         return None
     return max(1.0, r["max_vel_ratio"], np.sqrt(r["max_acc_ratio"]), np.cbrt(r["max_jerk_ratio"]))
+
+
+def slowable(r, tol=False):
+    """Whether a verdict may be slowed down: it failed, and only on judged limits. tol=True: on the verdict that
+    accepts penetrations of at most PEN_TOL."""
+    valid, reasons = (r["valid_tol"], r["reasons_tol"]) if tol else (r["valid"], r["reasons"])
+    return (not valid) and set(reasons) <= LIMIT_REASONS | END_ACC_REASONS and bool(set(reasons) & LIMIT_REASONS)
+
+
+def slow_down_search(tr: Trajectory, limits, cap=SLOW_CAP, rel_tol=SLOW_REL_TOL):
+    """The smallest uniform slow-down s in [1, cap] whose positions pass the judged limits (padded, as check judges
+    them), by bisection to rel_tol. Returns (s, number of trials), or (None, trials) if even `cap` does not pass.
+    Ratios fall with s, but not always strictly at 1 kHz sampling, so this is the smallest found, not proven smallest."""
+    ok = lambda s: not limit_failures(limit_ratios(slow_down(tr, s).q, limits), limits)
+    n = 1
+    if not ok(cap):
+        return None, n
+    lo, hi = 1.0, float(cap)
+    while hi / lo > 1 + rel_tol:
+        mid = np.sqrt(lo * hi); n += 1
+        if ok(mid):
+            hi = mid
+        else:
+            lo = mid
+    return hi, n
+
+
+def judge(robot, scene, tr: Trajectory, limits, start=None, goal=None, tol=True):
+    """R1 (as returned) and, if R1 fails only on judged limits, R2: the full gate on the trajectory slowed down by
+    slow_down_search. Returns (r1, r2 or None, the trajectory that would be executed, seconds spent searching and
+    rescaling). r2 carries `scale` (the factor, or None if even SLOW_CAP fails) and `trials`."""
+    import time
+    r1 = check(robot, scene, tr, limits, start, goal)
+    if not slowable(r1, tol):
+        return r1, None, tr, 0.0
+    t0 = time.perf_counter()
+    s, n = slow_down_search(tr, limits)
+    if s is None:
+        t = time.perf_counter() - t0
+        r2 = dict(r1, scale=None, trials=n, t_scale_s=t, slow_down_cap_reached=True)
+        r2["reasons"] = list(r1["reasons"]) + ["slow-down cap"]; r2["reasons_tol"] = list(r1["reasons_tol"]) + ["slow-down cap"]
+        r2["valid"] = r2["valid_tol"] = False
+        return r1, r2, tr, t
+    ex = slow_down(tr, s); t = time.perf_counter() - t0
+    r2 = check(robot, scene, ex, limits, start, goal)
+    r2.update(scale=float(s), trials=n, t_scale_s=t)
+    return r1, r2, ex, t
