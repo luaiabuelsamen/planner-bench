@@ -1066,3 +1066,27 @@ record is under G3, or carried by the rule below; any other row is left out and 
   outcomes of Descartes with TrajOpt, the LIN baseline, MoveIt's Cartesian path and 4 of Pilz's become failures on
   start or end acceleration (their profiles start and stop with acceleration steps).
 - The re-judge runs again after the amendment and its second pass is the one reported.
+
+### G3 re-judge result (2026-12-02 00:15 to 00:33, after amendment 1; no planning)
+
+Every stored trajectory listed in the plan, 7,871 in all, judged as recorded and under G3 at the stated tolerance
+(`results/diagnostics/g3_rejudge.json`; the first pass, before amendment 1, differs only where noted there).
+G3 part 3 (item 7a) was committed while the re-judge was running; it changes nothing here: **no stored trajectory has
+fewer than 7 samples.**
+- **Ruckig-timed entries** (the straight line, every VAMP and OMPL entry): 4,968 trajectories, **no verdict changes**
+  on any set or source. **cuRobo V2:** 227, no changes. So by the rule fixed in G3 these entries are carried, marked.
+- **Spline-timed entries** (CHOMP, CHOMP deterministic, STOMP, TrajOpt in both settings, PyRoki), on the old clamped
+  spline: 782 of 1,404 passed as recorded, 389 under G3; every change fails on start or end acceleration (the clamped
+  spline's ends). They are planned again in R12 with the new time law, as registered.
+- **PTP:** one change (R9, UR5 set: its trapezoid stops with acceleration left); **LIN:** none (0 before and after).
+  Both are planned again in R12 anyway (registered rule: any change on a set; both are cheap).
+- **cuRobo v0.7, by output:** CUBIC (R11 and G2's main row) passes nothing either way (it ends moving). LINEAR_CUDA:
+  the rows judged under decision 2 (R11, G2, the Panda example, D3's `linear`) go from 0 to 67 of 102 and 68 of 85
+  passing after the slow-down search (factors up to the cap of 10); the rows judged under v0.5 (R9, R10, D3's
+  `linear_cuda`, on cuRobo's reported derivatives) go down, 108 to 92 and 84 to 72, on runs that exceed the cap. All
+  cuRobo v0.7 rows are planned again in R12 (item 3).
+- **Cartesian track** (stored trajectories, the track's own judge): outcomes change for four of five entries, all on
+  start or end acceleration: Descartes with TrajOpt held 21 → 0, the LIN baseline 21 → 0, MoveIt's Cartesian path 33 → 0,
+  Pilz 18 → 14; cuRobo v0.7 (patched) unchanged (none held). Their profiles start and stop with acceleration steps (a
+  trapezoid in path length, or time-optimal parameterisation), which the rest condition fails on the UR5e, whose jerk is
+  not judged. These are the Cartesian track's results under G3 (T7 writes them).
