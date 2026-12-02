@@ -1017,3 +1017,32 @@ knots end at rest. So:
   of `r9` on `ur5e_pillars` and `mbm_panda`, one run each. The knots start and end within 5·10⁻⁷ rad of the start and
   goal, 32 knots 58 to 82 ms apart; on the Panda every run passed as returned, on the UR5e every run needed a slow-down
   of 1.09 to 1.17 (the quintic between knots exceeds 5 rad/s² by up to 42%).
+
+### Third review, item 4: T7, the tracks under G3 (planned 2026-12-02; logged before running)
+
+The figures of the torque, cycle and scene-error tracks showed cuRobo v0.7 rows from runs under earlier rules (the
+cycle row from T4b, the torque row from R9, the scene-error row from T5), and most of their other rows are also from
+before G3. From now on every track record carries `gate_rule` (`scripts/mark_gate_rules.py` marks the stored ones:
+`v0.5` before decision 2, `D2` under decision 2; the track code writes `G3`), and **a figure draws only rows whose every
+record is under G3, or carried by the rule below; any other row is left out and the caption names it.**
+
+- **Which entries run again on a track, fixed now:** on each track set, every entry that R12 plans again on the
+  corresponding problem set (the spline-timed entries, the four cuRobo v0.7 rows, and any entry the G3 re-judge
+  shows changing; on the UR5e sets, every entry if the UR5e model changes before R12). The other entries' records are
+  carried and marked `carried: <rule>; G3 changes no verdict of this entry's stored trajectories (G3 re-judge)`: their
+  time law is Ruckig's, which G3 does not change, and the re-judge shows whether their verdicts change. If it shows a
+  change for an entry on a set, that entry runs again there instead.
+- **Cycle** (`planner-bench track cycle`, two passes, seed index 0, 30 s per leg, as T4): the entries above on the
+  Panda and UR5e cycles. **Cycles with a leg whose start or goal collides on the current model** at zero tolerance
+  (`tracks/cycle.blocked_cycles`, computed from the model, not from any result) are reported and left out of the
+  denominator of "cycles completed"; today that is 4 of `rail_pillars`' 6 cycles (16 leg ends) and none elsewhere.
+  The caption gives the number and states the runs (it said "18 cycles ... run T4", which was stale).
+- **Scene error** (`planner-bench track scene-error`, as T5): the entries above on its three sets.
+- **Torque:** UR5e rows from R12's runs (computed before their trajectories are deleted, as R11 did), carried UR5e
+  entries keep R11's records (marked); Panda and UR5 rows: the entries R12 plans again from R12's runs, the others from
+  R9's stored trajectories (`runs/mbm_panda`, `runs/mbm_ur5`, every problem of `r9`, 1 or 2 runs) judged under G3, so
+  every row counts the runs G3 passes.
+- **Cartesian:** every stored trajectory (`runs/cartesian`) judged again under G3 (no planning).
+- **Conditions:** as T6 (`scripts/run_t7.sh`, log `runs/logs/T7.log`): one entry at a time, memory, load, disk and GPU
+  checked and logged; runs after R12; the earlier records are moved to `runs/<track>/before_g3/`, not deleted.
+- **The controller track is not run** (decision 4); its records are marked `v0.5` and it has no figure.

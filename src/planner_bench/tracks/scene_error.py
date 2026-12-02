@@ -49,7 +49,8 @@ def measure(st, name, runs_dir):
     meta, recs = common.load_worker(Path(runs_dir) / "scene_error" / st / name)
     out = {"label": meta.get("label"), "version": meta.get("version"), "error": meta.get("error"), "records": []}
     for q, r in zip(setup.queries, raw):
-        rec = {"query": q.name, "base": r["base"], "family": r["family"], "error_mm": r["error_mm"], "ends_blocked": r["ends_clear_of_shifted_scene_m"] < 0}
+        rec = {"query": q.name, "base": r["base"], "family": r["family"], "error_mm": r["error_mm"], "ends_blocked": r["ends_clear_of_shifted_scene_m"] < 0,
+               "gate_rule": gate.RULE}
         w, tr = recs.get(q.name, ({"t_ready_s": None, "info": {"status": "not run"}}, None))
         if tr is None:
             rec.update(solved=False, returned=False, why=(w.get("info") or {}).get("status", "no trajectory"))
@@ -102,7 +103,7 @@ def collect(planners_file="benchmark/planners.yaml", runs_dir="runs", results_di
             if not (d / f"{n}.json").exists():
                 continue
             p = json.loads((d / f"{n}.json").read_text())
-            p["no_error"] = [{"base": r["query"], "solved": bool(r["solved_r2"]),
+            p["no_error"] = [{"base": r["query"], "solved": bool(r["solved_r2"]), "gate_rule": (main.get(n) or {}).get("gate_rule") or "G3",
                               "clearance_m": (r.get("metrics") or {}).get("clearance_min_m") if r["solved_r2"] else None}
                              for r in (main.get(n) or {}).get("records", []) if r["query"] in base and r.get("seed", 0) == 0]
             planners[n] = p

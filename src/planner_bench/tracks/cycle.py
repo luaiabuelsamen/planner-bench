@@ -21,6 +21,7 @@ import numpy as np
 
 from .. import metrics
 from ..config import load_setup
+from .. import gate
 from . import common, write
 
 SETS = ("mbm_panda", "ur5e_pillars", "rail_pillars")
@@ -45,7 +46,7 @@ def measure(st, name, runs_dir):
     meta = passes[0][0]
     out = {"label": meta.get("label"), "version": meta.get("version"), "error": meta.get("error"), "seeded": meta.get("seeded"), "records": []}
     for q, r in zip(setup.queries, raw):
-        rec = {"query": q.name, "cycle": r["cycle"], "leg": r["leg"], "passes": []}
+        rec = {"query": q.name, "cycle": r["cycle"], "leg": r["leg"], "passes": [], "gate_rule": gate.RULE}
         trs = []
         for _, recs in passes:
             w, tr = recs.get(q.name, ({"t_ready_s": None, "info": {"status": "not run"}}, None))
@@ -53,7 +54,8 @@ def measure(st, name, runs_dir):
                 rec["passes"].append({"solved": False, "returned": False, "t_answer_s": w.get("t_ready_s"), "why": (w.get("info") or {}).get("status", "no trajectory")})
                 trs.append(None); continue
             g, ex = common.gate_run(setup, q, tr, w["t_ready_s"])
-            rec["passes"].append({"solved": g["solved"], "returned": True, "t_answer_s": w["t_ready_s"], "t_ready_s": g["t_ready_s"], "t_exec_s": g["t_exec_s"], "why": g["why"]})
+            rec["passes"].append({"solved": g["solved"], "returned": True, "t_answer_s": w["t_ready_s"], "t_ready_s": g["t_ready_s"], "t_exec_s": g["t_exec_s"],
+                                  "why": g["why"], "scale": g.get("scale")})
             trs.append(tr)
         a, b = trs[0], trs[1]
         if a is not None and b is not None:
@@ -64,6 +66,21 @@ def measure(st, name, runs_dir):
             rec["determinism"] = {"both_returned": False, "same_outcome": (a is None) == (b is None)}
         out["records"].append(rec)
     return out
+
+
+def blocked_cycles(st):
+    """The legs whose start or goal collides on the set's current model at zero tolerance (with an obstacle or the arm
+    with itself), and the cycles they belong to: no planner can complete those cycles, so they are reported and left
+    out of the share of cycles completed (third review, item 4)."""
+    setup = load_setup(setup_path(st)); raw = json.loads((HERE / st / "problems.json").read_text())["queries"]
+    legs, cycles = [], set()
+    for q, r in zip(setup.queries, raw):
+        for which, x in (("start", q.start), ("goal", q.goal)):
+            c = x[None]
+            hit = bool((q.scene.distance(setup.robot.spheres(c)) - setup.robot.sphere_radius < 0).any() or (setup.robot.self_distance(c) < 0).any())
+            if hit:
+                legs.append({"query": q.name, "cycle": r["cycle"], "leg": r["leg"], "end": which}); cycles.add(r["cycle"])
+    return {"legs": legs, "cycles": sorted(cycles)}
 
 
 def run_one(name, st, cfg, runs_dir, log):
@@ -102,7 +119,8 @@ def collect(planners_file="benchmark/planners.yaml", runs_dir="runs", results_di
     for st in SETS:
         raw = json.loads((HERE / st / "problems.json").read_text())["queries"]
         d = Path(runs_dir) / "cycle" / "records" / st
-        res["sets"][st] = {"cycles": len({r["cycle"] for r in raw}), "legs": len(raw),
+        blocked = blocked_cycles(st)
+        res["sets"][st] = {"cycles": len({r["cycle"] for r in raw}), "legs": len(raw), "cycles_blocked": blocked["cycles"], "legs_blocked": blocked["legs"],
                            "planners": {n: json.loads((d / f"{n}.json").read_text()) for n in cfg if (d / f"{n}.json").exists()}}
     return write("cycle", res, results_dir)
 

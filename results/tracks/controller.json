@@ -59,7 +59,8 @@
    "plan_peak_speed_rad_s": 3.1415926500000246,
    "stream_peak_speed_rad_s": 3.1459663168734124,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -96,7 +97,8 @@
    "plan_peak_speed_rad_s": 3.1415926500001357,
    "stream_peak_speed_rad_s": 3.171092479818924,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -133,7 +135,8 @@
    "plan_peak_speed_rad_s": 3.1415926500000246,
    "stream_peak_speed_rad_s": 2.260263259854611,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -170,7 +173,8 @@
    "plan_peak_speed_rad_s": 3.1415926500000246,
    "stream_peak_speed_rad_s": 2.7729120793013635,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -207,7 +211,8 @@
    "plan_peak_speed_rad_s": 3.1415926500001357,
    "stream_peak_speed_rad_s": 3.168647105854859,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -244,7 +249,8 @@
    "plan_peak_speed_rad_s": 3.1415926500001357,
    "stream_peak_speed_rad_s": 3.167922378654225,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -281,7 +287,8 @@
    "plan_peak_speed_rad_s": 3.1415926500004687,
    "stream_peak_speed_rad_s": 3.3415720684308496,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -318,7 +325,8 @@
    "plan_peak_speed_rad_s": 3.1415926500002467,
    "stream_peak_speed_rad_s": 3.3415926535914764,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -355,7 +363,8 @@
    "plan_peak_speed_rad_s": 3.1415926500002467,
    "stream_peak_speed_rad_s": 2.4694625088004614,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -392,7 +401,8 @@
    "plan_peak_speed_rad_s": 3.1415926500004687,
    "stream_peak_speed_rad_s": 3.1678852864683904,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -429,7 +439,8 @@
    "plan_peak_speed_rad_s": 2.6971970793184807,
    "stream_peak_speed_rad_s": 2.6973510559374745,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -466,7 +477,8 @@
    "plan_peak_speed_rad_s": 2.835482286461466,
    "stream_peak_speed_rad_s": 2.8361855635654365,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -503,7 +515,8 @@
    "plan_peak_speed_rad_s": 3.141470674165883,
    "stream_peak_speed_rad_s": 2.0566199662702616,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -540,7 +553,8 @@
    "plan_peak_speed_rad_s": 3.146173143231845,
    "stream_peak_speed_rad_s": 3.146900413811295,
    "torque_warnings": 5,
-   "torque_warning_peak_ratio": 1.2746729466666666
+   "torque_warning_peak_ratio": 1.2746729466666666,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -577,7 +591,8 @@
    "plan_peak_speed_rad_s": 3.141212230304502,
    "stream_peak_speed_rad_s": 3.3358878315365814,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -617,7 +632,8 @@
    "plan_peak_speed_rad_s": 1.5421827980388603,
    "stream_peak_speed_rad_s": 1.5430357827539183,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -657,7 +673,8 @@
    "plan_peak_speed_rad_s": 1.7688086240565948,
    "stream_peak_speed_rad_s": 1.7695884642213286,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -694,7 +711,8 @@
    "plan_peak_speed_rad_s": 0.7731905814857276,
    "stream_peak_speed_rad_s": 0.7656960025871626,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -731,7 +749,8 @@
    "plan_peak_speed_rad_s": 0.9451685647856589,
    "stream_peak_speed_rad_s": 0.9476213993843885,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -768,7 +787,8 @@
    "plan_peak_speed_rad_s": 0.8429179721565205,
    "stream_peak_speed_rad_s": 0.8461358383957531,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -806,7 +826,8 @@
    "plan_peak_speed_rad_s": 1.5227186740569554,
    "stream_peak_speed_rad_s": 1.523597350244529,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -843,7 +864,8 @@
    "plan_peak_speed_rad_s": 1.8638110094927884,
    "stream_peak_speed_rad_s": 1.8645609482002783,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -880,7 +902,8 @@
    "plan_peak_speed_rad_s": 1.6624143204099218,
    "stream_peak_speed_rad_s": 1.6632309279466426,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -917,7 +940,8 @@
    "plan_peak_speed_rad_s": 1.930922157844961,
    "stream_peak_speed_rad_s": 1.931662746529014,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -954,7 +978,8 @@
    "plan_peak_speed_rad_s": 1.4247892790629768,
    "stream_peak_speed_rad_s": 1.4257063439816307,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -991,7 +1016,8 @@
    "plan_peak_speed_rad_s": 0.8751475253355734,
    "stream_peak_speed_rad_s": 0.8777854891335437,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1028,7 +1054,8 @@
    "plan_peak_speed_rad_s": 1.0620478604941308,
    "stream_peak_speed_rad_s": 1.065721360238058,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1065,7 +1092,8 @@
    "plan_peak_speed_rad_s": 0.9107327577715374,
    "stream_peak_speed_rad_s": 0.9144630854225397,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1102,7 +1130,8 @@
    "plan_peak_speed_rad_s": 1.0509624582271115,
    "stream_peak_speed_rad_s": 1.0544640509021974,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1139,7 +1168,8 @@
    "plan_peak_speed_rad_s": 0.8210419379361955,
    "stream_peak_speed_rad_s": 0.8227369572194334,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1176,7 +1206,8 @@
    "plan_peak_speed_rad_s": 3.141045570373535,
    "stream_peak_speed_rad_s": 3.1415759883259398,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1213,7 +1244,8 @@
    "plan_peak_speed_rad_s": 3.137350082397461,
    "stream_peak_speed_rad_s": 2.1911650885009095,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1250,7 +1282,8 @@
    "plan_peak_speed_rad_s": 3.137737512588501,
    "stream_peak_speed_rad_s": 3.318532458497174,
    "torque_warnings": 1,
-   "torque_warning_peak_ratio": 1.27810606
+   "torque_warning_peak_ratio": 1.27810606,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1287,7 +1320,8 @@
    "plan_peak_speed_rad_s": 3.1416118144989014,
    "stream_peak_speed_rad_s": 2.1279378089987944,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1324,7 +1358,8 @@
    "plan_peak_speed_rad_s": 3.1366348266601562,
    "stream_peak_speed_rad_s": 2.410553188046123,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1361,7 +1396,8 @@
    "plan_peak_speed_rad_s": 2.7968287467956543,
    "stream_peak_speed_rad_s": 2.797320129226364,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1398,7 +1434,8 @@
    "plan_peak_speed_rad_s": 3.120929002761841,
    "stream_peak_speed_rad_s": 1.5221758870253552,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1435,7 +1472,8 @@
    "plan_peak_speed_rad_s": 2.863585948944092,
    "stream_peak_speed_rad_s": 3.307801968696907,
    "torque_warnings": 1,
-   "torque_warning_peak_ratio": 1.2824689
+   "torque_warning_peak_ratio": 1.2824689,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1472,7 +1510,8 @@
    "plan_peak_speed_rad_s": 3.04335355758667,
    "stream_peak_speed_rad_s": 1.219213905854815,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1509,7 +1548,8 @@
    "plan_peak_speed_rad_s": 3.022104501724243,
    "stream_peak_speed_rad_s": 1.718043779122013,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1546,7 +1586,8 @@
    "plan_peak_speed_rad_s": 0.1475525038868719,
    "stream_peak_speed_rad_s": 0.1469063941936497,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1583,7 +1624,8 @@
    "plan_peak_speed_rad_s": 0.7490079965218888,
    "stream_peak_speed_rad_s": 0.7403243340428389,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1620,7 +1662,8 @@
    "plan_peak_speed_rad_s": 0.1327257345787869,
    "stream_peak_speed_rad_s": 0.13682385869020663,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1657,7 +1700,8 @@
    "plan_peak_speed_rad_s": 0.20043755977672273,
    "stream_peak_speed_rad_s": 0.20043967735608703,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1694,7 +1738,8 @@
    "plan_peak_speed_rad_s": 0.45044559147700003,
    "stream_peak_speed_rad_s": 0.44622643754303226,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1731,7 +1776,8 @@
    "plan_peak_speed_rad_s": 0.17663104921972206,
    "stream_peak_speed_rad_s": 0.1834554270595845,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1768,7 +1814,8 @@
    "plan_peak_speed_rad_s": 0.14624229086535045,
    "stream_peak_speed_rad_s": 0.1458651300389988,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1805,7 +1852,8 @@
    "plan_peak_speed_rad_s": 0.7447256682384662,
    "stream_peak_speed_rad_s": 0.7395961386320664,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1842,7 +1890,8 @@
    "plan_peak_speed_rad_s": 0.13274342177360676,
    "stream_peak_speed_rad_s": 0.13273500717650677,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1879,7 +1928,8 @@
    "plan_peak_speed_rad_s": 0.23847663569598332,
    "stream_peak_speed_rad_s": 0.22200364306206666,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1916,7 +1966,8 @@
    "plan_peak_speed_rad_s": 0.6704651412047236,
    "stream_peak_speed_rad_s": 0.6485000773889738,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1953,7 +2004,8 @@
    "plan_peak_speed_rad_s": 0.23834779099218828,
    "stream_peak_speed_rad_s": 0.23553298127222888,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -1990,7 +2042,8 @@
    "plan_peak_speed_rad_s": 2.0111107839887454,
    "stream_peak_speed_rad_s": 1.92412095676724,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -2027,7 +2080,8 @@
    "plan_peak_speed_rad_s": 2.274675971493001,
    "stream_peak_speed_rad_s": 2.1409755112742914,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -2064,7 +2118,8 @@
    "plan_peak_speed_rad_s": 2.36331985866578,
    "stream_peak_speed_rad_s": 2.241734215258589,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -2101,7 +2156,8 @@
    "plan_peak_speed_rad_s": 1.5802386972397775,
    "stream_peak_speed_rad_s": 1.438141610836226,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -2138,7 +2194,8 @@
    "plan_peak_speed_rad_s": 2.553900069697579,
    "stream_peak_speed_rad_s": 2.481672793584721,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -2175,7 +2232,8 @@
    "plan_peak_speed_rad_s": 2.685596489147235,
    "stream_peak_speed_rad_s": 2.5682733539425726,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -2212,7 +2270,8 @@
    "plan_peak_speed_rad_s": 0.14755382888742563,
    "stream_peak_speed_rad_s": 0.14690803632163352,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -2249,7 +2308,8 @@
    "plan_peak_speed_rad_s": 0.7490132210512535,
    "stream_peak_speed_rad_s": 0.7403292258130136,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -2286,7 +2346,8 @@
    "plan_peak_speed_rad_s": 0.13272613116177556,
    "stream_peak_speed_rad_s": 0.1332310984592482,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -2323,7 +2384,8 @@
    "plan_peak_speed_rad_s": 0.20043717599127486,
    "stream_peak_speed_rad_s": 0.20043928886190088,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -2360,7 +2422,8 @@
    "plan_peak_speed_rad_s": 0.4504553502185926,
    "stream_peak_speed_rad_s": 0.4462362825618129,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -2397,7 +2460,8 @@
    "plan_peak_speed_rad_s": 0.17662883707258992,
    "stream_peak_speed_rad_s": 0.1834525409062735,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -2434,7 +2498,8 @@
    "plan_peak_speed_rad_s": 1.809537410736084,
    "stream_peak_speed_rad_s": 1.807094963721056,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   },
   {
    "mode": "stream",
@@ -2471,9 +2536,15 @@
    "plan_peak_speed_rad_s": 2.2658556699752808,
    "stream_peak_speed_rad_s": 2.272016902682111,
    "torque_warnings": 0,
-   "torque_warning_peak_ratio": null
+   "torque_warning_peak_ratio": null,
+   "gate_rule": "v0.5"
   }
  ],
  "onset_rad": 0.0001,
- "settle_rad": 0.001
+ "settle_rad": 0.001,
+ "gate_rules": {
+  "v0.5": "before decision 2: the generator's own velocity and acceleration where supplied",
+  "D2": "decision 2: positions at 2 ms, inside the trajectory only (no padding), end rest by a backward difference",
+  "G3": "third review: padded positions, rest at both ends, slow-down by search, jerk judged only where published"
+ }
 }

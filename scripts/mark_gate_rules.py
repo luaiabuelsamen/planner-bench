@@ -1,0 +1,66 @@
+"""Mark every track record with the gate rule it was judged under (third review, item 4; docs/runs.md).
+
+    python scripts/mark_gate_rules.py [--results results]
+
+Rules, by the run that made the record (docs/runs.md):
+  v0.5  the generator's own velocity and acceleration where it supplied them, 1 ms differences otherwise (T1, T3, T4,
+        T4b, T5 and their completions: every track run before decision 2)
+  D2    decision 2: positions only, central differences at 2 ms inside the trajectory, rest by a backward difference
+        at the last sample (G2 amendment 1); T6 and the R11 runs the UR5e torque rows rest on
+  G3    the third review's rule (gate.RULE): written by the track code itself from then on
+A record that already carries `gate_rule` is left as it is. Each file gets a top-level `gate_rules` note.
+"""
+import argparse
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+UR5E = ("ur5e_pillars", "rail_pillars", "rail_free")
+NOTE = {"v0.5": "before decision 2: the generator's own velocity and acceleration where supplied",
+        "D2": "decision 2: positions at 2 ms, inside the trajectory only (no padding), end rest by a backward difference",
+        "G3": "third review: padded positions, rest at both ends, slow-down by search, jerk judged only where published"}
+
+
+def mark(rec, rule):
+    rec.setdefault("gate_rule", rule)
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--results", default=str(ROOT / "results")); a = ap.parse_args()
+    T = Path(a.results) / "tracks"
+    # torque: the UR5e sets rest on R11's runs (decision 2), the Panda and UR5 on R9's (T1, before it)
+    f = T / "torque.json"; d = json.loads(f.read_text())
+    for st, s in d["sets"].items():
+        rule = "D2" if st in UR5E else "v0.5"
+        for p in s["planners"].values():
+            for r in p.get("records") or []:
+                mark(r, rule)
+    d["gate_rules"] = NOTE; f.write_text(json.dumps(d, indent=1, default=float))
+    # cycle and scene error: UR5e rows from T6 (decision 2); Panda and UR5 rows from T4b/T5 (v0.5) except the entry
+    # added in decision 2 (curobo-default), which T6 ran there too (T6 result, deviation)
+    for name in ("cycle", "scene_error"):
+        f = T / f"{name}.json"; d = json.loads(f.read_text())
+        for st, s in d["sets"].items():
+            for k, p in s["planners"].items():
+                rule = "D2" if st in UR5E or k == "curobo-default" else "v0.5"
+                for r in (p.get("records") or []) + (p.get("no_error") or []):
+                    mark(r, rule)
+        d["gate_rules"] = NOTE; f.write_text(json.dumps(d, indent=1, default=float))
+    # Cartesian: T6 (decision 2)
+    f = T / "cartesian.json"; d = json.loads(f.read_text())
+    for e in d["entries"].values():
+        for r in e.get("records") or []:
+            mark(r, "D2")
+    d["gate_rules"] = NOTE; f.write_text(json.dumps(d, indent=1, default=float))
+    # controller: T3 (before decision 2)
+    f = T / "controller.json"
+    if f.exists():
+        d = json.loads(f.read_text())
+        for r in d.get("records") or []:
+            mark(r, "v0.5")
+        d["gate_rules"] = NOTE; f.write_text(json.dumps(d, indent=1, default=float))
+    print("marked:", ", ".join(p.name for p in sorted(T.glob("*.json"))))
+
+
+if __name__ == "__main__":
+    main()

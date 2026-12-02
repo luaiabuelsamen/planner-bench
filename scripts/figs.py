@@ -426,6 +426,25 @@ def track(name):
 
 
 one = lambda v: [[x] for x in v if x is not None]            # every value its own group: no repeats to resample together
+from planner_bench import gate as _gate  # noqa: E402
+DROPPED = {}                                                 # figure -> entries left out because a record is not under the current rule
+
+
+def current_rule(rec):
+    """A track record judged under the gate's current rule, or carried with the G3 re-judge's finding that the rule
+    changes none of that entry's stored verdicts (third review, item 4)."""
+    g = rec.get("gate_rule") or ""
+    return g == _gate.RULE or g.startswith("carried")
+
+
+def track_rows(fig, recs_of):
+    """Keep a figure's rows whose every record is under the current rule; remember the others for the caption."""
+    for k in ROWS:
+        R = recs_of(k)
+        if R and not all(current_rule(r) for r in R):
+            DROPPED.setdefault(fig, []).append(k)
+    keep = [k for k in ROWS if k not in DROPPED.get(fig, [])]
+    return [(g[0], [(k, lab) for k, lab in g[1] if k in keep], *g[2:]) for g in GROUPS]
 figname = lambda k: ABOUT[k]["fig"] + f" ({ABOUT[k]['runs_on']})"
 
 # ---------- 6. payload and torque feasibility (run T1) ----------
@@ -435,13 +454,14 @@ if TQ:
         """peak |torque| / limit of planner k's solved runs at payload i, over the sets where that payload is within the robot's rating"""
         return [r["peak_ratio"][i] for s in TQ["sets"].values() if s["payload_within_rating"][i] for r in (s["planners"].get(k) or {}).get("records", [])]
     within = lambda i: (lambda k: share_cell(one([float(x <= 1) for x in tq(k, i)])) if tq(k, i) else None)
+    TQG = track_rows("fig_torque", lambda k: [r for s in TQ["sets"].values() for r in (s["planners"].get(k) or {}).get("records", [])])
     rowfig([
         col("No payload", "% within torque limits", within(0), better="high", **PCT, why="how a trajectory was timed sets its torque, and who timed it differs between entries"),
         col("1 kg at the tool", "% within torque limits", within(1), better="high", **PCT, why="how a trajectory was timed sets its torque, and who timed it differs between entries"),
         col("3 kg (UR5, UR5e)", "% within torque limits", within(2), better="high", **PCT, why="how a trajectory was timed sets its torque, and who timed it differs between entries"),
         col("5 kg (UR5e)", "% within torque limits", within(3), better="high", **PCT, why="how a trajectory was timed sets its torque, and who timed it differs between entries"),
         col("Peak torque, 5 kg", r"$\div$ limit", lambda k: med_cell(one(tq(k, 3))), better="low", xlim=(0.4, 1.6), ticks=[0.5, 1, 1.5], tl=["0.5", "1", "1.5"],
-            why="how a trajectory was timed sets its torque, and who timed it differs between entries")], "fig_torque")
+            why="how a trajectory was timed sets its torque, and who timed it differs between entries")], "fig_torque", groups=TQG)
 
 # ---------- 7. Cartesian tool paths (run T2): one row per entry ----------
 CT = track("cartesian")
@@ -486,11 +506,16 @@ if CT:
 # ---------- 9. whole pick-and-place cycles (run T4) ----------
 CY = track("cycle")
 if CY:
+    # cycles a leg of which starts or ends in collision on the current model: no entry can complete them (item 4)
+    BLOCKED = {(st, c) for st, s in CY["sets"].items() for c in s.get("cycles_blocked", [])}
+    ALLCYC = {(st, r["cycle"]) for st, s in CY["sets"].items() for p in s["planners"].values() for r in p.get("records", [])}
+
     def cyc(k):
         legs = [(st, r) for st, s in CY["sets"].items() for r in (s["planners"].get(k) or {}).get("records", [])]
         C = {}
         for st, r in legs:
-            C.setdefault((st, r["cycle"]), []).append(r["passes"][0])
+            if (st, r["cycle"]) not in BLOCKED:
+                C.setdefault((st, r["cycle"]), []).append(r["passes"][0])
         done = [c for c in C.values() if all(p["solved"] for p in c)]
         ans = [p["t_answer_s"] for _, r in legs for p in r["passes"] if p.get("t_answer_s") is not None]
         det = [r["determinism"] for _, r in legs if r["determinism"].get("both_returned")]
@@ -514,7 +539,7 @@ if CY:
         det = cyc(k)[3]
         return share_cell(one([float(d["identical"]) for d in det])) if det else None
     rowfig([
-        col("Cycles completed", f"% of {len({(st, r['cycle']) for st, s in CY['sets'].items() for p in s['planners'].values() for r in p.get('records', [])})} cycles", ccomp, better="high", **PCT,
+        col("Cycles completed", f"% of {len(ALLCYC - BLOCKED)} cycles", ccomp, better="high", **PCT,
             mmd=5, mmd_text="5 percentage points"),
         col("Cycle time", "s, planning + motion", ctime, better="low", xlim=(0, 60), ticks=[0, 20, 40, 60],
             why="it includes the harness's own time-parameterisation and the harness's time law, and is over each entry's own completed cycles"),
@@ -522,7 +547,8 @@ if CY:
             why="its median is over completed cycles only and hides the tail of the planning time (next column)"),
         col("Planning time", "median to 99th pct.", cp99, log=True, better="low", xlim=(1e-3, 60), ticks=[1e-2, 1e-1, 1, 10], tl=["10 ms", "", "1 s", ""],
             why="a percentile with no interval; it is also the time until the planner answered, harness included"),
-        col("Same twice", "% identical bit for bit", csame, better="high", **PCT, mmd=5, mmd_text="5 percentage points")], "fig_cycle", height=3.95)
+        col("Same twice", "% identical bit for bit", csame, better="high", **PCT, mmd=5, mmd_text="5 percentage points")], "fig_cycle", height=3.95,
+        groups=track_rows("fig_cycle", lambda k: [r for s in CY["sets"].values() for r in (s["planners"].get(k) or {}).get("records", [])]))
 
 # ---------- 10. scene-error sweep (run T5) ----------
 SE = track("scene_error")
@@ -558,7 +584,15 @@ def gallery():
     if TQ:                                                  # the torque track rests on the stored trajectories of the earlier run
         TQS = ("Computed on stored trajectories: for the UR5e sets every solved run of the UR5e re-run (R11, before its trajectories were "
                "deleted), for the Panda and UR5 those of the earlier run (R9; 1 or 2 runs per problem)")
-    cyc = f"{len({(st, r['cycle']) for st, s in CY['sets'].items() for p in s['planners'].values() for r in p.get('records', [])})}" if CY else "the"
+    drop = lambda f: (" Left out because a record of theirs is not under the gate's current rule: " + ", ".join(ABOUT[k]["name"] for k in DROPPED[f]) + ".") if DROPPED.get(f) else ""
+    if CY:
+        per = ", ".join(f"{len({r['cycle'] for p in s['planners'].values() for r in p.get('records', [])})} {TITLE.get(st, st)}" for st, s in CY["sets"].items())
+        nb = len(BLOCKED); bl = ", ".join(f"{sum(1 for b in BLOCKED if b[0] == st)} of {TITLE.get(st, st)}" for st in CY["sets"] if any(b[0] == st for b in BLOCKED))
+        cyc = (f"{len(ALLCYC)} cycles ({per}) of five legs built from existing queries of the problem sets (the track's own pre-registered problem set; "
+               f"runs and rules in [docs/runs.md](../runs.md), T7). {nb} of them ({bl}) have a leg whose start or goal collides on the current model, so no entry "
+               f"can complete them: they are left out of the share completed, which is over the other {len(ALLCYC) - nb}.") if nb else f"{len(ALLCYC)} cycles ({per})."
+    else:
+        cyc = "No cycle results."
     t = f"""# Figures
 
 Drawn by `scripts/figs.py` and `scripts/fig_system.py` from `results/*.json`; names and counts come from `benchmark/planners.yaml`. Do not edit this file: it is written by `scripts/figs.py`.
@@ -598,7 +632,7 @@ RECHECK_SENTENCE
 ![Peak acceleration implied by the 1 ms positions against the differencing window, for each output interpolation of cuRobo v0.7](fig_recheck.png)
 
 ## Track: payload and torque feasibility
-Share of each planner's solved runs whose joint torques stay within the manufacturer's limits with 0, 1, 3 and 5 kg at the tool, by inverse dynamics on stored trajectories; inertias and limits are from description files, not identified on a robot. The timing scored is the trajectory as it passed the gate: the harness's time law for VAMP, OMPL, CHOMP, STOMP and TrajOpt (a stop at every waypoint, or a cubic spline through their positions), the planner's own only for cuRobo and PyRoki. The UR5e rows take velocity and acceleration from the positions, as the gate does since decision 2; the Panda and UR5 rows (R9) used a planner's own where it reported them. So these shares say as much about the time law as about the planner, and the figure has no ring. {TQS}.
+Share of each planner's solved runs whose joint torques stay within the manufacturer's limits with 0, 1, 3 and 5 kg at the tool, by inverse dynamics on stored trajectories; inertias and limits are from description files, not identified on a robot. The timing scored is the trajectory as it passed the gate: the harness's time law for VAMP, OMPL, CHOMP, STOMP and TrajOpt (a stop at every waypoint, or a cubic spline through their positions), the planner's own only for cuRobo and PyRoki. The UR5e rows take velocity and acceleration from the positions, as the gate does since decision 2; the Panda and UR5 rows (R9) used a planner's own where it reported them. So these shares say as much about the time law as about the planner, and the figure has no ring. {TQS}.{drop("fig_torque")}
 ![Share of solved runs within torque limits at four payloads, and peak torque over limit at 5 kg](fig_torque.png)
 
 ## Track: Cartesian tool paths
@@ -608,11 +642,11 @@ Lines, arcs and blended sequences at a commanded tool speed: how often each entr
 The controller-in-the-loop track (run T3) is preliminary and has no figure; its tables, and the reasons, are in [docs/results.md](../results.md).
 
 ## Track: whole pick-and-place cycles
-{cyc.capitalize()} cycles of five legs built from existing queries of the problem sets (their own pre-registered problem set, run T4), every leg planned twice in fresh processes, judged at zero tolerance: cycles completed, planning plus motion time, the planning share of it, planning time from the median to the 99th percentile, and how often two runs of the same input give the same trajectory bit for bit.
+{cyc} Every leg is planned twice in fresh processes and judged at zero tolerance: cycles completed, planning plus motion time, the planning share of it, planning time from the median to the 99th percentile, and how often two runs of the same input give the same trajectory bit for bit.{drop("fig_cycle")}
 ![Cycles completed, cycle time, planning share, planning time to the 99th percentile and determinism](fig_cycle.png)
 
 ## Track: scene-error sweep
-35 queries of the earlier run's problem sets (run T5), each planned against a scene whose obstacles are shifted by 2, 5, 10 or 20 mm and checked against the true scene (one run per problem and error size, zero tolerance): the share of its solved runs that collide, beside its closest approach to an obstacle when there is no error.
+35 queries of the earlier run's problem sets (run T5), each planned against a scene whose obstacles are shifted by 2, 5, 10 or 20 mm and checked against the true scene (one run per problem and error size, zero tolerance): the share of its solved runs that collide, beside its closest approach to an obstacle when there is no error.{drop("fig_scene_error")}
 ![Share of solved runs that collide with the true scene at four error sizes, and closest approach without error](fig_scene_error.png)
 """
     sent = "Not measured: `results/diagnostics/curobo_interpolation.json` is missing."
