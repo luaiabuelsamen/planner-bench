@@ -1090,3 +1090,39 @@ fewer than 7 samples.**
   Pilz 18 → 14; cuRobo v0.7 (patched) unchanged (none held). Their profiles start and stop with acceleration steps (a
   trapezoid in path length, or time-optimal parameterisation), which the rest condition fails on the UR5e, whose jerk is
   not judged. These are the Cartesian track's results under G3 (T7 writes them).
+
+## S3: the UR5e base, a mounting plane for `rail_free`, and what they change (third review, item 7c)
+
+**What was measured, before this entry was written** (2026-12-02 00:00 to 00:58; nothing planned; a scratch copy of the
+model files, `.scratch/m7c`; `scripts/add_ur5e_base_spheres.py --out`, `scripts/regate_s3.py`):
+- **Base spheres.** foam's cover of Universal Robots' base mesh (2 to 6 spheres) reaches 28 to 41 mm below the mounting
+  plane; the UR5e example's base stands on a support 2 mm below it, so a cover would collide with the support in every
+  query. Instead: 6 spheres (a ring of 5 and one on the axis) covering the base above its 20 mm mounting flange to
+  within 0.46 mm, none below the plane (`results/diagnostics/ur5e_base_spheres.json`). The flange (up to 15 mm
+  outside the cover) is below anything the arm can reach without passing the plane.
+- **The base against the upper arm cannot be checked with covering spheres.** With every pair of Universal Robots'
+  SRDF checked, the base's cover and the upper arm's overlap in every one of Universal Robots' named configurations
+  (by 5 to 12 mm) and every stored UR5e trajectory (640 of 993) would fail on self-collision. Dense sampling of
+  shoulder pan and lift on the meshes (`scripts/ur5e_never_pairs.py --sample-only`, 2° grid and 0.25° around the 50
+  closest cells) finds them **0.02 mm apart** at pan 28°, lift 82° (`results/diagnostics/ur5e_base_upper_arm_pair.json`):
+  the upper arm's housing passes just over the base at the shoulder by design. So that pair is not checked (it was
+  not checked before either: the base had no spheres); the base is checked against the forearm, the three wrists and
+  anything beyond. This is a modelling choice with no source to cite, recorded for the owner (docs/LIMITATIONS.md).
+- **With that pair skipped:** Universal Robots' named configurations are 61 to 109 mm clear; no problem of any UR5e set,
+  the example or the UR5e track sets becomes blocked; none of the 993 stored UR5e trajectories (R11's kept tenth and
+  the example) changes verdict because of the base.
+- **A mounting plane in `rail_free`** (the floor of `rail_pillars`, top 40 mm below the plane): **91 of `rail_free`'s 103
+  problems would have a start or goal in collision with it**, and 149 of the 993 stored trajectories would fail (all on
+  `rail_free`, on the plane). The set's starts and goals (from vamp-bench) put the arm below its mounting plane, so the
+  set describes an arm with nothing below its base, not one on a floor-standing rail.
+- **The rail mount** has no geometry in any source (Universal Robots' description has none; nor does the rail model
+  the files follow). The base spheres ride on the rail joint, so the base as mounted on the carriage is covered.
+
+**Decision, fixed now, before anything is changed:**
+- **Adopted:** the 6 base spheres, with the base/upper-arm pair not checked (SRDF reason states why), in the four UR5e
+  model files; VAMP's UR5e modules regenerated with Cricket (fb2d081, the local build) and VAMP rebuilt without network
+  (`scripts/build_vamp_offline.sh`, from the local VAMP checkout at 27cb9b6; checked to plan identically to the
+  existing build on 32 trajectories before any change). Every UR5e entry is planned again on it in R12.
+- **Not adopted:** the mounting plane in `rail_free`. Adding it would remove 91 of 103 problems, i.e. replace the set,
+  which is the owner's decision (docs/LIMITATIONS.md); the set is described as it is ("no obstacles; starts and goals
+  below the mounting plane, so the arm may pass below it").

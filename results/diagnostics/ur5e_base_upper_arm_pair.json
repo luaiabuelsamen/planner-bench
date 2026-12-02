@@ -1,0 +1,33 @@
+{
+ "description": "Universal_Robots_ROS2_Description 0eb1a86, UR5e collision meshes",
+ "grid_deg": 2.0,
+ "fine_deg": 0.25,
+ "pairs": [
+  {
+   "pair": [
+    "base_link_inertia",
+    "upper_arm_link"
+   ],
+   "joints": [
+    "shoulder_pan_joint",
+    "shoulder_lift_joint"
+   ],
+   "min_sampled_m": 1.6608335797818335e-05,
+   "at_deg": [
+    27.63,
+    81.88
+   ],
+   "lower_bound_m": null,
+   "never": true,
+   "method": "sampled only: 2 degree grid, 0.25 degree around the 50 closest cells",
+   "lever_m": 1.0287871972160685,
+   "sample_spacing_m": [
+    0.0019713363763768665,
+    0.005814300860055821
+   ],
+   "cells": 32400,
+   "cells_refined": 50,
+   "seconds": 826
+  }
+ ]
+}

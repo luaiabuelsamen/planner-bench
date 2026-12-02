@@ -15,4 +15,5 @@
   <disable_collisions link1="wrist_1_link" link2="wrist_3_link" reason="Never" />
   <disable_collisions link1="wrist_2_link" link2="wrist_3_link" reason="Adjacent" />
   <disable_collisions link1="forearm_link" link2="wrist_2_link" reason="Never, by dense sampling (not proven): closest approach found on UR's meshes 8.2 mm, over a 2 and 0.25 degree grid of wrist_1_joint and wrist_2_joint (scripts/ur5e_never_pairs.py)" />
+  <disable_collisions link1="base_link_inertia" link2="upper_arm_link" reason="Base spheres (third review, item 7c): UR's meshes come within 0.02 mm at the shoulder (dense sampling, scripts/ur5e_never_pairs.py --sample-only), so covering spheres overlap in every configuration; not checked, as before the base had spheres" />
 </robot>

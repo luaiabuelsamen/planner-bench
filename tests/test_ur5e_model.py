@@ -60,23 +60,40 @@ def test_skipped_pairs_are_urs_own_or_proven_never_in_contact(urdf):
     got = pairs(srdf_of(urdf))
     never = json.loads((ROOT / "results/diagnostics/ur5e_never_pairs.json").read_text())["pairs"]
     proven = {frozenset(n["pair"]) for n in never if n["never"] and n["lower_bound_m"] > 0}
+    # Third review, item 7c (docs/runs.md, S3; changed openly, CHANGELOG 0.7.0): since the base carries spheres, the base
+    # against the upper arm is not checked either, because their meshes come within 0.02 mm at the shoulder, so any
+    # covering spheres overlap there in every configuration. Exactly that pair, and only with that measurement.
+    base = json.loads((ROOT / "results/diagnostics/ur5e_base_upper_arm_pair.json").read_text())["pairs"][0]
+    assert sorted(base["pair"]) == ["base_link_inertia", "upper_arm_link"] and base["min_sampled_m"] < 1e-3
     assert UR_SRDF_PAIRS <= got
-    assert got - UR_SRDF_PAIRS <= proven, sorted(map(sorted, got - UR_SRDF_PAIRS))
+    assert got - UR_SRDF_PAIRS <= proven | {frozenset(base["pair"])}, sorted(map(sorted, got - UR_SRDF_PAIRS))
     # and nothing taken from the cuRobo-derived file this replaced, which skipped these too
     assert frozenset(("forearm_link", "wrist_3_link")) not in got
 
 
 def test_all_four_files_carry_the_same_arm_and_the_fit_report_matches():
     rep = json.loads((ROOT / "results/diagnostics/ur5e_spheres_foam.json").read_text())
+    base = json.loads((ROOT / "results/diagnostics/ur5e_base_spheres.json").read_text())
     ref = load_robot(FIXED[0])
     for u in FIXED + RAIL:
         r = load_robot(u)
-        assert sorted({r.links[i] for i in r.sphere_link}) == sorted(ARM)          # the base and the rail carry none
+        # up to v0.6 the base carried no spheres (the finding of third review item 7c); the rail still carries none
+        assert sorted({r.links[i] for i in r.sphere_link}) == sorted(ARM + ["base_link_inertia"])
         assert np.allclose(np.sort(r.sphere_radius), np.sort(ref.sphere_radius))
     for link in ARM:
         assert int((np.array([ref.links[i] for i in ref.sphere_link]) == link).sum()) == rep["links"][link]["spheres"]
-    assert rep["uncovered_max_m"] <= rep["tolerance_m"]
-    assert len(ref.sphere_radius) == rep["spheres"]
+    assert int((np.array([ref.links[i] for i in ref.sphere_link]) == "base_link_inertia").sum()) == base["spheres"]
+    assert rep["uncovered_max_m"] <= rep["tolerance_m"] and base["uncovered_max_above_m"] <= base["tolerance_m"]
+    assert len(ref.sphere_radius) == rep["spheres"] + base["spheres"]
+
+
+def test_the_base_spheres_stay_above_the_mounting_plane():
+    """The UR5e example's base stands on a support 2 mm below its mounting plane: no base sphere may reach below it."""
+    for u in FIXED + RAIL:
+        r = load_robot(u); i = r.links.index("base_link_inertia"); m = r.sphere_link == i
+        T = r.link_pose(np.zeros((1, r.dof)), "base_link_inertia")[0]
+        z = (r.sphere_center[m] @ T[:3, :3].T + T[:3, 3])[:, 2] - r.sphere_radius[m]
+        assert z.min() >= -1e-9
 
 
 def test_ur5e_files_say_where_they_come_from():

@@ -38,6 +38,14 @@
 - **Item 7b, the added self-collision pair.** Forearm against wrist 2 is skipped on the evidence of dense sampling:
   the closest approach found on Universal Robots' meshes is 8.2 mm. The documents, the SRDF reason and the scripts no
   longer say it was "checked exhaustively" or "proven" (the entry below said "proven never to touch"; it was not a proof).
+- **Item 7c, the UR5e base (S3).** The base carries 6 spheres covering it above its mounting flange, none below the
+  mounting plane; the base against the upper arm is not checked (their meshes come within 0.02 mm at the shoulder).
+  VAMP's UR5e modules are regenerated with Cricket and VAMP is rebuilt without network (`scripts/build_vamp_offline.sh`;
+  identical plans to the previous build on 32 trajectories before the change). A mounting plane for `rail_free` was
+  measured and not added (91 of its 103 problems start or end below the plane). Tests changed openly:
+  `tests/test_ur5e_model.py` said the base carries no spheres and allowed only proven-never extra pairs; it now
+  requires the base spheres and allows exactly the base/upper-arm pair with its measurement. New: no base sphere
+  reaches below the mounting plane. `scripts/ur5e_never_pairs.py` covers the base link and has a `--sample-only` mode.
 
 ## Unreleased (2026-11-26, local; the four open decisions; runs S2, D5, R11, R11s, G2, T6)
 

@@ -1,0 +1,2578 @@
+{
+ "problems": {
+  "rail_pillars": {
+   "current": {
+    "random_3": "obstacle",
+    "random_4": "obstacle",
+    "random_10": "obstacle",
+    "random_12": "obstacle",
+    "random_13": "obstacle",
+    "random_20": "obstacle",
+    "random_25": "obstacle",
+    "random_27": "obstacle",
+    "random_33": "obstacle",
+    "random_34": "obstacle",
+    "random_41": "obstacle",
+    "random_42": "obstacle",
+    "random_44": "obstacle",
+    "random_47": "obstacle",
+    "random_53": "obstacle",
+    "random_54": "obstacle",
+    "random_55": "obstacle",
+    "random_56": "obstacle",
+    "random_61": "obstacle",
+    "random_64": "obstacle",
+    "random_67": "obstacle",
+    "random_68": "obstacle",
+    "random_71": "obstacle",
+    "random_74": "obstacle",
+    "random_75": "obstacle",
+    "random_76": "obstacle",
+    "random_77": "obstacle",
+    "random_78": "obstacle",
+    "random_79": "obstacle",
+    "random_80": "obstacle",
+    "random_82": "obstacle",
+    "random_83": "obstacle",
+    "random_89": "obstacle",
+    "random_91": "obstacle",
+    "random_92": "obstacle",
+    "random_93": "obstacle",
+    "random_96": "obstacle",
+    "random_100": "obstacle",
+    "random_101": "obstacle",
+    "random_102": "obstacle"
+   },
+   "candidate": {
+    "random_3": "obstacle",
+    "random_4": "obstacle",
+    "random_10": "obstacle",
+    "random_12": "obstacle",
+    "random_13": "obstacle",
+    "random_20": "obstacle",
+    "random_25": "obstacle",
+    "random_27": "obstacle",
+    "random_33": "obstacle",
+    "random_34": "obstacle",
+    "random_41": "obstacle",
+    "random_42": "obstacle",
+    "random_44": "obstacle",
+    "random_47": "obstacle",
+    "random_53": "obstacle",
+    "random_54": "obstacle",
+    "random_55": "obstacle",
+    "random_56": "obstacle",
+    "random_61": "obstacle",
+    "random_64": "obstacle",
+    "random_67": "obstacle",
+    "random_68": "obstacle",
+    "random_71": "obstacle",
+    "random_74": "obstacle",
+    "random_75": "obstacle",
+    "random_76": "obstacle",
+    "random_77": "obstacle",
+    "random_78": "obstacle",
+    "random_79": "obstacle",
+    "random_80": "obstacle",
+    "random_82": "obstacle",
+    "random_83": "obstacle",
+    "random_89": "obstacle",
+    "random_91": "obstacle",
+    "random_92": "obstacle",
+    "random_93": "obstacle",
+    "random_96": "obstacle",
+    "random_100": "obstacle",
+    "random_101": "obstacle",
+    "random_102": "obstacle"
+   },
+   "newly_blocked": [],
+   "freed": []
+  },
+  "rail_free": {
+   "current": {},
+   "candidate": {
+    "exact_1": "obstacle",
+    "exact_2": "obstacle",
+    "random_3": "obstacle",
+    "random_4": "obstacle",
+    "random_5": "obstacle",
+    "random_6": "obstacle",
+    "random_8": "obstacle",
+    "random_9": "obstacle",
+    "random_10": "obstacle",
+    "random_12": "obstacle",
+    "random_13": "obstacle",
+    "random_14": "obstacle",
+    "random_16": "obstacle",
+    "random_17": "obstacle",
+    "random_18": "obstacle",
+    "random_19": "obstacle",
+    "random_20": "obstacle",
+    "random_21": "obstacle",
+    "random_22": "obstacle",
+    "random_23": "obstacle",
+    "random_24": "obstacle",
+    "random_25": "obstacle",
+    "random_26": "obstacle",
+    "random_27": "obstacle",
+    "random_28": "obstacle",
+    "random_29": "obstacle",
+    "random_30": "obstacle",
+    "random_32": "obstacle",
+    "random_33": "obstacle",
+    "random_34": "obstacle",
+    "random_35": "obstacle",
+    "random_36": "obstacle",
+    "random_37": "obstacle",
+    "random_38": "obstacle",
+    "random_40": "obstacle",
+    "random_41": "obstacle",
+    "random_42": "obstacle",
+    "random_43": "obstacle",
+    "random_44": "obstacle",
+    "random_45": "obstacle",
+    "random_46": "obstacle",
+    "random_47": "obstacle",
+    "random_48": "obstacle",
+    "random_49": "obstacle",
+    "random_50": "obstacle",
+    "random_51": "obstacle",
+    "random_52": "obstacle",
+    "random_53": "obstacle",
+    "random_54": "obstacle",
+    "random_55": "obstacle",
+    "random_56": "obstacle",
+    "random_57": "obstacle",
+    "random_58": "obstacle",
+    "random_59": "obstacle",
+    "random_60": "obstacle",
+    "random_61": "obstacle",
+    "random_62": "obstacle",
+    "random_63": "obstacle",
+    "random_64": "obstacle",
+    "random_65": "obstacle",
+    "random_66": "obstacle",
+    "random_67": "obstacle",
+    "random_68": "obstacle",
+    "random_69": "obstacle",
+    "random_70": "obstacle",
+    "random_71": "obstacle",
+    "random_73": "obstacle",
+    "random_74": "obstacle",
+    "random_75": "obstacle",
+    "random_76": "obstacle",
+    "random_77": "obstacle",
+    "random_78": "obstacle",
+    "random_79": "obstacle",
+    "random_80": "obstacle",
+    "random_81": "obstacle",
+    "random_82": "obstacle",
+    "random_83": "obstacle",
+    "random_84": "obstacle",
+    "random_85": "obstacle",
+    "random_86": "obstacle",
+    "random_87": "obstacle",
+    "random_88": "obstacle",
+    "random_89": "obstacle",
+    "random_90": "obstacle",
+    "random_91": "obstacle",
+    "random_94": "obstacle",
+    "random_95": "obstacle",
+    "random_96": "obstacle",
+    "random_97": "obstacle",
+    "random_98": "obstacle",
+    "random_102": "obstacle"
+   },
+   "newly_blocked": [
+    "exact_1",
+    "exact_2",
+    "random_10",
+    "random_102",
+    "random_12",
+    "random_13",
+    "random_14",
+    "random_16",
+    "random_17",
+    "random_18",
+    "random_19",
+    "random_20",
+    "random_21",
+    "random_22",
+    "random_23",
+    "random_24",
+    "random_25",
+    "random_26",
+    "random_27",
+    "random_28",
+    "random_29",
+    "random_3",
+    "random_30",
+    "random_32",
+    "random_33",
+    "random_34",
+    "random_35",
+    "random_36",
+    "random_37",
+    "random_38",
+    "random_4",
+    "random_40",
+    "random_41",
+    "random_42",
+    "random_43",
+    "random_44",
+    "random_45",
+    "random_46",
+    "random_47",
+    "random_48",
+    "random_49",
+    "random_5",
+    "random_50",
+    "random_51",
+    "random_52",
+    "random_53",
+    "random_54",
+    "random_55",
+    "random_56",
+    "random_57",
+    "random_58",
+    "random_59",
+    "random_6",
+    "random_60",
+    "random_61",
+    "random_62",
+    "random_63",
+    "random_64",
+    "random_65",
+    "random_66",
+    "random_67",
+    "random_68",
+    "random_69",
+    "random_70",
+    "random_71",
+    "random_73",
+    "random_74",
+    "random_75",
+    "random_76",
+    "random_77",
+    "random_78",
+    "random_79",
+    "random_8",
+    "random_80",
+    "random_81",
+    "random_82",
+    "random_83",
+    "random_84",
+    "random_85",
+    "random_86",
+    "random_87",
+    "random_88",
+    "random_89",
+    "random_9",
+    "random_90",
+    "random_91",
+    "random_94",
+    "random_95",
+    "random_96",
+    "random_97",
+    "random_98"
+   ],
+   "freed": []
+  },
+  "ur5e_pillars": {
+   "current": {
+    "random_34": "obstacle"
+   },
+   "candidate": {
+    "random_34": "obstacle"
+   },
+   "newly_blocked": [],
+   "freed": []
+  },
+  "ur5e_cell": {
+   "current": {},
+   "candidate": {},
+   "newly_blocked": [],
+   "freed": []
+  },
+  "cycle/ur5e_pillars": {
+   "current": {},
+   "candidate": {},
+   "newly_blocked": [],
+   "freed": []
+  },
+  "cycle/rail_pillars": {
+   "current": {
+    "c0_1_approach": "obstacle",
+    "c0_2_pick": "obstacle",
+    "c0_3_transfer": "obstacle",
+    "c0_4_place": "obstacle",
+    "c0_5_return": "obstacle",
+    "c1_1_approach": "obstacle",
+    "c1_2_pick": "obstacle",
+    "c1_3_transfer": "obstacle",
+    "c1_4_place": "obstacle",
+    "c2_1_approach": "obstacle",
+    "c2_5_return": "obstacle",
+    "c5_1_approach": "obstacle",
+    "c5_2_pick": "obstacle",
+    "c5_5_return": "obstacle"
+   },
+   "candidate": {
+    "c0_1_approach": "obstacle",
+    "c0_2_pick": "obstacle",
+    "c0_3_transfer": "obstacle",
+    "c0_4_place": "obstacle",
+    "c0_5_return": "obstacle",
+    "c1_1_approach": "obstacle",
+    "c1_2_pick": "obstacle",
+    "c1_3_transfer": "obstacle",
+    "c1_4_place": "obstacle",
+    "c2_1_approach": "obstacle",
+    "c2_5_return": "obstacle",
+    "c5_1_approach": "obstacle",
+    "c5_2_pick": "obstacle",
+    "c5_5_return": "obstacle"
+   },
+   "newly_blocked": [],
+   "freed": []
+  },
+  "scene_error/ur5e_pillars": {
+   "current": {},
+   "candidate": {},
+   "newly_blocked": [],
+   "freed": []
+  }
+ },
+ "named_configurations": {
+  "zero": 0.10176101467391556,
+  "home": 0.10176101467391556,
+  "up": 0.10909722402375159,
+  "test_configuration": 0.061191957037711436,
+  "pos1": 0.08624976698601021,
+  "pos2": 0.10176101467391556,
+  "pos3": 0.08559526899820578,
+  "pos4": 0.10176101467391556
+ },
+ "trajectories": [
+  {
+   "set": "rail_pillars",
+   "entry": "chomp",
+   "files": 10,
+   "pass_current": 5,
+   "pass_candidate": 5,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_pillars",
+   "entry": "chomp-det",
+   "files": 15,
+   "pass_current": 5,
+   "pass_candidate": 5,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_pillars",
+   "entry": "curobo",
+   "files": 6,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_pillars",
+   "entry": "curobo-default",
+   "files": 6,
+   "pass_current": 1,
+   "pass_candidate": 1,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_pillars",
+   "entry": "curobo-patched",
+   "files": 6,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_pillars",
+   "entry": "curobo-v2",
+   "files": 6,
+   "pass_current": 6,
+   "pass_candidate": 6,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_pillars",
+   "entry": "lin",
+   "files": 10,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_pillars",
+   "entry": "ompl-bitstar",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 15,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_pillars",
+   "entry": "ompl-kpiece",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 15,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_pillars",
+   "entry": "ompl-prm",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 15,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_pillars",
+   "entry": "ompl-rrtconnect",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 15,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_pillars",
+   "entry": "ompl-rrtconnect-fine",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 15,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_pillars",
+   "entry": "ompl-rrtstar",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 15,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_pillars",
+   "entry": "ptp",
+   "files": 15,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_pillars",
+   "entry": "pyroki",
+   "files": 6,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_pillars",
+   "entry": "stomp",
+   "files": 9,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_pillars",
+   "entry": "straight-line",
+   "files": 15,
+   "pass_current": 5,
+   "pass_candidate": 5,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_pillars",
+   "entry": "trajopt",
+   "files": 15,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_pillars",
+   "entry": "trajopt-margin",
+   "files": 10,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_pillars",
+   "entry": "vamp",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 15,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_pillars",
+   "entry": "vamp-aorrtc",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 15,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_pillars",
+   "entry": "vamp-fcit",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 15,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_pillars",
+   "entry": "vamp-grrtstar",
+   "files": 15,
+   "pass_current": 14,
+   "pass_candidate": 14,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_pillars",
+   "entry": "vamp-prm",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 15,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_free",
+   "entry": "chomp",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 5,
+   "changes": [
+    {
+     "query": "random_38",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    }
+   ],
+   "reasons": {
+    "collision": 10
+   }
+  },
+  {
+   "set": "rail_free",
+   "entry": "chomp-det",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 5,
+   "changes": [
+    {
+     "query": "random_38",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    }
+   ],
+   "reasons": {
+    "collision": 10
+   }
+  },
+  {
+   "set": "rail_free",
+   "entry": "curobo",
+   "files": 9,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_free",
+   "entry": "curobo-default",
+   "files": 9,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_free",
+   "entry": "curobo-patched",
+   "files": 9,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_free",
+   "entry": "curobo-v2",
+   "files": 9,
+   "pass_current": 9,
+   "pass_candidate": 3,
+   "changes": [
+    {
+     "query": "random_38",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    }
+   ],
+   "reasons": {
+    "collision": 6
+   }
+  },
+  {
+   "set": "rail_free",
+   "entry": "lin",
+   "files": 10,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_free",
+   "entry": "ompl-bitstar",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 5,
+   "changes": [
+    {
+     "query": "random_38",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    }
+   ],
+   "reasons": {
+    "collision": 10
+   }
+  },
+  {
+   "set": "rail_free",
+   "entry": "ompl-kpiece",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 5,
+   "changes": [
+    {
+     "query": "random_38",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    }
+   ],
+   "reasons": {
+    "collision": 10
+   }
+  },
+  {
+   "set": "rail_free",
+   "entry": "ompl-prm",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 5,
+   "changes": [
+    {
+     "query": "random_38",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    }
+   ],
+   "reasons": {
+    "collision": 10
+   }
+  },
+  {
+   "set": "rail_free",
+   "entry": "ompl-rrtconnect",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 5,
+   "changes": [
+    {
+     "query": "random_38",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    }
+   ],
+   "reasons": {
+    "collision": 10
+   }
+  },
+  {
+   "set": "rail_free",
+   "entry": "ompl-rrtconnect-fine",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 5,
+   "changes": [
+    {
+     "query": "random_38",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    }
+   ],
+   "reasons": {
+    "collision": 10
+   }
+  },
+  {
+   "set": "rail_free",
+   "entry": "ompl-rrtstar",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 5,
+   "changes": [
+    {
+     "query": "random_38",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    }
+   ],
+   "reasons": {
+    "collision": 10
+   }
+  },
+  {
+   "set": "rail_free",
+   "entry": "ptp",
+   "files": 15,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_free",
+   "entry": "pyroki",
+   "files": 9,
+   "pass_current": 6,
+   "pass_candidate": 3,
+   "changes": [
+    {
+     "query": "random_38",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision",
+      "acceleration",
+      "start acceleration",
+      "end acceleration"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision",
+      "acceleration",
+      "start acceleration",
+      "end acceleration"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision",
+      "acceleration",
+      "start acceleration",
+      "end acceleration"
+     ]
+    }
+   ],
+   "reasons": {
+    "collision": 3,
+    "acceleration": 3,
+    "start acceleration": 3,
+    "end acceleration": 3
+   }
+  },
+  {
+   "set": "rail_free",
+   "entry": "stomp",
+   "files": 15,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_free",
+   "entry": "straight-line",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 5,
+   "changes": [
+    {
+     "query": "random_38",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    }
+   ],
+   "reasons": {
+    "collision": 10
+   }
+  },
+  {
+   "set": "rail_free",
+   "entry": "trajopt",
+   "files": 15,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_free",
+   "entry": "trajopt-margin",
+   "files": 15,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "rail_free",
+   "entry": "vamp",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 5,
+   "changes": [
+    {
+     "query": "random_38",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    }
+   ],
+   "reasons": {
+    "collision": 10
+   }
+  },
+  {
+   "set": "rail_free",
+   "entry": "vamp-aorrtc",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 5,
+   "changes": [
+    {
+     "query": "random_38",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    }
+   ],
+   "reasons": {
+    "collision": 10
+   }
+  },
+  {
+   "set": "rail_free",
+   "entry": "vamp-fcit",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 5,
+   "changes": [
+    {
+     "query": "random_38",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    }
+   ],
+   "reasons": {
+    "collision": 10
+   }
+  },
+  {
+   "set": "rail_free",
+   "entry": "vamp-grrtstar",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 5,
+   "changes": [
+    {
+     "query": "random_38",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    }
+   ],
+   "reasons": {
+    "collision": 10
+   }
+  },
+  {
+   "set": "rail_free",
+   "entry": "vamp-prm",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 5,
+   "changes": [
+    {
+     "query": "random_38",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_38",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 0,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 1,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 2,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 3,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    },
+    {
+     "query": "random_54",
+     "seed": 4,
+     "current": true,
+     "candidate": false,
+     "reasons": [
+      "collision"
+     ]
+    }
+   ],
+   "reasons": {
+    "collision": 10
+   }
+  },
+  {
+   "set": "ur5e_pillars",
+   "entry": "chomp",
+   "files": 15,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_pillars",
+   "entry": "chomp-det",
+   "files": 10,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_pillars",
+   "entry": "curobo",
+   "files": 9,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_pillars",
+   "entry": "curobo-default",
+   "files": 9,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_pillars",
+   "entry": "curobo-patched",
+   "files": 9,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_pillars",
+   "entry": "curobo-v2",
+   "files": 9,
+   "pass_current": 9,
+   "pass_candidate": 9,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_pillars",
+   "entry": "ompl-bitstar",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 15,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_pillars",
+   "entry": "ompl-kpiece",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 15,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_pillars",
+   "entry": "ompl-prm",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 15,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_pillars",
+   "entry": "ompl-rrtconnect",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 15,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_pillars",
+   "entry": "ompl-rrtconnect-fine",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 15,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_pillars",
+   "entry": "ompl-rrtstar",
+   "files": 13,
+   "pass_current": 13,
+   "pass_candidate": 13,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_pillars",
+   "entry": "ptp",
+   "files": 15,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_pillars",
+   "entry": "pyroki",
+   "files": 3,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_pillars",
+   "entry": "straight-line",
+   "files": 15,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_pillars",
+   "entry": "trajopt",
+   "files": 15,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_pillars",
+   "entry": "vamp",
+   "files": 15,
+   "pass_current": 14,
+   "pass_candidate": 14,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_pillars",
+   "entry": "vamp-aorrtc",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 15,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_pillars",
+   "entry": "vamp-fcit",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 15,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_pillars",
+   "entry": "vamp-grrtstar",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 15,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_pillars",
+   "entry": "vamp-prm",
+   "files": 15,
+   "pass_current": 15,
+   "pass_candidate": 15,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_cell",
+   "entry": "chomp-det",
+   "files": 5,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_cell",
+   "entry": "curobo",
+   "files": 3,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_cell",
+   "entry": "curobo-default",
+   "files": 3,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_cell",
+   "entry": "curobo-patched",
+   "files": 3,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_cell",
+   "entry": "curobo-v2",
+   "files": 3,
+   "pass_current": 3,
+   "pass_candidate": 3,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_cell",
+   "entry": "lin",
+   "files": 5,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_cell",
+   "entry": "ompl-bitstar",
+   "files": 5,
+   "pass_current": 5,
+   "pass_candidate": 5,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_cell",
+   "entry": "ompl-kpiece",
+   "files": 5,
+   "pass_current": 5,
+   "pass_candidate": 5,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_cell",
+   "entry": "ompl-prm",
+   "files": 5,
+   "pass_current": 5,
+   "pass_candidate": 5,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_cell",
+   "entry": "ompl-rrtconnect",
+   "files": 5,
+   "pass_current": 5,
+   "pass_candidate": 5,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_cell",
+   "entry": "ompl-rrtconnect-fine",
+   "files": 5,
+   "pass_current": 5,
+   "pass_candidate": 5,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_cell",
+   "entry": "ompl-rrtstar",
+   "files": 5,
+   "pass_current": 5,
+   "pass_candidate": 5,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_cell",
+   "entry": "ptp",
+   "files": 5,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_cell",
+   "entry": "stomp",
+   "files": 5,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_cell",
+   "entry": "straight-line",
+   "files": 5,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_cell",
+   "entry": "trajopt",
+   "files": 5,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_cell",
+   "entry": "trajopt-margin",
+   "files": 5,
+   "pass_current": 0,
+   "pass_candidate": 0,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_cell",
+   "entry": "vamp",
+   "files": 5,
+   "pass_current": 5,
+   "pass_candidate": 5,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_cell",
+   "entry": "vamp-aorrtc",
+   "files": 5,
+   "pass_current": 5,
+   "pass_candidate": 5,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_cell",
+   "entry": "vamp-fcit",
+   "files": 5,
+   "pass_current": 5,
+   "pass_candidate": 5,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_cell",
+   "entry": "vamp-grrtstar",
+   "files": 5,
+   "pass_current": 5,
+   "pass_candidate": 5,
+   "changes": [],
+   "reasons": {}
+  },
+  {
+   "set": "ur5e_cell",
+   "entry": "vamp-prm",
+   "files": 5,
+   "pass_current": 5,
+   "pass_candidate": 5,
+   "changes": [],
+   "reasons": {}
+  }
+ ]
+}

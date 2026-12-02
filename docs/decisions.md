@@ -59,11 +59,14 @@ sphere-by-sphere comparison with cuRobo's configs (`scripts/audit_spheres.py`,
 - More spheres buy little: 16 spheres on the upper arm and forearm (foam's second level) bring their mean reach from
   about 19 and 20 mm to 15 and 14 mm. Other SphereTree methods (spawn, grid) fitted worse, and slower settings of the
   medial method (4× the medial spheres, 4× the cover points) changed nothing that mattered.
-- The base (`base_link_inertia`) and the rail carry no spheres, as before: in every scene that uses these files the
-  base stands on a table, floor or mounting box 2 to 100 mm below it, which a cover of the base would touch, and the
-  rail is fixed below the mounting plane (in `rail_pillars` under the floor obstacle). So contact between the arm and
-  its own base is not checked, as before; in `rail_free` (no obstacles) the arm can pass below the mounting plane, as
-  before.
+- The base (`base_link_inertia`) and the rail carried no spheres until the third review: in every scene that uses these
+  files the base stands on a table, floor or mounting box 2 to 100 mm below it, which a cover of the base would touch.
+  **Since the third review (item 7c; runs.md, S3)** the base carries 6 spheres that cover it above its 20 mm mounting
+  flange and stay above the mounting plane (`scripts/add_ur5e_base_spheres.py`), so the arm against its own base is
+  checked, except the upper arm, whose mesh comes within 0.02 mm of the base's at the shoulder (that pair is not
+  checked). The rail has no geometry in any source and carries none. In `rail_free` (no obstacles) the arm can pass
+  below the mounting plane, and 91 of its 103 problems start or end there; a mounting plane was measured and not added
+  (S3), which is left to the owner.
 
 **Self-collision.** The pairs skipped are Universal Robots' own, from `ur_moveit_config` 2.7.0
 (`srdf/ur_macro.srdf.xacro`, Apache-2.0): the 11 pairs it disables, unchanged. Not from cuRobo's file, which skipped

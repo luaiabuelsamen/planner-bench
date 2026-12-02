@@ -38,8 +38,8 @@ from planner_bench.robot import load_robot  # noqa: E402
 from spherize_urdf import link_mesh  # noqa: E402
 
 STEP, FINE = np.deg2rad(2.0), np.deg2rad(0.25)
-CHAIN = ["shoulder_link", "upper_arm_link", "forearm_link", "wrist_1_link", "wrist_2_link", "wrist_3_link"]
-JOINTS = ["shoulder_lift_joint", "elbow_joint", "wrist_1_joint", "wrist_2_joint", "wrist_3_joint"]   # between consecutive links
+CHAIN = ["base_link_inertia", "shoulder_link", "upper_arm_link", "forearm_link", "wrist_1_link", "wrist_2_link", "wrist_3_link"]
+JOINTS = ["shoulder_pan_joint", "shoulder_lift_joint", "elbow_joint", "wrist_1_joint", "wrist_2_joint", "wrist_3_joint"]   # between consecutive links
 
 
 def cloud(m, n, seed):
@@ -71,7 +71,7 @@ def _fine(v):
     return best, arg, lb
 
 
-def bound_pair(rob, mesh, a, b, jobs):
+def bound_pair(rob, mesh, a, b, jobs, sample_only=False):
     from multiprocessing import get_context
     js = JOINTS[CHAIN.index(a):CHAIN.index(b)]; idx = [rob.dof_names.index(j) for j in js]
     Pa, da = cloud(mesh[a], 40_000, 3); Pb, db = cloud(mesh[b], 20_000, 5)
@@ -90,6 +90,8 @@ def bound_pair(rob, mesh, a, b, jobs):
         coarse = np.array(pool.map(_coarse, cells, chunksize=256))
         lb_coarse = coarse - lever * hd - da - dbs
         uncertain = [cells[i] for i in np.nonzero(lb_coarse <= 0)[0]]
+        if sample_only:            # dense sampling only (no bound): refine around the 50 closest cells of the grid
+            uncertain = [cells[i] for i in np.argsort(coarse)[:50]]
         print(f"  {len(cells)} cells of {np.rad2deg(STEP):g} deg in {time.time() - t0:.0f} s; {len(uncertain)} need {np.rad2deg(FINE):g} deg "
               f"(lever {lever:.3f} m, sample spacing {da * 1e3:.2f}/{dbs * 1e3:.2f} mm)", flush=True)
         best, arg = float(coarse.min()), np.array(cells[int(coarse.argmin())])
@@ -100,9 +102,10 @@ def bound_pair(rob, mesh, a, b, jobs):
                 best, arg = x, w
             if (k + 1) % 200 == 0:
                 print(f"  {k + 1} of {len(uncertain)} refined; closest so far {best * 1e3:.2f} mm, lowest bound {min(lbs) * 1e3:.2f} mm", flush=True)
-    lb = min(lbs)
+    lb = None if sample_only else min(lbs)
     return {"pair": [a, b], "joints": js, "min_sampled_m": best, "at_deg": np.rad2deg(arg).round(2).tolist(), "lower_bound_m": lb,
-            "never": bool(lb > 0), "lever_m": lever, "sample_spacing_m": [da, db], "cells": len(cells), "cells_refined": len(uncertain),
+            "never": bool(best > 0) if sample_only else bool(lb > 0),
+            "method": "sampled only: 2 degree grid, 0.25 degree around the 50 closest cells" if sample_only else "grid with bound", "lever_m": lever, "sample_spacing_m": [da, db], "cells": len(cells), "cells_refined": len(uncertain),
             "seconds": round(time.time() - t0)}
 
 
@@ -111,6 +114,7 @@ def main():
     ap.add_argument("--description", default=str(Path.home() / "src/Universal_Robots_ROS2_Description"))
     ap.add_argument("--pairs", default="forearm_link:wrist_2_link"); ap.add_argument("--jobs", type=int, default=6)
     ap.add_argument("--out", default=str(HERE.parent / "results/diagnostics/ur5e_never_pairs.json"))
+    ap.add_argument("--sample-only", action="store_true", help="dense sampling without the bound (for a pair whose bound cannot be closed in useful time)")
     a = ap.parse_args()
     xml = expand_xacro(a.description); root = ET.fromstring(xml)
     mesh = {l.get("name"): trimesh.util.concatenate([link_mesh(c, a.description) for c in l.findall("collision")])
@@ -121,9 +125,9 @@ def main():
     out = {"description": f"Universal_Robots_ROS2_Description {git_rev(a.description)[:7]}, UR5e collision meshes",
            "grid_deg": float(np.rad2deg(STEP)), "fine_deg": float(np.rad2deg(FINE)), "pairs": []}
     for p in a.pairs.split(","):
-        r = bound_pair(rob, mesh, *p.split(":"), a.jobs); out["pairs"].append(r)
+        r = bound_pair(rob, mesh, *p.split(":"), a.jobs, a.sample_only); out["pairs"].append(r)
         print(f"{r['pair'][0]}-{r['pair'][1]} over {r['joints']}: closest {r['min_sampled_m'] * 1e3:.2f} mm at {r['at_deg']} deg; "
-              f"lower bound {r['lower_bound_m'] * 1e3:.2f} mm -> {'never in contact' if r['never'] else 'can touch'} ({r['seconds']} s)", flush=True)
+              f"lower bound {(r['lower_bound_m'] or float('nan')) * 1e3:.2f} mm -> {'never in contact' if r['never'] else 'can touch'} ({r['seconds']} s)", flush=True)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True); Path(a.out).write_text(json.dumps(out, indent=1))
 
 

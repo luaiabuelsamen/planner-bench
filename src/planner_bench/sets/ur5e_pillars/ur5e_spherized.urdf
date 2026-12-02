@@ -1,7 +1,8 @@
 <?xml version="1.0"?>
 <!-- Universal Robots' UR5e (Universal_Robots_ROS2_Description 0eb1a86, BSD-3-Clause: joints, limits, inertials).
      Collision spheres fitted to its UR5e collision meshes with foam 116928f (MIT) by scripts/make_ur5e_spheres.py;
-     no mesh point is more than 1 mm outside them (results/diagnostics/ur5e_spheres_foam.json). -->
+     no mesh point is more than 1 mm outside them (results/diagnostics/ur5e_spheres_foam.json). 
+     Base spheres (third review, item 7c): 6 spheres covering the base mesh above its lowest 20 mm (the mounting flange), none below the mounting plane, by scripts/add_ur5e_base_spheres.py. -->
 <robot name="ur5e">
   <link name="base_link" />
   <link name="base_link_inertia">
@@ -10,6 +11,42 @@
       <origin rpy="0 0 0" xyz="0 0 0" />
       <inertia ixx="0.00443333156" ixy="0.0" ixz="0.0" iyy="0.00443333156" iyz="0.0" izz="0.0072" />
     </inertial>
+    <collision>
+      <origin xyz="0.055000 0.000000 0.057500" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.057500" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.016996 0.052308 0.057500" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.057500" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.044496 0.032328 0.057500" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.057500" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.044496 -0.032328 0.057500" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.057500" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.016996 -0.052308 0.057500" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.057500" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.000000 0.000000 0.055000" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.055000" />
+      </geometry>
+    </collision>
   </link>
   <link name="shoulder_link">
     <inertial>
