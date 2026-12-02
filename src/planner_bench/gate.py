@@ -4,7 +4,7 @@ A trajectory passes only if:
   - at every 1 ms sample no robot sphere penetrates an obstacle (exact shapes) and no checked sphere pair penetrates
     each other (two verdicts: at zero tolerance, `valid`, and with penetrations of at most PEN_TOL accepted,
     `valid_tol`), and every joint is within its position limits (BOUND_TOL);
-  - it starts at the query's start and ends at its goal (END_TOL per joint);
+  - it starts at the query's start and ends at its goal (END_TOL per joint), and has at least MIN_SAMPLES samples;
   - judged on its positions held still for PAD samples before its first and after its last sample ("padded"):
     |velocity| is at most TOL times its limit and |acceleration| at most TOL_FD times its limit everywhere, and
     |jerk| at most TOL_FD times its limit where the setup's jerk limit is judged (`jerk_judged`; only a published jerk
@@ -53,6 +53,7 @@ END_TOL = 1e-3
 BOUND_TOL = 1e-5
 REST_TOL = 1e-2       # rad/s at the first and the last sample
 REST_ACC_FRAC = 0.25  # of the acceleration limit, at the first and the last sample
+MIN_SAMPLES = 3 * H_STEP + 1   # the one-sided rest differences span 3 steps (item 7a)
 SLOW_CAP = 10.0       # the largest slow-down tried
 SLOW_REL_TOL = 0.005  # the bisection stops when the bracket is narrower than 0.5%
 # The stated penetration tolerance, the same for every planner (docs/runs.md, run G1): 0.1 mm, the pose repeatability
@@ -75,7 +76,7 @@ def rule_summary():
             "jerk_pass_fail": "only where the setup's jerk limit is published (limits.jerk_judged); otherwise reported",
             "rest": {"velocity_rad_s": REST_TOL, "acceleration_fraction_of_limit": REST_ACC_FRAC, "at": "first and last sample",
                      "difference": "one-sided, third order, at the gate's step"},
-            "end_tolerance_rad": END_TOL, "bound_tolerance_rad": BOUND_TOL,
+            "end_tolerance_rad": END_TOL, "bound_tolerance_rad": BOUND_TOL, "min_samples": MIN_SAMPLES,
             "penetration_tolerance_m": PEN_TOL,
             "slow_down": {"search": "bisection on the judged limits, then the full gate", "cap": SLOW_CAP, "relative_tolerance": SLOW_REL_TOL,
                           "applies_when": "every failure is a judged limit"}}
@@ -101,10 +102,10 @@ def padded(q, pad=PAD):
 def position_derivatives(q, h=H_STEP):
     """Velocity, acceleration and jerk of 1 kHz positions by central differences at step h samples (module docstring).
     Rows are the samples where the difference is defined: v and a for samples h..n-1-h, jerk for 2h..n-1-2h.
-"""
+    Positions too short to difference raise ValueError (up to v0.6 they were judged as if at rest: item 7a)."""
     q = np.asarray(q, float); n = len(q); dt = h * DT
-    if n <= 4 * h:                                   # too short to difference: judged as if at rest
-        z = np.zeros((1, q.shape[1])); return z, z, z
+    if n <= 4 * h:
+        raise ValueError(f"{n} samples are too few to difference at a step of {h}")
     v = (q[2 * h:] - q[:-2 * h]) / (2 * dt)
     a = (q[2 * h:] - 2 * q[h:-h] + q[:-2 * h]) / dt ** 2
     j = (q[4 * h:] - 2 * q[3 * h:-h] + 2 * q[h:-3 * h] - q[:-4 * h]) / (2 * dt ** 3)
@@ -140,8 +141,6 @@ def jerk_judged(limits):
 def rest(q, limits):
     """Velocity and acceleration at the first and the last sample, and whether each end is at rest."""
     q = np.asarray(q, float); atol = rest_acceleration_tolerance(limits)
-    if len(q) < 3 * H_STEP + 1:
-        q = padded(q, 3 * H_STEP)
     out = {}
     for end, x in (("start", q[::-1]), ("end", q)):
         v = end_velocity(x); a = end_acceleration(x)
@@ -168,6 +167,11 @@ def limit_failures(ratios, limits):
 
 def check(robot, scene, tr: Trajectory, limits, start=None, goal=None):
     q = np.asarray(tr.q, float)
+    if len(q) < MIN_SAMPLES:                         # too short to read rest from: rejected (item 7a)
+        return {"valid": False, "reasons": ["too short"], "valid_tol": False, "reasons_tol": ["too short"], "n_samples": int(len(q)),
+                "duration_s": float(max(len(q) - 1, 0) * DT), "penetration_m": 0.0, "self_penetration_m": 0.0, "colliding_samples": 0,
+                "self_colliding_samples": 0, "bound_violation": 0.0, "max_vel_ratio": None, "max_acc_ratio": None, "max_jerk_ratio": None,
+                "jerk_judged": jerk_judged(limits), "min_clearance_m": None, "rule": RULE}
     lo, hi = robot.lower, robot.upper
     reasons = []
     bound = float(np.max(np.maximum(lo - q, 0) + np.maximum(q - hi, 0)))

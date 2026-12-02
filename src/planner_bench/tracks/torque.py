@@ -201,9 +201,10 @@ def run_planner(dyn, pdir, result_planner):
             continue
         tr = executed(pdir, files[(r["query"], r.get("seed", 0))], r)
         # velocity and acceleration from the positions at the gate's step, as the gate judges them (decision 2)
-        qd, qdd, _ = gate.position_derivatives(tr.q)
+        # on the padded positions, as the gate judges them (G3): the rest before and after is part of the motion
+        qp = gate.padded(tr.q); qd, qdd, _ = gate.position_derivatives(qp)
         h = gate.H_STEP
-        pk = dyn.peak_ratios(tr.q[h:len(tr.q) - h] if len(tr.q) > 4 * h else tr.q[:1], qd, qdd)
+        pk = dyn.peak_ratios(qp[h:len(qp) - h], qd, qdd)
         out.append({"query": r["query"], "scene": r["scene"], "seed": r.get("seed", 0), "duration_s": tr.duration,
                     "peak_ratio": [p[0] for p in pk], "peak_joint": [p[1] for p in pk]})
     return out

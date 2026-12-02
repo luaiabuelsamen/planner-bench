@@ -85,7 +85,7 @@ def test_ruckig_segments_stay_on_the_straight_line_when_joints_have_different_li
 def _resting(two_link, depth):
     """The robot at rest at S, and a small sphere that its outermost sphere enters by `depth` metres."""
     from planner_bench.scene import Sphere
-    q = np.repeat(S[None], 5, axis=0); tr = Trajectory(q, np.zeros_like(q), np.zeros_like(q))
+    q = np.repeat(S[None], 50, axis=0); tr = Trajectory(q, np.zeros_like(q), np.zeros_like(q))   # 5 samples up to v0.6: too short since item 7a
     c = two_link.spheres(S[None])[0]; r = two_link.sphere_radius; i = int(np.argmax(c[:, 0] + r))
     return tr, Scene(spheres=[Sphere(c[i] + np.array([r[i] + 0.01 - depth, 0.0, 0.0]), 0.01)])
 
@@ -252,3 +252,21 @@ def test_a_clamped_spline_fails_rest_on_a_robot_without_a_jerk_limit(two_link):
     r1, r2, _, _ = gate.judge(two_link, Scene(), tr, UR, S, G)
     assert {"start acceleration", "end acceleration"} <= set(r1["reasons"]) and not set(r1["reasons"]) & gate.LIMIT_REASONS
     assert r2 is None and not r1["valid"]
+
+
+# Third review, item 7a: a trajectory too short to difference is rejected, not judged as if at rest.
+def test_a_trajectory_shorter_than_the_differencing_span_is_rejected(two_link):
+    for n in (1, 2, gate.MIN_SAMPLES - 1):
+        q = np.linspace(S, S + 0.001, n)
+        r = gate.check(two_link, Scene(), Trajectory(q), LIM, S, None)
+        assert not r["valid"] and r["reasons"] == ["too short"]
+    q = np.repeat(S[None], gate.MIN_SAMPLES, axis=0)
+    assert gate.check(two_link, Scene(), Trajectory(q), LIM, S, S)["valid"]       # at rest and long enough: passes
+    with pytest.raises(ValueError):
+        gate.position_derivatives(np.zeros((4 * gate.H_STEP, 2)))
+
+
+def test_padding_makes_short_but_valid_trajectories_differencable(two_link):
+    """Padding lengthens every trajectory by 40 ms, so a trajectory of MIN_SAMPLES samples is differenced in full."""
+    v, a, j = gate.position_derivatives(gate.padded(np.zeros((gate.MIN_SAMPLES, 2))))
+    assert len(v) == gate.MIN_SAMPLES + 2 * gate.PAD - 2 * gate.H_STEP and np.abs(j).max() == 0

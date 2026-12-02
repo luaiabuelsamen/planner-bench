@@ -30,6 +30,11 @@
   that the old factor fails and adds that the search passes. `test_baseline_holds_a_free_line...` (Cartesian): on the
   UR5e the baseline's trapezoid starts and stops with more than a quarter of the acceleration limit, so its free line is
   no longer "held" (changed openly; the trapezoid is what the baseline is).
+- **Item 7a, short trajectories (G3).** A trajectory with fewer than 7 samples (the span of the rest differences) fails
+  "too short"; `gate.position_derivatives` raises on input too short to difference (it returned zeros, so such a
+  trajectory was judged as if at rest). Padding makes every trajectory of 7 or more samples long enough to difference
+  in full. The torque track differences the padded positions too. Test fixture changed openly: the resting trajectory
+  of the penetration tests (`tests/test_gate.py::_resting`) had 5 samples and now has 50; new tests for the rejection.
 
 ## Unreleased (2026-11-26, local; the four open decisions; runs S2, D5, R11, R11s, G2, T6)
 
