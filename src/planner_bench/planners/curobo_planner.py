@@ -6,9 +6,14 @@ ignored). Its acceleration and jerk limits are the shared ones; velocity comes f
 shared velocity limits. Obstacles: boxes as cuboids; spheres and cylinders as their bounding boxes
 (conservative), because cuRobo's PRIMITIVE checker loads cuboids only. Output is interpolated at 1 ms (interpolation_dt 0.001).
 
-`interpolation_type:` picks how cuRobo turns its optimised knots into the 1 ms output: linear_cuda, linear, cubic, quintic
-or kunz_stilman_optimal (curobo.util.trajectory.InterpolateType). Left out, cuRobo's own default applies (linear_cuda in
-v0.7.7), and that is what the benchmark's `curobo` entries use. docs/runs.md, D3, compares the options.
+`output: knots` (the main row, `curobo`, since the third review, item 3): the trajectory is cuRobo's own optimised knots
+(`optimized_plan`, spaced `optimized_dt` apart) through the harness's spline (traj.spline_through: a quintic that starts
+and ends at rest), exactly as PyRoki's knots are; cuRobo's own 1 ms interpolation is then not used, and `t_plan_s` ends
+when cuRobo returns, before the harness's spline. Otherwise the output is cuRobo's 1 ms interpolation, and
+`interpolation_type:` picks how cuRobo makes it from the knots: linear_cuda, linear, cubic, quintic or
+kunz_stilman_optimal (curobo.util.trajectory.InterpolateType); left out, cuRobo's own default (linear_cuda in v0.7.7).
+The diagnostic rows `curobo-cubic` (CUBIC; the main row from decision 2 until the third review) and `curobo-default`
+(LINEAR_CUDA) use it. docs/runs.md, D3, compares the options.
 
 Tested with cuRobo v0.7.7 (ebb7170) on a Jetson Orin NX (docs/results_gpu.json).
 """
@@ -74,6 +79,9 @@ class CuRobo(Planner):
         n_obb = max(1, max(len(q.scene.boxes) + len(q.scene.cylinders) + len(q.scene.spheres) for q in setup.queries))
         extra = {}
         self.interpolation = self.options.get("interpolation_type")
+        self.output = self.options.get("output", "interpolated")
+        if self.output not in ("interpolated", "knots"):
+            raise ValueError(f"output: {self.output!r} (interpolated or knots)")
         if self.interpolation:
             from curobo.util.trajectory import InterpolateType
             extra["interpolation_type"] = InterpolateType(self.interpolation)
@@ -103,15 +111,23 @@ class CuRobo(Planner):
         t_plan = time.perf_counter() - t0                  # cuRobo's own work, its interpolation to 1 ms included
         if not bool(res.success.item()):
             return None, {"status": str(res.status), "t_plan_s": t_plan}
-        tr = res.get_interpolated_plan()
-        info = {"status": "ok", "t_plan_s": t_plan, "interpolation": self.interpolation or "default"}
+        info = {"status": "ok", "t_plan_s": t_plan, "interpolation": self.interpolation or "default", "output": self.output}
         try:                                                 # the spacing of the optimiser's knots, which the output is interpolated between
             info["optimized_dt_s"] = float(res.optimized_dt.view(-1)[0].item()); info["knots"] = int(res.optimized_plan.position.shape[-2])
         except Exception:
             pass
+        from ..traj import Trajectory, spline_through
+        if self.output == "knots":
+            kp = res.optimized_plan
+            names = list(getattr(kp, "joint_names", None) or self.setup.robot.dof_names)
+            order = [names.index(j) for j in self.setup.robot.dof_names]
+            K = kp.position.reshape(-1, len(names)).cpu().numpy().astype(float)[:, order]
+            dt = float(res.optimized_dt.view(-1)[0].item())
+            info["knot_start_err"] = float(np.abs(K[0] - query.start).max()); info["knot_goal_err"] = float(np.abs(K[-1] - query.goal).max())
+            return spline_through(np.arange(len(K)) * dt, K), info
+        tr = res.get_interpolated_plan()
         if abs(float(res.interpolation_dt) - 0.001) > 1e-9:
             raise RuntimeError(f"cuRobo interpolation dt {res.interpolation_dt} != 0.001")
-        from ..traj import Trajectory
         q, qd, qdd = (x.cpu().numpy().astype(float) for x in (tr.position, tr.velocity, tr.acceleration))
         # cuRobo's CPU interpolations (linear, cubic) fill positions only and leave velocity and acceleration at zero.
         # Zeros are not derivatives: they are then not passed on, and the gate differences the positions instead.

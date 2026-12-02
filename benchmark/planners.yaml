@@ -48,9 +48,10 @@ planners:
       XLA_FLAGS: --xla_gpu_autotune_level=0
       XLA_PYTHON_CLIENT_PREALLOCATE: "false"
   # cuRobo v0.7: the main row outputs cubic-spline positions; its default (linear_cuda) is the second row (docs/decisions.md, 2)
-  curobo: {python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_SRC}"}, interpolation_type: cubic, by_set: *three}
-  curobo-default: {planner: curobo, label: "cuRobo v0.7, default output", python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_SRC}"}, by_set: *three}
-  curobo-patched: {planner: curobo, label: "cuRobo (patched)", python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_PATCHED_SRC}"}, interpolation_type: cubic, by_set: *three}
+  curobo: {python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_SRC}"}, output: knots, by_set: *three}   # its own timed knots through the harness spline (third review, item 3)
+  curobo-cubic: {planner: curobo, label: "cuRobo v0.7, CUBIC output (diagnostic)", python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_SRC}"}, interpolation_type: cubic, by_set: *three}
+  curobo-default: {planner: curobo, label: "cuRobo v0.7, default LINEAR_CUDA output (diagnostic)", python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_SRC}"}, by_set: *three}
+  curobo-patched: {planner: curobo, label: "cuRobo (patched)", python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_PATCHED_SRC}"}, output: knots, by_set: *three}
   curobo-v2: {seeds: 3, python: "${CUROBO_V2_PYTHON}", by_set: *three}   # cuRoboV2 (v0.8): a different library under the same import name
 
 # What each entry is, for tables and figures: read by src/planner_bench/entries.py, never passed to a planner.
@@ -83,7 +84,8 @@ about:
   trajopt: {kind: planner, family: optimisation, name: "TrajOpt, defaults", fig: "TrajOpt, defaults", runs_on: CPU, stops: "convergence or 50 iterations"}
   trajopt-margin: {kind: planner, family: optimisation, name: "TrajOpt, example settings", fig: "TrajOpt, example settings", runs_on: CPU, of: trajopt, stops: "convergence or 200 iterations"}
   pyroki: {kind: planner, family: optimisation, name: "PyRoki", fig: "PyRoki", runs_on: GPU, stops: "its own check passes, 4 attempts or 30 s", own_timing: true}
-  curobo: {kind: planner, family: optimisation, name: "cuRobo v0.7", fig: "cuRobo v0.7", runs_on: GPU, stops: "success, 20 attempts or 30 s", own_timing: true}
-  curobo-default: {kind: planner, family: optimisation, name: "cuRobo v0.7, default output", fig: "cuRobo v0.7, default output", figure: false, runs_on: GPU, of: curobo, stops: "success, 20 attempts or 30 s", own_timing: true}
-  curobo-patched: {kind: planner, family: optimisation, name: "cuRobo v0.7, patched optimiser", fig: "cuRobo v0.7, patched", figure: false, runs_on: GPU, of: curobo, stops: "success, 20 attempts or 30 s", own_timing: true}
+  curobo: {kind: planner, family: optimisation, name: "cuRobo v0.7", fig: "cuRobo v0.7", runs_on: GPU, stops: "success, 20 attempts or 30 s"}
+  curobo-cubic: {kind: planner, family: optimisation, name: "cuRobo v0.7, CUBIC output (diagnostic)", fig: "cuRobo v0.7, CUBIC output (diagnostic)", figure: false, diagnostic: true, runs_on: GPU, of: curobo, stops: "success, 20 attempts or 30 s", own_timing: true}
+  curobo-default: {kind: planner, family: optimisation, name: "cuRobo v0.7, default LINEAR_CUDA output (diagnostic)", fig: "cuRobo v0.7, LINEAR_CUDA output (diagnostic)", figure: false, diagnostic: true, runs_on: GPU, of: curobo, stops: "success, 20 attempts or 30 s", own_timing: true}
+  curobo-patched: {kind: planner, family: optimisation, name: "cuRobo v0.7, patched optimiser", fig: "cuRobo v0.7, patched", figure: false, runs_on: GPU, of: curobo, stops: "success, 20 attempts or 30 s"}
   curobo-v2: {kind: planner, family: optimisation, name: "cuRobo V2", fig: "cuRobo V2", runs_on: GPU, stops: "success, 20 attempts or 30 s", own_timing: true}

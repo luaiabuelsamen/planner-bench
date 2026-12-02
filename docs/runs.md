@@ -999,3 +999,21 @@ judged as they were made (clamped cubic), which is what they are.
 - any other entry for which the G3 re-judge shows a change of verdict on a set: on that set (G2's rule);
 - every other entry keeps its records, marked with the rule they were judged under and with the re-judge's result
   ("G3 applied to the kept tenth changes no verdict"); figure captions and tables say which rows are carried.
+
+### Third review, item 3: cuRobo v0.7's main row from its own knots (planned 2026-12-02; logged before running)
+
+Under decision 2 every cuRobo v0.7 row solved nothing. The review traced the main row's zero to cuRobo's CPU CUBIC
+interpolation utility, which cuts its spline at the last step so that the positions end moving; the optimiser's own
+knots end at rest. So:
+- **`curobo` (the main row) is cuRobo's own timed knots** (`optimized_plan`, `optimized_dt`) through the harness spline
+  (G3's quintic), exactly as PyRoki's knots are timed (`output: knots` in `benchmark/planners.yaml`); `curobo-patched`
+  likewise, so that it differs from the main row in the optimiser fix only.
+- **Diagnostic rows:** `curobo-cubic` (CUBIC, the main row of R11 and G2) and `curobo-default` (LINEAR_CUDA). They are
+  named "(diagnostic)" wherever they appear, are in docs/results.md, and appear in a figure only under that name.
+- **The knots were not stored** by R11 or G2 (the trajectory files hold the 1 ms output only), so cuRobo v0.7 is
+  planned again: all four rows, on every set, the same problems (`r9` for the Panda and UR5, the UR5e subsample of
+  R12), the same seeds and 3 repeats, as part of run R12 (registered in full before it runs).
+- **Smoke test before writing this** (`.scratch/smoke3`, nothing kept, no count taken from it): the first three problems
+  of `r9` on `ur5e_pillars` and `mbm_panda`, one run each. The knots start and end within 5·10⁻⁷ rad of the start and
+  goal, 32 knots 58 to 82 ms apart; on the Panda every run passed as returned, on the UR5e every run needed a slow-down
+  of 1.09 to 1.17 (the quintic between knots exceeds 5 rad/s² by up to 42%).

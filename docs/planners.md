@@ -45,7 +45,9 @@ Every entry of `benchmark/planners.yaml`, what it runs, and what its time includ
 The gate checks a 1 kHz trajectory, so each adapter has to produce one. Time to trajectory includes this step.
 
 - **Waypoint planners (VAMP, OMPL):** Ruckig under the shared limits, stopping at each waypoint, with each segment exactly on the straight joint-space line the planner checked. Stopping costs execution time at every waypoint, and the sampling is a few milliseconds of Python per trajectory (the straight-line row's time is that cost alone). The tables give this harness time separately from the planning time ([measures.md](measures.md)).
-- **Optimisers that return timed positions (cuRobo, PyRoki):** their own timing, sampled at 1 ms.
+- **Optimisers that return timed knots (cuRobo v0.7's main row, PyRoki):** their own timing, through the harness's
+  spline (a quintic through the knots that starts and ends at rest; [runs.md](runs.md), G3). cuRobo V2 evaluates its
+  own B-spline at 1 ms; cuRobo v0.7's diagnostic rows use cuRobo's own 1 ms interpolation.
 - **CHOMP, STOMP, TrajOpt:** positions only (about 100, 40 and 11), timed with a cubic spline at the shortest duration within the shared limits. None of the three checked the spline between its positions; the gate does.
 - **PTP, LIN:** their own trapezoidal profile.
 
@@ -110,9 +112,23 @@ Trajectory optimisation over 50 knots with limits as constraints and swept-spher
 
 ## cuRobo (GPU)
 
-- `curobo` ("cuRobo v0.7"): cuRobo v0.7.7 as released, `MotionGen.plan_single_js`, interpolated at 1 ms with its CUBIC output (`interpolation_type: cubic`; [decisions.md](decisions.md), 2). Why CUBIC: cuRobo's own docstring for `MotionGenConfig`, "Default of LINEAR_CUDA is found to be a good choice for most cases. Other suitable options for real robot execution are QUINTIC and CUBIC."; QUINTIC raises in v0.7.7 (D5). This is the row the figures show; the one exception is the Cartesian track, which ran only the patched build, and its figure and table say so. cuRobo's CUBIC output is a not-a-knot spline through its knots, cut at its last step: its positions end still moving (0.15 rad/s at the last sample in the median of D3's runs), which the gate's rest condition rejects.
-- `curobo-default` ("cuRobo v0.7, default output"): the same with cuRobo's default output, LINEAR_CUDA (straight lines between its knots), what a user who does not change the setting gets; it was the `curobo` row up to v0.5. In the tables only.
-- `curobo-patched` ("cuRobo v0.7, patched optimiser"): the same source as `curobo`, CUBIC output, with a one-line fix to its optimiser ([curobo_newton_fix.md](curobo_newton_fix.md)). It is in the tables of [results.md](results.md) only. Up to v0.5 (default output, judged on the acceleration cuRobo reports) the fix decided whether cuRobo solved the UR5e example at all; under decision 2 neither build solves any UR5e problem (docs/runs.md, R11).
+- `curobo` ("cuRobo v0.7"): cuRobo v0.7.7 as released, `MotionGen.plan_single_js`; the trajectory is **its own timed
+  knots** (`optimized_plan`, spaced `optimized_dt` apart: 32 knots about 60 to 80 ms apart) **through the same harness
+  spline PyRoki's knots go through** (`output: knots`; third review, item 3). The optimiser's knots start and end at
+  rest; cuRobo's own 1 ms interpolation is not used. Planning time ends when cuRobo returns; the spline is the harness's
+  time, as for PyRoki. This is the row the figures show; the one exception is the Cartesian track, which ran only the
+  patched build with cuRobo's own output, and its figure and table say so.
+- `curobo-cubic` ("cuRobo v0.7, CUBIC output (diagnostic)"): the same planner with cuRobo's CPU CUBIC interpolation to
+  1 ms (`interpolation_type: cubic`), the main row from decision 2 until the third review. cuRobo's docstring names CUBIC
+  and QUINTIC as suitable for real robot execution; QUINTIC raises in v0.7.7 (D5). Its spline is cut at its last step,
+  so its positions end still moving (0.15 rad/s at the last sample in the median of D3's runs) and the rest condition
+  rejects them: the zero this row scores is that utility's, not the optimiser's. In [results.md](results.md) only.
+- `curobo-default` ("cuRobo v0.7, default LINEAR_CUDA output (diagnostic)"): cuRobo's default output, straight lines
+  between its knots at 1 ms, what a user who does not change the setting gets; the `curobo` row up to v0.5. Its
+  positions imply many times the acceleration limit at each knot. In [results.md](results.md) only.
+- `curobo-patched` ("cuRobo v0.7, patched optimiser"): the same as `curobo` (knots through the harness spline) with a
+  one-line fix to its optimiser ([curobo_newton_fix.md](curobo_newton_fix.md)), so that it differs from the main row in
+  the fix only. In the tables of [results.md](results.md) only.
 - `curobo-v2`: cuRoboV2 (v0.8), a different library under the same import name, with the settings of NVIDIA's own benchmark script and at most 20 attempts (NVIDIA uses 100, so its success here is a lower bound).
 - Obstacles reach cuRobo as boxes (cylinders and spheres as their bounding boxes): its primitive checker loads boxes only.
 - **What cuRobo v0.7's 1 ms positions imply depends on its output interpolation and on the window they are differenced over** ([runs.md](runs.md), D3; table in [results.md](results.md)). <!-- d3:start -->With `linear_cuda` and `linear` as its output interpolation, cuRobo v0.7's 1 ms positions fail the positions-only re-check on acceleration (differenced over 4 ms) in at least 95% of the trajectories it returns. With `cubic` 11% do. The size of the implied acceleration depends on the window: with `linear_cuda` (cuRobo's default; since decision 2 the row 'cuRobo v0.7, default output') the median peak is 15.8 times the limit at 4 ms, 3.3 times at 20 ms and 0.7 times at 100 ms, and its optimiser's knots are 60 ms apart in the median run. The acceleration cuRobo reports beside those positions peaks at 1.00 times the limit. Since decision 2 the gate judges every planner's positions this way, acceleration over 4 ms: cuRobo v0.7's main row outputs `cubic`, and `linear_cuda` is its 'default output' row. With `linear` and `cubic` cuRobo fills in positions only (its velocity and acceleration fields stay zero), so in D3 the gate differenced the positions itself, over 1 ms (since decision 2 it judges every planner's positions, at 2 ms). In D3, none of the 167 trajectories returned with `linear` passed the gate of the time (jerk: 167, acceleration: 163, joint limits: 1). In D3, none of the 147 trajectories returned with `cubic` passed the gate of the time (not at rest: 147, jerk: 80, acceleration: 17). Not run: `quintic` (listed in cuRobo's InterpolateType, but its interpolation function raises 'Unknown interpolation type' for it in v0.7.7); `kunz_stilman_optimal` (needs the trajectory_smoothing package, which is not in cuRobo's environment on this board).<!-- d3:end --> Since decision 2 the gate judges every planner on its positions, differenced at 2 ms, and never on the velocity and acceleration a planner reports ([gate.md](gate.md)). cuRobo V2 evaluates its optimised B-spline at 1 ms itself and has no output setting; PyRoki's timed knots are splined by the harness; both are judged on positions like every entry.
