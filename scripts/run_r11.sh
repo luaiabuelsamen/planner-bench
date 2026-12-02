@@ -58,7 +58,7 @@ pause() {
 }
 plan() {   # plan SET PLANNER
   local st=$1 p=$2 sub=$SUB
-  [ "$st" = ur5e_cell ] && sub=-
+  case "$st" in ur5e_cell|panda_mbm) sub=- ;; esac
   if [ -f "$RUNS/$st/$p/gated.json" ] && grep -q '"durable": true' "$RUNS/$st/$p/gated.json"; then say "already measured: $st $p"; return 0; fi
   pause
   for attempt in 1 2; do

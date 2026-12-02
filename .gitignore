@@ -13,3 +13,4 @@ local/
 .scratch/
 .cartesian_build/
 .ompl_build/
+.vamp_build_r*/

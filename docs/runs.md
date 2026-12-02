@@ -1143,3 +1143,47 @@ the replaced model) collides with the floor on the current model; 9 of them are 
   `recomputed_by_ik`); the recovered problems leave `collide_on_model`. Subsample `r12` is `r9` without whatever still
   collides (`scripts/make_r12_subset.py`). They are new problems for every planner (a different configuration of the
   same task), so every UR5e entry plans them in R12, which plans every UR5e entry anyway.
+
+## R12: planning again under G3, on the UR5e model with base spheres (planned 2026-12-02; logged before running)
+
+Third review, items 1, 3, 7c and 7d. Registered after every code change of the review (G3 with amendment 1; cuRobo's
+knots; the base spheres; the recovered problems) and before anything is planned under them.
+
+- **Code:** the commit that registers this plan, run from a frozen copy (a git worktree in `.scratch/wt_r12`), as R11.
+  Gate G3 (docs/runs.md, "Third review", amendment 1). VAMP: `.vamp_build_r12` (S3).
+- **Group 1, the UR5e: every entry (25: R11's 24 and `curobo-cubic`),** because the model changed (S3) and the
+  recovered problems are new to every entry. Problems: **subsample `r12`** of `rail_pillars`, `rail_free` and
+  `ur5e_pillars`: R9's `r9` in its order; on `rail_pillars` the problems of `r9` whose start or goal collides on the
+  current model take their IK-recovered start and goal (item 7d: all 9 were recovered, so `r12` is `r9` whole, 30 + 30
+  + 30 = 90 problems); and the UR5e example's six queries. Runs per query: 5 for CPU entries, 3 for GPU entries, seed
+  indices from 0, as R10 and R11.
+- **Group 2, the Panda and UR5 (`r9`, 70 + 70) and the Panda example:** the entries R12 plans again by G3's rule: the
+  spline-timed entries (CHOMP, CHOMP deterministic, STOMP, TrajOpt in both settings, PyRoki), PTP and LIN (the re-judge
+  changed PTP on the UR5 set; LIN is cheap), and the four cuRobo v0.7 rows (`curobo`, its knots; `curobo-cubic` and
+  `curobo-default`, diagnostic; `curobo-patched`). The other entries (every VAMP and OMPL entry, the straight line and
+  cuRobo V2) are carried, marked (G3 re-judge: no verdict of theirs changes).
+- **Conditions** (`scripts/run_r12.sh`, through `scripts/run_r11.sh`; log `runs/logs/R12.log`; output `runs/r12/`): one
+  planner timed at a time; before each, at least 8 GB of disk (else stop) and 10 GB of memory available (else wait up to
+  an hour, then go on and log it); load average logged at each start and end; GPU idle for 60 s before every GPU entry
+  (waits, never interrupts anyone). No figure is drawn and no test is run while a planner is timed.
+- **Measured, then deleted:** as R11: measured as soon as a planner finishes on a set, torque records computed, then
+  trajectories deleted except **every tenth problem's in the set's order (problems 1, 11, 21, ...), all runs,** kept in
+  `runs/r12/`. Every trajectory the harness times now carries the planner's own knots or waypoints, so a future change
+  of time law can be applied to the kept tenth without planning.
+- **Output:** `runs/r12/results/<set>.json`, merged by `scripts/merge_r12.py` into `results/<set>.json`: R12's rows
+  replace the earlier ones; carried rows are marked with the rule they were judged under. Statistics, rings and best
+  known lengths as R10.
+- **Expected,** written now: Ruckig-timed entries on the UR5e within a few points of R11 (the base spheres changed none
+  of R11's kept verdicts); the spline-timed entries at least as often solved as under decision 2 on the Panda and UR5
+  (their ends are now at rest) and judged without jerk on the UR robots; cuRobo v0.7's main row solving most of what
+  its optimiser returns (the smoke test passed every run after a slow-down of at most 1.17); its CUBIC row nothing; its
+  LINEAR_CUDA row some runs at slow-downs of 6 to 10. These are expectations, not rules; nothing is adjusted to meet them.
+- **Not run again:** R11s (12 rad/s² sensitivity): its table stays in docs/results.md, marked as judged under decision 2,
+  not G3. The controller track (decision 4). D3 and the other diagnostics.
+- **If it cannot finish:** what did not run is listed in the result, and no earlier number is put in its place unless
+  the entry is carried by G3's rule.
+- **T7** (the tracks, item 4) runs after R12, as registered.
+- **Smoke test before this entry** (`.scratch/smoke12`, nothing kept, no count taken from it): VAMP, CHOMP deterministic,
+  STOMP, TrajOpt and PTP on the first four problems of `r12` on `rail_pillars` (one of them recovered by IK), through
+  planning, the new time law, G3 and measuring: the four planners' trajectories through the quintic passed as returned
+  on the three unrecovered problems; PTP failed on start and end acceleration everywhere (its trapezoid), as G3 says.
