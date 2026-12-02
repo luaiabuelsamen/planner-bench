@@ -194,22 +194,22 @@ def jerk_table(rows):
 
 
 def carried_note(rows, st=None, results_dir="results"):
-    """Entries whose records were judged under the gate rule before decision 2 (docs/runs.md, G2), and what the
-    position rule did to their kept tenth (results/diagnostics/g2_position_rule.json)."""
-    c = [r for r in rows if (r.get("gate_rule") or "").startswith("R10")]
+    """Entries whose records were judged under an earlier gate rule and carried (docs/runs.md, G3 re-judge and R12),
+    with what G3 did to their stored trajectories (results/diagnostics/g3_rejudge.json). Third review, item 7e."""
+    c = [r for r in rows if (r.get("gate_rule") or "").startswith(("carried", "R10"))]
     if not c:
         return ""
-    f = Path(results_dir) / "diagnostics" / "g2_position_rule.json"
-    g = (json.loads(f.read_text())["sets"].get(st) or {}) if f.exists() else {}
-    n = sum(g.get(r["planner"], {}).get("trajectories", 0) for r in c)
-    ch = sum(g.get(r["planner"], {}).get("changed", 0) for r in c)
-    du = sum(g.get(r["planner"], {}).get("duration_changed_over_0_5pct", 0) for r in c)
-    test = (f" Under the position rule, R10's kept tenth of their trajectories ({n:,} runs) changes {ch} verdict{'s' if ch != 1 else ''}, "
-            f"and the executed duration of {du} by more than 0.5% (`results/diagnostics/g2_position_rule.json`)." if g else "")
-    return ("\n**Judged under the rule before decision 2:** " + ", ".join(r["label"] for r in c) + ". These entries were not planned "
-            "again (docs/runs.md, G2): their records are R10's, judged on the harness's own velocity and acceleration for its Ruckig "
-            "or spline time law, which differences of its exact samples never exceed." + test + " The other entries of this set were "
-            "planned again and are judged on their positions.\n")
+    f = Path(results_dir) / "diagnostics" / "g3_rejudge.json"
+    G = [x for x in json.loads(f.read_text())["rows"] if x["set"] == st] if f.exists() else []
+    names = {r["planner"] for r in c}
+    n = sum(x["files"] for x in G if x["entry"] in names); ch = sum(x["pass_to_fail"] + x["fail_to_pass"] for x in G if x["entry"] in names)
+    src = sorted({x["source"] for x in G if x["entry"] in names})
+    test = (f" G3 applied to every stored trajectory of these entries on this set ({n:,} runs: {', '.join(src)}) changes "
+            f"{ch} verdict{'s' if ch != 1 else ''} (`results/diagnostics/g3_rejudge.json`)." if G else "")
+    return ("\n**Carried, judged under an earlier rule:** " + ", ".join(r["label"] for r in c) + ". These entries were not planned "
+            "again under G3 (docs/runs.md, R12): their records are R10's, judged before decision 2, and R10 deleted their trajectories "
+            "after measuring them except every tenth problem's, so most of their runs cannot be judged again. Their time law (Ruckig) "
+            "or their own (cuRobo V2) is unchanged by G3." + test + " Every other entry of this set was planned again under G3.\n")
 
 
 def rest_note(rows):
@@ -234,7 +234,11 @@ def sensitivity_section(results_dir, main):
     out = ["\n## UR5e acceleration limit: 5 rad/s² (the results above) against 12 rad/s² (sensitivity)\n",
            "The same problems, entries and runs per query planned again with 12 rad/s² (the value used up to v0.5, from cuRobo's "
            "configuration; docs/runs.md, R11s), everything else unchanged. Reported here only. Solved: runs passing the gate at "
-           "the stated tolerance; medians over each setting's own solved runs.\n"]
+           "the stated tolerance; medians over each setting's own solved runs.\n",
+           "**Not comparable row by row with the results above:** the 12 rad/s² runs (R11s) were judged under decision 2's rule, on "
+           "the UR5e model before its base spheres; the 5 rad/s² columns are the current results (R12, rule G3, base spheres; some "
+           "entries carried). R11s was not run again in the third review (docs/runs.md, R12). The 12 rad/s² columns say what the "
+           "earlier rule and model gave at that limit, nothing more.\n"]
     for st, r12 in sens.items():
         if st not in main:
             continue

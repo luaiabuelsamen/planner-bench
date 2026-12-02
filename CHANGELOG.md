@@ -50,6 +50,10 @@
   UR5e model were recovered by IK for the same tool poses on the current model (`scripts/recover_rail_pillars_ik.py`);
   the originals are kept beside them in `problems.json`. Subsample `r12` (`scripts/make_r12_subset.py`) is R9's `r9`
   whole again: 30 + 30 + 30 UR5e problems, 9 of them recovered.
+- **Item 7e, carried rows.** On the Panda and UR5 sets, the entries not planned again keep R10's records, marked
+  `carried` (`scripts/merge_r12.py`); fig_quality's caption and each results table name them and give what G3 did to
+  their stored trajectories (from `results/diagnostics/g3_rejudge.json`). The 12 rad/s² sensitivity table says it was
+  judged under decision 2's rule and not run again.
 
 ## Unreleased (2026-11-26, local; the four open decisions; runs S2, D5, R11, R11s, G2, T6)
 

@@ -572,6 +572,25 @@ def sample_phrase():
     return f"{n} of {total:,} problems, pre-registered subsample; {how}"
 
 
+def carried_caption():
+    """Third review, item 7e: rows carried from an earlier rule, named, with why (from the results files)."""
+    by = {}
+    for st in SETS:
+        for k in (D[st].get("gate") or {}).get("carried") or []:
+            if k in ROWS:
+                by.setdefault(k, []).append(TITLE[st])
+    if not by:
+        return " Every row is under the gate's current rule (G3)."
+    G3F = "results/diagnostics/g3_rejudge.json"
+    G = [x for x in json.load(open(G3F))["rows"] if x["entry"] in by and x["set"] in SETS] if os.path.exists(G3F) else []
+    n = sum(x["files"] for x in G); ch = sum(x["pass_to_fail"] + x["fail_to_pass"] for x in G)
+    return (" Rows carried from an earlier rule: " + "; ".join(f"{ABOUT[k]['fig']} on {' and '.join(v)}" for k, v in by.items())
+            + ". Their records are R10's (before decision 2); R10 deleted their trajectories after measuring them except every tenth "
+            "problem's, so most of their runs cannot be judged again. G3 applied to every stored trajectory of these entries on these sets "
+            f"({n:,}: R10's tenth and the earlier run R9's) changes {ch} verdict{'s' if ch != 1 else ''} ([docs/runs.md](../runs.md), G3 re-judge); "
+            "every other row was planned again under G3.")
+
+
 def gallery():
     c = entries.counts(); S = sample_phrase(); few = sorted({f for _, f in FEW})
     TQS = "Not computed"
@@ -606,7 +625,7 @@ Drawn by `scripts/figs.py` and `scripts/fig_system.py` from `results/*.json`; na
 ![Block diagram: problem, planners, one gate, measures](fig_system.png)
 
 ## Quality
-{S}. Solved share with its 95% interval (the small tick is the share as returned, before the gate's uniform slow-down, where it differs), the planner's own planning time, the time to a 1 kHz trajectory (planning plus the harness's time-parameterisation), path length, closest approach to an obstacle, and the seconds of motion of the trajectory that passed the gate, as executed: timed by the planner where it times its own trajectory (cuRobo, PyRoki), otherwise by the harness, whose time law stops at every waypoint of the sampling planners' paths and puts a cubic spline through the optimisers' positions ([docs/measures.md](../measures.md)); this column has no ring, because who timed it differs.
+{S}. Solved share with its 95% interval (the small tick is the share as returned, before the gate's uniform slow-down, where it differs), the planner's own planning time, the time to a 1 kHz trajectory (planning plus the harness's time-parameterisation), path length, closest approach to an obstacle, and the seconds of motion of the trajectory that passed the gate, as executed: timed by the planner where it times its own trajectory (cuRobo, PyRoki), otherwise by the harness, whose time law stops at every waypoint of the sampling planners' paths and puts a cubic spline through the optimisers' positions ([docs/measures.md](../measures.md)); this column has no ring, because who timed it differs.{carried_caption()}
 ![Solved, planning time, time to trajectory, path length, closest approach and trajectory duration for {len(ROWS)} planner entries](fig_quality.png)
 
 ## Cost and repeatability
