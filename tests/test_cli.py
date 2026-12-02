@@ -38,8 +38,9 @@ def test_missing_planner_reported(tmp_path):
 
 def test_ur5e_example_loads():
     s = load_setup(cli.EXAMPLES["ur5e_cell"])
-    # 67 spheres until 2026-11-26; since decision 1 the UR5e files of the sets and the example are one foam model of 30
-    assert s.robot.dof == 6 and len(s.queries) == 6 and len(s.robot.sphere_radius) == 30
+    # 67 spheres until 2026-11-26; since decision 1 the UR5e files of the sets and the example are one foam model of 30;
+    # since the third review (item 7c, CHANGELOG 0.7.0) also 6 spheres on the base: 36
+    assert s.robot.dof == 6 and len(s.queries) == 6 and len(s.robot.sphere_radius) == 36
     for q in s.queries:  # starts and goals are collision-free in the shared model
         for c in (q.start, q.goal):
             assert (q.scene.distance(s.robot.spheres(c[None])) - s.robot.sphere_radius).min() > 0

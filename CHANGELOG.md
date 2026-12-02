@@ -45,7 +45,7 @@
   measured and not added (91 of its 103 problems start or end below the plane). Tests changed openly:
   `tests/test_ur5e_model.py` said the base carries no spheres and allowed only proven-never extra pairs; it now
   requires the base spheres and allows exactly the base/upper-arm pair with its measurement. New: no base sphere
-  reaches below the mounting plane. `scripts/ur5e_never_pairs.py` covers the base link and has a `--sample-only` mode.
+  reaches below the mounting plane. `tests/test_cli.py::test_ur5e_example_loads` counts 36 spheres, not 30. `scripts/ur5e_never_pairs.py` covers the base link and has a `--sample-only` mode.
 
 ## Unreleased (2026-11-26, local; the four open decisions; runs S2, D5, R11, R11s, G2, T6)
 
