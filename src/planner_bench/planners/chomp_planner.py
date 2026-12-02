@@ -8,7 +8,7 @@ does not check. Obstacles go in with their exact shapes. CHOMP optimises against
 voxels) with a clearance cost, so its own collision model is coarser than the shared one; the gate checks the result
 on the shared model like everyone else's.
 
-CHOMP returns positions only: about 100 points, evenly spaced over a nominal 3 s. They are put through a C2 cubic
+CHOMP returns positions only: about 100 points, evenly spaced over a nominal 3 s. They are put through the harness spline (traj.spline_through: a quintic, rest to rest; a C2 cubic up to v0.6)
 spline at even time steps, and the duration is the smallest for which every joint meets the shared velocity,
 acceleration and jerk limits (`spline_timed`). Parameters are MoveIt's documented CHOMP defaults unless the entry
 sets them under `params:`.
@@ -34,7 +34,7 @@ DEFAULT_PARAMS = {"planning_time_limit": 10.0, "max_iterations": 200, "max_itera
 
 
 def spline_timed(points, limits):
-    """Evenly timed points -> a C2 cubic spline at 1 kHz, as fast as the shared limits allow (rest to rest)."""
+    """Evenly timed points -> the harness spline (quintic, rest to rest) at 1 kHz, as fast as the shared limits allow."""
     P = np.asarray(points, float)
     unit = spline_through(np.linspace(0, 1, len(P)), P)       # over one second
     from ..gate import derivatives

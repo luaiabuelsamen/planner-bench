@@ -163,7 +163,10 @@ def test_baseline_holds_a_free_line_and_warns_when_it_slows(track):
     tr, info = B.plan(t)
     assert tr is not None and "slowed" in info["warning"]
     j = C.judge(t, setup.robot, meta["tool_link"], setup.limits, tr, info)
-    assert "speed" in j["violations"] and j["measures"]["path_dev_max_m"] < 1e-4 and j["outcome"] == "warned"
+    assert "speed" in j["violations"] and j["measures"]["path_dev_max_m"] < 1e-4
+    # G3 (CHANGELOG 0.7.0): its trapezoid in path length stops with the acceleration it braked at, which the rest
+    # condition now fails, so its warning (about speed) no longer covers everything wrong with it. Up to v0.6: "warned".
+    assert "end acceleration" in j["violations"] and j["outcome"] == "silent"
 
 
 def test_baseline_refuses_an_unreachable_path_and_runs_into_a_blocking_box(track):

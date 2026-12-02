@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.7.0 (unreleased, local; third review of 2026-12-01)
+
+- **Item 1, one rest-to-rest rule (gate rule G3, docs/runs.md).** The gate judges every trajectory with its first and
+  last positions held for 20 ms before and after, and requires rest at both ends (velocity under 0.01 rad/s,
+  acceleration under a quarter of the limit, read at the first and last sample). The harness's spline for timed knots
+  is now a quintic that starts and ends at zero velocity and acceleration (it was a clamped cubic, which stopped with
+  up to the acceleration limit left). Trajectories the harness times now carry the planner's waypoints or knots.
+  Tests changed openly with it:
+  - `tests/test_gate.py::test_an_end_still_moving_is_not_at_rest_but_a_clamped_stop_is` encoded the finding (it
+    accepted the clamped stop). Replaced by `test_a_clamped_spline_with_end_acceleration_fails_rest` and
+    `test_an_end_still_moving_is_not_at_rest`; new: a trajectory starting in motion fails, padding sees a velocity
+    step at either end, the harness spline starts and ends at rest, a Ruckig stop at the Panda's jerk limits passes.
+  - `test_too_fast_fails_on_limits_and_slow_down_fixes_it` now allows the end-acceleration reasons beside the limits
+    in its first verdict, and is marked as an expected failure in this commit only: the one-shot slow-down factor
+    (item 2) does not fix it once padding sees the ends.
+  - `tests/test_new_planners.py::test_ptp_is_synchronised_and_within_velocity_and_acceleration`: the trapezoid now also
+    fails on its start and end acceleration.
+  - `tests/test_cartesian.py::test_baseline_holds_a_free_line_and_warns_when_it_slows`: the Cartesian baseline's
+    slowed trapezoid stops with acceleration left; its outcome is "silent", not "warned".
+
 ## Unreleased (2026-11-26, local; the four open decisions; runs S2, D5, R11, R11s, G2, T6)
 
 The owner settled the four decisions that were open in docs/LIMITATIONS.md; each is in docs/decisions.md with its

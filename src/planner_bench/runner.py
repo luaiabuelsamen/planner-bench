@@ -44,7 +44,8 @@ def run_workers(setup_path, names, out, setup, python=None, limit=0, quiet=False
 
 def load_traj(path):
     d = np.load(path)
-    return Trajectory(d["q"], d["qd"] if "qd" in d else None, d["qdd"] if "qdd" in d else None)
+    g = lambda k: d[k] if k in d else None
+    return Trajectory(d["q"], g("qd"), g("qdd"), g("knots_t"), g("knots_q"))
 
 
 def board_cost(meta):

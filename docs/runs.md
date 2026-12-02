@@ -937,3 +937,65 @@ to `runs/panda_mbm_unused/curobo-patched` and left out. The main and patched cuR
 this example.
 - **Result (03:22):** every entry keeps its solved count except cuRobo v0.7's default output, 24 → 0 of 30 (acceleration
   and jerk from the positions); nothing else changes. `results/panda_mbm.json`.
+
+## Third review (2026-12-01): G3, one rest-to-rest rule and a slow-down search (planned 2026-12-01 23:40; logged before applying)
+
+A third independent review (2026-12-01) found that the gate never saw the first and last samples' acceleration (its
+differences are taken inside the trajectory only), never checked that a trajectory starts at rest, accepted the
+harness's own clamped spline although it stops with up to the acceleration limit left (`tests/test_gate.py` asserted
+that), and scaled the slow-down by a factor that assumes jerk falls as 1/s³. This plan changes the gate to rule **G3**,
+in three commits (third review items 1, 2 and 7a), and nothing is planned under it before all three are applied.
+
+**G3, the rule** (`src/planner_bench/gate.py`; every value fixed here):
+- **Padding (item 1).** Every trajectory is judged with its first position held for 20 ms before it and its last held
+  for 20 ms after it, then differenced at the gate's step (2 ms, central, positions only, as decision 2). A trajectory
+  that starts or ends moving steps in velocity where the padding begins, which the acceleration difference sees; one that
+  stops with acceleration left steps in acceleration, which the jerk difference sees. The same mechanism for every
+  planner, at both ends.
+- **Rest (item 1).** At the first and at the last sample, read on the unpadded positions by one-sided differences at the
+  gate's step that are exact for a cubic end (G2 amendment 1's velocity difference, mirrored for the start, and
+  [2q(T) − 5q(T−h) + 4q(T−2h) − q(T−3h)]/h² for acceleration): |velocity| under 0.01 rad/s ("start not at rest", "not at
+  rest") and |acceleration| under a quarter of the joint's acceleration limit ("start acceleration", "end acceleration").
+  Where the jerk limit is judged (next point) the acceleration tolerance is the larger of that and the change of
+  acceleration the jerk limit allows over the difference's 6 ms span, because at the Panda's jerk limits a jerk-limited
+  stop changes its acceleration within one step (measured on R10's kept tenth before writing this: a Ruckig stop reads
+  up to 0.67 of the limit there, against at most 0.09 on the UR5 and UR5e); the padded jerk then judges the stop.
+  An end that moves is never slowed away. An end-acceleration reading beside a limit failure is judged again after the
+  slow-down (the cubic-exact difference reads a smooth stop that is far beyond its limits as a step); on its own it fails.
+- **Harness time law (item 1).** `traj.spline_through`, which times the knots of CHOMP, STOMP, TrajOpt, PyRoki (and,
+  item 3, cuRobo v0.7's main row), becomes the interpolating quintic spline with zero velocity and acceleration at both
+  ends (it was a clamped cubic: zero velocity, but up to the acceleration limit, at the ends). Ruckig's time law is
+  unchanged (it already starts and stops at zero acceleration). `traj.slow_down` ends on the last position (its last
+  sample could fall up to 1 ms early). Every trajectory the harness times now carries the planner's own output (its
+  waypoints or timed knots) in its file, so it can be timed again without planning.
+- **Jerk (item 2).** Jerk is pass/fail only where a published jerk limit exists: the Panda (Franka's limits as libfranka
+  encodes them, `kMaxJointJerk`, decision 3's table). On the UR5 and UR5e (500 rad/s³, no published source) jerk is
+  reported (`max_jerk_ratio`) and does not fail; setups say so with `limits.jerk_judged: false`. The harness's own time
+  laws (Ruckig, the spline's duration for CHOMP, STOMP and TrajOpt) still use 500 rad/s³ to shape their trajectories.
+- **Slow-down (item 2).** A trajectory that fails only on judged limits (plus, at most, end-acceleration readings) is
+  played uniformly slower by the smallest factor in [1, 10] whose padded positions pass the judged limits, found by
+  bisection (geometric midpoints) until the bracket is narrower than 0.5%; then the full gate judges it again. The cap of
+  10: a trajectory that must run ten times longer than returned is no longer the planner's trajectory in any useful
+  sense; the largest factor the one-shot rule gave in the current results is 6.4 (cuRobo v0.7's default output). The
+  factor and the number of trials are recorded per run (`R2.scale`, `R2.trials`); a run that fails even at 10 says
+  "slow-down cap".
+- **Short trajectories (item 7a).** A trajectory with fewer than 7 samples (the span of the one-sided rest differences)
+  fails ("too short"); `position_derivatives` raises on input too short to difference instead of returning zeros.
+
+**G3 re-judge (no planning; after the three commits, before anything is planned).** Every stored trajectory goes
+through the gate twice, as recorded (the rule it was judged under) and under G3, with the model and limits it was
+judged on: R10's kept tenth (`runs/r10/mbm_panda`, `mbm_ur5`), R11's and R11s's kept tenths, G2's kept tenth
+(`runs/g2`), R9's trajectories of the Panda and UR5 sets (`runs/mbm_panda`, `runs/mbm_ur5`), the Panda example
+(`runs/panda_mbm`), the UR5e example (`runs/r11/ur5e_cell`), D3's (`runs/d3`) and the Cartesian track's
+(`runs/cartesian`). Counted per set and entry: verdicts at the stated tolerance as recorded and under G3, changes in
+each direction with their reasons, the slow-down factor under each rule. Script `scripts/regate_g3.py`, output
+`results/diagnostics/g3_rejudge.json`. The trajectories stay as they are; the harness spline's trajectories are
+judged as they were made (clamped cubic), which is what they are.
+
+**What is planned again, fixed now** (run R12, registered in full before it runs):
+- every entry timed by the harness spline (CHOMP, CHOMP deterministic, STOMP, TrajOpt in both settings, PyRoki): their
+  trajectories change with the time law, so their stored verdicts say nothing about G3;
+- cuRobo v0.7's rows (item 3);
+- any other entry for which the G3 re-judge shows a change of verdict on a set: on that set (G2's rule);
+- every other entry keeps its records, marked with the rule they were judged under and with the re-judge's result
+  ("G3 applied to the kept tenth changes no verdict"); figure captions and tables say which rows are carried.

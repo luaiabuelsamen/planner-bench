@@ -43,7 +43,8 @@ def test_ptp_is_synchronised_and_within_velocity_and_acceleration(setup):
     v, a = np.asarray(setup.limits["velocity"]), np.asarray(setup.limits["acceleration"])
     assert (np.abs(qd) / v).max() <= 1 + 1e-9 and (np.abs(qdd) / a).max() <= 1 + 1e-9
     assert r["max_vel_ratio"] <= 1 + 1e-9 and r["max_acc_ratio"] <= 1 + 1e-9      # differenced positions: no higher
-    assert r["reasons"] == ["jerk"]              # a trapezoid's acceleration jumps: the jerk limit is what it breaks
+    # a trapezoid's acceleration jumps: the jerk limit is what it breaks, and (G3) it starts and stops with acceleration
+    assert "jerk" in r["reasons"] and set(r["reasons"]) <= {"jerk", "start acceleration", "end acceleration"}
     moving = np.abs(tr.qd[:, 0]) > 1e-9
     np.testing.assert_allclose(tr.qd[moving, 1] / tr.qd[moving, 0], -0.5, atol=1e-9)   # both joints on one profile
     assert tr.duration == pytest.approx(1.0 / 2.0 + 2.0 / 10.0, abs=2 * DT)            # the 1 rad joint decides: d/v + v/a
@@ -53,7 +54,7 @@ def test_ptp_is_synchronised_and_within_velocity_and_acceleration(setup):
     s = gate.slow_down_factor(r)
     from planner_bench.traj import slow_down
     r2 = gate.check(setup.robot, Scene(), slow_down(tr, s), setup.limits, q.start, q.goal)
-    assert r2["reasons"] == ["jerk"] and 1 < r2["max_jerk_ratio"] < r["max_jerk_ratio"] / s ** 1.5
+    assert "jerk" in r2["reasons"] and 1 < r2["max_jerk_ratio"] < r["max_jerk_ratio"] / s ** 1.5
 
 
 def test_ptp_goes_through_the_wall(setup):

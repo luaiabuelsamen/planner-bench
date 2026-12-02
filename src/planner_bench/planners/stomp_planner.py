@@ -41,7 +41,7 @@ Where this task differs from stomp_moveit's:
   5. Not used: path constraints (stomp_moveit adds a constraint cost when the request has them), seed trajectories
      from the request, and the visualisation callbacks.
   6. After STOMP: stomp_moveit returns the waypoints to MoveIt's pipeline, whose response adapters time them. Here
-     the num_timesteps positions go through the same step as CHOMP's (`spline_timed`: a C2 cubic spline at the
+     the num_timesteps positions go through the same step as CHOMP's (`spline_timed`: the harness spline, a quintic (C2 cubic up to v0.6), at the
      shortest duration within the shared limits). STOMP checked the straight segments between its waypoints, not the
      spline; the gate checks the spline at 1 kHz like everyone else's trajectory.
 

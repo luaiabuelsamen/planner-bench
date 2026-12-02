@@ -1,27 +1,35 @@
-"""The 1 kHz gate, identical for every planner.
+"""The 1 kHz gate, identical for every planner (rule G3, docs/runs.md; docs/gate.md).
 
-A trajectory passes only if, at every 1 ms sample:
-  - no robot sphere penetrates an obstacle (exact shapes) and no checked sphere pair penetrates each other
-    (two verdicts: at zero tolerance, `valid`, and with penetrations of at most PEN_TOL accepted, `valid_tol`);
-  - every joint is within its position limits (1e-5 tolerance);
-  - |velocity| is at most 1.01 times its limit, |acceleration| and |jerk| at most 1.05 times theirs;
-and it starts at the query's start and ends at its goal (1e-3 rad per joint), at rest (under 0.01 rad/s at the last
-sample, by a third-order backward difference of the positions at the same step, exact for a constant-jerk end).
+A trajectory passes only if:
+  - at every 1 ms sample no robot sphere penetrates an obstacle (exact shapes) and no checked sphere pair penetrates
+    each other (two verdicts: at zero tolerance, `valid`, and with penetrations of at most PEN_TOL accepted,
+    `valid_tol`), and every joint is within its position limits (BOUND_TOL);
+  - it starts at the query's start and ends at its goal (END_TOL per joint), and has at least MIN_SAMPLES samples;
+  - judged on its positions held still for PAD samples before its first and after its last sample ("padded"):
+    |velocity| is at most TOL times its limit and |acceleration| and |jerk| at most TOL_FD times theirs everywhere;
+  - it starts and ends at rest: at its first and at its last sample, |velocity| under REST_TOL ("start not at rest",
+    "not at rest") and |acceleration| ("start acceleration", "end acceleration") under
+    REST_ACC_FRAC times its limit or, if larger, the change of acceleration the jerk limit allows over the
+    difference's span (the padded jerk then judges the stop), both read from the unpadded
+    positions by one-sided differences at the gate's step that are exact for a cubic end.
 
-Positions only (docs/decisions.md, decision 2). Velocity, acceleration and jerk are central differences of the 1 kHz
-positions at one step for every planner, H_STEP = 2 samples (2 ms):
+Padding makes the start and the end of every trajectory part of what the limits judge, by the same mechanism for every
+planner: a trajectory that starts or ends moving steps in velocity where the padding begins, which the acceleration
+difference sees; one that stops with acceleration left steps in acceleration, which the jerk difference sees. The rest
+condition adds the small residual motion those differences cannot resolve.
+
+Positions only (docs/decisions.md, decision 2). Velocity, acceleration and jerk are central differences of the padded
+1 kHz positions at one step for every planner, H_STEP = 2 samples (2 ms):
     v(t) = [q(t+h) - q(t-h)] / 2h                         (4 ms footprint)
     a(t) = [q(t+h) - 2 q(t) + q(t-h)] / h^2                (4 ms footprint)
     j(t) = [q(t+2h) - 2 q(t+h) + 2 q(t-h) - q(t-2h)] / 2h^3 (8 ms footprint)
-A planner's own velocity and acceleration, when it supplies them, are never used: a controller that is sent positions
-sees what the positions imply. These are the positions-only re-check's differences (metrics.recheck_limits: acceleration
-over 4 ms, jerk over 8 ms) with velocity over 4 ms instead of 2 ms, and its tolerances (1.05 on acceleration and
-jerk, for rounding noise). Why 2 ms: single-precision positions near pi are rounded by up to 1.2e-7 rad, which the jerk
-difference turns into up to 3 * 1.2e-7 / h^3: 360 rad/s^3 at h = 1 ms (72% of a 500 rad/s^3 limit), 45 rad/s^3 at 2 ms. For a
-trajectory whose samples are exact, each difference is a weighted average of the true derivative over its footprint,
-so it never exceeds the true peak: a trajectory within its limits passes. Up to v0.5 the gate used the generator's
-own velocity and acceleration where it supplied them (cuRobo, cuRobo V2, the PTP and LIN baselines, and the harness's
-Ruckig and spline time laws) and differences at 1 ms otherwise.
+A planner's own velocity and acceleration, when it supplies them, are never used. For a trajectory whose samples are
+exact, each difference is a weighted average of the true derivative over its footprint, so it never exceeds the true
+peak: a trajectory within its limits (and at rest at both ends, so that the padding continues it) passes. Why 2 ms:
+single-precision positions near pi are rounded by up to 1.2e-7 rad, which the jerk difference turns into up to
+3 * 1.2e-7 / h^3: 360 rad/s^3 at h = 1 ms, 45 rad/s^3 at 2 ms.
+
+Slow-down (R2): unchanged from v0.6 (slow_down_factor).
 """
 from __future__ import annotations
 
@@ -29,17 +37,36 @@ import numpy as np
 
 from .traj import DT, Trajectory
 
+RULE = "G3"      # the gate's rule (docs/runs.md): recorded with every verdict
 TOL = 1.01       # velocity
 TOL_FD = 1.05    # acceleration and jerk, differenced from positions
 H_STEP = 2       # samples: the one differencing step of the gate, 2 ms
+PAD = 20         # samples (20 ms) of the first and last position held before and after the trajectory
 END_TOL = 1e-3
 BOUND_TOL = 1e-5
-REST_TOL = 1e-2  # rad/s at the last sample
+REST_TOL = 1e-2       # rad/s at the first and the last sample
+REST_ACC_FRAC = 0.25  # of the acceleration limit, at the first and the last sample
 # The stated penetration tolerance, the same for every planner (docs/runs.md, run G1): 0.1 mm, the pose repeatability
 # of the least repeatable robot in the benchmark. A sphere that enters an obstacle, or another sphere, by no more than
 # this is reported with its depth and does not fail the `_tol` verdict; the zero-tolerance verdict is kept beside it.
 PEN_TOL = 1e-4
 BLOCK = 4000     # samples checked at a time
+
+LIMIT_REASONS = {"velocity", "acceleration", "jerk"}
+# Acceleration at the first or last sample is read by a difference exact only for a cubic end, which reads a smooth stop
+# that is far too fast (beyond its limits) as a step. Beside a limit failure it is therefore judged again after the
+# slow-down; on its own (the trajectory is within its limits) it fails. Velocity at an end is never slowed away.
+END_ACC_REASONS = {"start acceleration", "end acceleration"}
+
+
+def rule_summary():
+    """The rule, as recorded in every results file's `gate` block."""
+    return {"rule": RULE, "rate_hz": 1000, "step_ms": H_STEP, "padding_ms": PAD, "differences": "central, positions only",
+            "velocity_tolerance": TOL, "acceleration_tolerance": TOL_FD, "jerk_tolerance": TOL_FD,
+            "rest": {"velocity_rad_s": REST_TOL, "acceleration_fraction_of_limit": REST_ACC_FRAC, "at": "first and last sample",
+                     "difference": "one-sided, third order, at the gate's step"},
+            "end_tolerance_rad": END_TOL, "bound_tolerance_rad": BOUND_TOL, "penetration_tolerance_m": PEN_TOL,
+            "slow_down": "one factor from the ratios (v0.6)"}
 
 
 def derivatives(tr: Trajectory):
@@ -53,9 +80,16 @@ def derivatives(tr: Trajectory):
     return qd, qdd, jerk
 
 
+def padded(q, pad=PAD):
+    """The positions with the first held for `pad` samples before and the last for `pad` samples after."""
+    q = np.asarray(q, float)
+    return np.concatenate([np.repeat(q[:1], pad, 0), q, np.repeat(q[-1:], pad, 0)])
+
+
 def position_derivatives(q, h=H_STEP):
     """Velocity, acceleration and jerk of 1 kHz positions by central differences at step h samples (module docstring).
-    Rows are the samples where the difference is defined: v and a for samples h..n-1-h, jerk for 2h..n-1-2h."""
+    Rows are the samples where the difference is defined: v and a for samples h..n-1-h, jerk for 2h..n-1-2h.
+"""
     q = np.asarray(q, float); n = len(q); dt = h * DT
     if n <= 4 * h:                                   # too short to difference: judged as if at rest
         z = np.zeros((1, q.shape[1])); return z, z, z
@@ -66,22 +100,51 @@ def position_derivatives(q, h=H_STEP):
 
 
 def end_velocity(q, h=H_STEP):
-    """Largest |joint velocity| at the last sample, from the positions: the third-order backward difference at the
-    gate's step, [11 q(T) - 18 q(T-h) + 9 q(T-2h) - 2 q(T-3h)] / 6h, exact when the trajectory's last 3h is a cubic, i.e.
-    of constant jerk, as a jerk-limited profile's last phase and a clamped spline's last segment are. (G2 amendment 1:
-    the second-order difference used at first is exact only for a parabola; a Ruckig profile's final constant-jerk phase
-    at the Panda's jerk limits, up to 10,000 rad/s^3, read as up to 0.01 rad/s of velocity there. A one-sided first
-    difference reads a stop with nonzero acceleration as motion.)"""
+    """Largest |joint velocity| at the last sample: the third-order backward difference at the gate's step,
+    [11 q(T) - 18 q(T-h) + 9 q(T-2h) - 2 q(T-3h)] / 6h, exact when the last 3h is a cubic (G2 amendment 1)."""
     q = np.asarray(q, float)
-    if len(q) <= 3 * h:
-        return float(np.abs(q[-1] - q[0]).max()) / max(DT, (len(q) - 1) * DT) if len(q) > 1 else 0.0
     return float(np.abs(11 * q[-1] - 18 * q[-1 - h] + 9 * q[-1 - 2 * h] - 2 * q[-1 - 3 * h]).max()) / (6 * h * DT)
 
 
+def end_acceleration(q, h=H_STEP):
+    """|joint acceleration| at the last sample, per joint: [2 q(T) - 5 q(T-h) + 4 q(T-2h) - q(T-3h)] / h^2, exact when
+    the last 3h is a cubic."""
+    q = np.asarray(q, float)
+    return np.abs(2 * q[-1] - 5 * q[-1 - h] + 4 * q[-1 - 2 * h] - q[-1 - 3 * h]) / (h * DT) ** 2
+
+
+def rest_acceleration_tolerance(limits, h=H_STEP):
+    amax = np.asarray(limits["acceleration"], float)
+    return np.maximum(REST_ACC_FRAC * amax, np.asarray(limits["jerk"], float) * 3 * h * DT)
+
+
+def rest(q, limits):
+    """Velocity and acceleration at the first and the last sample, and whether each end is at rest."""
+    q = np.asarray(q, float); atol = rest_acceleration_tolerance(limits)
+    if len(q) < 3 * H_STEP + 1:
+        q = padded(q, 3 * H_STEP)
+    out = {}
+    for end, x in (("start", q[::-1]), ("end", q)):
+        v = end_velocity(x); a = end_acceleration(x)
+        out[f"{end}_velocity"] = v; out[f"{end}_acc_ratio_to_rest_tol"] = float((a / atol).max())
+        out[f"{end}_at_rest"] = bool(v <= REST_TOL and (a <= atol).all())
+    return out
+
+
+def limit_ratios(q, limits):
+    """Largest |v|, |a|, |j| over their limits, on the padded positions."""
+    v, a, j = position_derivatives(padded(q))
+    return (float(np.max(np.abs(v) / np.asarray(limits["velocity"], float))),
+            float(np.max(np.abs(a) / np.asarray(limits["acceleration"], float))),
+            float(np.max(np.abs(j) / np.asarray(limits["jerk"], float))))
+
+
+def limit_failures(ratios, limits):
+    return [name for name, r, tol in zip(("velocity", "acceleration", "jerk"), ratios, (TOL, TOL_FD, TOL_FD)) if r > tol]
+
+
 def check(robot, scene, tr: Trajectory, limits, start=None, goal=None):
-    vmax, amax, jmax = (np.asarray(limits[k], float) for k in ("velocity", "acceleration", "jerk"))
     q = np.asarray(tr.q, float)
-    qd, qdd, jerk = position_derivatives(q)
     lo, hi = robot.lower, robot.upper
     reasons = []
     bound = float(np.max(np.maximum(lo - q, 0) + np.maximum(q - hi, 0)))
@@ -103,10 +166,8 @@ def check(robot, scene, tr: Trajectory, limits, start=None, goal=None):
         reasons.append("collision")
     if self_hits:
         reasons.append("self-collision")
-    rv = float(np.max(np.abs(qd) / vmax)); ra = float(np.max(np.abs(qdd) / amax)); rj = float(np.max(np.abs(jerk) / jmax))
-    for name, r, tol in (("velocity", rv, TOL), ("acceleration", ra, TOL_FD), ("jerk", rj, TOL_FD)):
-        if r > tol:
-            reasons.append(name)
+    ratios = limit_ratios(q, limits)
+    reasons += limit_failures(ratios, limits)
     ends = {}
     if start is not None:
         ends["start_err"] = float(np.abs(q[0] - start).max())
@@ -116,8 +177,13 @@ def check(robot, scene, tr: Trajectory, limits, start=None, goal=None):
         ends["goal_err"] = float(np.abs(q[-1] - goal).max())
         if ends["goal_err"] > END_TOL:
             reasons.append("goal")
-    if end_velocity(q) > REST_TOL:
-        reasons.append("not at rest")
+    rs = rest(q, limits)
+    for end, label in (("start", "start not at rest"), ("end", "not at rest")):
+        if rs[f"{end}_velocity"] > REST_TOL:
+            reasons.append(label)
+    for end in ("start", "end"):
+        if rs[f"{end}_acc_ratio_to_rest_tol"] > 1:
+            reasons.append(f"{end} acceleration")
     pen = max(0.0, -scene_min) if np.isfinite(scene_min) else 0.0
     self_pen = max(0.0, -self_min) if np.isfinite(self_min) else 0.0
     forgiven = {"collision": pen <= PEN_TOL, "self-collision": self_pen <= PEN_TOL}
@@ -126,17 +192,14 @@ def check(robot, scene, tr: Trajectory, limits, start=None, goal=None):
             "penetration_m": pen, "self_penetration_m": self_pen,
             "n_samples": int(len(q)), "duration_s": float((len(q) - 1) * DT),
             "colliding_samples": scene_hits, "self_colliding_samples": self_hits, "bound_violation": bound,
-            "max_vel_ratio": rv, "max_acc_ratio": ra, "max_jerk_ratio": rj,
-            "min_clearance_m": scene_min if np.isfinite(scene_min) else None, **ends}
-
-
-LIMIT_REASONS = {"velocity", "acceleration", "jerk"}
+            "max_vel_ratio": ratios[0], "max_acc_ratio": ratios[1], "max_jerk_ratio": ratios[2],
+            "min_clearance_m": scene_min if np.isfinite(scene_min) else None, "rule": RULE, **rs, **ends}
 
 
 def slow_down_factor(r, tol=False):
-    """Uniform time scaling that brings vel/acc/jerk ratios to 1 (ratios from the positions, as judged), or None if the failure is not limits-only.
-    tol=True: judged on the verdict that accepts penetrations of at most PEN_TOL."""
+    """Uniform time scaling that brings vel/acc/jerk ratios to 1 (ratios from the padded positions, as judged), or None
+    if the failure is not limits-only. tol=True: judged on the verdict that accepts penetrations of at most PEN_TOL."""
     valid, reasons = (r["valid_tol"], r["reasons_tol"]) if tol else (r["valid"], r["reasons"])
-    if valid or not set(reasons) <= LIMIT_REASONS:
+    if valid or not set(reasons) <= LIMIT_REASONS | END_ACC_REASONS or not set(reasons) & LIMIT_REASONS:
         return None
     return max(1.0, r["max_vel_ratio"], np.sqrt(r["max_acc_ratio"]), np.cbrt(r["max_jerk_ratio"]))

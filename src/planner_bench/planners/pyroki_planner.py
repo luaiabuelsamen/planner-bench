@@ -5,7 +5,7 @@ acceleration costs; joint position, velocity, acceleration and jerk limits as co
 self-collision as a cost and world collision on swept capsules between knots as a hard constraint. The first
 duration is 1.5 times Ruckig's straight-line time; if PyRoki's own check (knot collisions, end points) fails, the
 duration grows by 1.5x and it tries again, until `attempts` or the time budget runs out. The knots become a 1 kHz
-trajectory through a clamped cubic spline.
+trajectory through the harness spline (traj.spline_through: a quintic that starts and ends at rest; a clamped cubic up to v0.6).
 
 Robot: the shared spherized URDF, with the spheres as PyRoki's sphere decomposition and the shared self-collision
 pairs. Obstacles: boxes, spheres, and cylinders as capsules (conservative). JAX compiles once per obstacle count;

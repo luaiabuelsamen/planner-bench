@@ -14,7 +14,7 @@ bounds. TrajOpt is a local optimiser with one seed: where the straight line is d
 to fail, and that is reported as it comes. A result counts as planned only when the optimiser reports OPT_CONVERGED
 (TrajOptMotionPlanner's own rule); anything else returns no trajectory, with the status.
 
-The N states become a 1 kHz trajectory exactly as CHOMP's do: a C2 cubic spline at even time steps, at the smallest
+The N states become a 1 kHz trajectory exactly as CHOMP's do: the harness spline (quintic; C2 cubic up to v0.6) at even time steps, at the smallest
 duration within the shared velocity, acceleration and jerk limits (chomp_planner.spline_timed).
 
 Where TrajOpt's collision handling differs from the shared model (the gate checks every 1 ms sample of the returned
