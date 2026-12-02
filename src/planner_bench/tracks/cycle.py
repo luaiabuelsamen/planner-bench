@@ -116,6 +116,7 @@ def collect(planners_file="benchmark/planners.yaml", runs_dir="runs", results_di
     from ..cli import load_planners_file
     cfg, _ = load_planners_file(planners_file)
     res = {"track": "cycle", "passes": PASSES, "same_tolerance": {"rad": SAME_RAD, "s": SAME_S}, "sets": {}}
+    res["gate"] = gate.rule_summary()
     for st in SETS:
         raw = json.loads((HERE / st / "problems.json").read_text())["queries"]
         d = Path(runs_dir) / "cycle" / "records" / st

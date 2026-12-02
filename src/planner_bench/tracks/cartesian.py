@@ -325,7 +325,7 @@ def collect(runs_dir="runs", results_dir="results", entries=None):
            "tolerances": {"path_m": PATH_TOL_M, "orientation_rad": ORI_TOL_RAD, "speed": SPEED_TOL, "middle": list(MIDDLE)},
            "limits": {k: v.tolist() for k, v in setup.limits.items()},
            "tasks": [{k: t[k] for k in ("name", "kind", "family", "expect", "speed", "blend_radius", "demand")} for t in meta["tasks"]],
-           "withdrawn": WITHDRAWN,
+           "withdrawn": WITHDRAWN, "gate": __import__("planner_bench.gate", fromlist=["rule_summary"]).rule_summary(),
            "entries": {}}
     by_name = {t.name: t for t in tasks}
     for n in names:

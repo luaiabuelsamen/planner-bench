@@ -131,8 +131,12 @@ positions at a step of **h = 2 ms** for every planner: v = [q(t+h) − q(t−h)]
 j = [q(t+2h) − 2q(t+h) + 2q(t−h) − q(t−2h)] / 2h³ (footprints 4, 4 and 8 ms). Tolerances: 1.01 on velocity, 1.05 on
 acceleration and jerk, the positions-only re-check's (they cover the rounding noise of single-precision positions).
 Acceleration and jerk are therefore judged exactly as D3 and the re-check judged them; velocity over 4 ms instead of
-2 ms. The rest condition (under 0.01 rad/s at the last sample) uses the second-order backward difference at the same
-step, [3q(T) − 4q(T−h) + q(T−2h)] / 2h, which reads a clamped stop (zero velocity, nonzero acceleration) as at rest. For a
+2 ms. The rest condition (under 0.01 rad/s at the last sample) was first written with the second-order backward difference
+at the same step, [3q(T) − 4q(T−h) + q(T−2h)] / 2h; before anything was planned it was amended to the third-order
+difference, [11q(T) − 18q(T−h) + 9q(T−2h) − 2q(T−3h)] / 6h, exact for a constant-jerk end (G2 amendment 1), which is
+what the code used. (This paragraph said "second-order" until the third review found it.) Since the third review the
+gate also pads both ends, checks rest at the start as well, checks acceleration at both ends, and judges jerk only
+where a published limit exists (G3, [gate.md](gate.md)). For a
 trajectory whose samples are exact, each difference is a weighted average of the true derivative over its footprint,
 so a trajectory within its limits passes; a trajectory whose positions step or kink is judged on what the steps imply.
 Why 2 ms and not 1 ms: single-precision positions near π are rounded by up to 1.2·10⁻⁷ rad, which the jerk difference
@@ -188,11 +192,11 @@ article. The Panda's and UR5's limits audited the same way and changed only if w
 | UR5e velocity | 180°/s (3.1416 rad/s), every joint | UR5e datasheet; Universal Robots' `ur_description` `config/ur5e/joint_limits.yaml` (max_velocity 180°, citing the UR5e user manual 5.8) |
 | UR5e acceleration | **5 rad/s²**, every joint | Universal Robots' `ur_moveit_config` 2.7.0 `config/joint_limits.yaml`: max_acceleration 5.0, "chosen conservatively to work in most use cases"; `ur_description`'s file: "acceleration limits are not publicly available", has_acceleration_limits false |
 | UR5e acceleration, sensitivity run | 12 rad/s² | the value used up to v0.5, from cuRobo's `ur5e.yml`; no Universal Robots source |
-| UR5e jerk | 500 rad/s³, every joint and planner | **no published source**: Universal Robots publishes none; 500 is the value used up to v0.5 (from cuRobo's `ur5e.yml`), kept so that every planner and both acceleration settings share one value |
+| UR5e jerk | 500 rad/s³, every joint and planner | **no published source**: Universal Robots publishes none; 500 is the value used up to v0.5 (from cuRobo's `ur5e.yml`), kept so that every planner and both acceleration settings share one value. **Since the third review (G3) the gate reports it and does not fail on it**; the harness's own time laws still use it |
 | UR5e torque (torque track) | 150, 150, 150, 28, 28, 28 N·m | Universal Robots' article "Max. joint torques", as `ur_description` `config/ur5e/joint_limits.yaml` cites it; the article adds that the full value cannot be used in an application |
 | Rail (`base_x`) | 1 m/s; acceleration and jerk as the arm's (5 m/s², 500 m/s³; 12 m/s² in the sensitivity run) | velocity from the rail's model in VentionMotionPlanner (`ur5e_x.urdf`, MuJoCo); no published acceleration or jerk; before, 12 and 500 from cuRobo's `ur5e_x.yml` |
 | UR5 velocity | 180°/s, every joint | UR5 (CB3) datasheet; `ur_description` `config/ur5/joint_limits.yaml` (180°, citing the UR5 user manual 3.13). **Correct; unchanged** |
-| UR5 acceleration, jerk | 12 rad/s², 500 rad/s³ | no Universal Robots source (the UR5 file says acceleration limits are not publicly available; `ur_moveit_config`'s 5.0 applies to every UR). Not contradicted by a published limit, so **unchanged**, and stated as unsourced (docs/LIMITATIONS.md) |
+| UR5 acceleration, jerk | 12 rad/s², 500 rad/s³ (jerk reported, not judged, since G3) | no Universal Robots source (the UR5 file says acceleration limits are not publicly available; `ur_moveit_config`'s 5.0 applies to every UR). Not contradicted by a published limit, so **unchanged**, and stated as unsourced (docs/LIMITATIONS.md) |
 | Panda velocity, acceleration, jerk | 2.175/2.61 rad/s, 15/7.5/10/12.5/15/20/20 rad/s², 7500/3750/5000/6250/7500/10000/10000 rad/s³ | Franka's own limits as its control library libfranka encodes them (`include/franka/rate_limiting.h`: kMaxJointVelocity, kMaxJointAcceleration, kMaxJointJerk, without the safety margins), copied by vamp-bench from libfranka e88d08f with that citation. **Not re-checked in this audit**: neither libfranka nor Franka's datasheet could be fetched (no network beyond the named repositories) or is installed on the board. **Unchanged** |
 
 **What changes.** Every UR5e number: the three UR5e sets and the UR5e example are planned again at 5 rad/s² (run R11),

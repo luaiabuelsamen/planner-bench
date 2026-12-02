@@ -93,7 +93,7 @@ def collect(planners_file="benchmark/planners.yaml", runs_dir="runs", results_di
     """results/tracks/scene_error.json, with each planner's closest approach on the same queries in the main run (0 mm)."""
     from ..cli import load_planners_file
     cfg, _ = load_planners_file(planners_file)
-    res = {"track": "scene_error", "errors_mm": list(ERRORS_MM), "sets": {}}
+    res = {"track": "scene_error", "errors_mm": list(ERRORS_MM), "sets": {}, "gate": gate.rule_summary()}
     for st in SETS:
         raw = json.loads((HERE / st / "problems.json").read_text())["queries"]
         base = sorted({r["base"] for r in raw}); d = Path(runs_dir) / "scene_error" / "records" / st

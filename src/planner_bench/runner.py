@@ -210,8 +210,8 @@ def collect(setup_path, names, out, limit=0, note=None, cache=False, subset=None
     qs = setup.queries[: limit or None]
     res = {"setup": str(setup_path), "setup_version": setup.raw.get("version"), "robot": Path(setup.robot_cfg.get("urdf")).name, "dof": setup.robot.dof,
            "budget_s": setup.budget_s,
-           "gate": {"tolerance": gate.TOL, "rate_hz": 1000, "end_tolerance": gate.END_TOL, "penetration_tolerance_m": gate.PEN_TOL,
-                    "verdicts": "solved_r1, solved_r2: penetrations up to penetration_tolerance_m accepted; solved_r1_zero, solved_r2_zero: none accepted"},
+           "gate": dict(gate.rule_summary(), tolerance=gate.TOL, end_tolerance=gate.END_TOL, jerk_judged=gate.jerk_judged(setup.limits),
+                        verdicts="solved_r1, solved_r2: penetrations up to penetration_tolerance_m accepted; solved_r1_zero, solved_r2_zero: none accepted"),
            "limits": {k: v.tolist() for k, v in setup.limits.items()},
            "queries": len(qs), "query_names": [q.name for q in qs], "subset": setup.subset, "queries_in_set": setup.queries_in_set,
            "scenes": {q.scene_name: {"obstacles": len(q.scene.shapes)} for q in qs}, "planners": {}}

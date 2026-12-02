@@ -234,7 +234,7 @@ def run(results_dir="results", runs_dir="runs", sets=None, jobs=1, label=None):
     root = Path(__file__).resolve().parents[1]
     results = tables.load_results(results_dir)
     res = {"track": "torque", "payloads_kg": list(PAYLOADS_KG), "rated_payload_kg": RATED_KG, "source": SOURCE,
-           "library": f"Pinocchio {_pin().__version__}, recursive Newton-Euler", "sets": {}}
+           "library": f"Pinocchio {_pin().__version__}, recursive Newton-Euler", "sets": {}, "gate": gate.rule_summary()}
     for st, r in results.items():
         if r.get("tier") != "full" or (sets and st not in sets):
             continue
