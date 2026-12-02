@@ -537,14 +537,14 @@ def d3_sentence(d, short=False):
     o = d["options"][ref]; a = o["implied_acc_ratio"]
     if all(a.get(str(w)) for w in D3_WINDOWS):
         m = [a[str(w)]["median"] for w in D3_WINDOWS]
-        parts.append(f"The size of the implied acceleration depends on the window: with {name(ref)} (cuRobo's default; since decision 2 the "
-                     f"row 'cuRobo v0.7, default output') the median peak is {m[0]:.1f} times the limit at {D3_WINDOWS[0]} ms, {m[1]:.1f} times at "
+        parts.append(f"The size of the implied acceleration depends on the window: with {name(ref)} (cuRobo's default; the diagnostic "
+                     f"row 'cuRobo v0.7, LINEAR_CUDA output') the median peak is {m[0]:.1f} times the limit at {D3_WINDOWS[0]} ms, {m[1]:.1f} times at "
                      f"{D3_WINDOWS[1]} ms and {m[2]:.1f} times at {D3_WINDOWS[2]} ms"
                      + (f", and its optimiser's knots are {o['knot_dt_ms']['median']:.0f} ms apart in the median run" if o.get("knot_dt_ms") else "")
                      + (f". The acceleration cuRobo reports beside those positions peaks at {o['reported_acc_ratio_max']:.2f} times the limit."
                         if o.get("reported_acc_ratio_max") is not None else "."))
-    parts.append("Since decision 2 the gate judges every planner's positions this way, acceleration over 4 ms: cuRobo v0.7's main row "
-                 "outputs `cubic`, and `linear_cuda` is its 'default output' row.")
+    parts.append("Since decision 2 the gate judges every planner's positions this way, acceleration over 4 ms. Since the third review "
+                 "cuRobo v0.7's main row is its own knots through the harness's spline, and `cubic` and `linear_cuda` are diagnostic rows.")
     if short:
         return " ".join(parts)
     nosup = [k for k, o in d["options"].items() if o.get("returned") and not o.get("supplies_derivatives")]
@@ -777,8 +777,8 @@ def update_documents(results, root="."):
     if f.exists():
         d3 = json.loads(f.read_text()); where = d3_sample(d3, results) + ". "
         sent = d3_sentence(d3)
-        short = where + d3_sentence(d3, short=True)
-        for doc, text in (("README.md", short), ("docs/figs/README.md", short), ("docs/planners.md", sent)):
+        short = recheck_sentence(results)            # README and gallery: from the current results (third review, item 5)
+        for doc, text in (("README.md", short), ("docs/figs/README.md", short), ("docs/planners.md", "Run D3 (2026-11-24, on the replaced UR5e model and 12 rad/s², 230 problems): " + sent)):
             if update_block(root / doc, D3_START, D3_END, text, inline=True):
                 changed.append(f"{doc} (D3)")
     f = Path(getattr(results, "dir", None) or root / "results") / "diagnostics" / "ompl_overhead.json"
@@ -788,3 +788,44 @@ def update_documents(results, root="."):
             if update_block(root / doc, D4_START, D4_END, text, inline=True):
                 changed.append(f"{doc} (D4)")
     return changed
+
+
+# ------------------------------------------------------------- fig_recheck: what positions imply, by window (item 5)
+RECHECK_ENTRIES = ("curobo", "curobo-cubic", "curobo-default", "curobo-v2")
+RECHECK_NAMES = {"curobo": "cuRobo v0.7 (its knots through the harness spline)", "curobo-cubic": "cuRobo v0.7, CUBIC output (diagnostic)",
+                 "curobo-default": "cuRobo v0.7, LINEAR_CUDA output (diagnostic)", "curobo-v2": "cuRobo V2"}
+
+
+def recheck_runs(results, entries=RECHECK_ENTRIES):
+    """Per entry: the peak acceleration / limit implied by the 1 ms positions as returned, by window, for every run of
+    the five full sets that returned a trajectory, from the current results files. Records from before the field
+    existed are used only where the trajectory was not slowed down (then the measured trajectory is the returned one)."""
+    out = {}
+    for st, res in main_sets(results).items():
+        for k in entries:
+            p = res["planners"].get(k)
+            if not p:
+                continue
+            o = out.setdefault(k, {"runs": [], "sets": set(), "gate_rules": set(), "returned": 0})
+            for r in p.get("records") or []:
+                if "R1" not in r:
+                    continue
+                o["returned"] += 1
+                w = r.get("implied_acc_as_returned") or ((r.get("metrics") or {}).get("recheck") or {}).get("by_window") if "R2" not in r or r.get("implied_acc_as_returned") else None
+                if w:
+                    o["runs"].append(w); o["sets"].add(st); o["gate_rules"].add(p.get("gate_rule") or (res.get("gate") or {}).get("rule", "?"))
+    return out
+
+
+def recheck_sentence(results):
+    R = recheck_runs(results); ws = ("4", "20", "100"); parts = []
+    for k in RECHECK_ENTRIES:
+        if k not in R or not R[k]["runs"]:
+            continue
+        m = [float(np.median([r[w] for r in R[k]["runs"] if r.get(w) is not None])) for w in ws]
+        parts.append(f"{RECHECK_NAMES[k]}: {m[0]:.1f} times the limit at 4 ms, {m[1]:.1f} at 20 ms, {m[2]:.1f} at 100 ms "
+                     f"({len(R[k]['runs'])} trajectories)")
+    if not parts:
+        return "No cuRobo trajectories in the results files."
+    return ("Median peak acceleration implied by the 1 ms positions as returned, over every trajectory returned on the five problem "
+            "sets in the current results files (each set's own limits; the gate differences acceleration over 4 ms): " + "; ".join(parts) + ".")

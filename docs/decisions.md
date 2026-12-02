@@ -166,9 +166,13 @@ the setting gets. The patched build (tables only) uses CUBIC too, so that it dif
 like v0.7's. PyRoki returns timed knots that the harness splines (a C2 cubic). Both are judged on their positions like
 every entry; neither has a second row.
 
-**fig_recheck.** The figure of implied peak acceleration against the differencing window is drawn from the new
-results: cuRobo v0.7 with CUBIC (the main row) and with LINEAR_CUDA (the default-output row), with the gate's step
-marked. D3's LINEAR line stays in D3's own table in docs/results.md.
+**fig_recheck.** Until the third review (2026-12-01) the figure of implied peak acceleration against the differencing
+window was still drawn from run D3 (the replaced UR5e model, 12 rad/s², 230 problems), although this paragraph said it
+used the new results; the review found that. Since then it is drawn from the current results files (every set at its own
+limits, under the gate's current rule): every trajectory each cuRobo row returned, as returned (`implied_acc_as_returned`
+in each record), for cuRobo v0.7's main row (its knots through the harness spline), its CUBIC and LINEAR_CUDA diagnostic
+rows, and cuRobo V2, with the gate's 4 ms window marked. D3's table, with its LINEAR line, stays in docs/results.md,
+labelled with D3's model and limits.
 
 ## 3. UR5e limits
 

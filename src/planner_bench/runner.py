@@ -126,6 +126,8 @@ def gate_record(setup, q, r, pdir, old=None):
     # trajectory slowed down by the smallest factor that passes the limits (gate.slow_down_search, G3)
     r1, r2, executed, t_scale = gate.judge(setup.robot, q.scene, tr, setup.limits, q.start, q.goal, tol=True)
     rec["R1"] = r1
+    # what the positions as returned imply, by differencing window (fig_recheck; third review, item 5)
+    rec["implied_acc_as_returned"] = metrics.recheck_windows(tr.q, setup.limits)
     in_budget = r["t_ready_s"] <= setup.budget_s
     rec["solved_r1"] = bool(r1["valid_tol"] and in_budget); rec["solved_r1_zero"] = bool(r1["valid"] and in_budget)
     limits_only_zero = gate.slowable(r1, tol=False)

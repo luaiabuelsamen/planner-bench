@@ -378,43 +378,37 @@ for i, (s, tag) in enumerate(zip(SETS, "abcde")):
         ax.set_ylabel("runs solved within time (%)", fontsize=6.6)
 save(fig, "fig_time")
 
-# ---------- 5. what cuRobo v0.7's positions imply, by output interpolation and differencing window (diagnostic D3) ----------
-D3F = "results/diagnostics/curobo_interpolation.json"
-if os.path.exists(D3F):
-    D3 = json.load(open(D3F)); W = [w for w in D3["windows_ms"]]
-    # the region within the limit: a light grey tint drawn over the bands, so that it covers all of it, bands included
+# ---------- 5. what cuRobo's 1 ms positions imply, by output and differencing window (third review, item 5) ----------
+# From the current results files (every set, its own limits, the gate's current rule): every trajectory each cuRobo row
+# returned, as returned. Up to v0.6 this figure was drawn from run D3 (the replaced UR5e model, 12 rad/s^2, 230 problems).
+from planner_bench import tables as _tables  # noqa: E402
+RC = _tables.recheck_runs(D)
+W = [2, 4, 10, 20, 50, 100]
+if any(v["runs"] for v in RC.values()):
     fig, ax = plt.subplots(figsize=(3.5, 2.6)); ax.axhspan(1e-2, 1, color="#000000", alpha=0.07, lw=0, zorder=2.5); ax.axhline(1, color=MUTE, lw=0.6, ls=(0, (2, 2)), zorder=2.6)
-    STY = {"linear_cuda": "-", "linear": (0, (4, 1.5)), "cubic": (0, (1, 1.2)), "quintic": (0, (4, 1.2, 1, 1.2))}
+    STY = {"curobo": "-", "curobo-cubic": (0, (1, 1.2)), "curobo-default": (0, (4, 1.5)), "curobo-v2": "-"}
+    SHORTN = {"curobo": "v0.7, own knots + harness spline", "curobo-cubic": "v0.7, CUBIC (diagnostic)", "curobo-default": "v0.7, LINEAR_CUDA (diagnostic)", "curobo-v2": "V2"}
     ends = []
-    for name, o in D3["options"].items():
-        S = o["records"]                                  # every trajectory cuRobo returned, as returned (docs/runs.md, D3)
+    for k in _tables.RECHECK_ENTRIES:
+        S = RC.get(k, {}).get("runs") or []
         if not S:
             continue
-        A = np.array([[r["implied_acc_ratio"].get(str(w)) or np.nan for w in W] for r in S], float)
+        A = np.array([[r.get(str(w)) if r.get(str(w)) is not None else np.nan for w in W] for r in S], float)
         mid = np.nanmedian(A, axis=0); lo, hi = np.nanpercentile(A, 5, axis=0), np.nanpercentile(A, 95, axis=0)
-        ax.fill_between(W, lo, hi, color=TINT[2], alpha=0.35, lw=0, zorder=2)
-        ax.plot(W, mid, color=FAM[2], lw=1.2, ls=STY.get(name, "-"), zorder=3)
-        ends.append([mid[1], name + {"linear_cuda": " (default output row)", "cubic": " (main row)"}.get(name, ""), FAM[2]])
-    V2 = [r for r in sol("curobo-v2") if (r["metrics"].get("recheck") or {}).get("by_window")]
-    if V2:
-        A = np.array([[r["metrics"]["recheck"]["by_window"].get(str(w)) or np.nan for w in W] for r in V2], float)
-        ax.plot(W, np.nanmedian(A, axis=0), color=MUTE, lw=1.0, zorder=3); ends.append([np.nanmedian(A, axis=0)[1], "cuRobo V2", MUTE])
+        c = MUTE if k == "curobo-v2" else FAM[2]
+        if k != "curobo-v2":
+            ax.fill_between(W, lo, hi, color=TINT[2], alpha=0.30, lw=0, zorder=2)
+        ax.plot(W, mid, color=c, lw=1.2 if k != "curobo-v2" else 1.0, ls=STY[k], zorder=3)
+        ends.append([mid[1], SHORTN[k], c])
     ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(W[0], W[-1]); ax.set_ylim(0.2, 60)
     ax.set_xticks(W); ax.set_xticklabels([str(w) for w in W]); ax.set_yticks([1, 10]); ax.set_yticklabels(["1", "10"])
-    # the gate's window: since decision 2 it differences every planner's positions at 2 ms, acceleration over 4 ms
     ax.axvline(4, color=INK, lw=0.7, ls=(0, (1, 1.5)), zorder=2.7)
     ax.text(4 * 1.04, 45, "the gate's\nwindow", fontsize=5.8, color=INK, ha="left", va="top")
-    ax.set_xlabel("differencing window (ms)"); ax.set_ylabel(r"peak acceleration $\div$ limit," + "\nfrom the 1 ms positions")
-    # labels where the lines are apart (the short windows); options whose medians coincide there share one label
-    ends.sort(key=lambda e: -e[0]); grp = []
-    for e in ends:
-        if grp and abs(np.log10(grp[-1][0] / e[0])) < 0.05 and grp[-1][2] == e[2]:
-            grp[-1][1] += " and " + e[1]
-        else:
-            grp.append(list(e))
-    for y0, lab, c in grp:
-        up = y0 > 3                                        # steep lines: label above their band; flat ones: just under the line
-        ax.text(W[2] if up else W[1] * 1.05, y0 * (1.15 if up else 0.9), lab, fontsize=6.0, color=c, va="bottom" if up else "top", ha="left")
+    ax.set_xlabel("differencing window (ms)"); ax.set_ylabel(r"peak acceleration $\div$ limit," + "\nfrom the 1 ms positions as returned")
+    ends.sort(key=lambda e: -e[0]); last = None
+    for y0, lab, c in ends:
+        y = y0 * 1.12 if last is None or abs(np.log10(last / (y0 * 1.12))) > 0.09 else last / 1.25
+        ax.text(W[1] * 1.08, y, lab, fontsize=5.8, color=c, va="bottom", ha="left"); last = y
     ax.text(W[0] * 1.06, 0.23, "within the limit", fontsize=6.2, color=MUTE, ha="left", va="bottom")
     fig.subplots_adjust(left=0.17, right=0.97, bottom=0.17, top=0.96); save(fig, "fig_recheck")
 
@@ -627,9 +621,9 @@ Drawn by `scripts/figs.py` and `scripts/fig_system.py` from `results/*.json`; na
 {S}. One labelled line per family and problem set: the family's entry that solves most there; the band is the range of the family's other entries. This is where the entries' different budgets show: the dotted lines are the time budgets in use (1 s for OMPL RRT\\*, at most 1 s for BIT\\*, 10 s per attempt for CHOMP and STOMP; every entry stops at 30 s, the right edge), and the entries with an iteration cap instead are listed in [docs/planners.md](../planners.md).
 ![Share of runs solved within a given time, per problem set](fig_time.png)
 
-## What cuRobo v0.7's 1 ms positions imply, by output setting and by window
+## What cuRobo's 1 ms positions imply, by output and by window
 RECHECK_SENTENCE
-![Peak acceleration implied by the 1 ms positions against the differencing window, for each output interpolation of cuRobo v0.7](fig_recheck.png)
+![Peak acceleration implied by the 1 ms positions as returned against the differencing window, for cuRobo v0.7's three outputs and cuRobo V2](fig_recheck.png)
 
 ## Track: payload and torque feasibility
 Share of each planner's solved runs whose joint torques stay within the manufacturer's limits with 0, 1, 3 and 5 kg at the tool, by inverse dynamics on stored trajectories; inertias and limits are from description files, not identified on a robot. The timing scored is the trajectory as it passed the gate: the harness's time law for VAMP, OMPL, CHOMP, STOMP and TrajOpt (a stop at every waypoint, or a cubic spline through their positions), the planner's own only for cuRobo and PyRoki. The UR5e rows take velocity and acceleration from the positions, as the gate does since decision 2; the Panda and UR5 rows (R9) used a planner's own where it reported them. So these shares say as much about the time law as about the planner, and the figure has no ring. {TQS}.{drop("fig_torque")}
@@ -649,10 +643,7 @@ The controller-in-the-loop track (run T3) is preliminary and has no figure; its 
 35 queries of the earlier run's problem sets (run T5), each planned against a scene whose obstacles are shifted by 2, 5, 10 or 20 mm and checked against the true scene (one run per problem and error size, zero tolerance): the share of its solved runs that collide, beside its closest approach to an obstacle when there is no error.{drop("fig_scene_error")}
 ![Share of solved runs that collide with the true scene at four error sizes, and closest approach without error](fig_scene_error.png)
 """
-    sent = "Not measured: `results/diagnostics/curobo_interpolation.json` is missing."
-    if os.path.exists(D3F):
-        from planner_bench import tables
-        sent = tables.d3_sample(json.load(open(D3F)), tables.load_results("results")) + ". " + tables.d3_sentence(json.load(open(D3F)))
+    sent = _tables.recheck_sentence(D) + " Every set, at its own limits, under the gate's current rule; runs and rules in [docs/runs.md](../runs.md). Up to v0.6 this figure was drawn from run D3 (the replaced UR5e model and 12 rad/s²); D3's own table stays in [docs/results.md](../results.md)."
     D4F = "results/diagnostics/ompl_overhead.json"; ompl = "the factor was not measured"
     if os.path.exists(D4F):
         from planner_bench import tables
