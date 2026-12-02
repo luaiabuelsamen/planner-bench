@@ -200,7 +200,7 @@
   [
    "forearm_link",
    "wrist_2_link",
-   "Never: UR's meshes cannot touch at any wrist_1_joint and wrist_2_joint angle (closest 8.2 mm; scripts/ur5e_never_pairs.py)"
+   "Never, by dense sampling (not proven): closest approach found on UR's meshes 8.2 mm, over a 2 and 0.25 degree grid of wrist_1_joint and wrist_2_joint (scripts/ur5e_never_pairs.py)"
   ]
  ]
 }

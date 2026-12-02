@@ -8,8 +8,9 @@ Inputs
     with ur_type:=ur5e gives the joints, limits, inertials and the UR5e collision meshes (meshes/ur5e/collision/*.stl).
   - Universal Robots' ur_moveit_config SRDF (`srdf/ur_macro.srdf.xacro`, Apache-2.0 by its package.xml, from
     Universal_Robots_ROS2_Driver; the copy installed with ROS 2 Humble): its <disable_collisions> pairs are skipped in
-    self-collision checking, and so is every pair that results/diagnostics/ur5e_never_pairs.json shows cannot touch on
-    UR's meshes at any joint angle (scripts/ur5e_never_pairs.py; MoveIt's "Never" criterion, checked exhaustively).
+    self-collision checking, and so is every pair that results/diagnostics/ur5e_never_pairs.json found never in contact on
+    UR's meshes by dense sampling over the whole range of the joints between them (scripts/ur5e_never_pairs.py; MoveIt's
+    "Never" criterion, which is itself a sampling criterion; not a proof).
     Nothing else is skipped.
   - foam (github.com/CoMMALab/foam, MIT), a git checkout with SphereTree's programs built (makeTreeMedial; and
     Manifold and the mesh simplifier, which foam calls when SphereTree rejects a mesh). foam is used as a tool only:
@@ -220,11 +221,12 @@ def main():
             f"     Collision spheres fitted to its UR5e collision meshes with foam {foam_rev[:7]} (MIT) by scripts/make_ur5e_spheres.py;\n"
             f"     no mesh point is more than {a.tolerance * 1e3:g} mm outside them (results/diagnostics/ur5e_spheres_foam.json).")
     never = json.loads(Path(a.never).read_text())["pairs"] if Path(a.never).exists() else []
-    never = [(n["pair"][0], n["pair"][1], f"Never: UR's meshes cannot touch at any {' and '.join(n['joints'])} angle "
-                                          f"(closest {n['min_sampled_m'] * 1e3:.1f} mm; scripts/ur5e_never_pairs.py)")
+    never = [(n["pair"][0], n["pair"][1], f"Never, by dense sampling (not proven): closest approach found on UR's meshes "
+                                          f"{n['min_sampled_m'] * 1e3:.1f} mm, over a {n.get('grid_deg', 2):g} and {n.get('fine_deg', 0.25):g} degree grid of "
+                                          f"{' and '.join(n['joints'])} (scripts/ur5e_never_pairs.py)")
              for n in never if n["never"] and n["lower_bound_m"] > 0]
     snote = (f"Self-collision pairs that are not checked: Universal Robots' ur_moveit_config {moveit_ver} (srdf/ur_macro.srdf.xacro,\n"
-             f"     Apache-2.0), unchanged, then pairs that cannot touch on UR's meshes (scripts/ur5e_never_pairs.py).\n"
+             f"     Apache-2.0), unchanged, then pairs found never in contact on UR's meshes by dense sampling (scripts/ur5e_never_pairs.py).\n"
              f"     Written by scripts/make_ur5e_spheres.py.")
     srdf, pairs = srdf_xml(a.srdf, snote, never); report["disabled_pairs"] = [list(p) for p in pairs]
     fixed, rail = robot_xml(mesh_urdf, spheres, note, False), robot_xml(mesh_urdf, spheres, note, True)

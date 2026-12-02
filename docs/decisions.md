@@ -75,12 +75,14 @@ the forearm against both outer wrist links.
   `pos1` (below) self-collides by 7.6 mm (run S2). This is what
   turned the obstacle-free set's verdicts in run S1.
 - The forearm and wrist 2 are three links apart; their relative pose depends only on the wrist 1 and wrist 2 joints.
-  `scripts/ur5e_never_pairs.py` searched every combination of those two joints over their whole range on UR's meshes
-  (2° grid, then 0.25° wherever a smaller distance could hide): the meshes are never closer than 8.2 mm (at wrist 1 89°,
-  wrist 2 145°), and the lower bound left after subtracting sampling and grid error is above zero in every cell
-  of the search (`results/diagnostics/ur5e_never_pairs.json`). The
-  pair can never touch, so it is skipped too, with that reason in the SRDF: MoveIt's own criterion for disabling a pair
-  ("Never"), checked exhaustively instead of by sampling. No other pair is added.
+  `scripts/ur5e_never_pairs.py` sampled those two joints densely over their whole range on surface samples of UR's
+  meshes (a 2° grid, then 0.25° wherever a smaller distance could hide). **What it showed: the closest approach found
+  is 8.2 mm** (at wrist 1 89°, wrist 2 145°). An estimate of the smallest distance anywhere, after subtracting a sampled
+  estimate of the mesh sample spacing and the grid error, stayed above zero, by 1 µm at its smallest
+  (`results/diagnostics/ur5e_never_pairs.json`); that rests on sampled quantities and is not a proof. The pair is
+  skipped on that evidence, with it in the SRDF: MoveIt's own criterion for disabling a pair ("Never") is a sampling
+  criterion too, and this sampling is denser than MoveIt's. No other pair is added. (Until the third review this
+  paragraph said "checked exhaustively"; it was not a proof, and the wording is corrected.)
 - Known-answer tests (`tests/test_ur5e_model.py`): the configurations named in Universal Robots' own files are free
   of self-collision on all four UR5e files: `home`, `up` and `test_configuration` of `ur_macro.srdf.xacro`, `pos1` to
   `pos4` of `ur_robot_driver`'s `test_goal_publishers_config.yaml`, and the all-zero configuration.

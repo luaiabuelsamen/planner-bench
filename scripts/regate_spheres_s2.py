@@ -7,7 +7,7 @@ model is replaced by the one made from Universal Robots' meshes with foam (scrip
 --code: the planner_bench source whose gate judges (the gate the stored verdicts were given under, so that only the
 model changes); --old: a directory holding the replaced files as <set>/<file> (from git history). Three models:
   old        the cuRobo-derived spheres and their SRDF (as run in R9 and R10)
-  new        the foam spheres and the new SRDF (Universal Robots' pairs plus the pair proven never in contact)
+  new        the foam spheres and the new SRDF (Universal Robots' pairs plus the pair found never in contact by dense sampling)
   new_ur     the foam spheres with Universal Robots' SRDF pairs only
 Every stored trajectory of every planner on the three sets is judged on each; nothing is planned again. The
 trajectories were planned against the old model, so this measures how different the models are along paths planners

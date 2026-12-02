@@ -35,6 +35,9 @@
   trajectory was judged as if at rest). Padding makes every trajectory of 7 or more samples long enough to difference
   in full. The torque track differences the padded positions too. Test fixture changed openly: the resting trajectory
   of the penetration tests (`tests/test_gate.py::_resting`) had 5 samples and now has 50; new tests for the rejection.
+- **Item 7b, the added self-collision pair.** Forearm against wrist 2 is skipped on the evidence of dense sampling:
+  the closest approach found on Universal Robots' meshes is 8.2 mm. The documents, the SRDF reason and the scripts no
+  longer say it was "checked exhaustively" or "proven" (the entry below said "proven never to touch"; it was not a proof).
 
 ## Unreleased (2026-11-26, local; the four open decisions; runs S2, D5, R11, R11s, G2, T6)
 

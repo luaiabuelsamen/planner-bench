@@ -1,17 +1,21 @@
-"""Which UR5e link pairs cannot touch at any joint angle, on Universal Robots' own collision meshes.
+"""Which UR5e link pairs were never found in contact over the whole range of their joints, on Universal Robots' own
+collision meshes, by dense sampling. This is evidence, not a proof (third review, item 7b): the meshes are represented
+by surface samples, and the bound below rests on a sampled estimate of their spacing.
 
     python scripts/ur5e_never_pairs.py [--description ~/src/Universal_Robots_ROS2_Description] [--pairs forearm_link:wrist_2_link]
 
 MoveIt's setup assistant disables a link pair that never collides in a sample of random configurations ("Never").
-This does the same for named pairs, exhaustively instead of by sampling, for pairs whose relative pose depends on only
-the joints between them: every combination of those joints over their whole range, by branch and bound. The meshes are
+This does the same for named pairs, on a dense grid instead of random samples, for pairs whose relative pose depends on
+only the joints between them: every combination of those joints over their whole range on a grid, refined where the
+distance is small. The meshes are
 represented by dense surface samples. For a grid cell of half-diagonal hd around joint values v,
   true distance anywhere in the cell >= d(v) - lever x hd - spacing_a - spacing_b,
 where d(v) is the distance between the samples at v, spacing is the largest distance from any point of a mesh to its
 nearest sample (measured on 200,000 points), and lever bounds how far a point of the second link moves per radian of
 the joints between them. Every cell of a 2 degree grid is bounded so; a cell whose bound is not above zero is split
-into 0.25 degree cells and bounded again with denser samples. The pair is "never" if every bound is above zero; the
-smallest bound is reported, and the smallest sampled distance found. Writes results/diagnostics/ur5e_never_pairs.json, which scripts/make_ur5e_spheres.py
+into 0.25 degree cells and bounded again with denser samples. The pair is reported "never" if every such estimate is
+above zero; the smallest estimate is reported, and the smallest sampled distance found. For forearm against wrist 2
+the smallest estimate was 1 µm above zero and the closest approach found 8.2 mm: the second number is what was shown. Writes results/diagnostics/ur5e_never_pairs.json, which scripts/make_ur5e_spheres.py
 reads. Needs trimesh, rtree, scipy and xacro (ROS 2).
 """
 import argparse

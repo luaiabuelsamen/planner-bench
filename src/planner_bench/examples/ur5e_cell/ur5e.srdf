@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <!-- Self-collision pairs that are not checked: Universal Robots' ur_moveit_config 2.7.0 (srdf/ur_macro.srdf.xacro,
-     Apache-2.0), unchanged, then pairs that cannot touch on UR's meshes (scripts/ur5e_never_pairs.py).
+     Apache-2.0), unchanged, then pairs found never in contact on UR's meshes by dense sampling (scripts/ur5e_never_pairs.py).
      Written by scripts/make_ur5e_spheres.py. -->
 <robot name="ur5e">
   <disable_collisions link1="base_link" link2="base_link_inertia" reason="Adjacent" />
@@ -14,5 +14,5 @@
   <disable_collisions link1="wrist_1_link" link2="wrist_2_link" reason="Adjacent" />
   <disable_collisions link1="wrist_1_link" link2="wrist_3_link" reason="Never" />
   <disable_collisions link1="wrist_2_link" link2="wrist_3_link" reason="Adjacent" />
-  <disable_collisions link1="forearm_link" link2="wrist_2_link" reason="Never: UR's meshes cannot touch at any wrist_1_joint and wrist_2_joint angle (closest 8.2 mm; scripts/ur5e_never_pairs.py)" />
+  <disable_collisions link1="forearm_link" link2="wrist_2_link" reason="Never, by dense sampling (not proven): closest approach found on UR's meshes 8.2 mm, over a 2 and 0.25 degree grid of wrist_1_joint and wrist_2_joint (scripts/ur5e_never_pairs.py)" />
 </robot>
