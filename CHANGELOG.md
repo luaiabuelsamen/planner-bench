@@ -46,6 +46,10 @@
   `tests/test_ur5e_model.py` said the base carries no spheres and allowed only proven-never extra pairs; it now
   requires the base spheres and allows exactly the base/upper-arm pair with its measurement. New: no base sphere
   reaches below the mounting plane. `tests/test_cli.py::test_ur5e_example_loads` counts 36 spheres, not 30. `scripts/ur5e_never_pairs.py` covers the base link and has a `--sample-only` mode.
+- **Item 7d, the colliding `rail_pillars` problems.** All 40 problems whose start or goal collided on the current
+  UR5e model were recovered by IK for the same tool poses on the current model (`scripts/recover_rail_pillars_ik.py`);
+  the originals are kept beside them in `problems.json`. Subsample `r12` (`scripts/make_r12_subset.py`) is R9's `r9`
+  whole again: 30 + 30 + 30 UR5e problems, 9 of them recovered.
 
 ## Unreleased (2026-11-26, local; the four open decisions; runs S2, D5, R11, R11s, G2, T6)
 

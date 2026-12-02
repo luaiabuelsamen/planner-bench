@@ -1126,3 +1126,20 @@ model files, `.scratch/m7c`; `scripts/add_ur5e_base_spheres.py --out`, `scripts/
 - **Not adopted:** the mounting plane in `rail_free`. Adding it would remove 91 of 103 problems, i.e. replace the set,
   which is the owner's decision (docs/LIMITATIONS.md); the set is described as it is ("no obstacles; starts and goals
   below the mounting plane, so the arm may pass below it").
+
+## Third review, item 7d: the `rail_pillars` problems that collide, recomputed by IK (2026-12-02; logged before writing them)
+
+Since S2, 40 of `rail_pillars`' 103 problems were left out because their start or goal (computed by vamp-bench against
+the replaced model) collides with the floor on the current model; 9 of them are in the subsample. Instead:
+- **Procedure** (`scripts/recover_rail_pillars_ik.py`, rule in its docstring): for each colliding end, the tool pose of
+  the original configuration; IK on all seven joints (rail and arm) within their limits, from the original
+  configuration and 60 random ones (seed 0); a solution must reach the pose within 0.01 mm and 10⁻⁴ rad and be free at
+  zero tolerance; the one closest to the original (largest joint change) is taken. An end that does not collide is kept.
+- **Dry run** (2026-12-02 00:31 to 01:10, writing nothing but `results/diagnostics/rail_pillars_ik.json`): **40 of 40
+  recovered**, each colliding end (all starts or goals near the floor) by 8 to 33 free solutions; the solution taken
+  changes the largest joint by 1.4 to 6.0 rad (often a different IK branch, e.g. a wrist or elbow flipped).
+- **Then:** every solution is checked again on the current model (with the base spheres of S3, adopted after the dry run
+  started) and written into `problems.json` with the originals kept beside it (`original_start` / `original_goal`,
+  `recomputed_by_ik`); the recovered problems leave `collide_on_model`. Subsample `r12` is `r9` without whatever still
+  collides (`scripts/make_r12_subset.py`). They are new problems for every planner (a different configuration of the
+  same task), so every UR5e entry plans them in R12, which plans every UR5e entry anyway.

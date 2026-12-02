@@ -81,5 +81,41 @@
    "random_102"
   ],
   "rule": "r9 without the problems whose start or goal collides on the UR5e model of 2026-11-26 (scripts/make_ur5e_spheres.py) (problems.json, collide_on_model); scripts/make_r11_subset.py; nothing drawn anew"
+ },
+ "r12": {
+  "rule": "r9 in its order, without the problems whose start or goal collides on the UR5e model of the third review (problems.json collide_on_model, after the IK recovery of item 7d; docs/runs.md, R12)",
+  "queries": [
+   "exact_0",
+   "exact_1",
+   "exact_2",
+   "random_7",
+   "random_11",
+   "random_14",
+   "random_23",
+   "random_27",
+   "random_30",
+   "random_37",
+   "random_38",
+   "random_39",
+   "random_42",
+   "random_44",
+   "random_45",
+   "random_46",
+   "random_48",
+   "random_50",
+   "random_52",
+   "random_53",
+   "random_54",
+   "random_59",
+   "random_66",
+   "random_73",
+   "random_78",
+   "random_86",
+   "random_90",
+   "random_93",
+   "random_94",
+   "random_102"
+  ],
+  "recovered_by_ik": []
  }
 }
