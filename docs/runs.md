@@ -1187,3 +1187,29 @@ knots; the base spheres; the recovered problems) and before anything is planned 
   STOMP, TrajOpt and PTP on the first four problems of `r12` on `rail_pillars` (one of them recovered by IK), through
   planning, the new time law, G3 and measuring: the four planners' trajectories through the quintic passed as returned
   on the three unrecovered problems; PTP failed on start and end acceleration everywhere (its trapezoid), as G3 says.
+
+### R12 result (2026-12-02 01:25 to 17:54, 16 h 29 min)
+
+- **Completed as registered:** both groups, 136 planner-and-set runs; no crash, no second attempt, no planner skipped,
+  no wait for memory; the GPU was idle before every GPU entry. 1-minute load average 0.14 to 4.61 at a planner's start
+  (the high values just after a measuring step) and 0.27 to 3.56 at its end; memory available 10.9 to 12.2 GB.
+  **Deviation:** free disk went down to 7.9 GB (7,887 MB) while CHOMP's Panda trajectories were being measured
+  (08:16, before they were deleted), below the 8 GB floor; the floor is checked before each planner, where it never
+  was below 9 GB. The kept tenth takes 1.3 GB in `runs/r12/`. Merged into `results/` by `scripts/merge_r12.py`.
+- **Solved, at the stated tolerance (before, from the files R12 replaces):**
+  - **cuRobo v0.7 (its own knots through the harness spline): UR5e 232 of 270 (0 of 243 with CUBIC), Panda 201 of 210
+    (0), UR5 39 of 210 (0).** The patched build: 232, 201, 40. On the Panda every passing run was ready as returned or
+    after a slow-down of at most 1.09; on the UR5e at most 1.17 (the quintic between knots exceeds 5 rad/s² a little).
+    On the UR5, cuRobo returns no trajectory in 161 of 210 runs (its own failure, as before).
+  - **Diagnostic rows:** CUBIC solves 0 everywhere (its end moves); LINEAR_CUDA 31 of 270 (UR5e), 168 of 210 (Panda),
+    41 of 210 (UR5), all after slow-downs of up to the cap of 10; 33 Panda and 13 UR5 runs need more than 10.
+  - **UR5e, every entry** (90 problems now, 81 before; the 9 new ones are the IK-recovered `rail_pillars` problems):
+    the sampling planners 412 to 440 of 450 (was 380 to 405 of 405): they fail some recovered problems; CHOMP 260,
+    deterministic 355, STOMP 302, TrajOpt 235 and 295, PyRoki 180 of 270, cuRobo V2 258 of 270 (240 of 243); PTP and LIN
+    0 (PTP's trapezoid now fails the rest condition rather than jerk, which is no longer judged on the UR5e).
+  - **Panda and UR5, entries planned again:** CHOMP and STOMP within 2 runs of before; TrajOpt with the example settings
+    230 (was 255) and 170 (190): the quintic through its 11 states swings wider than the clamped cubic did, and the
+    extra runs fail on collision or joint limits; PyRoki 34 (43) and 4 (2), more runs with no trajectory of its own.
+    The carried entries are unchanged by construction.
+- **As expected in the registration** for cuRobo's main row and CUBIC row; LINEAR_CUDA passes more often than the smoke
+  of D3 suggested because jerk is no longer judged on the UR robots and the search finds factors below the cap.
