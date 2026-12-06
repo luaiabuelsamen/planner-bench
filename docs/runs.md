@@ -1334,3 +1334,20 @@ commit that registers this; log `runs/logs/R13.log`; output `runs/r13/`; conditi
 **Expected,** written now: `rail_free` becomes harder only near the plane (18 problems; most sampling planners near
 all); B lifts the UR5 rows of PyRoki and TrajOpt (example settings) by several points; on the Panda, PTP solves nothing
 and the rest moves by at most a few runs. Expectations, not rules.
+
+### R13/T8 resumption (registered 2026-12-06 11:16, before anything is planned again)
+
+The board restarted at about 11:08 on 2026-12-06, during R13. **Measured before the restart** (`runs/logs/R13.log`,
+`runs/r13/`): every `rail_free` entry (25, group A, 06:40 to 08:18); on `mbm_ur5` CHOMP deterministic, STOMP, TrajOpt
+and TrajOpt-margin (group B, 08:18 to 09:49). These are kept as they are and not run again. **Not measured:** `mbm_ur5`
+PyRoki (started 09:50; its partial output, 7 trajectory files and no measurement, is moved unmeasured to
+`runs/r13/before_restart/` and the entry is planned again from its first query), `curobo` and `curobo-patched` on
+`mbm_ur5`, CHOMP deterministic on `rail_pillars`, and group C (the Panda). T8 had not started; it runs whole, as
+registered, after R13.
+
+**Resumed** with the same scripts (`run_r13.sh`, which skips every entry whose measurement is durable) from a frozen
+worktree of the commit that registers this. The only change: because the owner may be using the board, before every
+timed planner (R13) and every track step (T8) the scripts wait while the 1-minute load average is above 2 or the GPU is
+busy (`scripts/gpu_idle.py`), checking every 5 minutes and logging each wait (`LOAD_MAX=2`; `board_ok` in
+`scripts/run_r11.sh` and `scripts/run_t8.sh`). T8's torque step uses `scripts/torque_t8.py` (R13's runs where R13
+planned, as registered above). No rule, entry, subsample, seed count or measure changes.

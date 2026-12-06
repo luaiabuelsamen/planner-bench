@@ -29,10 +29,21 @@ check() {
   local g i m; g=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
   if [ "$g" -lt "$MIN_FREE_GB" ]; then say "STOP: ${g} GB free"; exit 3; fi
   for ((i = 0; i <= MEM_WAIT_MIN; i++)); do
-    m=$(awk '/MemAvailable/ {print int($2/1048576)}' /proc/meminfo); [ "$m" -ge "$MIN_MEM_GB" ] && return 0
+    m=$(awk '/MemAvailable/ {print int($2/1048576)}' /proc/meminfo); [ "$m" -ge "$MIN_MEM_GB" ] && { board_ok; return 0; }
     [ "$i" = 0 ] && say "memory ${m} GB below ${MIN_MEM_GB}: waiting"; sleep 60
   done
   say "MEMORY still below ${MIN_MEM_GB} GB; going on (noted)"
+  board_ok
+}
+board_ok() {   # R13/T8 resumption: wait while the 1-min load is above LOAD_MAX or the GPU is busy (checked every 5 min)
+  local l n=0
+  while true; do
+    l=$(cut -d' ' -f1 /proc/loadavg)
+    if awk "BEGIN {exit !($l <= ${LOAD_MAX:-2})}" && $PY scripts/gpu_idle.py --seconds 20 > /dev/null; then
+      [ "$n" -gt 0 ] && say "board quiet again after $n wait(s)"; return 0
+    fi
+    n=$((n + 1)); say "WAIT: load $l or GPU busy, not timing under load (wait $n); next check in 5 min"; sleep 300
+  done
 }
 move_entry() {   # move_entry TRACK SET ENTRY: the entry's records and pass outputs on that set -> before_g4/
   local t=$1 st=$2 p=$3 d
@@ -60,7 +71,7 @@ for t in $TRACKS; do
       for st in mbm_panda mbm_ur5; do
         $PB bench --sets "$st" --subset r9 --collect-only --jobs 6 --planners "$(echo $ALL | tr ' ' ',')" --runs "$MAIN/runs/t7_r9" --results "$MAIN/runs/t7_r9/results" | tail -1
       done
-      $PY scripts/torque_t7.py --r12 "$MAIN/runs/r13" --r9 "$MAIN/runs/t7_r9" --results "$MAIN/results"; say "torque done" ;;
+      $PY scripts/torque_t8.py --r13 "$MAIN/runs/r13" --r12 "$MAIN/runs/r12" --r9 "$MAIN/runs/t7_r9" --results "$MAIN/results"; say "torque done" ;;
   esac
 done
 say "T8 done"

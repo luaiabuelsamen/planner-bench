@@ -49,6 +49,16 @@ gpu_ok() {
   done
   return 1
 }
+board_ok() {   # R13/T8 resumption: wait while the 1-min load is above LOAD_MAX or the GPU is busy (checked every 5 min)
+  local l n=0
+  while true; do
+    l=$(cut -d' ' -f1 /proc/loadavg)
+    if awk "BEGIN {exit !($l <= ${LOAD_MAX:-2})}" && $PY scripts/gpu_idle.py --seconds 20 > /dev/null; then
+      [ "$n" -gt 0 ] && say "board quiet again after $n wait(s)"; return 0
+    fi
+    n=$((n + 1)); say "WAIT: load $l or GPU busy, not timing under load (wait $n); next check in 5 min"; sleep 300
+  done
+}
 pause() {
   if [ -f "$RUNS/PAUSE" ]; then
     say "paused before the next planner (PAUSE file)"; touch "$RUNS/PAUSED"
@@ -62,7 +72,7 @@ plan() {   # plan SET PLANNER
   if [ -f "$RUNS/$st/$p/gated.json" ] && grep -q '"durable": true' "$RUNS/$st/$p/gated.json"; then say "already measured: $st $p"; return 0; fi
   pause
   for attempt in 1 2; do
-    disk; mem; say "start $st $p (attempt $attempt)"
+    disk; mem; [ -n "${LOAD_MAX:-}" ] && board_ok; say "start $st $p (attempt $attempt)"
     local t0; t0=$(date +%s); touch "$RUNS/.stamp"
     $PB bench --sets "$st" --planners "$p" --seeds 5 --no-collect --quiet --subset "$SUB" --setup-name "$SETUP" --runs "$RUNS" --results "$RES"
     say "end $st $p after $(( $(date +%s) - t0 )) s"
