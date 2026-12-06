@@ -157,7 +157,7 @@ class PyRoki(Planner):
                 inv = np.argsort(self.perm)
                 q = knots[:, inv]
                 info.update(duration_s=D, knot_min_distance_m=dmin, t_plan_s=time.perf_counter() - t0)   # before the spline to 1 kHz
-                return spline_through(np.arange(self.T) * dt, q), info
+                return spline_through(np.arange(self.T) * dt, q, self.setup.robot.lower, self.setup.robot.upper), info
             D *= 1.5
         info["status"] = "PyRoki's own check failed on every attempt"; info["t_plan_s"] = time.perf_counter() - t0
         return None, info

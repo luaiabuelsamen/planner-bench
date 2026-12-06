@@ -49,7 +49,18 @@ The gate checks a 1 kHz trajectory, so each adapter has to produce one. Time to 
 - **Optimisers that return timed knots (cuRobo v0.7's main row, PyRoki):** their own timing, through the harness's
   spline (a quintic through the knots that starts and ends at rest; [runs.md](runs.md), G3). cuRobo V2 evaluates its
   own B-spline at 1 ms; cuRobo v0.7's diagnostic rows use cuRobo's own 1 ms interpolation.
-- **CHOMP, STOMP, TrajOpt:** positions only (about 100, 40 and 11), timed with a cubic spline at the shortest duration within the shared limits. None of the three checked the spline between its positions; the gate does.
+- **CHOMP, STOMP, TrajOpt:** positions only (about 100, 40 and 11), timed with the harness's quintic spline (rest to
+  rest) at the shortest duration within the shared limits. None of the three checked the spline between its positions;
+  the gate does.
+- **Joint limits in the harness's spline (G4; [runs.md](runs.md), fourth review, item B):** for every knot-timed entry
+  above, a joint whose quintic leaves its position limits by more than the gate's tolerance (10⁻⁵ rad) between knots
+  that are within them is interpolated instead by a bounded piecewise quintic: through the same knots at the same
+  times, with each knot's slope that of the shape-preserving cubic (PCHIP) cut to 2 times the smaller neighbouring
+  segment slope, and zero acceleration at every knot. Each segment then stays between its two knots, so the joint
+  stays within its limits; it is C2 and rest to rest. Every other joint keeps the quintic, so a trajectory whose
+  quintic stays within its limits is unchanged. Up to G3 the quintic could overshoot a limit by up to 8.6 mrad and the
+  run failed on "joint limits" that the planner's own knots respected. A slow-down of a knot-timed trajectory is the same
+  spline through the same knots with every knot time scaled by the factor.
 - **PTP, LIN:** their own trapezoidal profile.
 
 ## Baselines that do not plan around obstacles
@@ -107,7 +118,8 @@ These three are baselines, not planners: they show what the gate rejects when no
 
 ## PyRoki (GPU, JAX)
 
-Trajectory optimisation over 50 knots with limits as constraints and swept-sphere collision, retried with longer durations until its own check passes or the budget runs out; a cubic spline through the knots.
+Trajectory optimisation over 50 knots with limits as constraints and swept-sphere collision, retried with longer durations until its own check passes or the budget runs out; its timed knots go through the
+harness's quintic spline (rest to rest, joint limits kept as above), as cuRobo v0.7's main row does.
 
 - **Two counts, as for every entry:** passes as returned, and passes after the harness re-times the trajectory (the gate's uniform slow-down when only velocity, acceleration or jerk fail). PyRoki is the entry where the two differ most, because its limits are soft constraints at the knots and the spline between them can exceed them: the tables give both, and the figure marks the as-returned share with a small tick.
 

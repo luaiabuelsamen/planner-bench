@@ -1,4 +1,13 @@
-"""The 1 kHz gate, identical for every planner (rule G3, docs/runs.md; docs/gate.md).
+"""The 1 kHz gate, identical for every planner (rule G4, docs/runs.md "Fourth review"; G3 before it; docs/gate.md).
+
+G4 differs from G3 only where jerk is judged (the Panda) and in the harness spline (traj.spline_through):
+  - rest: the end acceleration tolerance is REST_ACC_FRAC of the limit on every robot (G3 raised it where jerk is judged
+    above the Panda's acceleration limits); where jerk is judged it is read by end_acceleration_at_rest at 1 ms;
+  - jerk, where judged, is libfranka's 1 ms difference (jerk_1ms), not the 2 ms central difference;
+  - where jerk is judged, a knot-timed trajectory is slowed down by scaling its knot times (traj.slow_down);
+  - the harness spline keeps a joint within its limits where the planner's knots are.
+On the UR robots a G3 verdict can change under G4 only for a knot-timed trajectory that failed on joint limits.
+The rest of this docstring is G3's text, which still holds except for those points.
 
 A trajectory passes only if:
   - at every 1 ms sample no robot sphere penetrates an obstacle (exact shapes) and no checked sphere pair penetrates
@@ -44,10 +53,11 @@ import numpy as np
 
 from .traj import DT, Trajectory, slow_down
 
-RULE = "G3"      # the gate's rule (docs/runs.md): recorded with every verdict
+RULE = "G4"      # the gate's rule (docs/runs.md): recorded with every verdict
 TOL = 1.01       # velocity
 TOL_FD = 1.05    # acceleration and jerk, differenced from positions
-H_STEP = 2       # samples: the one differencing step of the gate, 2 ms
+H_STEP = 2       # samples: the differencing step of velocity and acceleration, and of jerk where it is only reported, 2 ms
+JERK_STEP = 1    # samples: where jerk is judged, it is libfranka's difference of the 1 kHz positions (G4)
 PAD = 20         # samples (20 ms) of the first and last position held before and after the trajectory
 END_TOL = 1e-3
 BOUND_TOL = 1e-5
@@ -74,8 +84,15 @@ def rule_summary():
     return {"rule": RULE, "rate_hz": 1000, "step_ms": H_STEP, "padding_ms": PAD, "differences": "central, positions only",
             "velocity_tolerance": TOL, "acceleration_tolerance": TOL_FD, "jerk_tolerance": TOL_FD,
             "jerk_pass_fail": "only where the setup's jerk limit is published (limits.jerk_judged); otherwise reported",
-            "rest": {"velocity_rad_s": REST_TOL, "acceleration_fraction_of_limit": REST_ACC_FRAC, "at": "first and last sample",
-                     "difference": "one-sided, third order, at the gate's step"},
+            "jerk_difference": {"where_judged": f"backward third difference at {JERK_STEP} ms, as libfranka differences commanded positions",
+                                "where_reported_only": f"central at {H_STEP} ms"},
+            "rest": {"velocity_rad_s": REST_TOL, "acceleration_fraction_of_limit": REST_ACC_FRAC,
+                     "acceleration_tolerance": "the fraction of the limit on every robot (no jerk-based raise since G4)",
+                     "at": "first and last sample",
+                     "velocity_difference": f"one-sided, third order, at {H_STEP} ms",
+                     "acceleration_difference": {"where_jerk_judged": f"[8 d1 - d2] / 2h^2 at h = {JERK_STEP} ms, exact for a cubic last 2 ms at zero velocity",
+                                                 "elsewhere": f"one-sided, third order, at {H_STEP} ms"}},
+            "harness_spline": "quintic, rest to rest; a joint whose spline leaves its limits while its knots do not is interpolated by a bounded C2 piecewise quintic (traj.spline_through)",
             "end_tolerance_rad": END_TOL, "bound_tolerance_rad": BOUND_TOL, "min_samples": MIN_SAMPLES,
             "penetration_tolerance_m": PEN_TOL,
             "slow_down": {"search": "bisection on the judged limits, then the full gate", "cap": SLOW_CAP, "relative_tolerance": SLOW_REL_TOL,
@@ -126,12 +143,22 @@ def end_acceleration(q, h=H_STEP):
     return np.abs(2 * q[-1] - 5 * q[-1 - h] + 4 * q[-1 - 2 * h] - q[-1 - 3 * h]) / (h * DT) ** 2
 
 
-def rest_acceleration_tolerance(limits, h=H_STEP):
-    amax = np.asarray(limits["acceleration"], float)
-    tol = REST_ACC_FRAC * amax
-    if jerk_judged(limits):
-        tol = np.maximum(tol, np.asarray(limits["jerk"], float) * 3 * h * DT)
-    return tol
+def end_acceleration_at_rest(q, h=JERK_STEP):
+    """|joint acceleration| at the last sample, per joint, read where jerk is judged (G4): [8 d1 - d2] / 2h^2 with
+    d_k = q(T-kh) - q(T), exact when the last 2h is a cubic that ends at zero velocity. A residual end velocity v adds
+    about 3|v|/h, the acceleration that stopping it within the step takes. At the Panda's limits a jerk-limited stop
+    changes its acceleration from the limit to zero within 2 ms (every joint: acceleration limit / jerk limit = 2 ms), so
+    the 3-step difference of end_acceleration, exact only for a cubic over the last 3h, misreads such a stop by up to
+    a third of the limit even at h = 1 ms; this difference reads it as zero."""
+    q = np.asarray(q, float)
+    d1, d2 = q[-1 - h] - q[-1], q[-1 - 2 * h] - q[-1]
+    return np.abs(8 * d1 - d2) / (2 * (h * DT) ** 2)
+
+
+def rest_acceleration_tolerance(limits):
+    """REST_ACC_FRAC of the acceleration limit, on every robot (G4; G3 raised it, where jerk is judged, to the change
+    of acceleration the jerk limit allows over 6 ms, which on the Panda was above the acceleration limit itself)."""
+    return REST_ACC_FRAC * np.asarray(limits["acceleration"], float)
 
 
 def jerk_judged(limits):
@@ -140,18 +167,30 @@ def jerk_judged(limits):
 
 def rest(q, limits):
     """Velocity and acceleration at the first and the last sample, and whether each end is at rest."""
-    q = np.asarray(q, float); atol = rest_acceleration_tolerance(limits)
+    q = np.asarray(q, float); atol = rest_acceleration_tolerance(limits); judged = jerk_judged(limits)
     out = {}
     for end, x in (("start", q[::-1]), ("end", q)):
-        v = end_velocity(x); a = end_acceleration(x)
+        v = end_velocity(x); a = end_acceleration_at_rest(x) if judged else end_acceleration(x)
         out[f"{end}_velocity"] = v; out[f"{end}_acc_ratio_to_rest_tol"] = float((a / atol).max())
         out[f"{end}_at_rest"] = bool(v <= REST_TOL and (a <= atol).all())
     return out
 
 
+def jerk_1ms(q, h=JERK_STEP):
+    """Jerk as libfranka differences commanded positions at 1 kHz (velocity, acceleration and jerk each the backward
+    difference of the one before): [q(t) - 3 q(t-h) + 3 q(t-2h) - q(t-3h)] / h^3, 3 ms footprint (G4)."""
+    q = np.asarray(q, float); dt = h * DT
+    return (q[3 * h:] - 3 * q[2 * h:-h] + 3 * q[h:-2 * h] - q[:-3 * h]) / dt ** 3
+
+
 def limit_ratios(q, limits):
-    """Largest |v|, |a|, |j| over their limits, on the padded positions."""
-    v, a, j = position_derivatives(padded(q))
+    """Largest |v|, |a|, |j| over their limits, on the padded positions. Velocity and acceleration: central
+    differences at H_STEP. Jerk: where it is judged, jerk_1ms (the difference the Panda's controller takes); elsewhere,
+    where it is only reported, the central difference at H_STEP."""
+    p = padded(q)
+    v, a, j = position_derivatives(p)
+    if jerk_judged(limits):
+        j = jerk_1ms(p)
     return (float(np.max(np.abs(v) / np.asarray(limits["velocity"], float))),
             float(np.max(np.abs(a) / np.asarray(limits["acceleration"], float))),
             float(np.max(np.abs(j) / np.asarray(limits["jerk"], float))))
@@ -238,11 +277,13 @@ def slowable(r, tol=False):
     return (not valid) and set(reasons) <= LIMIT_REASONS | END_ACC_REASONS and bool(set(reasons) & LIMIT_REASONS)
 
 
-def slow_down_search(tr: Trajectory, limits, cap=SLOW_CAP, rel_tol=SLOW_REL_TOL):
+def slow_down_search(tr: Trajectory, limits, cap=SLOW_CAP, rel_tol=SLOW_REL_TOL, lower=None, upper=None):
     """The smallest uniform slow-down s in [1, cap] whose positions pass the judged limits (padded, as check judges
     them), by bisection to rel_tol. Returns (s, number of trials), or (None, trials) if even `cap` does not pass.
-    Ratios fall with s, but not always strictly at 1 kHz sampling, so this is the smallest found, not proven smallest."""
-    ok = lambda s: not limit_failures(limit_ratios(slow_down(tr, s).q, limits), limits)
+    Ratios fall with s, but not always strictly at 1 kHz sampling, so this is the smallest found, not proven smallest.
+    lower, upper: the joint limits, for trajectories traj.slow_down times again from their knots."""
+    fk = jerk_judged(limits)
+    ok = lambda s: not limit_failures(limit_ratios(slow_down(tr, s, lower, upper, fk).q, limits), limits)
     n = 1
     if not ok(cap):
         return None, n
@@ -265,14 +306,14 @@ def judge(robot, scene, tr: Trajectory, limits, start=None, goal=None, tol=True)
     if not slowable(r1, tol):
         return r1, None, tr, 0.0
     t0 = time.perf_counter()
-    s, n = slow_down_search(tr, limits)
+    s, n = slow_down_search(tr, limits, lower=robot.lower, upper=robot.upper)
     if s is None:
         t = time.perf_counter() - t0
         r2 = dict(r1, scale=None, trials=n, t_scale_s=t, slow_down_cap_reached=True)
         r2["reasons"] = list(r1["reasons"]) + ["slow-down cap"]; r2["reasons_tol"] = list(r1["reasons_tol"]) + ["slow-down cap"]
         r2["valid"] = r2["valid_tol"] = False
         return r1, r2, tr, t
-    ex = slow_down(tr, s); t = time.perf_counter() - t0
+    ex = slow_down(tr, s, robot.lower, robot.upper, jerk_judged(limits)); t = time.perf_counter() - t0
     r2 = check(robot, scene, ex, limits, start, goal)
     r2.update(scale=float(s), trials=n, t_scale_s=t)
     return r1, r2, ex, t

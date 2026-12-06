@@ -277,7 +277,7 @@ class TrajOpt(Planner):
             info["t_plan_s"] = time.perf_counter() - t0
             return None, info
         info["t_plan_s"] = time.perf_counter() - t0          # the planner's own output ends here; the spline is the harness's
-        tr = spline_timed(q, self.setup.limits)
+        tr = spline_timed(q, self.setup.limits, self.setup.robot.lower, self.setup.robot.upper)
         return tr, info
 
     def _row(self):

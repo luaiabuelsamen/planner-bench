@@ -33,15 +33,16 @@ DEFAULT_PARAMS = {"planning_time_limit": 10.0, "max_iterations": 200, "max_itera
                   "use_stochastic_descent": 1, "enable_failure_recovery": 1, "max_recovery_attempts": 5}
 
 
-def spline_timed(points, limits):
-    """Evenly timed points -> the harness spline (quintic, rest to rest) at 1 kHz, as fast as the shared limits allow."""
+def spline_timed(points, limits, lower=None, upper=None):
+    """Evenly timed points -> the harness spline (quintic, rest to rest; joints that would leave their limits
+    `lower`/`upper` bounded, traj.spline_through) at 1 kHz, as fast as the shared limits allow."""
     P = np.asarray(points, float)
-    unit = spline_through(np.linspace(0, 1, len(P)), P)       # over one second
+    unit = spline_through(np.linspace(0, 1, len(P)), P, lower, upper)       # over one second
     from ..gate import derivatives
     qd, qdd, jerk = derivatives(unit)
     T = max(float((np.abs(qd) / limits["velocity"]).max()), float(np.sqrt((np.abs(qdd) / limits["acceleration"]).max())),
             float(np.cbrt((np.abs(jerk) / limits["jerk"]).max())), 1e-2)
-    return spline_through(np.linspace(0, T, len(P)), P)
+    return spline_through(np.linspace(0, T, len(P)), P, lower, upper)
 
 
 def moveit_urdf(setup):
@@ -135,7 +136,7 @@ class Chomp(Planner):
         P = np.array([[float(x) for x in self.proc.stdout.readline().split()] for _ in range(n)])
         q = np.empty_like(P); q[:, self.perm] = P
         info = {"t_plan_s": time.perf_counter() - t0, "chomp_solve_s": float(reply.split()[2]), "waypoints": n}
-        return spline_timed(q, self.setup.limits), info
+        return spline_timed(q, self.setup.limits, self.setup.robot.lower, self.setup.robot.upper), info
 
     def __del__(self):
         try:

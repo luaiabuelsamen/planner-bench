@@ -46,10 +46,38 @@ def carry(T, entries, sets):
         print(f"{name}: {n} records marked carried")
 
 
+IDENT = ("G3, identical under G4: a UR robot, where G4 differs from G3 only for a knot-timed run that failed on joint "
+         "limits (docs/runs.md, fourth review)")
+
+
+def g4(T):
+    """After T8: every G3 cycle and scene-error record on a UR robot that is not a joint-limit failure is judged
+    identically by G4 and is marked so; anything else still under G3 is reported (it should be none)."""
+    import re
+    for name in ("cycle", "scene_error"):
+        f = T / f"{name}.json"; d = json.loads(f.read_text()); n = left = 0
+        for st, s in d["sets"].items():
+            for k, p in s["planners"].items():
+                for r in (p.get("records") or []) + (p.get("no_error") or []):
+                    if r.get("gate_rule") != "G3":
+                        continue
+                    whys = [x.get("why") or "" for x in r.get("passes", [])] + [r.get("why") or ""]
+                    if st != "mbm_panda" and not any(re.search("joint limits", w) for w in whys):
+                        r["gate_rule"] = IDENT; n += 1
+                    else:
+                        left += 1
+        d["gate_rules"] = dict(d.get("gate_rules") or NOTE, G4="fourth review: rest at a quarter of the limit everywhere, Panda jerk at 1 ms "
+                               "as libfranka, the harness spline within joint limits", **{"G3, identical under G4": IDENT})
+        f.write_text(json.dumps(d, indent=1, default=float))
+        print(f"{name}: {n} G3 records marked identical under G4; {left} G3 records left (not identical by construction)")
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--results", default=str(ROOT / "results"))
-    ap.add_argument("--carry"); ap.add_argument("--sets", default="mbm_panda,mbm_ur5"); a = ap.parse_args()
+    ap.add_argument("--carry"); ap.add_argument("--g4", action="store_true"); ap.add_argument("--sets", default="mbm_panda,mbm_ur5"); a = ap.parse_args()
     T = Path(a.results) / "tracks"
+    if a.g4:
+        return g4(T)
     if a.carry:
         return carry(T, set(a.carry.split(",")), set(a.sets.split(",")))
     # torque: the UR5e sets rest on R11's runs (decision 2), the Panda and UR5 on R9's (T1, before it)

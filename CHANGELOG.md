@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.8.0 (unreleased, local; fourth review of 2026-12-06)
+
+- **Gate rule G4 (docs/runs.md, "Fourth review").** On the Panda (where jerk is judged) the end-acceleration tolerance
+  is a quarter of the limit, as on the UR robots (G3 raised it above the Panda's acceleration limits), read at 1 ms by
+  a difference exact for a cubic last 2 ms ending at rest; jerk is judged as libfranka differences positions, at 1 ms;
+  a knot-timed trajectory is slowed by scaling its knot times. The harness spline keeps a joint within its position
+  limits where the planner's knots are (a bounded C2 piecewise quintic for that joint only). Tests changed openly:
+  - `tests/test_gate.py::test_jerk_is_not_pass_fail_where_no_published_limit_exists` asserted that the judged and the
+    reported jerk readings are equal; under G4 the judged one is at 1 ms and the reported one at 2 ms, so it now
+    asserts both exceed the limit and the 1 ms reading is at least the 2 ms one.
+  - `test_too_fast_fails_on_limits_and_slow_down_fixes_it` slows the trajectory as the gate now does where jerk is
+    judged (from its knots) before checking it.
+  - New: a clamped stop at 0.69 of the acceleration limit fails on the Panda (real limits); the rest tolerance is the
+    same fraction on every robot; the Panda's Ruckig stops pass; the Panda's jerk is libfranka's 1 ms difference; a
+    trapezoid fails jerk on the Panda; the monotone slope bound; the spline stays within limits its knots respect and is
+    unchanged otherwise; a knot-timed slow-down is the same spline played slower.
+- **`rail_free` gets its mounting plane** (owner's decision): 6 of the 91 problems it put in collision were recovered
+  by IK for the same tool poses, 85 dropped; the set has 18 problems, all run (subsample `r13`).
+- **Figures:** the pooled figures pool the four sets with obstacles; `rail_free` is shown on its own.
+
 ## 0.7.0 (unreleased, local; third review of 2026-12-01)
 
 - **Item 1, one rest-to-rest rule (gate rule G3, docs/runs.md).** The gate judges every trajectory with its first and

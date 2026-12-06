@@ -1252,3 +1252,85 @@ knots; the base spheres; the recovered problems) and before anything is planned 
   with the true scene only at 20 mm (5 of 19); LINEAR_CUDA now solves 12 to 14 (none before); CUBIC solves none.
   CHOMP deterministic and TrajOpt with margin change by one or two runs per error size; every other entry is the same as
   before at every error size, except OMPL RRT\* at 20 mm (3 of 12 collide, was 4).
+
+## Fourth review (2026-12-06): G4, `rail_free` with its mounting plane, and the carried track rows (planned 2026-12-06 06:25; logged before applying)
+
+A fourth, closed-checklist review (2026-12-06) found: the Panda's rest tolerance (G3: the larger of a quarter of the
+acceleration limit and the jerk limit times 6 ms) is above every Panda acceleration limit, so a clamped stop with 0.69
+of the limit left passes, and the 2 ms jerk difference reads an acceleration step at half what Franka's 1 kHz
+controller reads (PTP's trapezoid passed at 0.50); the harness's quintic overshoots joint limits between knots that
+respect them (by 0.1 to 8.6 mrad), failing optimiser runs on "joint limits"; `rail_free` has no obstacle and lifts the
+pooled "Solved" column; the Panda and UR5 cycle and scene-error rows of the straight line, VAMP, OMPL and cuRobo V2 are
+v0.5 records carried by inference. The owner decided: add the mounting plane to `rail_free`.
+
+**G4, the rule** (`src/planner_bench/gate.py`, `traj.py`; every value fixed here). It differs from G3 only in:
+- **Rest (item C).** The end-acceleration tolerance is a quarter of the limit on every robot (G3's jerk-based raise is
+  removed). Where jerk is judged (the Panda) the end acceleration is read at h = 1 ms by [8d₁ − d₂]/2h², d_k = q(T−kh) −
+  q(T), exact when the last 2 ms is a cubic ending at zero velocity; the UR robots keep G3's 6 ms difference. Measured
+  before writing this (stored Panda trajectories, `.scratch/g4`): G3's 6 ms difference reads Ruckig's stops, which end
+  at zero acceleration within 2 ms at the Panda's limits, as up to 2.67 times a quarter of the limit (1.33 at 1 ms), so
+  the plain quarter with G3's difference would fail every Ruckig-timed Panda run on a reading error; the 2 ms form
+  reads them as at rest and a clamped stop exactly.
+- **Jerk (item C).** Where judged, the third backward difference at 1 ms, [q(t) − 3q(t−1) + 3q(t−2) − q(t−3)]/(1 ms)³, the
+  difference libfranka takes of commanded positions; elsewhere reported as before (central, 2 ms).
+- **Harness spline (item B).** `traj.spline_through` takes the joint limits: a joint whose quintic leaves its limits by
+  more than 10⁻⁵ rad (the gate's tolerance) while its knots do not is interpolated by a bounded C2 piecewise quintic
+  (PCHIP slopes cut to 2 times the smaller adjacent segment slope, zero acceleration at the knots: monotone segments,
+  so within the knots' range). Every other joint keeps the quintic. All harness-timed entries pass their robot's limits.
+- **Slow-down where jerk is judged.** A knot-timed trajectory is slowed by scaling its knot times (the same motion,
+  slower); PCHIP resampling, kept elsewhere, has acceleration steps between samples that a 1 ms jerk reads as up to
+  about 16 times the trajectory's jerk.
+- Cache version 5. Tests: a clamped stop at 0.69 of the limit fails on the Panda (real limits); the rest tolerance is
+  the same fraction everywhere; Ruckig's Panda stops pass; the jerk is libfranka's; a trapezoid fails jerk on the Panda;
+  the spline stays within limits its knots respect and is unchanged otherwise. One test changes openly (CHANGELOG 0.8.0):
+  `test_jerk_is_not_pass_fail_where_no_published_limit_exists` asserted equal judged and reported jerk readings.
+
+**What G4 can change, by construction.** On the UR robots (no judged jerk) G4 equals G3 except for a knot-timed
+trajectory (CHOMP, CHOMP deterministic, STOMP, TrajOpt both settings, PyRoki, cuRobo v0.7 `curobo`/`curobo-patched`)
+whose quintic left its limits, i.e. a run that failed on "joint limits". Every other UR record is judged identically
+and is marked `G3, identical under G4` (not re-planned). On the Panda every record can change.
+
+**G4 re-judge of the stored trajectories** (`scripts/regate_g4.py`, before writing this; the final file is written again
+after the code is committed, `results/diagnostics/g4_rejudge.json`): 6,894 stored trajectories (R12's kept tenth of
+every set, R10's kept tenth and R9's stored Panda and UR5 trajectories, the Panda example's carried entries), G3 as
+recorded at 9a9029e against G4 with knot-timed trajectories timed again from their stored knots (which reproduce the
+stored positions exactly). **No verdict changes for any Ruckig-timed entry or cuRobo V2 on the Panda, nor for any
+spline-timed entry's R12 trajectories on the Panda.** Changes: PTP on the Panda example (5 of 5 fail, stopping with
+acceleration left), LINEAR_CUDA (diagnostic) 2 of 20 on the Panda set (jerk, beyond the slow-down cap); on the UR5,
+PyRoki 0 → 6 of 9, TrajOpt example settings 20 → 25 of 30, cuRobo v0.7 and its patched build 3 → 4 of 4 (B: their
+spline now stays within the limits). The older clamped-cubic trajectories of R9 and R10 change too, but no current
+row rests on them except the torque track's carried entries (Ruckig-timed, unchanged).
+
+**`rail_free`'s mounting plane (item A).** `rail_pillars`' floor (top 40 mm below the arm's mounting plane), added to
+every problem (`scripts/add_rail_free_plane.py --write`). Dry run before writing this: 91 of 103 problems have a start
+or goal in collision; the IK recovery of item 7d (same procedure, seeded per problem) finds a collision-free solution for
+**6; 85 are dropped** (77 of their colliding ends put tool0 itself below the plane's top). The set keeps 18 problems,
+too few for a subsample: **subsample `r13` is all 18** (7 of r9's 30 remain, 2 of them recovered).
+
+**R13, planning again under G4** (`scripts/run_r13.sh`, through `scripts/run_r11.sh`, from a frozen worktree of the
+commit that registers this; log `runs/logs/R13.log`; output `runs/r13/`; conditions as R12: one planner timed at a time,
+8 GB disk floor, memory, load and GPU logged, kept tenth):
+- **A:** `rail_free`, subsample `r13`, every entry (25), 5 runs per CPU entry, 3 per GPU entry.
+- **B (UR):** the knot-timed entries with runs that failed on joint limits: on `mbm_ur5` (`r9`) CHOMP deterministic,
+  STOMP, TrajOpt both settings, PyRoki, `curobo`, `curobo-patched`; on `rail_pillars` (`r12`) CHOMP deterministic.
+- **C (Panda, `mbm_panda` r9 and the Panda example):** PTP and LIN (the re-judge changes PTP; both cheap), CHOMP
+  deterministic and STOMP (runs failing on joint limits there), the four cuRobo v0.7 rows (LINEAR_CUDA changes; the
+  others take minutes). Every other Panda entry is carried, marked `carried: <rule>; G4 changes no verdict of this
+  entry's stored trajectories (G4 re-judge)`.
+- Merged by `scripts/merge_r13.py` (as `merge_r12.py`).
+
+**T8, the tracks under G4** (`scripts/run_t8.sh`, after R13; log `runs/logs/T8.log`):
+- **Item D:** the Panda cycle (`mbm_panda`) and the Panda and UR5 scene-error sets: the straight line, every VAMP and
+  OMPL entry and cuRobo V2 are planned again (their v0.5 records are moved to `runs/<track>/before_g4/`). With C, every
+  other entry on the Panda track sets too; on the UR5 scene-error set the knot-timed entries with joint-limit failures.
+  On `rail_pillars`' cycle, CHOMP deterministic (two legs failed on joint limits).
+- Every other track record (UR5e cycle and scene error, UR5 scene error of the other entries) is a G3 record that G4
+  judges identically, marked so. Cartesian: judged again (no planning; UR5e, no spline: identical). Torque: R13's runs
+  where R13 planned, else as T7 (R12's runs; R9's stored trajectories for the carried Panda/UR5 entries, judged under G4).
+- **If time or disk runs out**, the rows not planned are left out of the figures and the README, and LIMITATIONS says so.
+- **Figures:** the pooled figures (fig_quality, fig_cost) pool the four sets with obstacles; `rail_free` gets its own
+  Solved column and is last, after a separator, in fig_scenes and fig_time, with the reason in the captions.
+
+**Expected,** written now: `rail_free` becomes harder only near the plane (18 problems; most sampling planners near
+all); B lifts the UR5 rows of PyRoki and TrajOpt (example settings) by several points; on the Panda, PTP solves nothing
+and the rest moves by at most a few runs. Expectations, not rules.

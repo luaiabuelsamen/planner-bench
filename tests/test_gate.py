@@ -22,11 +22,13 @@ def test_too_fast_fails_on_limits_and_slow_down_fixes_it(two_link):
     r1 = gate.check(two_link, Scene(), tr, LIM, S, G)
     assert not r1["valid"] and set(r1["reasons"]) <= gate.LIMIT_REASONS | gate.END_ACC_REASONS   # G3: a too-fast stop reads as accelerating
     s, _ = gate.slow_down_search(tr, LIM); assert s > 1                 # G3: a bisection, not the one-shot factor
-    r2 = gate.check(two_link, Scene(), slow_down(tr, s), LIM, S, G)
+    slowed = slow_down(tr, s, from_knots=True)            # G4: where jerk is judged, the gate re-times from the knots
+    r2 = gate.check(two_link, Scene(), slowed, LIM, S, G)
     assert r2["valid"], r2
-    assert abs(slow_down(tr, s).duration - s * tr.duration) < 2 * DT
+    assert abs(slowed.duration - s * tr.duration) < 2 * DT
+    assert abs(slow_down(tr, s).duration - slowed.duration) < DT / 2   # the same duration as PCHIP's resampling
     _, j2, ex, _ = gate.judge(two_link, Scene(), tr, LIM, S, G)
-    assert j2["valid"] and j2["scale"] == s and len(ex.q) == len(slow_down(tr, s).q)
+    assert j2["valid"] and j2["scale"] == s and len(ex.q) == len(slowed.q)
 
 
 def test_collision_is_not_fixed_by_slowing_down(two_link):
@@ -188,8 +190,10 @@ def test_the_harness_spline_starts_and_ends_at_rest(two_link):
 
 
 def test_ruckig_stops_pass_rest_at_the_pandas_jerk_limits(two_link):
-    """At high jerk limits a jerk-limited stop changes acceleration within one gate step: the rest tolerance for
-    acceleration then allows what the jerk limit allows over the difference's span (G2 amendment 1 for velocity)."""
+    """At the Panda's limits (acceleration limit / jerk limit = 2 ms) a jerk-limited stop changes its acceleration from
+    the limit to zero within 2 ms. G4 reads the end acceleration where jerk is judged by a difference exact for a cubic
+    last 2 ms ending at rest, so such a stop reads as at rest under the same tolerance as on the UR robots (G3 instead
+    raised the tolerance above the acceleration limit: fourth review, item C)."""
     lim = {"velocity": np.array([2.0, 2.0]), "acceleration": np.array([20.0, 20.0]), "jerk": np.array([10000.0, 10000.0])}
     tr = ruckig_through([S, G], *lim.values())
     r = gate.check(two_link, Scene(), tr, lim, S, G)
@@ -232,8 +236,10 @@ def test_a_run_that_needs_more_than_the_cap_fails_with_its_reason(two_link):
 def test_jerk_is_not_pass_fail_where_no_published_limit_exists(two_link):
     tr = _trapezoid()
     j, u = gate.check(two_link, Scene(), tr, LIM, S, G), gate.check(two_link, Scene(), tr, UR, S, G)
-    assert j["max_jerk_ratio"] == u["max_jerk_ratio"] > 1.05  # reported the same way ...
-    assert "jerk" in j["reasons"] and "jerk" not in u["reasons"] and u["jerk_judged"] is False   # ... judged only on the first
+    # G4 (fourth review, item C; CHANGELOG 0.8.0): where jerk is judged it is differenced at 1 ms as libfranka does, where
+    # it is only reported at 2 ms, so the two readings are no longer equal (this test asserted they were). Both see it.
+    assert j["max_jerk_ratio"] >= u["max_jerk_ratio"] > 1.05
+    assert "jerk" in j["reasons"] and "jerk" not in u["reasons"] and u["jerk_judged"] is False   # judged only on the first
 
 
 def test_the_ur_setups_do_not_judge_jerk_and_the_panda_setups_do():
@@ -270,3 +276,107 @@ def test_padding_makes_short_but_valid_trajectories_differencable(two_link):
     """Padding lengthens every trajectory by 40 ms, so a trajectory of MIN_SAMPLES samples is differenced in full."""
     v, a, j = gate.position_derivatives(gate.padded(np.zeros((gate.MIN_SAMPLES, 2))))
     assert len(v) == gate.MIN_SAMPLES + 2 * gate.PAD - 2 * gate.H_STEP and np.abs(j).max() == 0
+
+
+# G4 (docs/runs.md, fourth review). Item C: on the Panda the rest tolerance is the same fraction of the acceleration
+# limit as on the UR robots, and jerk is judged at 1 ms, as Franka's controller differences commanded positions.
+def _panda():
+    from pathlib import Path
+    from planner_bench.config import load_setup
+    return load_setup(Path(gate.__file__).parent / "sets/mbm_panda/setup.yaml")
+
+
+def _clamped_to(frac, lim, dof):
+    """A clamped cubic (zero end velocity) through 7 knots on a line, ending at frac x the acceleration limit of joint 0."""
+    from scipy.interpolate import CubicSpline
+    d = np.full(dof, 1.0); t = np.linspace(0, 1, 7)
+    a1 = abs(CubicSpline(t, np.outer(np.linspace(0, 1, 7), d), axis=0, bc_type="clamped")(1.0, 2)[0])
+    T = np.sqrt(a1 / (frac * lim["acceleration"][0]))             # end acceleration scales as 1/T^2
+    sp = CubicSpline(t * T, np.outer(np.linspace(0, 1, 7), d), axis=0, bc_type="clamped")
+    return sp(np.arange(int(round(T / DT)) + 1) * DT), sp, T
+
+
+def test_a_clamped_stop_at_069_of_the_acceleration_limit_fails_on_the_panda():
+    st = _panda(); lim = st.limits; dof = len(lim["acceleration"])
+    q, sp, T = _clamped_to(0.69, lim, dof)
+    assert abs(abs(sp(T, 2)[0]) / lim["acceleration"][0] - 0.69) < 1e-9 and np.abs(sp(T, 1)).max() < 1e-12
+    rs = gate.rest(q, lim)
+    assert not rs["end_at_rest"] and not rs["start_at_rest"]
+    r = gate.check(st.robot, Scene(), Trajectory(q), lim, q[0], q[-1])
+    assert {"start acceleration", "end acceleration"} <= set(r["reasons"]) and not r["valid_tol"]
+
+
+def test_the_rest_tolerance_is_the_same_fraction_of_the_limit_on_every_robot():
+    from pathlib import Path
+    from planner_bench.config import load_setup
+    root = Path(gate.__file__).parent
+    for st in ("mbm_panda", "mbm_ur5", "ur5e_pillars"):
+        lim = load_setup(root / "sets" / st / "setup.yaml").limits
+        np.testing.assert_allclose(gate.rest_acceleration_tolerance(lim), gate.REST_ACC_FRAC * lim["acceleration"])
+
+
+def test_the_pandas_ruckig_stops_read_as_at_rest_and_within_jerk():
+    st = _panda(); lim = st.limits
+    a, b = np.zeros(7), np.array([1.0, -0.5, 0.8, -1.2, 0.6, 1.5, -1.0])
+    tr = ruckig_through([a, b], lim["velocity"], lim["acceleration"], lim["jerk"])
+    rs = gate.rest(tr.q, lim)
+    assert rs["start_at_rest"] and rs["end_at_rest"]
+    ratios = gate.limit_ratios(tr.q, lim)
+    assert not gate.limit_failures(ratios, lim) and ratios[2] <= 1 + 1e-6      # a difference never reads above the peak
+
+
+def test_the_pandas_jerk_is_libfrankas_1ms_difference():
+    """A trapezoid's acceleration steps read, at 1 ms, what a 1 kHz controller differencing the same positions sees."""
+    q = np.cumsum(np.cumsum(np.r_[np.zeros(30), np.full(30, 10.0), np.zeros(30)] * DT) * DT)[:, None]
+    j = gate.jerk_1ms(q)
+    v = np.diff(q[:, 0]) / DT; acc = np.diff(v) / DT; jf = np.diff(acc) / DT       # libfranka's three backward differences
+    np.testing.assert_allclose(np.abs(j[:, 0]).max(), np.abs(jf).max())
+    assert np.abs(j).max() >= 0.5 * 10.0 / DT                                        # a step of A reads at least A / 2 ms
+
+
+def test_a_trapezoid_fails_jerk_on_the_panda():
+    from planner_bench.planners.industrial import trapezoid
+    st = _panda(); lim = st.limits
+    d = np.array([0.0, 1.0, 0, 0, 0, 0, 0]); s, sd, sdd = trapezoid(1.0, 1.5, lim["acceleration"][1])
+    r = gate.limit_ratios(s[:, None] * d, lim)
+    assert "jerk" in gate.limit_failures(r, lim)
+
+
+# Item B: the harness spline never leaves joint limits that its knots respect; where the quintic does, that joint is
+# interpolated by a bounded C2 piecewise quintic; elsewhere nothing changes.
+def test_the_monotone_slope_bound():
+    from planner_bench.traj import MONO_SLOPE
+    s = np.linspace(0, 1, 20001)
+    dq = lambda m0, m1: 30 * s**2 * (1 - s)**2 + m0 * (1 - s)**2 * (1 + 2 * s - 15 * s**2) + m1 * s**2 * (-12 + 28 * s - 15 * s**2)
+    for m0, m1 in ((MONO_SLOPE, 0), (0, MONO_SLOPE), (MONO_SLOPE, MONO_SLOPE)):
+        assert dq(m0, m1).min() >= -1e-12
+    assert dq(15 / 7 + 0.01, 15 / 7 + 0.01).min() < 0                                  # 15/7 is the exact bound
+
+
+def test_the_harness_spline_stays_within_limits_its_knots_respect():
+    from planner_bench import traj
+    assert traj.BOUND_TOL == gate.BOUND_TOL
+    t = np.linspace(0, 2.0, 9)
+    q = np.c_[[0.0, 0.9, 1.0, 1.0, 0.95, 1.0, 0.4, 0.0, 0.0], np.linspace(0, 0.5, 9)]     # joint 0 runs along its upper limit 1
+    lo, hi = np.array([-1.0, -1.0]), np.array([1.0, 1.0])
+    plain = spline_through(t, q)
+    assert plain.q[:, 0].max() > 1 + 1e-3                                                  # the quintic overshoots ...
+    b = spline_through(t, q, lo, hi)
+    assert b.q[:, 0].max() <= 1 + 1e-12 and b.bounded_joints == [0]                        # ... the harness's does not
+    np.testing.assert_array_equal(b.q[:, 1], plain.q[:, 1])                                # the other joint is untouched
+    idx = np.rint((t - t[0]) / DT).astype(int); np.testing.assert_allclose(b.q[idx, 0], q[:, 0], atol=1e-12)
+    assert np.abs(b.qd[[0, -1]]).max() < 1e-12 and np.abs(b.qdd[[0, -1]]).max() < 1e-12   # rest to rest
+    v, a, _ = gate.position_derivatives(gate.padded(b.q))
+    np.testing.assert_allclose(b.qdd[idx, 0], 0, atol=1e-9)                                # C2: zero acceleration at every knot, from both sides
+    same = spline_through(t, np.c_[np.linspace(0, 0.5, 9), np.linspace(0, 0.5, 9)], lo, hi)
+    assert same.bounded_joints == []
+    np.testing.assert_array_equal(same.q, spline_through(t, np.c_[np.linspace(0, 0.5, 9), np.linspace(0, 0.5, 9)]).q)
+
+
+def test_where_jerk_is_judged_a_knot_timed_slow_down_is_the_same_spline_played_slower():
+    tr = spline_through(np.linspace(0, 0.3, 7), np.linspace(S, G, 7))
+    a, b = slow_down(tr, 4.0, from_knots=True), slow_down(tr, 4.0)
+    assert len(a.q) == len(b.q) and np.abs(a.q - b.q).max() < 1e-6                     # the same motion ...
+    ja = np.abs(gate.jerk_1ms(gate.padded(a.q))).max(); jb = np.abs(gate.jerk_1ms(gate.padded(b.q))).max()
+    jc = np.abs(gate.position_derivatives(gate.padded(a.q))[2]).max()
+    assert ja < 1.5 * jc and jb > 4 * ja                  # ... but PCHIP's acceleration steps read as jerk at 1 ms

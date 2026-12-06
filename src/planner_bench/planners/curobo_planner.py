@@ -124,7 +124,7 @@ class CuRobo(Planner):
             K = kp.position.reshape(-1, len(names)).cpu().numpy().astype(float)[:, order]
             dt = float(res.optimized_dt.view(-1)[0].item())
             info["knot_start_err"] = float(np.abs(K[0] - query.start).max()); info["knot_goal_err"] = float(np.abs(K[-1] - query.goal).max())
-            return spline_through(np.arange(len(K)) * dt, K), info
+            return spline_through(np.arange(len(K)) * dt, K, self.setup.robot.lower, self.setup.robot.upper), info
         tr = res.get_interpolated_plan()
         if abs(float(res.interpolation_dt) - 0.001) > 1e-9:
             raise RuntimeError(f"cuRobo interpolation dt {res.interpolation_dt} != 0.001")

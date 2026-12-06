@@ -183,15 +183,16 @@ def build(robot, robot_cfg, model_name=None, set_text=None):
     return Dynamics(S, unit, cols, limit, name, float(grip), kept)
 
 
-def executed(pdir, timing_rec, result_rec):
-    """The trajectory a solved run would execute: as stored, or slowed by the factor the gate applied."""
+def executed(pdir, timing_rec, result_rec, lower=None, upper=None, from_knots=False):
+    """The trajectory a solved run would execute: as stored, or slowed by the factor the gate applied (with the joint
+    limits, as the gate slows it: traj.slow_down)."""
     from ..runner import load_traj
     tr = load_traj(Path(pdir) / timing_rec["file"])
     s = (result_rec.get("R2") or {}).get("scale")
-    return slow_down(tr, s) if s and not result_rec["R1"]["valid"] else tr
+    return slow_down(tr, s, lower, upper, from_knots) if s and not result_rec["R1"]["valid"] else tr
 
 
-def run_planner(dyn, pdir, result_planner):
+def run_planner(dyn, pdir, result_planner, lower=None, upper=None, from_knots=False):
     """Records for one planner on one set: one per run that passed the gate."""
     meta = json.loads((Path(pdir) / "timings.json").read_text())
     files = {(r["query"], r.get("seed", 0)): r for r in meta.get("records", []) if r.get("returned")}
@@ -199,7 +200,7 @@ def run_planner(dyn, pdir, result_planner):
     for r in result_planner.get("records") or []:
         if not r.get("solved_r2"):
             continue
-        tr = executed(pdir, files[(r["query"], r.get("seed", 0))], r)
+        tr = executed(pdir, files[(r["query"], r.get("seed", 0))], r, lower, upper, from_knots)
         # velocity and acceleration from the positions at the gate's step, as the gate judges them (decision 2)
         # on the padded positions, as the gate judges them (G3): the rest before and after is part of the motion
         qp = gate.padded(tr.q); qd, qdd, _ = gate.position_derivatives(qp)
@@ -214,7 +215,7 @@ def _job(args):
     from ..config import load_setup
     setup_path, subset, pdir, rp = args
     setup = load_setup(setup_path, subset)
-    return run_planner(build(setup.robot, setup.robot_cfg), pdir, rp)
+    return run_planner(build(setup.robot, setup.robot_cfg), pdir, rp, setup.robot.lower, setup.robot.upper, gate.jerk_judged(setup.limits))
 
 
 def store(setup_path, subset, pdir, result_planner):

@@ -37,17 +37,21 @@ plt.rcParams.update({"font.family": ["Times New Roman", "Liberation Serif", "Dej
 INK = "#111111"; MUTE = "#555555"; RULE = "#e0e0e0"
 FAM = ["#0072B2", "#009E73", "#D55E00"]; TINT = ["#a9cbe3", "#a6d9c8", "#f0c0a0"]
 FAMKEY = {"vamp": 0, "ompl": 1, "optimisation": 2}
-# the five full problem sets; the six-query examples are in docs/results.md
-SETS = ("mbm_panda", "mbm_ur5", "rail_pillars", "rail_free", "ur5e_pillars")
+# the five full problem sets; the six-query examples are in docs/results.md. The pooled figures and columns rest on the four
+# sets with obstacles (POOLED); `rail_free`, whose only obstacle is the arm's mounting plane, is shown on its own and never
+# pooled (fourth review, item A: pooled, its easy problems lifted the optimisers' Solved share by up to 11.5 points).
+ALL_SETS = ("mbm_panda", "mbm_ur5", "rail_pillars", "ur5e_pillars", "rail_free")
+FREE = "rail_free"
+SETS = POOLED = tuple(s for s in ALL_SETS if s != FREE)
 TITLE = {"mbm_panda": "Panda, MotionBenchMaker", "mbm_ur5": "UR5, MotionBenchMaker", "rail_pillars": "UR5e on a rail, pillars",
-         "rail_free": "UR5e on a rail, free", "ur5e_pillars": "UR5e, pillars"}
-D = {n: json.load(open(f"results/{n}.json")) for n in SETS}; P = {n: D[n]["planners"] for n in SETS}
+         "rail_free": "UR5e on a rail, mounting plane only (not pooled)", "ur5e_pillars": "UR5e, pillars"}
+D = {n: json.load(open(f"results/{n}.json")) for n in ALL_SETS}; P = {n: D[n]["planners"] for n in ALL_SETS}
 ABOUT = entries.about()
 ROWS = [k for k, v in ABOUT.items() if v["kind"] == "planner" and v.get("figure", True)]      # entries drawn as rows
 GROUPS = entries.groups(ROWS)
 FAMOF = {k: FAMKEY[ABOUT[k]["family"]] for k in ROWS}
 LABEL = {k: lab for _, items in GROUPS for k, lab in items}
-TOL_MM = 1e3 * max((D[s].get("gate") or {}).get("penetration_tolerance_m", 0.0) for s in SETS)
+TOL_MM = 1e3 * max((D[s].get("gate") or {}).get("penetration_tolerance_m", 0.0) for s in ALL_SETS)
 MIN_REPEATS = 5
 
 
@@ -224,6 +228,8 @@ PCT = dict(xlim=(0, 100), ticks=[0, 50, 100])
 rowfig([
     col("Solved", f"% of runs, {TOL_MM:g} mm tol.", solved_share, better="high", **PCT, mmd=5, mmd_text="5 percentage points",
         mark=lambda k: (lambda c: c and c["m"])(solved_share(k, "solved_r1"))),
+    col("Solved, rail free", "% of runs, not pooled", lambda k: solved_share(k, sets=(FREE,)), better="high", **PCT, mmd=5, mmd_text="5 percentage points",
+        mark=lambda k: (lambda c: c and c["m"])(solved_share(k, "solved_r1", sets=(FREE,)))),
     col("Planning time", "the planner's own", lambda k: med(k, lambda r: (r.get("info") or {}).get("t_plan_s")), better="low", **TIME, mmd=1e-3, mmd_text="1 ms"),
     col("Time to trajectory", "planning + harness", lambda k: med(k, tt), better="low", **TIME,
         why="it includes the harness's own time-parameterisation; the planning-time column is the one ringed"),
@@ -295,17 +301,20 @@ rowfig([
 rows, heads, YMAX = layout(); fig = plt.figure(figsize=(7.2, 4.1)); ax = fig.add_axes([0.235 + 0.012, 0.02, 0.74, 0.97]); ax.set_ylim(YMAX - 0.4, -0.6)
 MBM_ORDER = sorted(D["mbm_panda"]["scenes"])                 # one order of the scene families for both MotionBenchMaker robots
 order = lambda s: [f for f in MBM_ORDER if f in D[s]["scenes"]] + [f for f in D[s]["scenes"] if f not in MBM_ORDER]
-QS = [(s, f) for s in SETS for f in order(s)]; ax.axis("off")
+QS = [(s, f) for s in ALL_SETS for f in order(s)]; ax.axis("off")
 NPROB = {(s, f): len({r["query"] for k in ROWS for r in (P[s].get(k, {}).get("records") or []) if r["scene"] == f}) for s, f in QS}
 FEW = {sf for sf, n in NPROB.items() if n < 5}               # columns that rest on fewer than five problems: drawn hollow
-gap = {s: 0.6 * i for i, s in enumerate(SETS)}; xs = [i + gap[s] for i, (s, f) in enumerate(QS)]; ax.set_xlim(-0.6, max(xs) + 2.2)
+gap = {s: 0.6 * i + (0.9 if s == FREE else 0) for i, s in enumerate(ALL_SETS)}; xs = [i + gap[s] for i, (s, f) in enumerate(QS)]; ax.set_xlim(-0.6, max(xs) + 2.2)
 for x, (s, f) in zip(xs, QS):
     ax.plot([x, x], [0.6, YMAX - 0.6], color=RULE, lw=0.5, zorder=1)
     ax.text(x, -0.1, f.replace("_", " "), rotation=40, ha="left", va="bottom", fontsize=6.0, rotation_mode="anchor")
-for s in SETS:
+for s in ALL_SETS:
     xx = [x for x, (ss, _) in zip(xs, QS) if ss == s]
     ax.text(min(xx) - 0.25, -4.7, {"mbm_panda": "Panda\nMotionBenchMaker", "mbm_ur5": "UR5\nMotionBenchMaker", "rail_pillars": "UR5e rail\npillars",
-                                   "rail_free": "UR5e rail\nfree", "ur5e_pillars": "UR5e\npillars"}[s], ha="left", va="bottom", fontsize=6.8, fontweight="bold", linespacing=1.05)
+                                   "rail_free": "UR5e rail,\nplane only", "ur5e_pillars": "UR5e\npillars"}[s], ha="left", va="bottom", fontsize=6.8, fontweight="bold", linespacing=1.05,
+            color=MUTE if s == FREE else INK)
+xf = min(x for x, (ss, _) in zip(xs, QS) if ss == FREE) - 0.75
+ax.plot([xf, xf], [-0.2, YMAX - 0.6], color=MUTE, lw=0.6, ls=(0, (2, 2)), zorder=1)
 for yy, k, lab, _ in rows:
     for x, (s, fam) in zip(xs, QS):
         R = [r for r in (P[s].get(k, {}).get("records") or []) if r["scene"] == fam]
@@ -341,7 +350,7 @@ def curve(k, s):
 
 
 fig = plt.figure(figsize=(7.2, 3.5)); NC = 3; PW, PH, GUT = 0.180, 0.335, 0.132
-for i, (s, tag) in enumerate(zip(SETS, "abcde")):
+for i, (s, tag) in enumerate(zip(ALL_SETS, "abcde")):
     r_, c_ = divmod(i, NC)
     ax = fig.add_axes([0.065 + c_ * (PW + GUT), 0.585 - r_ * 0.47, PW, PH])
     ends = []
@@ -372,7 +381,7 @@ for i, (s, tag) in enumerate(zip(SETS, "abcde")):
         # a short leader from the line's end to just before the label, so it never runs into the text
         ax.plot([1.0, 1.035], [ye / 101, y / 101], transform=ax.transAxes, color=c, lw=0.4, clip_on=False, zorder=3)
         ax.text(1.045, y / 101, lab, transform=ax.transAxes, fontsize=6.0, color=c, va="center", ha="left", clip_on=False)
-    if r_ == 1 or i + NC >= len(SETS):
+    if r_ == 1 or i + NC >= len(ALL_SETS):
         ax.set_xlabel("time to an executable trajectory", fontsize=6.6)
     if c_ == 0:
         ax.set_ylabel("runs solved within time (%)", fontsize=6.6)
@@ -433,7 +442,7 @@ def current_rule(rec):
     """A track record judged under the gate's current rule, or carried with the G3 re-judge's finding that the rule
     changes none of that entry's stored verdicts (third review, item 4)."""
     g = rec.get("gate_rule") or ""
-    return g == _gate.RULE or g.startswith("carried")
+    return g == _gate.RULE or g.startswith("carried") or g.startswith("G3, identical under G4")
 
 
 def track_rows(fig, recs_of):
@@ -565,12 +574,12 @@ if SE:
 
 
 # ---------- the gallery: docs/figs/README.md, with every number taken from the result files ----------
-def sample_phrase():
+def sample_phrase(sets=ALL_SETS):
     """'230 of 1,697 problems, pre-registered subsample; 5 runs per problem for CPU entries, 3 for GPU entries'"""
-    n = sum(D[s]["queries"] for s in SETS); total = sum(D[s].get("queries_in_set") or D[s]["queries"] for s in SETS)
+    n = sum(D[s]["queries"] for s in sets); total = sum(D[s].get("queries_in_set") or D[s]["queries"] for s in sets)
     seeds = {}
     for k in ROWS:
-        for s in SETS:
+        for s in sets:
             if k in P[s] and not P[s][k].get("error"):
                 seeds.setdefault(ABOUT[k]["runs_on"], set()).add(P[s][k].get("seeds") or 1)
     how = ", ".join(f"{' or '.join(str(x) for x in sorted(v))} run{'s' if max(v) > 1 else ''} per problem for {on} entries" for on, v in sorted(seeds.items()))
@@ -595,6 +604,21 @@ def why_zero(keys, recs_of, why_of, fig, is_zero=None, name=None):
     return (f" Rows at 0% and why their runs failed: " + ". ".join(out) + ".") if out else ""
 
 
+def free_note():
+    """Fourth review, item A: why rail_free is not pooled, with the numbers from the results files."""
+    def share(k, sets):
+        R = recs(k, sets)
+        return 100 * sum(bool(r.get("solved_r2")) for r in R) / len(R) if R else None
+    lift = {k: share(k, ALL_SETS) - share(k, POOLED) for k in ROWS if share(k, POOLED) is not None and share(k, ALL_SETS) is not None}
+    top = max(lift, key=lift.get) if lift else None
+    sl = share("straight-line", (FREE,)); nf = D[FREE]["queries"]; npool = sum(D[s]["queries"] for s in POOLED)
+    return (f" Every column but the second is pooled over the four problem sets with obstacles ({npool} problems). The second is `rail_free` alone "
+            f"({nf} problems), whose only obstacle is the arm's mounting plane: the straight line, which plans around nothing, solves "
+            f"{sl:.0f}% of its runs, so pooled it would lift the optimisers' Solved share (by up to {lift[top]:.1f} percentage points, "
+            f"{ABOUT[top]['fig']}) and narrow the gap to the sampling planners. It is shown on its own here, last in the scene-family and "
+            f"time figures, and is in no pooled column of any figure.") if top else ""
+
+
 def carried_caption():
     """Third review, item 7e: rows carried from an earlier rule, named, with why (from the results files)."""
     by = {}
@@ -615,7 +639,7 @@ def carried_caption():
 
 
 def gallery():
-    c = entries.counts(); S = sample_phrase(); few = sorted({f for _, f in FEW})
+    c = entries.counts(); S = sample_phrase(); SP = sample_phrase(POOLED); few = sorted({f for _, f in FEW})
     TQS = "Not computed"
     if TQ:                                                  # the torque track rests on the stored trajectories of the earlier run
         TQS = ("Computed on stored trajectories, every record under the gate's current rule (G3): for the UR5e sets, and for the entries "
@@ -649,19 +673,19 @@ Drawn by `scripts/figs.py` and `scripts/fig_system.py` from `results/*.json`; na
 ![Block diagram: problem, planners, one gate, measures](fig_system.png)
 
 ## Quality
-{S}. Solved share with its 95% interval (the small tick is the share as returned, before the gate's uniform slow-down, where it differs), the planner's own planning time, the time to a 1 kHz trajectory (planning plus the harness's time-parameterisation), path length, closest approach to an obstacle, and the seconds of motion of the trajectory that passed the gate, as executed: timed by the planner where it times its own trajectory (cuRobo, PyRoki), otherwise by the harness, whose time law stops at every waypoint of the sampling planners' paths and puts its spline (a quintic that starts and ends at rest) through the optimisers' positions and through PyRoki's and cuRobo v0.7's timed knots ([docs/measures.md](../measures.md)); this column has no ring, because who timed it differs.{carried_caption()}{why_zero(ROWS, lambda k: recs(k), lambda r: None if r.get("solved_r2") else (r.get("why") or "not solved"), "fig_quality")}
+{SP}.{free_note()} Solved share with its 95% interval (the small tick is the share as returned, before the gate's uniform slow-down, where it differs), the planner's own planning time, the time to a 1 kHz trajectory (planning plus the harness's time-parameterisation), path length, closest approach to an obstacle, and the seconds of motion of the trajectory that passed the gate, as executed: timed by the planner where it times its own trajectory (cuRobo, PyRoki), otherwise by the harness, whose time law stops at every waypoint of the sampling planners' paths and puts its spline (a quintic that starts and ends at rest) through the optimisers' positions and through PyRoki's and cuRobo v0.7's timed knots ([docs/measures.md](../measures.md)); this column has no ring, because who timed it differs.{carried_caption()}{why_zero(ROWS, lambda k: recs(k), lambda r: None if r.get("solved_r2") else (r.get("why") or "not solved"), "fig_quality")}
 ![Solved, planning time, time to trajectory, path length, closest approach and trajectory duration for {len(ROWS)} planner entries](fig_quality.png)
 
 ## Cost and repeatability
-{S}. Spread cells are empty for entries with fewer than five runs per problem. Build and warm-up is what a planner costs once per start, before its first plan.
+{SP}; pooled over the four sets with obstacles, as the quality figure. Spread cells are empty for entries with fewer than five runs per problem. Build and warm-up is what a planner costs once per start, before its first plan.
 ![Time spread, path spread, strict re-check failures, build and warm-up time, peak memory and energy per plan](fig_cost.png)
 
 ## Which scene families each planner solves
-{S}. The scene families are in the same order for both MotionBenchMaker robots. Hollow dots are columns with fewer than five problems ({', '.join(f'`{x}`' for x in few) or 'none'}).
+{S}. The scene families are in the same order for both MotionBenchMaker robots. `rail_free` (mounting plane only) is last, after the dashed line, and is not pooled with the others anywhere. Hollow dots are columns with fewer than five problems ({', '.join(f'`{x}`' for x in few) or 'none'}).
 ![Planner by scene family grid](fig_scenes.png)
 
 ## Solved within time
-{S}. One labelled line per family and problem set: the family's entry that solves most there; the band is the range of the family's other entries. This is where the entries' different budgets show: the dotted lines are the time budgets in use (1 s for OMPL RRT\\*, at most 1 s for BIT\\*, 10 s per attempt for CHOMP and STOMP; every entry stops at 30 s, the right edge), and the entries with an iteration cap instead are listed in [docs/planners.md](../planners.md).
+{S}. One panel per problem set, `rail_free` (mounting plane only) last, (e); nothing is pooled. One labelled line per family and problem set: the family's entry that solves most there; the band is the range of the family's other entries. This is where the entries' different budgets show: the dotted lines are the time budgets in use (1 s for OMPL RRT\\*, at most 1 s for BIT\\*, 10 s per attempt for CHOMP and STOMP; every entry stops at 30 s, the right edge), and the entries with an iteration cap instead are listed in [docs/planners.md](../planners.md).
 ![Share of runs solved within a given time, per problem set](fig_time.png)
 
 ## What cuRobo's 1 ms positions imply, by output and by window

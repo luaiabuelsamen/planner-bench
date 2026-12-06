@@ -42,20 +42,58 @@ class Trajectory:
         return d
 
 
-def spline_through(t, q):
+BOUND_TOL = 1e-5      # rad: the gate's joint-limit tolerance (gate.BOUND_TOL; a test keeps the two equal)
+MONO_SLOPE = 2.0      # knot slope bound, in units of the adjacent segments' mean slopes, that keeps a quintic Hermite
+                      # segment with zero end accelerations monotone (exact bound 15/7; tests/test_gate.py)
+
+
+def bounded_quintic(x, y):
+    """One joint's knots -> a piecewise quintic Hermite (scipy BPoly) that never leaves the range of the two knots of
+    each segment, so it never leaves the joint's limits if the knots do not. At each knot: the value; the slope of the
+    shape-preserving cubic (PCHIP: zero where the knots turn, else a weighted harmonic mean of the neighbouring
+    segments' slopes), cut to MONO_SLOPE times the smaller of them, which keeps each segment monotone; zero
+    acceleration (so the curve is C2). Zero slope at both ends: rest to rest, as the quintic spline."""
+    from scipy.interpolate import BPoly
+    x = np.asarray(x, float); y = np.asarray(y, float)
+    m = PchipInterpolator(x, y)(x, 1) if len(x) > 2 else np.zeros_like(y)
+    d = np.diff(y) / np.diff(x)
+    cap = np.full_like(y, np.inf); cap[1:] = np.abs(d); cap[:-1] = np.minimum(cap[:-1], np.abs(d))
+    m = np.sign(m) * np.minimum(np.abs(m), MONO_SLOPE * cap); m[0] = m[-1] = 0.0
+    return BPoly.from_derivatives(x, np.stack([y, m, np.zeros_like(y)], 1))
+
+
+def spline_through(t, q, lower=None, upper=None):
     """Timed knots -> 1 kHz samples of the interpolating quintic spline with zero velocity and zero acceleration at both
     ends (rest to rest; C4 inside). The knots' times are stretched (by at most one sample period over the whole
     trajectory) so that the duration is a whole number of milliseconds and the last 1 kHz sample is the last knot.
     Up to v0.6 this was a clamped cubic: zero velocity at the ends but up to the acceleration limit there, a step that
-    the gate's padding (G3) sees."""
+    the gate's padding (G3) sees.
+
+    Joint limits (G4, fourth review): with `lower` and `upper` given, a joint whose spline leaves its limits by more
+    than BOUND_TOL while its knots are within them is interpolated instead by bounded_quintic (a shape-preserving,
+    C2 piecewise quintic, rest to rest, which stays within its knots' range); every other joint keeps the spline, so a
+    trajectory whose spline stays within its limits is unchanged. Joints so interpolated are listed in `bounded_joints`.
+    Up to G3 the spline could overshoot a limit between knots that respect it, by up to 8.6 mrad (fourth review)."""
     t = np.asarray(t, float); q = np.asarray(q, float)
     T = float(t[-1] - t[0]); n = max(int(np.ceil(T / DT - 1e-9)), 1)
     x = (t - t[0]) * (n * DT / T)
     z = np.zeros(q.shape[1])
     sp = make_interp_spline(x, q, k=5, bc_type=([(1, z), (2, z)], [(1, z), (2, z)]), axis=0)
     ts = np.arange(n + 1) * DT
-    out = sp(ts); out[0], out[-1] = q[0], q[-1]
-    return Trajectory(out, sp(ts, 1), sp(ts, 2), knots_t=t.copy(), knots_q=q.copy())
+    out, qd, qdd = sp(ts), sp(ts, 1), sp(ts, 2)
+    bounded = []
+    if lower is not None and upper is not None:
+        lo = np.broadcast_to(np.asarray(lower, float), z.shape); hi = np.broadcast_to(np.asarray(upper, float), z.shape)
+        for j in range(q.shape[1]):
+            over = max(float(np.max(lo[j] - out[:, j])), float(np.max(out[:, j] - hi[j])))
+            knots_in = float(np.max(lo[j] - q[:, j])) <= BOUND_TOL and float(np.max(q[:, j] - hi[j])) <= BOUND_TOL
+            if over > BOUND_TOL and knots_in:
+                b = bounded_quintic(x, q[:, j])
+                out[:, j], qd[:, j], qdd[:, j] = b(ts), b(ts, 1), b(ts, 2); bounded.append(j)
+    out[0], out[-1] = q[0], q[-1]
+    tr = Trajectory(out, qd, qdd, knots_t=t.copy(), knots_q=q.copy())
+    tr.bounded_joints = bounded
+    return tr
 
 
 def ruckig_through(path, vmax, amax, jmax):
@@ -93,16 +131,25 @@ def ruckig_through(path, vmax, amax, jmax):
     return Trajectory(np.concatenate(out_q), np.concatenate(out_v), np.concatenate(out_a), knots_q=q.copy())
 
 
-def slow_down(traj: Trajectory, s: float) -> Trajectory:
+def slow_down(traj: Trajectory, s: float, lower=None, upper=None, from_knots=False) -> Trajectory:
     """Play traj s >= 1 times slower: q2(t) = q(t / s), derivatives scaled by 1/s and 1/s^2. The new duration is s times
     the old rounded up to a whole millisecond, so that the last sample is the last position (up to v0.6 the last
-    sample could fall up to 1 ms before the end). Resampled with a shape-preserving piecewise cubic (PCHIP; G3
-    amendment 1), which never leaves the range of the two samples it is between: a not-a-knot spline overshot at the
-    kinks of piecewise-linear positions, past joint limits the samples themselves kept."""
+    sample could fall up to 1 ms before the end).
+    from_knots (the gate sets it where jerk is judged, G4): a trajectory the harness spline made from timed knots
+    (knots_t given) is the same spline through the same knots with every knot time scaled by the same factor: exactly
+    the original played slower, as smooth as it, and within the joint limits `lower`/`upper` as spline_through keeps it.
+    Otherwise it is resampled with a shape-preserving piecewise cubic (PCHIP; G3 amendment 1), which never leaves the
+    range of the two samples it is between (a not-a-knot spline overshot at the kinks of piecewise-linear positions,
+    past joint limits the samples themselves kept). PCHIP is C1: its acceleration steps at the original samples, which
+    the jerk difference at 1 ms, where jerk is judged, reads as up to about 16 times the trajectory's own jerk; the
+    differences at 2 ms, which judge velocity and acceleration, are not affected."""
     if s <= 1.0:
         return traj
     n = len(traj.q); t = np.arange(n) * DT; T = t[-1]
     m = max(int(np.ceil(T * s / DT - 1e-9)), 1)
+    if from_knots and traj.knots_t is not None and traj.knots_q is not None and T > 0:
+        kt = np.asarray(traj.knots_t, float); kt = (kt - kt[0]) * (m * DT / (kt[-1] - kt[0]))
+        return spline_through(kt, traj.knots_q, lower, upper)
     ts = np.linspace(0.0, T, m + 1); s_eff = m * DT / T if T > 0 else s
     sp = PchipInterpolator(t, traj.q, axis=0)
     q = sp(ts); q[0], q[-1] = traj.q[0], traj.q[-1]

@@ -175,9 +175,12 @@ def duration_table(rows):
     for r in _ran(rows):
         if not r["solved"]:
             out.append([r["label"], "none solved", "", ""]); continue
-        own = entries.about().get(r["planner"], {}).get("own_timing")
-        fam = entries.about().get(r["planner"], {}).get("family")
-        who = "the planner" if own else "the harness: Ruckig, a stop at every waypoint" if fam in ("vamp", "ompl") or r["planner"] == "straight-line" else "the harness: a cubic spline through its positions"
+        a = entries.about().get(r["planner"], {})
+        own, fam = a.get("own_timing"), a.get("family")
+        knots = r["planner"] == "pyroki" or (a.get("options") or {}).get("output") == "knots"
+        who = ("its own timed knots, through the harness's quintic spline" if knots else "the planner" if own
+               else "the harness: Ruckig, a stop at every waypoint" if fam in ("vamp", "ompl") or r["planner"] == "straight-line"
+               else "the harness: a quintic spline through its positions")
         out.append([r["label"], t(r["t_exec_s"]) + t_range(r["ci"]["t_exec_s"]), who,
                     t(r["common_duration_s"]) + t_range(r["ci"]["common_duration_s"])])
     return md(head, out)

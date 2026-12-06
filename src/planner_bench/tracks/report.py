@@ -275,7 +275,8 @@ def controller_section(res):
              "interface. These numbers say what the controller commands, not how accurately a robot would move.** Median over the trajectories, the "
              "largest in brackets. "
              "**The trajectories sent are stored ones that passed the gate, timed as the gate passed them:** by the harness's time law for "
-             "VAMP, OMPL, CHOMP, STOMP and TrajOpt (a stop at every waypoint, or a cubic spline through the positions), not by the planner; "
+             "VAMP, OMPL, CHOMP, STOMP and TrajOpt (a stop at every waypoint, or the spline of the time, a clamped cubic, through the positions: "
+             "these trajectories predate G3's quintic), not by the planner; "
              "cuRobo and PyRoki by their own timing. The gate of the time (before decision 2) judged cuRobo on the acceleration it reports; the controller is sent positions "
              "only, which for cuRobo v0.7 imply much larger accelerations (see the diagnostic above). "
              "Plan and amendment: [runs.md](runs.md), T3; definitions: [measures.md](measures.md).\n"]

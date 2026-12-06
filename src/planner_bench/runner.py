@@ -61,7 +61,7 @@ def board_cost(meta):
     return out
 
 
-CACHE_VERSION = "4"    # raise when gate.py or metrics.py change what they compute (3: positions only, decision 2; 4: G3)
+CACHE_VERSION = "5"    # raise when gate.py or metrics.py change what they compute (3: positions only, decision 2; 4: G3; 5: G4)
 
 
 def gate_planner(setup, pdir, limit=0, cache=False, pool=None, drop=False, keep_every=0):
