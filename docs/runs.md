@@ -1213,3 +1213,20 @@ knots; the base spheres; the recovered problems) and before anything is planned 
     The carried entries are unchanged by construction.
 - **As expected in the registration** for cuRobo's main row and CUBIC row; LINEAR_CUDA passes more often than the smoke
   of D3 suggested because jerk is no longer judged on the UR robots and the search finds factors below the cap.
+
+### T7 resumption (registered 2026-12-05 23:55, before anything is planned again)
+
+- **What happened:** T7 started 2026-12-02 18:04 as registered. The Cartesian re-judge finished (18:05). The cycle
+  track finished and measured 20 of its 26 entries (straight line to TrajOpt with margin). A power loss at about 21:21 stopped
+  it during cuRobo v0.7's first pass on `rail_pillars`. cuRobo v0.7 had been measured on `mbm_panda` and `ur5e_pillars`.
+  Scene error and torque never started. The empty output folder of the cut pass was removed; nothing else was touched.
+- **Resumed as registered, nothing re-planned that was measured** (`scripts/run_t7_resume.sh`, from the same frozen copy
+  `.scratch/wt_r12`, whose code is the same as `main`'s for every file the run imports): cycle for cuRobo v0.7
+  (`rail_pillars` only; the track code keeps measured sets), `curobo-cubic`, `curobo-default`, `curobo-patched`,
+  cuRobo V2 and PyRoki; then scene error and torque by `scripts/run_t7.sh` unchanged (`TRACKS="scene_error torque"`).
+  The first start had already moved the earlier records to `before_g3/`, so the resumption moves no cycle records.
+- **One deviation, stated now:** free disk is 8.44 GiB, under the tracks' own floor of 8.5 GiB (`tracks/common.py`),
+  which would stop every entry. For this start the floor is the job's 8 GB (`scripts/pb_floor8.py` sets it; no other
+  change). The tracks keep no trajectories after measuring (each set is a few MB), so this costs no margin in practice.
+- **Conditions** as T7: one entry at a time, GPU idle before GPU entries, memory and load logged, log `runs/logs/T7.log`.
+  No figure is drawn and no test is run while it plans.
