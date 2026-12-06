@@ -1214,7 +1214,7 @@ knots; the base spheres; the recovered problems) and before anything is planned 
 - **As expected in the registration** for cuRobo's main row and CUBIC row; LINEAR_CUDA passes more often than the smoke
   of D3 suggested because jerk is no longer judged on the UR robots and the search finds factors below the cap.
 
-### T7 resumption (registered 2026-12-05 23:55, before anything is planned again)
+### T7 resumption (registered 2026-12-05 23:50, commit 1929a0e, before anything is planned again; the heading first said 23:55, a time typed ahead of the clock)
 
 - **What happened:** T7 started 2026-12-02 18:04 as registered. The Cartesian re-judge finished (18:05). The cycle
   track finished and measured 20 of its 26 entries (straight line to TrajOpt with margin). A power loss at about 21:21 stopped
@@ -1230,3 +1230,25 @@ knots; the base spheres; the recovered problems) and before anything is planned 
   change). The tracks keep no trajectories after measuring (each set is a few MB), so this costs no margin in practice.
 - **Conditions** as T7: one entry at a time, GPU idle before GPU entries, memory and load logged, log `runs/logs/T7.log`.
   No figure is drawn and no test is run while it plans.
+
+### T7 result (2026-12-02 18:04 to 21:21, then, after the power loss, 2026-12-05 23:50 to 2026-12-06 04:52)
+
+- **Completed as registered**, with the resumption above: Cartesian judged again; cycle and scene error planned again
+  for the registered entries (no entry skipped, no second attempt, `not run: []` in both track logs); torque from R12's
+  runs and from R9's stored Panda and UR5 trajectories judged under G3. The carried entries on the Panda (cycle) and on the
+  Panda and UR5 (scene error), straight line, VAMP, OMPL and cuRobo V2, were marked by
+  `scripts/mark_gate_rules.py --carry` (390 cycle and 1,456 scene-error records). Every record of the four tracks with a
+  figure is now under G3 or carried. 1-minute load average 0.06 to 1.67 at an entry's start, about 4.5 during torque (nothing timed);
+  memory available 10.6 to 13.1 GB. The GPU was idle before every GPU entry.
+- **Disk:** 8.4 GiB free at the resumption. Another process outside the repo freed space during scene error, so it ended
+  at 17 GB. Nothing in the repo was deleted.
+- **Cycle** (legs solved of 90; cycles completed over the 14 cycles no leg end of which collides, before over all 18):
+  cuRobo v0.7, its own knots, **65 legs, 8 cycles** (before, its earlier records under the rule of their time: 27, 4 of 18); its patched build
+  the same; LINEAR_CUDA (diagnostic) 31, 3 (6, 0); CUBIC (diagnostic, new here) 6, 0. PTP 4 (10) and LIN 0 (6): their
+  trapezoids fail G3's rest condition. CHOMP deterministic 44 (47), TrajOpt with margin 51 (52), PyRoki 30 (34); every
+  other entry within one leg of before. The 4 `rail_pillars` cycles with a colliding leg end (0, 1, 2 and 5) are left out
+  of the share completed in the figure and in the table.
+- **Scene error:** cuRobo v0.7 solves more runs than before (19 to 21 of 35 per error size, was 14 or 15) and collides
+  with the true scene only at 20 mm (5 of 19); LINEAR_CUDA now solves 12 to 14 (none before); CUBIC solves none.
+  CHOMP deterministic and TrajOpt with margin change by one or two runs per error size; every other entry is the same as
+  before at every error size, except OMPL RRT\* at 20 mm (3 of 12 collide, was 4).

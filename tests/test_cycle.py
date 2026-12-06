@@ -25,10 +25,14 @@ def test_cycles_are_closed_loops_of_five_legs_with_free_endpoints(st):
             assert q.scene.to_dict() == legs[0].scene.to_dict()
             clear = min((q.scene.distance(setup.robot.spheres(c[None])) - setup.robot.sphere_radius).min() for c in (q.start, q.goal))
             assert (clear < 0.005) == (q.name in low), q.name
-        # the pick and place legs are existing queries of the bundled set
-        src = raw[5 * k]["from"]; base = {q.name: q for q in load_setup(setup.path.parents[3] / "sets" / st / "setup.yaml").queries}
-        assert np.array_equal(legs[1].start, base[src["scene_and_pick"]].start) and np.array_equal(legs[1].goal, base[src["scene_and_pick"]].goal)
-        assert np.array_equal(legs[3].start, base[src["place"]].start) and np.array_equal(legs[3].goal, base[src["place"]].goal)
+        # the pick and place legs are existing queries of the bundled set, as they were when the cycles were made: where
+        # item 7d of the third review recomputed a query's start or goal by IK, the bundled set keeps the original beside it
+        src = raw[5 * k]["from"]; bdir = setup.path.parents[3] / "sets" / st
+        orig = {r["name"]: r for r in json.loads((bdir / "problems.json").read_text())["queries"]}
+        base = {q.name: q for q in load_setup(bdir / "setup.yaml").queries}
+        end = lambda n, e: np.asarray(orig[n].get(f"original_{e}", getattr(base[n], e)), float)
+        assert np.array_equal(legs[1].start, end(src["scene_and_pick"], "start")) and np.array_equal(legs[1].goal, end(src["scene_and_pick"], "goal"))
+        assert np.array_equal(legs[3].start, end(src["place"], "start")) and np.array_equal(legs[3].goal, end(src["place"], "goal"))
 
 
 def test_cycle_summary_known_answer():

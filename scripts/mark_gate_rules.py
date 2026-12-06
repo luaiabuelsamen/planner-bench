@@ -9,6 +9,10 @@ Rules, by the run that made the record (docs/runs.md):
         at the last sample (G2 amendment 1); T6 and the R11 runs the UR5e torque rows rest on
   G3    the third review's rule (gate.RULE): written by the track code itself from then on
 A record that already carries `gate_rule` is left as it is. Each file gets a top-level `gate_rules` note.
+
+    python scripts/mark_gate_rules.py --carry ENTRY,... --sets SET,...   (after T7)
+marks those entries' cycle and scene-error records on those sets as carried: "carried: <rule>; G3 changes no verdict of
+this entry's stored trajectories (G3 re-judge)" (docs/runs.md, T7: their time law, Ruckig's, is unchanged by G3).
 """
 import argparse
 import json
@@ -25,9 +29,29 @@ def mark(rec, rule):
     rec.setdefault("gate_rule", rule)
 
 
+def carry(T, entries, sets):
+    for name in ("cycle", "scene_error"):
+        f = T / f"{name}.json"; d = json.loads(f.read_text()); n = 0
+        for st, s in d["sets"].items():
+            if st not in sets:
+                continue
+            for k, p in s["planners"].items():
+                if k not in entries:
+                    continue
+                for r in (p.get("records") or []) + (p.get("no_error") or []):
+                    g = r.get("gate_rule") or "v0.5"
+                    if not g.startswith(("carried", "G3")):
+                        r["gate_rule"] = f"carried: {g}; G3 changes no verdict of this entry's stored trajectories (G3 re-judge)"; n += 1
+        d.setdefault("gate_rules", NOTE); f.write_text(json.dumps(d, indent=1, default=float))
+        print(f"{name}: {n} records marked carried")
+
+
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--results", default=str(ROOT / "results")); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--results", default=str(ROOT / "results"))
+    ap.add_argument("--carry"); ap.add_argument("--sets", default="mbm_panda,mbm_ur5"); a = ap.parse_args()
     T = Path(a.results) / "tracks"
+    if a.carry:
+        return carry(T, set(a.carry.split(",")), set(a.sets.split(",")))
     # torque: the UR5e sets rest on R11's runs (decision 2), the Panda and UR5 on R9's (T1, before it)
     f = T / "torque.json"; d = json.loads(f.read_text())
     for st, s in d["sets"].items():

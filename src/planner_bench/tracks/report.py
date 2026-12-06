@@ -36,10 +36,12 @@ def torque_section(res):
              "and friction and motor inertia are not modelled, so real torques are higher.** A run is within the limits when the peak of "
              "|torque| ÷ limit over joints and time is at most 1. Shares are over each planner's own solved runs. "
              "**The timing scored is the trajectory as it passed the gate, so for most entries it is the harness's, not the planner's:** "
-             "the harness's time law for VAMP and OMPL (a stop at every waypoint) and for CHOMP, STOMP and TrajOpt (a cubic spline through "
-             "their positions), after the gate's uniform slow-down where that was needed; only cuRobo and PyRoki are scored on their own "
-             "timing. Velocity and acceleration: for the UR5e sets (R11) the positions differenced at 2 ms, as the gate judges them since "
-             "decision 2; for the Panda and UR5 (R9) those the gate used then, the planner's own where it supplied them. Plan: [runs.md](runs.md), T1 and T6; "
+             "the harness's time law for VAMP and OMPL (a stop at every waypoint) and for CHOMP, STOMP and TrajOpt (a quintic spline, at rest at "
+             "both ends, through their positions; PyRoki's and cuRobo v0.7's timed knots go through the same spline), after the gate's "
+             "slow-down where that was needed; only cuRobo V2 is scored on its own timing. Velocity and acceleration, for every row: the "
+             "positions held at rest before and after and differenced at the gate's step, as the gate judges them (G3). UR5e sets and the "
+             "entries planned again on the Panda and UR5: R12's runs; the other Panda and UR5 entries: R9's stored trajectories judged "
+             "again under G3. Plan: [runs.md](runs.md), T1, T6 and T7; "
              "definitions: [measures.md](measures.md).\n",
              "\n### Robots, sources and which payloads are within the rating\n",
              md(["Set", "Model", "Gripper in the model", "Rated payload"] + [kg(m) for m in P] + ["Inertias and limits from"],
@@ -201,9 +203,14 @@ def cycle_section(res):
             ". Each leg is planned on its own, twice, in two fresh processes with the same input and seed. A cycle is completed when all five legs "
             "pass the gate; its time is planning plus motion over the five legs. Planning time is the time until the planner answered, over every answer "
             "of both passes, solved or not. Cycle times are over each planner's own completed cycles, so they are not comparable between planners that "
-            "complete different cycles. The UR5e cycles are run T6's (the UR5e model, limits and position rule of decisions 1 to 3; legs whose "
-            "start or goal collides on that model are kept, so some cycles cannot be completed by any entry); the Panda's are T4 and T4b's "
-            "(the gate before decision 2), except cuRobo v0.7's default output, run in T6. Plan: [runs.md](runs.md), T4, T4b and T6; "
+            "complete different cycles. Every record is under the gate's current rule (G3; run T7): on the UR5e cycles every entry was planned "
+            "again; on the Panda's the entries planned again in R12 (the spline-timed ones, PTP, LIN, PyRoki and the cuRobo v0.7 rows); "
+            "the others (straight line, VAMP, OMPL, cuRobo V2) keep T4 and T4b's records, carried: G3 changed none of these entries' "
+            "verdicts on the stored trajectories of the main problem sets (G3 re-judge); the track's own trajectories were deleted after "
+            "measuring, so these records were not judged again. "
+            + (f"Cycles with a leg whose start or goal collides on the current model ({sum(len(s.get('cycles_blocked') or []) for s in res['sets'].values())}) "
+               "cannot be completed by any entry and are left out of *Cycles completed*; their legs stay in *Legs solved*. ") +
+            "Plan: [runs.md](runs.md), T4, T4b, T6 and T7; "
             "definitions: [measures.md](measures.md).\n",
             "\n### Cycles, cycle time, tail of the planning time, determinism\n",
             md(["Planner", "Legs solved", "Cycles completed", "Cycle time, s: median (largest)", "Planning share of cycle time, median",
@@ -231,8 +238,11 @@ def scene_error_section(res):
             f"each planned against a scene whose every obstacle is moved by {', '.join(str(mm) for mm in E)} mm in a fixed random direction, then checked "
             "against the true scene. *Solved* is in the scene the planner was given; *collides* is against the true scene, among the solved. "
             "Queries whose start or goal ends up inside a shifted obstacle cannot be solved by anyone: "
-            + ", ".join(f"{blocked[mm]} at {mm} mm" for mm in E) + ". The UR5e rows are run T6's (decisions 1 to 3); the Panda and UR5 rows T5's (the gate before decision 2), except cuRobo v0.7's "
-            "default output, run in T6. Plan: [runs.md](runs.md), T5 and T6; definitions: [measures.md](measures.md).\n",
+            + ", ".join(f"{blocked[mm]} at {mm} mm" for mm in E) + ". Every record is under the gate's current rule (G3; run T7): on the UR5e every entry was planned again; on the Panda and UR5 "
+            "the entries planned again in R12; the others (straight line, VAMP, OMPL, cuRobo V2) keep T5's records, carried: G3 changed none "
+            "of these entries' verdicts on the stored trajectories of the main problem sets (G3 re-judge); the track's own trajectories were "
+            "deleted after measuring, so these records were not judged again. Plan: [runs.md](runs.md), T5, T6 and T7; "
+            "definitions: [measures.md](measures.md).\n",
             "\n### Solved in the given scene, and collisions with the true scene\n",
             md(["Planner"] + [f"solved, {mm} mm" for mm in E] + [f"collides, {mm} mm" for mm in E] + ["Deepest penetration (mm)"], rows),
             "\n### Against the planner's closest approach with no error (same queries, main run)\n",

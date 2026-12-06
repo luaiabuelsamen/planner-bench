@@ -6,7 +6,7 @@ A **run** is one query planned once. A planner plans every query several times (
 
 ## Success
 
-- **Solved:** the trajectory passes the 1 kHz gate ([gate.md](gate.md)) and was ready within the budget (30 s). Counted at two penetration tolerances, the same for every planner: **0.1 mm** (the stated tolerance; the figures and every median below use it) and **zero**. "As returned" is the trajectory untouched; the main count also allows a uniform slow-down when the only failures are velocity, acceleration or jerk.
+- **Solved:** the trajectory passes the 1 kHz gate ([gate.md](gate.md)) and was ready within the budget (30 s). Counted at two penetration tolerances, the same for every planner: **0.1 mm** (the stated tolerance; the figures and every median below use it) and **zero**. "As returned" is the trajectory untouched; the main count also allows a uniform slow-down when the only failures are judged limits (velocity, acceleration, and jerk where a published limit exists), by the smallest factor up to 10 that passes, found by search; the factor is recorded per run (`R2.scale`; [gate.md](gate.md)).
 - **Penetration depth:** for every run that returned a trajectory, the deepest any robot sphere is inside an obstacle, and the deepest overlap of a checked sphere pair, at any 1 ms sample. The tables list the depths of every rejected run that touches something.
 - **Solved within a time budget:** the share of all runs with a gate-passing trajectory ready within 1 ms, 3 ms, … 30 s.
 
@@ -45,7 +45,7 @@ The distance from the nearest robot sphere to the nearest obstacle, sampled ever
 - **Motion time as executed** is what the main figure shows: the duration of the trajectory that passed the gate. Who timed it differs by planner ([planners.md](planners.md)), and the tables say which:
   - cuRobo, PyRoki and the baselines time their own trajectory.
   - **For the sampling planners (VAMP, OMPL) the harness's time law stops at every waypoint** (Ruckig, rest to rest on each straight segment, so that the trajectory stays on the lines the planner checked). That costs time at every waypoint; a controller that blends through waypoints would be faster. Their duration is therefore an upper bound on what those paths need, not a property of the planners.
-  - CHOMP, STOMP and TrajOpt return positions without times; the harness puts a cubic spline through them at the shortest duration within the limits.
+  - CHOMP, STOMP and TrajOpt return positions without times; the harness puts its spline through them (a quintic that starts and ends at rest; a cubic up to v0.6) at the shortest duration within the limits. PyRoki's and cuRobo v0.7's timed knots go through the same spline at their own times.
   - Because the timing is not one law for everyone, this column never carries a ring.
 - **Why there is no pass-through-waypoints law:** neither tool for it is usable here. The Ruckig on this board (community edition 0.19.4) computes a trajectory through intermediate waypoints only by sending them to a remote service, which a benchmark cannot depend on; TOPP-RA is not installed.
 - **Duration under one spline law, in the tables beside it.** The one time law that is the same for every planner's path and does not stop:

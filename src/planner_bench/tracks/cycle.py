@@ -131,9 +131,11 @@ def summarize(res, planner):
     legs = [r for s in res["sets"].values() for r in (s["planners"].get(planner) or {}).get("records", [])]
     if not legs:
         return None
-    cyc = {}
-    for st, s in res["sets"].items():
-        for r in (s["planners"].get(planner) or {}).get("records", []):
+    cyc, blocked = {}, set()
+    for st, s in res["sets"].items():                   # cycles with a leg whose start or goal collides on the current model leave
+        for r in (s["planners"].get(planner) or {}).get("records", []):     # the denominator (third review, item 4)
+            if r["cycle"] in set(s.get("cycles_blocked") or []):
+                blocked.add((st, r["cycle"])); continue
             cyc.setdefault((st, r["cycle"]), []).append(r["passes"][0])
     done = [c for c in cyc.values() if all(p["solved"] for p in c)]
     total = [sum(p["t_ready_s"] + p["t_exec_s"] for p in c) for c in done]
@@ -141,7 +143,7 @@ def summarize(res, planner):
     answers = [p["t_answer_s"] for r in legs for p in r["passes"] if p.get("t_answer_s") is not None]
     both = [r["determinism"] for r in legs if r["determinism"].get("both_returned")]
     pct = lambda q: float(np.percentile(answers, q)) if answers else None
-    return {"legs": len(legs), "legs_solved": sum(r["passes"][0]["solved"] for r in legs), "cycles": len(cyc), "cycles_completed": len(done),
+    return {"legs": len(legs), "legs_solved": sum(r["passes"][0]["solved"] for r in legs), "cycles": len(cyc), "cycles_blocked": len(blocked), "cycles_completed": len(done),
             "cycle_time_s": total, "planning_s": plan, "planning_share": [p / t for p, t in zip(plan, total)],
             "answers": len(answers), "t_p50_s": pct(50), "t_p95_s": pct(95), "t_p99_s": pct(99), "t_max_s": max(answers) if answers else None,
             "pairs": len(both), "identical": sum(d["identical"] for d in both),
