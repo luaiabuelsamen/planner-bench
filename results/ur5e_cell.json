@@ -5,7 +5,7 @@
  "dof": 6,
  "budget_s": 30.0,
  "gate": {
-  "rule": "G3",
+  "rule": "G4",
   "rate_hz": 1000,
   "step_ms": 2,
   "padding_ms": 20,
@@ -14,12 +14,22 @@
   "acceleration_tolerance": 1.05,
   "jerk_tolerance": 1.05,
   "jerk_pass_fail": "only where the setup's jerk limit is published (limits.jerk_judged); otherwise reported",
+  "jerk_difference": {
+   "where_judged": "backward third difference at 1 ms, as libfranka differences commanded positions",
+   "where_reported_only": "central at 2 ms"
+  },
   "rest": {
    "velocity_rad_s": 0.01,
    "acceleration_fraction_of_limit": 0.25,
+   "acceleration_tolerance": "the fraction of the limit on every robot (no jerk-based raise since G4)",
    "at": "first and last sample",
-   "difference": "one-sided, third order, at the gate's step"
+   "velocity_difference": "one-sided, third order, at 2 ms",
+   "acceleration_difference": {
+    "where_jerk_judged": "[8 d1 - d2] / 2h^2 at h = 1 ms, exact for a cubic last 2 ms at zero velocity",
+    "elsewhere": "one-sided, third order, at 2 ms"
+   }
   },
+  "harness_spline": "quintic, rest to rest; a joint whose spline leaves its limits while its knots do not is interpolated by a bounded C2 piecewise quintic (traj.spline_through)",
   "end_tolerance_rad": 0.001,
   "bound_tolerance_rad": 1e-05,
   "min_samples": 7,
@@ -30,12 +40,37 @@
    "relative_tolerance": 0.005,
    "applies_when": "every failure is a judged limit"
   },
-  "tolerance": 1.01,
-  "end_tolerance": 0.001,
   "jerk_judged": false,
-  "verdicts": "solved_r1, solved_r2: penetrations up to penetration_tolerance_m accepted; solved_r1_zero, solved_r2_zero: none accepted",
   "carried": [],
-  "carried_rule": "records judged under an earlier rule, carried because G3 changes no verdict of the entry's stored trajectories (docs/runs.md, G3 re-judge)"
+  "identical_under_g4": [
+   "straight-line",
+   "ptp",
+   "lin",
+   "vamp",
+   "vamp-prm",
+   "vamp-fcit",
+   "vamp-aorrtc",
+   "vamp-grrtstar",
+   "ompl-rrtconnect",
+   "ompl-rrtconnect-fine",
+   "ompl-prm",
+   "ompl-kpiece",
+   "ompl-rrtstar",
+   "ompl-bitstar",
+   "chomp",
+   "chomp-det",
+   "stomp",
+   "trajopt",
+   "trajopt-margin",
+   "pyroki",
+   "curobo",
+   "curobo-default",
+   "curobo-patched",
+   "curobo-v2",
+   "curobo-cubic"
+  ],
+  "carried_rule": "records judged under an earlier rule, carried because G4 changes no verdict of the entry's stored trajectories (docs/runs.md, G4 re-judge)",
+  "identical_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
  },
  "limits": {
   "velocity": [
@@ -2987,7 +3022,7 @@
     }
    ],
    "repeat": {},
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "ptp": {
    "label": "PTP (trapezoidal)",
@@ -6039,7 +6074,7 @@
     }
    ],
    "repeat": {},
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "lin": {
    "label": "LIN (trapezoidal)",
@@ -7931,7 +7966,7 @@
     }
    ],
    "repeat": {},
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "vamp": {
    "label": "VAMP",
@@ -10875,7 +10910,7 @@
      "path_dispersion_rel": 0.06259926645910657
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "vamp-prm": {
    "label": "VAMP PRM",
@@ -13803,7 +13838,7 @@
      "path_dispersion_rel": 0.07397097626295172
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "vamp-fcit": {
    "label": "VAMP FCIT*",
@@ -17421,7 +17456,7 @@
      "path_dispersion_rel": 0.035829475139241826
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "vamp-aorrtc": {
    "label": "VAMP AORRTC",
@@ -21172,7 +21207,7 @@
      "path_dispersion_rel": 0.00512508361593005
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "vamp-grrtstar": {
    "label": "VAMP RRT*",
@@ -24965,7 +25000,7 @@
      "path_dispersion_rel": 0.015938695870728197
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "ompl-rrtconnect": {
    "label": "OMPL RRT-Connect",
@@ -27923,7 +27958,7 @@
      "path_dispersion_rel": 0.20894644864504558
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "ompl-rrtconnect-fine": {
    "label": "OMPL RRT-Connect (fine edge check)",
@@ -30881,7 +30916,7 @@
      "path_dispersion_rel": 0.1997888343536124
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "ompl-prm": {
    "label": "OMPL PRM",
@@ -33839,7 +33874,7 @@
      "path_dispersion_rel": 0.2626948821343137
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "ompl-kpiece": {
    "label": "OMPL KPIECE",
@@ -36797,7 +36832,7 @@
      "path_dispersion_rel": 0.20403797953655328
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "ompl-rrtstar": {
    "label": "OMPL RRT*",
@@ -39929,7 +39964,7 @@
      "path_dispersion_rel": 0.07209262767125132
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "ompl-bitstar": {
    "label": "OMPL BIT*",
@@ -43746,7 +43781,7 @@
      "path_dispersion_rel": 0.1031458302753704
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "chomp": {
    "label": "CHOMP (MoveIt)",
@@ -45461,7 +45496,7 @@
      "path_dispersion_rel": 0.0
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "chomp-det": {
    "label": "CHOMP (MoveIt, deterministic)",
@@ -48364,7 +48399,7 @@
      "path_dispersion_rel": 0.0
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "stomp": {
    "label": "STOMP",
@@ -50562,7 +50597,7 @@
      "path_dispersion_rel": 0.015252793942623974
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "trajopt": {
    "label": "TrajOpt",
@@ -53834,7 +53869,7 @@
     }
    ],
    "repeat": {},
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "trajopt-margin": {
    "label": "TrajOpt (car-seat example settings)",
@@ -56266,7 +56301,7 @@
      "path_dispersion_rel": 0.0
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "pyroki": {
    "label": "PyRoki",
@@ -57071,7 +57106,7 @@
      "path_dispersion_rel": null
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "curobo": {
    "label": "cuRobo",
@@ -58849,7 +58884,7 @@
      "path_dispersion_rel": 0.022737830763960454
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "curobo-default": {
    "label": "cuRobo v0.7, default LINEAR_CUDA output (diagnostic)",
@@ -60687,7 +60722,7 @@
      "path_dispersion_rel": 0.0
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "curobo-patched": {
    "label": "cuRobo (patched)",
@@ -62465,7 +62500,7 @@
      "path_dispersion_rel": 0.0
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "curobo-v2": {
    "label": "cuRoboV2",
@@ -63781,7 +63816,7 @@
      "path_dispersion_rel": 0.0
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "curobo-cubic": {
    "label": "cuRobo v0.7, CUBIC output (diagnostic)",
@@ -65210,10 +65245,10 @@
     }
    ],
    "repeat": {},
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   }
  },
- "note": "R12 (docs/runs.md, third review)",
+ "note": "R13 (docs/runs.md, fourth review); nothing planned again",
  "problem_set": "ur5e_cell",
  "tier": "demo",
  "best_known": {

@@ -1351,3 +1351,22 @@ timed planner (R13) and every track step (T8) the scripts wait while the 1-minut
 busy (`scripts/gpu_idle.py`), checking every 5 minutes and logging each wait (`LOAD_MAX=2`; `board_ok` in
 `scripts/run_r11.sh` and `scripts/run_t8.sh`). T8's torque step uses `scripts/torque_t8.py` (R13's runs where R13
 planned, as registered above). No rule, entry, subsample, seed count or measure changes.
+
+### R13 result (2026-12-06 06:40 to 11:08, then, after the restart, 11:16 to 15:47; merged 15:47)
+
+From `runs/r13/results/*.json` merged into `results/` by `scripts/merge_r13.py`; log `runs/logs/R13.log`. After the
+restart four load waits were logged (13:27, 13:33, 13:44, 15:02; each cleared at the next 5-minute check), each just
+after R13's own measuring step; no planner was timed above a load of 2. Solved (R2) under G4, against the row it
+replaces (G3):
+- **A, `rail_free` (18 problems with the mounting plane, subsample `r13`):** every entry that plans solves 16 of the 18
+  (80/90 CPU, 48/54 cuRobo V2, 42/54 cuRobo v0.7 and its patched build, 43/54 PyRoki); before, on 30 problems without
+  the plane, 150/150. The two problems no entry solves are both IK-recovered ones (`random_82`, `random_86`): VAMP,
+  OMPL and cuRobo return no path and the straight line collides. Not investigated further. PTP, LIN and the CUBIC
+  diagnostic solve none, as before.
+- **B, `mbm_ur5` (r9):** CHOMP deterministic 195 → 220/350, STOMP 64 → 72/350, TrajOpt example settings 170 → 190/350,
+  TrajOpt defaults 5 → 5/350, PyRoki 4 → 15/210, `curobo` 39 → 56/210, `curobo-patched` 40 → 49/210. **`rail_pillars`
+  (r12):** CHOMP deterministic 105 → 110/150. No run of these rows fails on joint limits any more.
+- **C, `mbm_panda` (r9):** PTP 25 → 0/350 (start and end acceleration, and jerk); LIN 0 → 0; CHOMP deterministic
+  240 → 245/350; STOMP 154 → 155/350; `curobo` and `curobo-patched` 201 → 201/210; `curobo-default` (diagnostic)
+  168 → 140/210 (61 runs beyond the slow-down cap on acceleration and jerk); CUBIC (diagnostic) 0 → 0. **Panda
+  example:** PTP 5 → 0/30, `curobo-default` 20 → 17/30, the others unchanged.

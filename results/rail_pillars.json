@@ -5,7 +5,7 @@
  "dof": 7,
  "budget_s": 30.0,
  "gate": {
-  "rule": "G3",
+  "rule": "G4",
   "rate_hz": 1000,
   "step_ms": 2,
   "padding_ms": 20,
@@ -14,12 +14,22 @@
   "acceleration_tolerance": 1.05,
   "jerk_tolerance": 1.05,
   "jerk_pass_fail": "only where the setup's jerk limit is published (limits.jerk_judged); otherwise reported",
+  "jerk_difference": {
+   "where_judged": "backward third difference at 1 ms, as libfranka differences commanded positions",
+   "where_reported_only": "central at 2 ms"
+  },
   "rest": {
    "velocity_rad_s": 0.01,
    "acceleration_fraction_of_limit": 0.25,
+   "acceleration_tolerance": "the fraction of the limit on every robot (no jerk-based raise since G4)",
    "at": "first and last sample",
-   "difference": "one-sided, third order, at the gate's step"
+   "velocity_difference": "one-sided, third order, at 2 ms",
+   "acceleration_difference": {
+    "where_jerk_judged": "[8 d1 - d2] / 2h^2 at h = 1 ms, exact for a cubic last 2 ms at zero velocity",
+    "elsewhere": "one-sided, third order, at 2 ms"
+   }
   },
+  "harness_spline": "quintic, rest to rest; a joint whose spline leaves its limits while its knots do not is interpolated by a bounded C2 piecewise quintic (traj.spline_through)",
   "end_tolerance_rad": 0.001,
   "bound_tolerance_rad": 1e-05,
   "min_samples": 7,
@@ -30,12 +40,36 @@
    "relative_tolerance": 0.005,
    "applies_when": "every failure is a judged limit"
   },
-  "tolerance": 1.01,
-  "end_tolerance": 0.001,
   "jerk_judged": false,
-  "verdicts": "solved_r1, solved_r2: penetrations up to penetration_tolerance_m accepted; solved_r1_zero, solved_r2_zero: none accepted",
   "carried": [],
-  "carried_rule": "records judged under an earlier rule, carried because G3 changes no verdict of the entry's stored trajectories (docs/runs.md, G3 re-judge)"
+  "identical_under_g4": [
+   "straight-line",
+   "ptp",
+   "lin",
+   "vamp",
+   "vamp-prm",
+   "vamp-fcit",
+   "vamp-aorrtc",
+   "vamp-grrtstar",
+   "ompl-rrtconnect",
+   "ompl-rrtconnect-fine",
+   "ompl-prm",
+   "ompl-kpiece",
+   "ompl-rrtstar",
+   "ompl-bitstar",
+   "chomp",
+   "stomp",
+   "trajopt",
+   "trajopt-margin",
+   "pyroki",
+   "curobo",
+   "curobo-default",
+   "curobo-patched",
+   "curobo-v2",
+   "curobo-cubic"
+  ],
+  "carried_rule": "records judged under an earlier rule, carried because G4 changes no verdict of the entry's stored trajectories (docs/runs.md, G4 re-judge)",
+  "identical_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
  },
  "limits": {
   "velocity": [
@@ -14343,7 +14377,7 @@
      "path_dispersion_rel": 0.0
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "ptp": {
    "label": "PTP (trapezoidal)",
@@ -29290,7 +29324,7 @@
     }
    ],
    "repeat": {},
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "lin": {
    "label": "LIN (trapezoidal)",
@@ -39762,7 +39796,7 @@
     }
    ],
    "repeat": {},
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "vamp": {
    "label": "VAMP",
@@ -53432,7 +53466,7 @@
      "path_dispersion_rel": 0.13916472643301958
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "vamp-prm": {
    "label": "VAMP PRM",
@@ -67092,7 +67126,7 @@
      "path_dispersion_rel": 0.2869076843401247
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "vamp-fcit": {
    "label": "VAMP FCIT*",
@@ -84243,7 +84277,7 @@
      "path_dispersion_rel": 0.17469850282935448
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "vamp-aorrtc": {
    "label": "VAMP AORRTC",
@@ -102011,7 +102045,7 @@
      "path_dispersion_rel": 0.019271598917246103
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "vamp-grrtstar": {
    "label": "VAMP RRT*",
@@ -119830,7 +119864,7 @@
      "path_dispersion_rel": 0.05729460931431454
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "ompl-rrtconnect": {
    "label": "OMPL RRT-Connect",
@@ -133656,7 +133690,7 @@
      "path_dispersion_rel": 0.16650585505449464
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "ompl-rrtconnect-fine": {
    "label": "OMPL RRT-Connect (fine edge check)",
@@ -147476,7 +147510,7 @@
      "path_dispersion_rel": 0.16650585505449464
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "ompl-prm": {
    "label": "OMPL PRM",
@@ -161296,7 +161330,7 @@
      "path_dispersion_rel": 0.2747507311412938
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "ompl-kpiece": {
    "label": "OMPL KPIECE",
@@ -175126,7 +175160,7 @@
      "path_dispersion_rel": 0.19010587917579988
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "ompl-rrtstar": {
    "label": "OMPL RRT*",
@@ -190419,7 +190453,7 @@
      "path_dispersion_rel": 0.12979867516895627
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "ompl-bitstar": {
    "label": "OMPL BIT*",
@@ -208567,7 +208601,7 @@
      "path_dispersion_rel": 0.1008327583709134
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "chomp": {
    "label": "CHOMP (MoveIt)",
@@ -219831,14 +219865,14 @@
      "path_dispersion_rel": 0.0
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "chomp-det": {
    "label": "CHOMP (MoveIt, deterministic)",
    "version": "MoveIt chomp_motion_planner 2.5.8, 200 iterations, recovery on",
    "adapter": "chomp",
-   "build_s": 0.7328861589776352,
-   "warmup_s": 0.7310632150038145,
+   "build_s": 0.7753747840006326,
+   "warmup_s": 0.7340092480008025,
    "model_check": {},
    "error": null,
    "python": ".venv/bin/python",
@@ -219848,19 +219882,19 @@
    "seeded": false,
    "anytime": false,
    "board": {
-    "peak_rss_mb": 107.5625,
+    "peak_rss_mb": 99.45703125,
     "tegrastats": true,
     "energy_from": "the timed plans",
-    "board_ram_rise_mb": 1068.0,
+    "board_ram_rise_mb": 1092.0,
     "energy": {
-     "power_samples": 9663,
-     "planning_time_s": 1023.6396284103394,
+     "power_samples": 9525,
+     "planning_time_s": 1014.5504579544067,
      "plans": 150,
-     "idle_w": 5.829071428571429,
-     "idle_std_w": 0.5064470231935293,
-     "mean_w": 7.787446445203353,
-     "gross_j_per_plan": 53.14359190288919,
-     "net_j_per_plan": 13.3644684954213,
+     "idle_w": 5.708714285714286,
+     "idle_std_w": 0.4047229374333215,
+     "mean_w": 7.707708766404197,
+     "gross_j_per_plan": 52.13239639156382,
+     "net_j_per_plan": 13.520538438881875,
      "reliable": true,
      "why_not": null
     }
@@ -219870,10 +219904,10 @@
      "query": "exact_0",
      "scene": "exact",
      "seed": 0,
-     "t_ready_s": 0.6883329279953614,
+     "t_ready_s": 0.6891350150008293,
      "info": {
-      "t_plan_s": 0.6851635990024079,
-      "chomp_solve_s": 0.10702131,
+      "t_plan_s": 0.6852021739996417,
+      "chomp_solve_s": 0.107346801,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -219897,7 +219931,7 @@
       "max_jerk_ratio": 0.02518820364334172,
       "jerk_judged": false,
       "min_clearance_m": 0.01893620091123751,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 5.40943937244948e-08,
       "start_acc_ratio_to_rest_tol": 7.935077246180636e-05,
       "start_at_rest": true,
@@ -219915,7 +219949,7 @@
       "50": 0.6874912069949344,
       "100": 0.6870027087593031
      },
-     "t_ready_r2_s": 0.6883329279953614,
+     "t_ready_r2_s": 0.6891350150008293,
      "t_exec_r2_s": 2.813,
      "metrics": {
       "joint_length_rad": 5.854248126887647,
@@ -219961,10 +219995,10 @@
      "query": "exact_0",
      "scene": "exact",
      "seed": 1,
-     "t_ready_s": 0.6896108289947733,
+     "t_ready_s": 0.6880047029999332,
      "info": {
-      "t_plan_s": 0.6863930819963571,
-      "chomp_solve_s": 0.107045727,
+      "t_plan_s": 0.6839443700000629,
+      "chomp_solve_s": 0.107238029,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -219988,7 +220022,7 @@
       "max_jerk_ratio": 0.02518820364334172,
       "jerk_judged": false,
       "min_clearance_m": 0.01893620091123751,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 5.40943937244948e-08,
       "start_acc_ratio_to_rest_tol": 7.935077246180636e-05,
       "start_at_rest": true,
@@ -220006,7 +220040,7 @@
       "50": 0.6874912069949344,
       "100": 0.6870027087593031
      },
-     "t_ready_r2_s": 0.6896108289947733,
+     "t_ready_r2_s": 0.6880047029999332,
      "t_exec_r2_s": 2.813,
      "metrics": {
       "joint_length_rad": 5.854248126887647,
@@ -220052,10 +220086,10 @@
      "query": "exact_0",
      "scene": "exact",
      "seed": 2,
-     "t_ready_s": 0.6863279920071363,
+     "t_ready_s": 0.6876107990001401,
      "info": {
-      "t_plan_s": 0.6832503470068332,
-      "chomp_solve_s": 0.106944891,
+      "t_plan_s": 0.6836996559995896,
+      "chomp_solve_s": 0.107239502,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -220079,7 +220113,7 @@
       "max_jerk_ratio": 0.02518820364334172,
       "jerk_judged": false,
       "min_clearance_m": 0.01893620091123751,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 5.40943937244948e-08,
       "start_acc_ratio_to_rest_tol": 7.935077246180636e-05,
       "start_at_rest": true,
@@ -220097,7 +220131,7 @@
       "50": 0.6874912069949344,
       "100": 0.6870027087593031
      },
-     "t_ready_r2_s": 0.6863279920071363,
+     "t_ready_r2_s": 0.6876107990001401,
      "t_exec_r2_s": 2.813,
      "metrics": {
       "joint_length_rad": 5.854248126887647,
@@ -220143,10 +220177,10 @@
      "query": "exact_0",
      "scene": "exact",
      "seed": 3,
-     "t_ready_s": 0.688750061992323,
+     "t_ready_s": 0.6894518859999152,
      "info": {
-      "t_plan_s": 0.6857021139876451,
-      "chomp_solve_s": 0.106982365,
+      "t_plan_s": 0.6855612230001498,
+      "chomp_solve_s": 0.107186988,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -220170,7 +220204,7 @@
       "max_jerk_ratio": 0.02518820364334172,
       "jerk_judged": false,
       "min_clearance_m": 0.01893620091123751,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 5.40943937244948e-08,
       "start_acc_ratio_to_rest_tol": 7.935077246180636e-05,
       "start_at_rest": true,
@@ -220188,7 +220222,7 @@
       "50": 0.6874912069949344,
       "100": 0.6870027087593031
      },
-     "t_ready_r2_s": 0.688750061992323,
+     "t_ready_r2_s": 0.6894518859999152,
      "t_exec_r2_s": 2.813,
      "metrics": {
       "joint_length_rad": 5.854248126887647,
@@ -220234,10 +220268,10 @@
      "query": "exact_0",
      "scene": "exact",
      "seed": 4,
-     "t_ready_s": 0.6892748170066625,
+     "t_ready_s": 0.6892484540003352,
      "info": {
-      "t_plan_s": 0.6862189639941789,
-      "chomp_solve_s": 0.106938619,
+      "t_plan_s": 0.6853383020006731,
+      "chomp_solve_s": 0.107356657,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -220261,7 +220295,7 @@
       "max_jerk_ratio": 0.02518820364334172,
       "jerk_judged": false,
       "min_clearance_m": 0.01893620091123751,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 5.40943937244948e-08,
       "start_acc_ratio_to_rest_tol": 7.935077246180636e-05,
       "start_at_rest": true,
@@ -220279,7 +220313,7 @@
       "50": 0.6874912069949344,
       "100": 0.6870027087593031
      },
-     "t_ready_r2_s": 0.6892748170066625,
+     "t_ready_r2_s": 0.6892484540003352,
      "t_exec_r2_s": 2.813,
      "metrics": {
       "joint_length_rad": 5.854248126887647,
@@ -220325,10 +220359,10 @@
      "query": "exact_1",
      "scene": "exact",
      "seed": 0,
-     "t_ready_s": 0.6877932919887826,
+     "t_ready_s": 0.6873083529999349,
      "info": {
-      "t_plan_s": 0.6850303460087162,
-      "chomp_solve_s": 0.106872569,
+      "t_plan_s": 0.6838100880004276,
+      "chomp_solve_s": 0.107729182,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -220352,7 +220386,7 @@
       "max_jerk_ratio": 0.05384582923984027,
       "jerk_judged": false,
       "min_clearance_m": 0.0045634363262251065,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 1.7131984719753746e-07,
       "start_acc_ratio_to_rest_tol": 0.0002513285579652802,
       "start_at_rest": true,
@@ -220370,7 +220404,7 @@
       "50": 0.9990875788139417,
       "100": 0.997539391346933
      },
-     "t_ready_r2_s": 0.6877932919887826,
+     "t_ready_r2_s": 0.6873083529999349,
      "t_exec_r2_s": 1.905,
      "metrics": {
       "joint_length_rad": 5.346211468442831,
@@ -220416,10 +220450,10 @@
      "query": "exact_1",
      "scene": "exact",
      "seed": 1,
-     "t_ready_s": 0.6877698680036701,
+     "t_ready_s": 0.6870217499999853,
      "info": {
-      "t_plan_s": 0.6850418350077234,
-      "chomp_solve_s": 0.106707186,
+      "t_plan_s": 0.6835175960004563,
+      "chomp_solve_s": 0.107021798,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -220443,7 +220477,7 @@
       "max_jerk_ratio": 0.05384582923984027,
       "jerk_judged": false,
       "min_clearance_m": 0.0045634363262251065,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 1.7131984719753746e-07,
       "start_acc_ratio_to_rest_tol": 0.0002513285579652802,
       "start_at_rest": true,
@@ -220461,7 +220495,7 @@
       "50": 0.9990875788139417,
       "100": 0.997539391346933
      },
-     "t_ready_r2_s": 0.6877698680036701,
+     "t_ready_r2_s": 0.6870217499999853,
      "t_exec_r2_s": 1.905,
      "metrics": {
       "joint_length_rad": 5.346211468442831,
@@ -220507,10 +220541,10 @@
      "query": "exact_1",
      "scene": "exact",
      "seed": 2,
-     "t_ready_s": 0.6860990560089704,
+     "t_ready_s": 0.6856450920004136,
      "info": {
-      "t_plan_s": 0.6833747350028716,
-      "chomp_solve_s": 0.106782421,
+      "t_plan_s": 0.68218567599979,
+      "chomp_solve_s": 0.107209131,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -220534,7 +220568,7 @@
       "max_jerk_ratio": 0.05384582923984027,
       "jerk_judged": false,
       "min_clearance_m": 0.0045634363262251065,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 1.7131984719753746e-07,
       "start_acc_ratio_to_rest_tol": 0.0002513285579652802,
       "start_at_rest": true,
@@ -220552,7 +220586,7 @@
       "50": 0.9990875788139417,
       "100": 0.997539391346933
      },
-     "t_ready_r2_s": 0.6860990560089704,
+     "t_ready_r2_s": 0.6856450920004136,
      "t_exec_r2_s": 1.905,
      "metrics": {
       "joint_length_rad": 5.346211468442831,
@@ -220598,10 +220632,10 @@
      "query": "exact_1",
      "scene": "exact",
      "seed": 3,
-     "t_ready_s": 0.6865430400066543,
+     "t_ready_s": 0.6867054159993131,
      "info": {
-      "t_plan_s": 0.6837712609849405,
-      "chomp_solve_s": 0.107045343,
+      "t_plan_s": 0.6832144150002932,
+      "chomp_solve_s": 0.107363088,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -220625,7 +220659,7 @@
       "max_jerk_ratio": 0.05384582923984027,
       "jerk_judged": false,
       "min_clearance_m": 0.0045634363262251065,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 1.7131984719753746e-07,
       "start_acc_ratio_to_rest_tol": 0.0002513285579652802,
       "start_at_rest": true,
@@ -220643,7 +220677,7 @@
       "50": 0.9990875788139417,
       "100": 0.997539391346933
      },
-     "t_ready_r2_s": 0.6865430400066543,
+     "t_ready_r2_s": 0.6867054159993131,
      "t_exec_r2_s": 1.905,
      "metrics": {
       "joint_length_rad": 5.346211468442831,
@@ -220689,10 +220723,10 @@
      "query": "exact_1",
      "scene": "exact",
      "seed": 4,
-     "t_ready_s": 0.6879928190028295,
+     "t_ready_s": 0.6868858050002018,
      "info": {
-      "t_plan_s": 0.6852694260014687,
-      "chomp_solve_s": 0.107022526,
+      "t_plan_s": 0.683369938999931,
+      "chomp_solve_s": 0.107342927,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -220716,7 +220750,7 @@
       "max_jerk_ratio": 0.05384582923984027,
       "jerk_judged": false,
       "min_clearance_m": 0.0045634363262251065,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 1.7131984719753746e-07,
       "start_acc_ratio_to_rest_tol": 0.0002513285579652802,
       "start_at_rest": true,
@@ -220734,7 +220768,7 @@
       "50": 0.9990875788139417,
       "100": 0.997539391346933
      },
-     "t_ready_r2_s": 0.6879928190028295,
+     "t_ready_r2_s": 0.6868858050002018,
      "t_exec_r2_s": 1.905,
      "metrics": {
       "joint_length_rad": 5.346211468442831,
@@ -220780,10 +220814,10 @@
      "query": "exact_2",
      "scene": "exact",
      "seed": 0,
-     "t_ready_s": 0.6867503749963362,
+     "t_ready_s": 0.6876266930003112,
      "info": {
-      "t_plan_s": 0.6840509189933073,
-      "chomp_solve_s": 0.10689513,
+      "t_plan_s": 0.6841094500005056,
+      "chomp_solve_s": 0.107091271,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -220807,7 +220841,7 @@
       "max_jerk_ratio": 0.05384582890677336,
       "jerk_judged": false,
       "min_clearance_m": 0.004563436326225148,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 1.7132491721601659e-07,
       "start_acc_ratio_to_rest_tol": 0.00025133464198745514,
       "start_at_rest": true,
@@ -220825,7 +220859,7 @@
       "50": 0.9990875788130891,
       "100": 0.9975393913470041
      },
-     "t_ready_r2_s": 0.6867503749963362,
+     "t_ready_r2_s": 0.6876266930003112,
      "t_exec_r2_s": 1.905,
      "metrics": {
       "joint_length_rad": 5.346211468442835,
@@ -220871,10 +220905,10 @@
      "query": "exact_2",
      "scene": "exact",
      "seed": 1,
-     "t_ready_s": 0.6880000839882996,
+     "t_ready_s": 0.6884741119993123,
      "info": {
-      "t_plan_s": 0.6852729789970908,
-      "chomp_solve_s": 0.107224581,
+      "t_plan_s": 0.6850180239998735,
+      "chomp_solve_s": 0.107535382,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -220898,7 +220932,7 @@
       "max_jerk_ratio": 0.05384582890677336,
       "jerk_judged": false,
       "min_clearance_m": 0.004563436326225148,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 1.7132491721601659e-07,
       "start_acc_ratio_to_rest_tol": 0.00025133464198745514,
       "start_at_rest": true,
@@ -220916,7 +220950,7 @@
       "50": 0.9990875788130891,
       "100": 0.9975393913470041
      },
-     "t_ready_r2_s": 0.6880000839882996,
+     "t_ready_r2_s": 0.6884741119993123,
      "t_exec_r2_s": 1.905,
      "metrics": {
       "joint_length_rad": 5.346211468442835,
@@ -220962,10 +220996,10 @@
      "query": "exact_2",
      "scene": "exact",
      "seed": 2,
-     "t_ready_s": 0.6873725090117659,
+     "t_ready_s": 0.686444408999705,
      "info": {
-      "t_plan_s": 0.6846483800036367,
-      "chomp_solve_s": 0.107125858,
+      "t_plan_s": 0.682947391000198,
+      "chomp_solve_s": 0.107390129,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -220989,7 +221023,7 @@
       "max_jerk_ratio": 0.05384582890677336,
       "jerk_judged": false,
       "min_clearance_m": 0.004563436326225148,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 1.7132491721601659e-07,
       "start_acc_ratio_to_rest_tol": 0.00025133464198745514,
       "start_at_rest": true,
@@ -221007,7 +221041,7 @@
       "50": 0.9990875788130891,
       "100": 0.9975393913470041
      },
-     "t_ready_r2_s": 0.6873725090117659,
+     "t_ready_r2_s": 0.686444408999705,
      "t_exec_r2_s": 1.905,
      "metrics": {
       "joint_length_rad": 5.346211468442835,
@@ -221053,10 +221087,10 @@
      "query": "exact_2",
      "scene": "exact",
      "seed": 3,
-     "t_ready_s": 0.6885274300002493,
+     "t_ready_s": 0.687015755000175,
      "info": {
-      "t_plan_s": 0.6857869489758741,
-      "chomp_solve_s": 0.107129058,
+      "t_plan_s": 0.6835248819998014,
+      "chomp_solve_s": 0.107292205,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -221080,7 +221114,7 @@
       "max_jerk_ratio": 0.05384582890677336,
       "jerk_judged": false,
       "min_clearance_m": 0.004563436326225148,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 1.7132491721601659e-07,
       "start_acc_ratio_to_rest_tol": 0.00025133464198745514,
       "start_at_rest": true,
@@ -221098,7 +221132,7 @@
       "50": 0.9990875788130891,
       "100": 0.9975393913470041
      },
-     "t_ready_r2_s": 0.6885274300002493,
+     "t_ready_r2_s": 0.687015755000175,
      "t_exec_r2_s": 1.905,
      "metrics": {
       "joint_length_rad": 5.346211468442835,
@@ -221144,10 +221178,10 @@
      "query": "exact_2",
      "scene": "exact",
      "seed": 4,
-     "t_ready_s": 0.6883083510037977,
+     "t_ready_s": 0.6896987589998389,
      "info": {
-      "t_plan_s": 0.6856209269899409,
-      "chomp_solve_s": 0.107095809,
+      "t_plan_s": 0.6862083019996135,
+      "chomp_solve_s": 0.107675322,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -221171,7 +221205,7 @@
       "max_jerk_ratio": 0.05384582890677336,
       "jerk_judged": false,
       "min_clearance_m": 0.004563436326225148,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 1.7132491721601659e-07,
       "start_acc_ratio_to_rest_tol": 0.00025133464198745514,
       "start_at_rest": true,
@@ -221189,7 +221223,7 @@
       "50": 0.9990875788130891,
       "100": 0.9975393913470041
      },
-     "t_ready_r2_s": 0.6883083510037977,
+     "t_ready_r2_s": 0.6896987589998389,
      "t_exec_r2_s": 1.905,
      "metrics": {
       "joint_length_rad": 5.346211468442835,
@@ -221235,38 +221269,34 @@
      "query": "random_3",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 7.149178187013604,
+     "t_ready_s": 7.215691784999763,
      "info": {
-      "t_plan_s": 7.106254901009379,
-      "chomp_solve_s": 6.529076166,
+      "t_plan_s": 7.08361609900021,
+      "chomp_solve_s": 6.506879854,
       "waypoints": 101
      },
-     "solved_r1": false,
-     "solved_r2": false,
-     "solved_r1_zero": false,
-     "solved_r2_zero": false,
+     "solved_r1": true,
+     "solved_r2": true,
+     "solved_r1_zero": true,
+     "solved_r2_zero": true,
      "R1": {
-      "valid": false,
-      "reasons": [
-       "joint limits"
-      ],
-      "valid_tol": false,
-      "reasons_tol": [
-       "joint limits"
-      ],
+      "valid": true,
+      "reasons": [],
+      "valid_tol": true,
+      "reasons_tol": [],
       "penetration_m": 0.0,
       "self_penetration_m": 0.0,
       "n_samples": 80819,
       "duration_s": 80.818,
       "colliding_samples": 0,
       "self_colliding_samples": 0,
-      "bound_violation": 0.02191515772054542,
+      "bound_violation": 1.1953706158251975e-07,
       "max_vel_ratio": 0.6486211689748747,
       "max_acc_ratio": 1.0042027122625363,
       "max_jerk_ratio": 0.08309832463804234,
       "jerk_judged": false,
       "min_clearance_m": 0.01893682855807332,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 3.538398833195326e-07,
       "start_acc_ratio_to_rest_tol": 0.0005191560514816729,
       "start_at_rest": true,
@@ -221284,28 +221314,28 @@
       "50": 1.0029911374750353,
       "100": 0.9993418451982448
      },
-     "why": "joint limits",
-     "why_zero": "joint limits",
+     "t_ready_r2_s": 7.215691784999763,
+     "t_exec_r2_s": 80.818,
      "metrics": {
-      "joint_length_rad": 25.31707306184514,
+      "joint_length_rad": 25.33185418551405,
       "straight_rad": 7.744678714207066,
-      "cartesian_length_m": 10.933571439042918,
+      "cartesian_length_m": 11.048788234822691,
       "cartesian_straight_m": 2.035365631077279,
-      "length_over_straight": 3.268963632461958,
+      "length_over_straight": 3.2708721846710764,
       "clearance_min_m": 0.01893682855807332,
-      "clearance_mean_m": 0.0398440363979477,
-      "jerk_int_sq": 1433.5694070156735,
+      "clearance_mean_m": 0.03984515888592833,
+      "jerk_int_sq": 1575.652810400568,
       "jerk_peak": 42.27208713445294,
-      "common_duration_s": 105.89915313824599,
-      "common_jerk_int_sq": 4897.895823079645,
-      "common_jerk_peak": 60.2385833682706,
-      "jerk_dimensionless": 101775908862.83916,
+      "common_duration_s": 100.38501374515333,
+      "common_jerk_int_sq": 6816.928206336904,
+      "common_jerk_peak": 68.61713678053646,
+      "jerk_dimensionless": 108292698328.9068,
       "recheck": {
        "upsample": 3,
        "checked_configurations": 242455,
        "collision": 0,
        "self_collision": 0,
-       "joint_limit": 9129,
+       "joint_limit": 0,
        "velocity": 0,
        "acceleration": 0,
        "jerk": 0,
@@ -221313,9 +221343,7 @@
        "max_vel_ratio": 0.6486242907174813,
        "max_acc_ratio": 1.0042027122625363,
        "max_jerk_ratio": 0.08309832463804234,
-       "violations": [
-        "joint_limit"
-       ],
+       "violations": [],
        "by_window": {
         "2": 1.0042085651473798,
         "4": 1.0042027122625363,
@@ -221325,45 +221353,41 @@
         "100": 0.9993418451982448
        }
       },
-      "length_ratio_best": null
+      "length_ratio_best": 3.2454713002253412
      }
     },
     {
      "query": "random_3",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 7.18663750498672,
+     "t_ready_s": 7.2321734070001185,
      "info": {
-      "t_plan_s": 7.148809184000129,
-      "chomp_solve_s": 6.569805424,
+      "t_plan_s": 7.110938035999425,
+      "chomp_solve_s": 6.53356943,
       "waypoints": 101
      },
-     "solved_r1": false,
-     "solved_r2": false,
-     "solved_r1_zero": false,
-     "solved_r2_zero": false,
+     "solved_r1": true,
+     "solved_r2": true,
+     "solved_r1_zero": true,
+     "solved_r2_zero": true,
      "R1": {
-      "valid": false,
-      "reasons": [
-       "joint limits"
-      ],
-      "valid_tol": false,
-      "reasons_tol": [
-       "joint limits"
-      ],
+      "valid": true,
+      "reasons": [],
+      "valid_tol": true,
+      "reasons_tol": [],
       "penetration_m": 0.0,
       "self_penetration_m": 0.0,
       "n_samples": 80819,
       "duration_s": 80.818,
       "colliding_samples": 0,
       "self_colliding_samples": 0,
-      "bound_violation": 0.02191515772054542,
+      "bound_violation": 1.1953706158251975e-07,
       "max_vel_ratio": 0.6486211689748747,
       "max_acc_ratio": 1.0042027122625363,
       "max_jerk_ratio": 0.08309832463804234,
       "jerk_judged": false,
       "min_clearance_m": 0.01893682855807332,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 3.538398833195326e-07,
       "start_acc_ratio_to_rest_tol": 0.0005191560514816729,
       "start_at_rest": true,
@@ -221381,28 +221405,28 @@
       "50": 1.0029911374750353,
       "100": 0.9993418451982448
      },
-     "why": "joint limits",
-     "why_zero": "joint limits",
+     "t_ready_r2_s": 7.2321734070001185,
+     "t_exec_r2_s": 80.818,
      "metrics": {
-      "joint_length_rad": 25.31707306184514,
+      "joint_length_rad": 25.33185418551405,
       "straight_rad": 7.744678714207066,
-      "cartesian_length_m": 10.933571439042918,
+      "cartesian_length_m": 11.048788234822691,
       "cartesian_straight_m": 2.035365631077279,
-      "length_over_straight": 3.268963632461958,
+      "length_over_straight": 3.2708721846710764,
       "clearance_min_m": 0.01893682855807332,
-      "clearance_mean_m": 0.0398440363979477,
-      "jerk_int_sq": 1433.5694070156735,
+      "clearance_mean_m": 0.03984515888592833,
+      "jerk_int_sq": 1575.652810400568,
       "jerk_peak": 42.27208713445294,
-      "common_duration_s": 105.89915313824599,
-      "common_jerk_int_sq": 4897.895823079645,
-      "common_jerk_peak": 60.2385833682706,
-      "jerk_dimensionless": 101775908862.83916,
+      "common_duration_s": 100.38501374515333,
+      "common_jerk_int_sq": 6816.928206336904,
+      "common_jerk_peak": 68.61713678053646,
+      "jerk_dimensionless": 108292698328.9068,
       "recheck": {
        "upsample": 3,
        "checked_configurations": 242455,
        "collision": 0,
        "self_collision": 0,
-       "joint_limit": 9129,
+       "joint_limit": 0,
        "velocity": 0,
        "acceleration": 0,
        "jerk": 0,
@@ -221410,9 +221434,7 @@
        "max_vel_ratio": 0.6486242907174813,
        "max_acc_ratio": 1.0042027122625363,
        "max_jerk_ratio": 0.08309832463804234,
-       "violations": [
-        "joint_limit"
-       ],
+       "violations": [],
        "by_window": {
         "2": 1.0042085651473798,
         "4": 1.0042027122625363,
@@ -221422,45 +221444,41 @@
         "100": 0.9993418451982448
        }
       },
-      "length_ratio_best": null
+      "length_ratio_best": 3.2454713002253412
      }
     },
     {
      "query": "random_3",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 7.138387726008659,
+     "t_ready_s": 7.17672479400062,
      "info": {
-      "t_plan_s": 7.097084978013299,
-      "chomp_solve_s": 6.521104845,
+      "t_plan_s": 7.056664474000172,
+      "chomp_solve_s": 6.480006274,
       "waypoints": 101
      },
-     "solved_r1": false,
-     "solved_r2": false,
-     "solved_r1_zero": false,
-     "solved_r2_zero": false,
+     "solved_r1": true,
+     "solved_r2": true,
+     "solved_r1_zero": true,
+     "solved_r2_zero": true,
      "R1": {
-      "valid": false,
-      "reasons": [
-       "joint limits"
-      ],
-      "valid_tol": false,
-      "reasons_tol": [
-       "joint limits"
-      ],
+      "valid": true,
+      "reasons": [],
+      "valid_tol": true,
+      "reasons_tol": [],
       "penetration_m": 0.0,
       "self_penetration_m": 0.0,
       "n_samples": 80819,
       "duration_s": 80.818,
       "colliding_samples": 0,
       "self_colliding_samples": 0,
-      "bound_violation": 0.02191515772054542,
+      "bound_violation": 1.1953706158251975e-07,
       "max_vel_ratio": 0.6486211689748747,
       "max_acc_ratio": 1.0042027122625363,
       "max_jerk_ratio": 0.08309832463804234,
       "jerk_judged": false,
       "min_clearance_m": 0.01893682855807332,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 3.538398833195326e-07,
       "start_acc_ratio_to_rest_tol": 0.0005191560514816729,
       "start_at_rest": true,
@@ -221478,28 +221496,28 @@
       "50": 1.0029911374750353,
       "100": 0.9993418451982448
      },
-     "why": "joint limits",
-     "why_zero": "joint limits",
+     "t_ready_r2_s": 7.17672479400062,
+     "t_exec_r2_s": 80.818,
      "metrics": {
-      "joint_length_rad": 25.31707306184514,
+      "joint_length_rad": 25.33185418551405,
       "straight_rad": 7.744678714207066,
-      "cartesian_length_m": 10.933571439042918,
+      "cartesian_length_m": 11.048788234822691,
       "cartesian_straight_m": 2.035365631077279,
-      "length_over_straight": 3.268963632461958,
+      "length_over_straight": 3.2708721846710764,
       "clearance_min_m": 0.01893682855807332,
-      "clearance_mean_m": 0.0398440363979477,
-      "jerk_int_sq": 1433.5694070156735,
+      "clearance_mean_m": 0.03984515888592833,
+      "jerk_int_sq": 1575.652810400568,
       "jerk_peak": 42.27208713445294,
-      "common_duration_s": 105.89915313824599,
-      "common_jerk_int_sq": 4897.895823079645,
-      "common_jerk_peak": 60.2385833682706,
-      "jerk_dimensionless": 101775908862.83916,
+      "common_duration_s": 100.38501374515333,
+      "common_jerk_int_sq": 6816.928206336904,
+      "common_jerk_peak": 68.61713678053646,
+      "jerk_dimensionless": 108292698328.9068,
       "recheck": {
        "upsample": 3,
        "checked_configurations": 242455,
        "collision": 0,
        "self_collision": 0,
-       "joint_limit": 9129,
+       "joint_limit": 0,
        "velocity": 0,
        "acceleration": 0,
        "jerk": 0,
@@ -221507,9 +221525,7 @@
        "max_vel_ratio": 0.6486242907174813,
        "max_acc_ratio": 1.0042027122625363,
        "max_jerk_ratio": 0.08309832463804234,
-       "violations": [
-        "joint_limit"
-       ],
+       "violations": [],
        "by_window": {
         "2": 1.0042085651473798,
         "4": 1.0042027122625363,
@@ -221519,45 +221535,41 @@
         "100": 0.9993418451982448
        }
       },
-      "length_ratio_best": null
+      "length_ratio_best": 3.2454713002253412
      }
     },
     {
      "query": "random_3",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 7.199636881006882,
+     "t_ready_s": 7.222319878000235,
      "info": {
-      "t_plan_s": 7.162377700005891,
-      "chomp_solve_s": 6.581891552,
+      "t_plan_s": 7.102565778999633,
+      "chomp_solve_s": 6.518525609,
       "waypoints": 101
      },
-     "solved_r1": false,
-     "solved_r2": false,
-     "solved_r1_zero": false,
-     "solved_r2_zero": false,
+     "solved_r1": true,
+     "solved_r2": true,
+     "solved_r1_zero": true,
+     "solved_r2_zero": true,
      "R1": {
-      "valid": false,
-      "reasons": [
-       "joint limits"
-      ],
-      "valid_tol": false,
-      "reasons_tol": [
-       "joint limits"
-      ],
+      "valid": true,
+      "reasons": [],
+      "valid_tol": true,
+      "reasons_tol": [],
       "penetration_m": 0.0,
       "self_penetration_m": 0.0,
       "n_samples": 80819,
       "duration_s": 80.818,
       "colliding_samples": 0,
       "self_colliding_samples": 0,
-      "bound_violation": 0.02191515772054542,
+      "bound_violation": 1.1953706158251975e-07,
       "max_vel_ratio": 0.6486211689748747,
       "max_acc_ratio": 1.0042027122625363,
       "max_jerk_ratio": 0.08309832463804234,
       "jerk_judged": false,
       "min_clearance_m": 0.01893682855807332,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 3.538398833195326e-07,
       "start_acc_ratio_to_rest_tol": 0.0005191560514816729,
       "start_at_rest": true,
@@ -221575,28 +221587,28 @@
       "50": 1.0029911374750353,
       "100": 0.9993418451982448
      },
-     "why": "joint limits",
-     "why_zero": "joint limits",
+     "t_ready_r2_s": 7.222319878000235,
+     "t_exec_r2_s": 80.818,
      "metrics": {
-      "joint_length_rad": 25.31707306184514,
+      "joint_length_rad": 25.33185418551405,
       "straight_rad": 7.744678714207066,
-      "cartesian_length_m": 10.933571439042918,
+      "cartesian_length_m": 11.048788234822691,
       "cartesian_straight_m": 2.035365631077279,
-      "length_over_straight": 3.268963632461958,
+      "length_over_straight": 3.2708721846710764,
       "clearance_min_m": 0.01893682855807332,
-      "clearance_mean_m": 0.0398440363979477,
-      "jerk_int_sq": 1433.5694070156735,
+      "clearance_mean_m": 0.03984515888592833,
+      "jerk_int_sq": 1575.652810400568,
       "jerk_peak": 42.27208713445294,
-      "common_duration_s": 105.89915313824599,
-      "common_jerk_int_sq": 4897.895823079645,
-      "common_jerk_peak": 60.2385833682706,
-      "jerk_dimensionless": 101775908862.83916,
+      "common_duration_s": 100.38501374515333,
+      "common_jerk_int_sq": 6816.928206336904,
+      "common_jerk_peak": 68.61713678053646,
+      "jerk_dimensionless": 108292698328.9068,
       "recheck": {
        "upsample": 3,
        "checked_configurations": 242455,
        "collision": 0,
        "self_collision": 0,
-       "joint_limit": 9129,
+       "joint_limit": 0,
        "velocity": 0,
        "acceleration": 0,
        "jerk": 0,
@@ -221604,9 +221616,7 @@
        "max_vel_ratio": 0.6486242907174813,
        "max_acc_ratio": 1.0042027122625363,
        "max_jerk_ratio": 0.08309832463804234,
-       "violations": [
-        "joint_limit"
-       ],
+       "violations": [],
        "by_window": {
         "2": 1.0042085651473798,
         "4": 1.0042027122625363,
@@ -221616,45 +221626,41 @@
         "100": 0.9993418451982448
        }
       },
-      "length_ratio_best": null
+      "length_ratio_best": 3.2454713002253412
      }
     },
     {
      "query": "random_3",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 7.263617878983496,
+     "t_ready_s": 7.290977263000059,
      "info": {
-      "t_plan_s": 7.226962270011427,
-      "chomp_solve_s": 6.65107651,
+      "t_plan_s": 7.1629591049995724,
+      "chomp_solve_s": 6.585168316,
       "waypoints": 101
      },
-     "solved_r1": false,
-     "solved_r2": false,
-     "solved_r1_zero": false,
-     "solved_r2_zero": false,
+     "solved_r1": true,
+     "solved_r2": true,
+     "solved_r1_zero": true,
+     "solved_r2_zero": true,
      "R1": {
-      "valid": false,
-      "reasons": [
-       "joint limits"
-      ],
-      "valid_tol": false,
-      "reasons_tol": [
-       "joint limits"
-      ],
+      "valid": true,
+      "reasons": [],
+      "valid_tol": true,
+      "reasons_tol": [],
       "penetration_m": 0.0,
       "self_penetration_m": 0.0,
       "n_samples": 80819,
       "duration_s": 80.818,
       "colliding_samples": 0,
       "self_colliding_samples": 0,
-      "bound_violation": 0.02191515772054542,
+      "bound_violation": 1.1953706158251975e-07,
       "max_vel_ratio": 0.6486211689748747,
       "max_acc_ratio": 1.0042027122625363,
       "max_jerk_ratio": 0.08309832463804234,
       "jerk_judged": false,
       "min_clearance_m": 0.01893682855807332,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 3.538398833195326e-07,
       "start_acc_ratio_to_rest_tol": 0.0005191560514816729,
       "start_at_rest": true,
@@ -221672,28 +221678,28 @@
       "50": 1.0029911374750353,
       "100": 0.9993418451982448
      },
-     "why": "joint limits",
-     "why_zero": "joint limits",
+     "t_ready_r2_s": 7.290977263000059,
+     "t_exec_r2_s": 80.818,
      "metrics": {
-      "joint_length_rad": 25.31707306184514,
+      "joint_length_rad": 25.33185418551405,
       "straight_rad": 7.744678714207066,
-      "cartesian_length_m": 10.933571439042918,
+      "cartesian_length_m": 11.048788234822691,
       "cartesian_straight_m": 2.035365631077279,
-      "length_over_straight": 3.268963632461958,
+      "length_over_straight": 3.2708721846710764,
       "clearance_min_m": 0.01893682855807332,
-      "clearance_mean_m": 0.0398440363979477,
-      "jerk_int_sq": 1433.5694070156735,
+      "clearance_mean_m": 0.03984515888592833,
+      "jerk_int_sq": 1575.652810400568,
       "jerk_peak": 42.27208713445294,
-      "common_duration_s": 105.89915313824599,
-      "common_jerk_int_sq": 4897.895823079645,
-      "common_jerk_peak": 60.2385833682706,
-      "jerk_dimensionless": 101775908862.83916,
+      "common_duration_s": 100.38501374515333,
+      "common_jerk_int_sq": 6816.928206336904,
+      "common_jerk_peak": 68.61713678053646,
+      "jerk_dimensionless": 108292698328.9068,
       "recheck": {
        "upsample": 3,
        "checked_configurations": 242455,
        "collision": 0,
        "self_collision": 0,
-       "joint_limit": 9129,
+       "joint_limit": 0,
        "velocity": 0,
        "acceleration": 0,
        "jerk": 0,
@@ -221701,9 +221707,7 @@
        "max_vel_ratio": 0.6486242907174813,
        "max_acc_ratio": 1.0042027122625363,
        "max_jerk_ratio": 0.08309832463804234,
-       "violations": [
-        "joint_limit"
-       ],
+       "violations": [],
        "by_window": {
         "2": 1.0042085651473798,
         "4": 1.0042027122625363,
@@ -221713,17 +221717,17 @@
         "100": 0.9993418451982448
        }
       },
-      "length_ratio_best": null
+      "length_ratio_best": 3.2454713002253412
      }
     },
     {
      "query": "random_8",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 0.6893443890148774,
+     "t_ready_s": 0.68903945799957,
      "info": {
-      "t_plan_s": 0.6853132370160893,
-      "chomp_solve_s": 0.107399244,
+      "t_plan_s": 0.6835843570006546,
+      "chomp_solve_s": 0.107551241,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -221747,7 +221751,7 @@
       "max_jerk_ratio": 0.052856213156315945,
       "jerk_judged": false,
       "min_clearance_m": 0.012652052017196852,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 1.6527368362773132e-07,
       "start_acc_ratio_to_rest_tol": 0.0002424549006008192,
       "start_at_rest": true,
@@ -221765,7 +221769,7 @@
       "50": 0.9975161758759297,
       "100": 0.9960226884313881
      },
-     "t_ready_r2_s": 0.6893443890148774,
+     "t_ready_r2_s": 0.68903945799957,
      "t_exec_r2_s": 1.938,
      "metrics": {
       "joint_length_rad": 4.645116156005252,
@@ -221811,10 +221815,10 @@
      "query": "random_8",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 0.6879156010109,
+     "t_ready_s": 0.6868478280002819,
      "info": {
-      "t_plan_s": 0.6851419029990211,
-      "chomp_solve_s": 0.107548753,
+      "t_plan_s": 0.6833623000002262,
+      "chomp_solve_s": 0.107633132,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -221838,7 +221842,7 @@
       "max_jerk_ratio": 0.052856213156315945,
       "jerk_judged": false,
       "min_clearance_m": 0.012652052017196852,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 1.6527368362773132e-07,
       "start_acc_ratio_to_rest_tol": 0.0002424549006008192,
       "start_at_rest": true,
@@ -221856,7 +221860,7 @@
       "50": 0.9975161758759297,
       "100": 0.9960226884313881
      },
-     "t_ready_r2_s": 0.6879156010109,
+     "t_ready_r2_s": 0.6868478280002819,
      "t_exec_r2_s": 1.938,
      "metrics": {
       "joint_length_rad": 4.645116156005252,
@@ -221902,10 +221906,10 @@
      "query": "random_8",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 0.6909474540152587,
+     "t_ready_s": 0.6918376639996495,
      "info": {
-      "t_plan_s": 0.6881331139884423,
-      "chomp_solve_s": 0.107304201,
+      "t_plan_s": 0.6882848690001993,
+      "chomp_solve_s": 0.107428676,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -221929,7 +221933,7 @@
       "max_jerk_ratio": 0.052856213156315945,
       "jerk_judged": false,
       "min_clearance_m": 0.012652052017196852,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 1.6527368362773132e-07,
       "start_acc_ratio_to_rest_tol": 0.0002424549006008192,
       "start_at_rest": true,
@@ -221947,7 +221951,7 @@
       "50": 0.9975161758759297,
       "100": 0.9960226884313881
      },
-     "t_ready_r2_s": 0.6909474540152587,
+     "t_ready_r2_s": 0.6918376639996495,
      "t_exec_r2_s": 1.938,
      "metrics": {
       "joint_length_rad": 4.645116156005252,
@@ -221993,10 +221997,10 @@
      "query": "random_8",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 0.692525590013247,
+     "t_ready_s": 0.6869266120002067,
      "info": {
-      "t_plan_s": 0.6896954730036668,
-      "chomp_solve_s": 0.108393423,
+      "t_plan_s": 0.6834028419998504,
+      "chomp_solve_s": 0.107788625,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -222020,7 +222024,7 @@
       "max_jerk_ratio": 0.052856213156315945,
       "jerk_judged": false,
       "min_clearance_m": 0.012652052017196852,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 1.6527368362773132e-07,
       "start_acc_ratio_to_rest_tol": 0.0002424549006008192,
       "start_at_rest": true,
@@ -222038,7 +222042,7 @@
       "50": 0.9975161758759297,
       "100": 0.9960226884313881
      },
-     "t_ready_r2_s": 0.692525590013247,
+     "t_ready_r2_s": 0.6869266120002067,
      "t_exec_r2_s": 1.938,
      "metrics": {
       "joint_length_rad": 4.645116156005252,
@@ -222084,10 +222088,10 @@
      "query": "random_8",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 0.6927861110016238,
+     "t_ready_s": 0.6869242749999103,
      "info": {
-      "t_plan_s": 0.6899543619947508,
-      "chomp_solve_s": 0.108138374,
+      "t_plan_s": 0.6834253060005722,
+      "chomp_solve_s": 0.107416548,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -222111,7 +222115,7 @@
       "max_jerk_ratio": 0.052856213156315945,
       "jerk_judged": false,
       "min_clearance_m": 0.012652052017196852,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 1.6527368362773132e-07,
       "start_acc_ratio_to_rest_tol": 0.0002424549006008192,
       "start_at_rest": true,
@@ -222129,7 +222133,7 @@
       "50": 0.9975161758759297,
       "100": 0.9960226884313881
      },
-     "t_ready_r2_s": 0.6927861110016238,
+     "t_ready_r2_s": 0.6869242749999103,
      "t_exec_r2_s": 1.938,
      "metrics": {
       "joint_length_rad": 4.645116156005252,
@@ -222175,10 +222179,10 @@
      "query": "random_9",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 0.6923894249775913,
+     "t_ready_s": 0.6881183940004121,
      "info": {
-      "t_plan_s": 0.6889805350219831,
-      "chomp_solve_s": 0.108678393,
+      "t_plan_s": 0.6839983800000482,
+      "chomp_solve_s": 0.107779184,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -222202,7 +222206,7 @@
       "max_jerk_ratio": 0.018119741818090063,
       "jerk_judged": false,
       "min_clearance_m": 0.005576933077925672,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 3.2948754835615546e-08,
       "start_acc_ratio_to_rest_tol": 4.8330761615034135e-05,
       "start_at_rest": true,
@@ -222220,7 +222224,7 @@
       "50": 0.5828016221488496,
       "100": 0.582504054555688
      },
-     "t_ready_r2_s": 0.6923894249775913,
+     "t_ready_r2_s": 0.6881183940004121,
      "t_exec_r2_s": 3.319,
      "metrics": {
       "joint_length_rad": 7.645952678947167,
@@ -222266,10 +222270,10 @@
      "query": "random_9",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 0.6922218669787981,
+     "t_ready_s": 0.6873529269996652,
      "info": {
-      "t_plan_s": 0.6888046570238657,
-      "chomp_solve_s": 0.108060739,
+      "t_plan_s": 0.6832296490001681,
+      "chomp_solve_s": 0.107864595,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -222293,7 +222297,7 @@
       "max_jerk_ratio": 0.018119741818090063,
       "jerk_judged": false,
       "min_clearance_m": 0.005576933077925672,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 3.2948754835615546e-08,
       "start_acc_ratio_to_rest_tol": 4.8330761615034135e-05,
       "start_at_rest": true,
@@ -222311,7 +222315,7 @@
       "50": 0.5828016221488496,
       "100": 0.582504054555688
      },
-     "t_ready_r2_s": 0.6922218669787981,
+     "t_ready_r2_s": 0.6873529269996652,
      "t_exec_r2_s": 3.319,
      "metrics": {
       "joint_length_rad": 7.645952678947167,
@@ -222357,10 +222361,10 @@
      "query": "random_9",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 0.6910011190047953,
+     "t_ready_s": 0.6870141630006401,
      "info": {
-      "t_plan_s": 0.6876953369937837,
-      "chomp_solve_s": 0.108098244,
+      "t_plan_s": 0.6828782439997667,
+      "chomp_solve_s": 0.107686636,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -222384,7 +222388,7 @@
       "max_jerk_ratio": 0.018119741818090063,
       "jerk_judged": false,
       "min_clearance_m": 0.005576933077925672,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 3.2948754835615546e-08,
       "start_acc_ratio_to_rest_tol": 4.8330761615034135e-05,
       "start_at_rest": true,
@@ -222402,7 +222406,7 @@
       "50": 0.5828016221488496,
       "100": 0.582504054555688
      },
-     "t_ready_r2_s": 0.6910011190047953,
+     "t_ready_r2_s": 0.6870141630006401,
      "t_exec_r2_s": 3.319,
      "metrics": {
       "joint_length_rad": 7.645952678947167,
@@ -222448,10 +222452,10 @@
      "query": "random_9",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 0.6923119820130523,
+     "t_ready_s": 0.6887742529997922,
      "info": {
-      "t_plan_s": 0.6890434820088558,
-      "chomp_solve_s": 0.108248682,
+      "t_plan_s": 0.6846470069995121,
+      "chomp_solve_s": 0.107863155,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -222475,7 +222479,7 @@
       "max_jerk_ratio": 0.018119741818090063,
       "jerk_judged": false,
       "min_clearance_m": 0.005576933077925672,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 3.2948754835615546e-08,
       "start_acc_ratio_to_rest_tol": 4.8330761615034135e-05,
       "start_at_rest": true,
@@ -222493,7 +222497,7 @@
       "50": 0.5828016221488496,
       "100": 0.582504054555688
      },
-     "t_ready_r2_s": 0.6923119820130523,
+     "t_ready_r2_s": 0.6887742529997922,
      "t_exec_r2_s": 3.319,
      "metrics": {
       "joint_length_rad": 7.645952678947167,
@@ -222539,10 +222543,10 @@
      "query": "random_9",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 0.6937527690024581,
+     "t_ready_s": 0.6880828040002598,
      "info": {
-      "t_plan_s": 0.6903868580120616,
-      "chomp_solve_s": 0.108798237,
+      "t_plan_s": 0.6838937630000146,
+      "chomp_solve_s": 0.107880786,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -222566,7 +222570,7 @@
       "max_jerk_ratio": 0.018119741818090063,
       "jerk_judged": false,
       "min_clearance_m": 0.005576933077925672,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 3.2948754835615546e-08,
       "start_acc_ratio_to_rest_tol": 4.8330761615034135e-05,
       "start_at_rest": true,
@@ -222584,7 +222588,7 @@
       "50": 0.5828016221488496,
       "100": 0.582504054555688
      },
-     "t_ready_r2_s": 0.6937527690024581,
+     "t_ready_r2_s": 0.6880828040002598,
      "t_exec_r2_s": 3.319,
      "metrics": {
       "joint_length_rad": 7.645952678947167,
@@ -222630,10 +222634,10 @@
      "query": "random_22",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 3.1981572929944377,
+     "t_ready_s": 3.156142286999966,
      "info": {
-      "t_plan_s": 3.1878650550206657,
-      "chomp_solve_s": 2.60621333,
+      "t_plan_s": 3.14429342800031,
+      "chomp_solve_s": 2.566489991,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -222657,7 +222661,7 @@
       "max_jerk_ratio": 0.23515468004428608,
       "jerk_judged": false,
       "min_clearance_m": 0.021301551366186576,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 2.3293547091185474e-06,
       "start_acc_ratio_to_rest_tol": 0.0034220181355237855,
       "start_at_rest": true,
@@ -222675,7 +222679,7 @@
       "50": 0.9922169819984459,
       "100": 0.9692111437928295
      },
-     "t_ready_r2_s": 3.1981572929944377,
+     "t_ready_r2_s": 3.156142286999966,
      "t_exec_r2_s": 17.871,
      "metrics": {
       "joint_length_rad": 4.926315538121847,
@@ -222721,10 +222725,10 @@
      "query": "random_22",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 3.212717396003427,
+     "t_ready_s": 3.164289676000408,
      "info": {
-      "t_plan_s": 3.2032059210177977,
-      "chomp_solve_s": 2.620713365,
+      "t_plan_s": 3.153408787999979,
+      "chomp_solve_s": 2.576174079,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -222748,7 +222752,7 @@
       "max_jerk_ratio": 0.23515468004428608,
       "jerk_judged": false,
       "min_clearance_m": 0.021301551366186576,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 2.3293547091185474e-06,
       "start_acc_ratio_to_rest_tol": 0.0034220181355237855,
       "start_at_rest": true,
@@ -222766,7 +222770,7 @@
       "50": 0.9922169819984459,
       "100": 0.9692111437928295
      },
-     "t_ready_r2_s": 3.212717396003427,
+     "t_ready_r2_s": 3.164289676000408,
      "t_exec_r2_s": 17.871,
      "metrics": {
       "joint_length_rad": 4.926315538121847,
@@ -222812,10 +222816,10 @@
      "query": "random_22",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 3.2318016579956748,
+     "t_ready_s": 3.1912781010005347,
      "info": {
-      "t_plan_s": 3.2227833539946005,
-      "chomp_solve_s": 2.640917668,
+      "t_plan_s": 3.180724679999912,
+      "chomp_solve_s": 2.603287378,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -222839,7 +222843,7 @@
       "max_jerk_ratio": 0.23515468004428608,
       "jerk_judged": false,
       "min_clearance_m": 0.021301551366186576,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 2.3293547091185474e-06,
       "start_acc_ratio_to_rest_tol": 0.0034220181355237855,
       "start_at_rest": true,
@@ -222857,7 +222861,7 @@
       "50": 0.9922169819984459,
       "100": 0.9692111437928295
      },
-     "t_ready_r2_s": 3.2318016579956748,
+     "t_ready_r2_s": 3.1912781010005347,
      "t_exec_r2_s": 17.871,
      "metrics": {
       "joint_length_rad": 4.926315538121847,
@@ -222903,10 +222907,10 @@
      "query": "random_22",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 3.2192093070189003,
+     "t_ready_s": 3.1788835000006657,
      "info": {
-      "t_plan_s": 3.210309791000327,
-      "chomp_solve_s": 2.624592383,
+      "t_plan_s": 3.1681611140002133,
+      "chomp_solve_s": 2.586915268,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -222930,7 +222934,7 @@
       "max_jerk_ratio": 0.23515468004428608,
       "jerk_judged": false,
       "min_clearance_m": 0.021301551366186576,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 2.3293547091185474e-06,
       "start_acc_ratio_to_rest_tol": 0.0034220181355237855,
       "start_at_rest": true,
@@ -222948,7 +222952,7 @@
       "50": 0.9922169819984459,
       "100": 0.9692111437928295
      },
-     "t_ready_r2_s": 3.2192093070189003,
+     "t_ready_r2_s": 3.1788835000006657,
      "t_exec_r2_s": 17.871,
      "metrics": {
       "joint_length_rad": 4.926315538121847,
@@ -222994,10 +222998,10 @@
      "query": "random_22",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 3.2267503750044852,
+     "t_ready_s": 3.1869871770004465,
      "info": {
-      "t_plan_s": 3.217651459010085,
-      "chomp_solve_s": 2.635323357,
+      "t_plan_s": 3.176338200999453,
+      "chomp_solve_s": 2.600418145,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -223021,7 +223025,7 @@
       "max_jerk_ratio": 0.23515468004428608,
       "jerk_judged": false,
       "min_clearance_m": 0.021301551366186576,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 2.3293547091185474e-06,
       "start_acc_ratio_to_rest_tol": 0.0034220181355237855,
       "start_at_rest": true,
@@ -223039,7 +223043,7 @@
       "50": 0.9922169819984459,
       "100": 0.9692111437928295
      },
-     "t_ready_r2_s": 3.2267503750044852,
+     "t_ready_r2_s": 3.1869871770004465,
      "t_exec_r2_s": 17.871,
      "metrics": {
       "joint_length_rad": 4.926315538121847,
@@ -223085,10 +223089,10 @@
      "query": "random_23",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 0.812131442973623,
+     "t_ready_s": 0.8061112020004657,
      "info": {
-      "t_plan_s": 0.8093539680121467,
-      "chomp_solve_s": 0.229505955,
+      "t_plan_s": 0.8025317809997432,
+      "chomp_solve_s": 0.226732535,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -223112,7 +223116,7 @@
       "max_jerk_ratio": 0.7246085391241635,
       "jerk_judged": false,
       "min_clearance_m": 0.007016782869095808,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00012030858727770284,
       "start_acc_ratio_to_rest_tol": 0.17932347886606692,
       "start_at_rest": true,
@@ -223130,7 +223134,7 @@
       "50": 0.876647927711218,
       "100": 0.8754521159344362
      },
-     "t_ready_r2_s": 0.812131442973623,
+     "t_ready_r2_s": 0.8061112020004657,
      "t_exec_r2_s": 2.0300000000000002,
      "metrics": {
       "joint_length_rad": 5.274175138250936,
@@ -223176,10 +223180,10 @@
      "query": "random_23",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 0.8114347790251486,
+     "t_ready_s": 0.8090777020006499,
      "info": {
-      "t_plan_s": 0.8085192510043271,
-      "chomp_solve_s": 0.228501631,
+      "t_plan_s": 0.80550477900033,
+      "chomp_solve_s": 0.226688117,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -223203,7 +223207,7 @@
       "max_jerk_ratio": 0.7246085391241635,
       "jerk_judged": false,
       "min_clearance_m": 0.007016782869095808,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00012030858727770284,
       "start_acc_ratio_to_rest_tol": 0.17932347886606692,
       "start_at_rest": true,
@@ -223221,7 +223225,7 @@
       "50": 0.876647927711218,
       "100": 0.8754521159344362
      },
-     "t_ready_r2_s": 0.8114347790251486,
+     "t_ready_r2_s": 0.8090777020006499,
      "t_exec_r2_s": 2.0300000000000002,
      "metrics": {
       "joint_length_rad": 5.274175138250936,
@@ -223267,10 +223271,10 @@
      "query": "random_23",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 0.8121748700214084,
+     "t_ready_s": 0.8071739229999366,
      "info": {
-      "t_plan_s": 0.8094252349983435,
-      "chomp_solve_s": 0.229184407,
+      "t_plan_s": 0.8036338000001706,
+      "chomp_solve_s": 0.227244615,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -223294,7 +223298,7 @@
       "max_jerk_ratio": 0.7246085391241635,
       "jerk_judged": false,
       "min_clearance_m": 0.007016782869095808,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00012030858727770284,
       "start_acc_ratio_to_rest_tol": 0.17932347886606692,
       "start_at_rest": true,
@@ -223312,7 +223316,7 @@
       "50": 0.876647927711218,
       "100": 0.8754521159344362
      },
-     "t_ready_r2_s": 0.8121748700214084,
+     "t_ready_r2_s": 0.8071739229999366,
      "t_exec_r2_s": 2.0300000000000002,
      "metrics": {
       "joint_length_rad": 5.274175138250936,
@@ -223358,10 +223362,10 @@
      "query": "random_23",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 0.8133358070044778,
+     "t_ready_s": 0.8106334960002641,
      "info": {
-      "t_plan_s": 0.8105769570101984,
-      "chomp_solve_s": 0.231343332,
+      "t_plan_s": 0.8071268470002906,
+      "chomp_solve_s": 0.228597078,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -223385,7 +223389,7 @@
       "max_jerk_ratio": 0.7246085391241635,
       "jerk_judged": false,
       "min_clearance_m": 0.007016782869095808,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00012030858727770284,
       "start_acc_ratio_to_rest_tol": 0.17932347886606692,
       "start_at_rest": true,
@@ -223403,7 +223407,7 @@
       "50": 0.876647927711218,
       "100": 0.8754521159344362
      },
-     "t_ready_r2_s": 0.8133358070044778,
+     "t_ready_r2_s": 0.8106334960002641,
      "t_exec_r2_s": 2.0300000000000002,
      "metrics": {
       "joint_length_rad": 5.274175138250936,
@@ -223449,10 +223453,10 @@
      "query": "random_23",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 0.809859842993319,
+     "t_ready_s": 0.8084868289997758,
      "info": {
-      "t_plan_s": 0.8070777599932626,
-      "chomp_solve_s": 0.227144111,
+      "t_plan_s": 0.8049533620005604,
+      "chomp_solve_s": 0.22741662,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -223476,7 +223480,7 @@
       "max_jerk_ratio": 0.7246085391241635,
       "jerk_judged": false,
       "min_clearance_m": 0.007016782869095808,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00012030858727770284,
       "start_acc_ratio_to_rest_tol": 0.17932347886606692,
       "start_at_rest": true,
@@ -223494,7 +223498,7 @@
       "50": 0.876647927711218,
       "100": 0.8754521159344362
      },
-     "t_ready_r2_s": 0.809859842993319,
+     "t_ready_r2_s": 0.8084868289997758,
      "t_exec_r2_s": 2.0300000000000002,
      "metrics": {
       "joint_length_rad": 5.274175138250936,
@@ -223540,10 +223544,10 @@
      "query": "random_36",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 0.8171496379945893,
+     "t_ready_s": 0.8138625000001412,
      "info": {
-      "t_plan_s": 0.8135715909884311,
-      "chomp_solve_s": 0.232947196,
+      "t_plan_s": 0.8094320110003537,
+      "chomp_solve_s": 0.232213169,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -223567,7 +223571,7 @@
       "max_jerk_ratio": 0.6476958981788128,
       "jerk_judged": false,
       "min_clearance_m": 0.0021686074575235637,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 5.713130733312847e-05,
       "start_acc_ratio_to_rest_tol": 0.08441914896017977,
       "start_at_rest": true,
@@ -223585,7 +223589,7 @@
       "50": 0.4178196142081346,
       "100": 0.26211094090157866
      },
-     "t_ready_r2_s": 0.8171496379945893,
+     "t_ready_r2_s": 0.8138625000001412,
      "t_exec_r2_s": 4.055,
      "metrics": {
       "joint_length_rad": 5.568552937762581,
@@ -223631,10 +223635,10 @@
      "query": "random_36",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 0.818054981995374,
+     "t_ready_s": 0.8146716470000683,
      "info": {
-      "t_plan_s": 0.8144123569945805,
-      "chomp_solve_s": 0.234549334,
+      "t_plan_s": 0.8102053490001708,
+      "chomp_solve_s": 0.2339259,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -223658,7 +223662,7 @@
       "max_jerk_ratio": 0.6476958981788128,
       "jerk_judged": false,
       "min_clearance_m": 0.0021686074575235637,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 5.713130733312847e-05,
       "start_acc_ratio_to_rest_tol": 0.08441914896017977,
       "start_at_rest": true,
@@ -223676,7 +223680,7 @@
       "50": 0.4178196142081346,
       "100": 0.26211094090157866
      },
-     "t_ready_r2_s": 0.818054981995374,
+     "t_ready_r2_s": 0.8146716470000683,
      "t_exec_r2_s": 4.055,
      "metrics": {
       "joint_length_rad": 5.568552937762581,
@@ -223722,10 +223726,10 @@
      "query": "random_36",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 0.8203660400176886,
+     "t_ready_s": 0.8133815519995551,
      "info": {
-      "t_plan_s": 0.816793370002415,
-      "chomp_solve_s": 0.235208142,
+      "t_plan_s": 0.8088320829992881,
+      "chomp_solve_s": 0.232575357,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -223749,7 +223753,7 @@
       "max_jerk_ratio": 0.6476958981788128,
       "jerk_judged": false,
       "min_clearance_m": 0.0021686074575235637,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 5.713130733312847e-05,
       "start_acc_ratio_to_rest_tol": 0.08441914896017977,
       "start_at_rest": true,
@@ -223767,7 +223771,7 @@
       "50": 0.4178196142081346,
       "100": 0.26211094090157866
      },
-     "t_ready_r2_s": 0.8203660400176886,
+     "t_ready_r2_s": 0.8133815519995551,
      "t_exec_r2_s": 4.055,
      "metrics": {
       "joint_length_rad": 5.568552937762581,
@@ -223813,10 +223817,10 @@
      "query": "random_36",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 0.821037711983081,
+     "t_ready_s": 0.8121989809997103,
      "info": {
-      "t_plan_s": 0.8174724660057109,
-      "chomp_solve_s": 0.234833888,
+      "t_plan_s": 0.8076341200003299,
+      "chomp_solve_s": 0.232075211,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -223840,7 +223844,7 @@
       "max_jerk_ratio": 0.6476958981788128,
       "jerk_judged": false,
       "min_clearance_m": 0.0021686074575235637,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 5.713130733312847e-05,
       "start_acc_ratio_to_rest_tol": 0.08441914896017977,
       "start_at_rest": true,
@@ -223858,7 +223862,7 @@
       "50": 0.4178196142081346,
       "100": 0.26211094090157866
      },
-     "t_ready_r2_s": 0.821037711983081,
+     "t_ready_r2_s": 0.8121989809997103,
      "t_exec_r2_s": 4.055,
      "metrics": {
       "joint_length_rad": 5.568552937762581,
@@ -223904,10 +223908,10 @@
      "query": "random_36",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 0.8210861620027572,
+     "t_ready_s": 0.8150401340008102,
      "info": {
-      "t_plan_s": 0.817510579014197,
-      "chomp_solve_s": 0.235419893,
+      "t_plan_s": 0.8104798159993152,
+      "chomp_solve_s": 0.234187828,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -223931,7 +223935,7 @@
       "max_jerk_ratio": 0.6476958981788128,
       "jerk_judged": false,
       "min_clearance_m": 0.0021686074575235637,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 5.713130733312847e-05,
       "start_acc_ratio_to_rest_tol": 0.08441914896017977,
       "start_at_rest": true,
@@ -223949,7 +223953,7 @@
       "50": 0.4178196142081346,
       "100": 0.26211094090157866
      },
-     "t_ready_r2_s": 0.8210861620027572,
+     "t_ready_r2_s": 0.8150401340008102,
      "t_exec_r2_s": 4.055,
      "metrics": {
       "joint_length_rad": 5.568552937762581,
@@ -223995,10 +223999,10 @@
      "query": "random_38",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 0.8113213669857942,
+     "t_ready_s": 0.8038983720007309,
      "info": {
-      "t_plan_s": 0.8076495240093209,
-      "chomp_solve_s": 0.226308081,
+      "t_plan_s": 0.7993388539998705,
+      "chomp_solve_s": 0.22436976,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -224022,7 +224026,7 @@
       "max_jerk_ratio": 0.9138509950989969,
       "jerk_judged": false,
       "min_clearance_m": 0.018934960251117454,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 8.688806774070912e-05,
       "start_acc_ratio_to_rest_tol": 0.1283325560041959,
       "start_at_rest": true,
@@ -224040,7 +224044,7 @@
       "50": 0.6614023398242351,
       "100": 0.3738236272226202
      },
-     "t_ready_r2_s": 0.8113213669857942,
+     "t_ready_r2_s": 0.8038983720007309,
      "t_exec_r2_s": 4.29,
      "metrics": {
       "joint_length_rad": 3.932201664981076,
@@ -224086,10 +224090,10 @@
      "query": "random_38",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 0.8112305789836682,
+     "t_ready_s": 0.8046618850003142,
      "info": {
-      "t_plan_s": 0.8075898739916738,
-      "chomp_solve_s": 0.226652253,
+      "t_plan_s": 0.8001207990000694,
+      "chomp_solve_s": 0.225135994,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -224113,7 +224117,7 @@
       "max_jerk_ratio": 0.9138509950989969,
       "jerk_judged": false,
       "min_clearance_m": 0.018934960251117454,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 8.688806774070912e-05,
       "start_acc_ratio_to_rest_tol": 0.1283325560041959,
       "start_at_rest": true,
@@ -224131,7 +224135,7 @@
       "50": 0.6614023398242351,
       "100": 0.3738236272226202
      },
-     "t_ready_r2_s": 0.8112305789836682,
+     "t_ready_r2_s": 0.8046618850003142,
      "t_exec_r2_s": 4.29,
      "metrics": {
       "joint_length_rad": 3.932201664981076,
@@ -224177,10 +224181,10 @@
      "query": "random_38",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 0.8110162999946624,
+     "t_ready_s": 0.8057461120006337,
      "info": {
-      "t_plan_s": 0.8073666979908012,
-      "chomp_solve_s": 0.225896194,
+      "t_plan_s": 0.8007997329996215,
+      "chomp_solve_s": 0.224564006,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -224204,7 +224208,7 @@
       "max_jerk_ratio": 0.9138509950989969,
       "jerk_judged": false,
       "min_clearance_m": 0.018934960251117454,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 8.688806774070912e-05,
       "start_acc_ratio_to_rest_tol": 0.1283325560041959,
       "start_at_rest": true,
@@ -224222,7 +224226,7 @@
       "50": 0.6614023398242351,
       "100": 0.3738236272226202
      },
-     "t_ready_r2_s": 0.8110162999946624,
+     "t_ready_r2_s": 0.8057461120006337,
      "t_exec_r2_s": 4.29,
      "metrics": {
       "joint_length_rad": 3.932201664981076,
@@ -224268,10 +224272,10 @@
      "query": "random_38",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 0.8122412399970926,
+     "t_ready_s": 0.8057237089997216,
      "info": {
-      "t_plan_s": 0.8085758619999979,
-      "chomp_solve_s": 0.227062027,
+      "t_plan_s": 0.8012082249997547,
+      "chomp_solve_s": 0.225366177,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -224295,7 +224299,7 @@
       "max_jerk_ratio": 0.9138509950989969,
       "jerk_judged": false,
       "min_clearance_m": 0.018934960251117454,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 8.688806774070912e-05,
       "start_acc_ratio_to_rest_tol": 0.1283325560041959,
       "start_at_rest": true,
@@ -224313,7 +224317,7 @@
       "50": 0.6614023398242351,
       "100": 0.3738236272226202
      },
-     "t_ready_r2_s": 0.8122412399970926,
+     "t_ready_r2_s": 0.8057237089997216,
      "t_exec_r2_s": 4.29,
      "metrics": {
       "joint_length_rad": 3.932201664981076,
@@ -224359,10 +224363,10 @@
      "query": "random_38",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 0.8120338080043439,
+     "t_ready_s": 0.8057349079999767,
      "info": {
-      "t_plan_s": 0.8083684940065723,
-      "chomp_solve_s": 0.22619886,
+      "t_plan_s": 0.8011654700003419,
+      "chomp_solve_s": 0.224390143,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -224386,7 +224390,7 @@
       "max_jerk_ratio": 0.9138509950989969,
       "jerk_judged": false,
       "min_clearance_m": 0.018934960251117454,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 8.688806774070912e-05,
       "start_acc_ratio_to_rest_tol": 0.1283325560041959,
       "start_at_rest": true,
@@ -224404,7 +224408,7 @@
       "50": 0.6614023398242351,
       "100": 0.3738236272226202
      },
-     "t_ready_r2_s": 0.8120338080043439,
+     "t_ready_r2_s": 0.8057349079999767,
      "t_exec_r2_s": 4.29,
      "metrics": {
       "joint_length_rad": 3.932201664981076,
@@ -224450,10 +224454,10 @@
      "query": "random_40",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 0.808621462987503,
+     "t_ready_s": 0.805067938999855,
      "info": {
-      "t_plan_s": 0.8055778030247893,
-      "chomp_solve_s": 0.22561596,
+      "t_plan_s": 0.8010271590001139,
+      "chomp_solve_s": 0.225563239,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -224477,7 +224481,7 @@
       "max_jerk_ratio": 0.8101812634664363,
       "jerk_judged": false,
       "min_clearance_m": 0.04,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00013202594813706744,
       "start_acc_ratio_to_rest_tol": 0.19589778923467804,
       "start_at_rest": true,
@@ -224495,7 +224499,7 @@
       "50": 0.4047573707262585,
       "100": 0.40444664036471056
      },
-     "t_ready_r2_s": 0.808621462987503,
+     "t_ready_r2_s": 0.805067938999855,
      "t_exec_r2_s": 2.709,
      "metrics": {
       "joint_length_rad": 4.261262063736401,
@@ -224541,10 +224545,10 @@
      "query": "random_40",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 0.8085931419918779,
+     "t_ready_s": 0.8060479390005639,
      "info": {
-      "t_plan_s": 0.8055150170112029,
-      "chomp_solve_s": 0.225853152,
+      "t_plan_s": 0.8021412119996967,
+      "chomp_solve_s": 0.224699944,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -224568,7 +224572,7 @@
       "max_jerk_ratio": 0.8101812634664363,
       "jerk_judged": false,
       "min_clearance_m": 0.04,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00013202594813706744,
       "start_acc_ratio_to_rest_tol": 0.19589778923467804,
       "start_at_rest": true,
@@ -224586,7 +224590,7 @@
       "50": 0.4047573707262585,
       "100": 0.40444664036471056
      },
-     "t_ready_r2_s": 0.8085931419918779,
+     "t_ready_r2_s": 0.8060479390005639,
      "t_exec_r2_s": 2.709,
      "metrics": {
       "joint_length_rad": 4.261262063736401,
@@ -224632,10 +224636,10 @@
      "query": "random_40",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 0.8047937430092134,
+     "t_ready_s": 0.8064120779999939,
      "info": {
-      "t_plan_s": 0.8017320340150036,
-      "chomp_solve_s": 0.226092073,
+      "t_plan_s": 0.8025506009998935,
+      "chomp_solve_s": 0.225332542,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -224659,7 +224663,7 @@
       "max_jerk_ratio": 0.8101812634664363,
       "jerk_judged": false,
       "min_clearance_m": 0.04,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00013202594813706744,
       "start_acc_ratio_to_rest_tol": 0.19589778923467804,
       "start_at_rest": true,
@@ -224677,7 +224681,7 @@
       "50": 0.4047573707262585,
       "100": 0.40444664036471056
      },
-     "t_ready_r2_s": 0.8047937430092134,
+     "t_ready_r2_s": 0.8064120779999939,
      "t_exec_r2_s": 2.709,
      "metrics": {
       "joint_length_rad": 4.261262063736401,
@@ -224723,10 +224727,10 @@
      "query": "random_40",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 0.80550164001761,
+     "t_ready_s": 0.8062346619999516,
      "info": {
-      "t_plan_s": 0.8025076139892917,
-      "chomp_solve_s": 0.225658073,
+      "t_plan_s": 0.8024105300000883,
+      "chomp_solve_s": 0.226752303,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -224750,7 +224754,7 @@
       "max_jerk_ratio": 0.8101812634664363,
       "jerk_judged": false,
       "min_clearance_m": 0.04,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00013202594813706744,
       "start_acc_ratio_to_rest_tol": 0.19589778923467804,
       "start_at_rest": true,
@@ -224768,7 +224772,7 @@
       "50": 0.4047573707262585,
       "100": 0.40444664036471056
      },
-     "t_ready_r2_s": 0.80550164001761,
+     "t_ready_r2_s": 0.8062346619999516,
      "t_exec_r2_s": 2.709,
      "metrics": {
       "joint_length_rad": 4.261262063736401,
@@ -224814,10 +224818,10 @@
      "query": "random_40",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 0.8047661260061432,
+     "t_ready_s": 0.8052318419995572,
      "info": {
-      "t_plan_s": 0.8017031690105796,
-      "chomp_solve_s": 0.224858493,
+      "t_plan_s": 0.8013919019995228,
+      "chomp_solve_s": 0.225317564,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -224841,7 +224845,7 @@
       "max_jerk_ratio": 0.8101812634664363,
       "jerk_judged": false,
       "min_clearance_m": 0.04,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00013202594813706744,
       "start_acc_ratio_to_rest_tol": 0.19589778923467804,
       "start_at_rest": true,
@@ -224859,7 +224863,7 @@
       "50": 0.4047573707262585,
       "100": 0.40444664036471056
      },
-     "t_ready_r2_s": 0.8047661260061432,
+     "t_ready_r2_s": 0.8052318419995572,
      "t_exec_r2_s": 2.709,
      "metrics": {
       "joint_length_rad": 4.261262063736401,
@@ -224905,10 +224909,10 @@
      "query": "random_43",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 23.869141080998816,
+     "t_ready_s": 23.612113768999734,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 23.86910799200996
+      "t_plan_s": 23.612073383999814
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -224921,10 +224925,10 @@
      "query": "random_43",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 23.589711058011744,
+     "t_ready_s": 23.516874538000593,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 23.589697137009352
+      "t_plan_s": 23.51685933800036
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -224937,10 +224941,10 @@
      "query": "random_43",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 23.69463067202014,
+     "t_ready_s": 23.58000510599959,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 23.694617488014046
+      "t_plan_s": 23.57999025800018
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -224953,10 +224957,10 @@
      "query": "random_43",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 23.75898218699149,
+     "t_ready_s": 23.314935223999782,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 23.75896781802294
+      "t_plan_s": 23.314921879000394
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -224969,10 +224973,10 @@
      "query": "random_43",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 23.911620904982556,
+     "t_ready_s": 23.618314427999394,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 23.9116072729812
+      "t_plan_s": 23.618300924000323
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -224985,10 +224989,10 @@
      "query": "random_45",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 1.162873681023484,
+     "t_ready_s": 1.1575734500002,
      "info": {
-      "t_plan_s": 1.157092259003548,
-      "chomp_solve_s": 0.574778843,
+      "t_plan_s": 1.1504781029998412,
+      "chomp_solve_s": 0.565488733,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -225012,7 +225016,7 @@
       "max_jerk_ratio": 0.513340760148126,
       "jerk_judged": false,
       "min_clearance_m": 0.04,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 1.9180524992353416e-05,
       "start_acc_ratio_to_rest_tol": 0.028213603231463935,
       "start_at_rest": true,
@@ -225030,7 +225034,7 @@
       "50": 0.9500722323769037,
       "100": 0.8023034033287555
      },
-     "t_ready_r2_s": 1.162873681023484,
+     "t_ready_r2_s": 1.1575734500002,
      "t_exec_r2_s": 9.904,
      "metrics": {
       "joint_length_rad": 7.158071038768086,
@@ -225076,10 +225080,10 @@
      "query": "random_45",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 1.1538224779942539,
+     "t_ready_s": 1.1527619219996268,
      "info": {
-      "t_plan_s": 1.1479038360121194,
-      "chomp_solve_s": 0.571733583,
+      "t_plan_s": 1.1456197249999605,
+      "chomp_solve_s": 0.568304797,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -225103,7 +225107,7 @@
       "max_jerk_ratio": 0.513340760148126,
       "jerk_judged": false,
       "min_clearance_m": 0.04,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 1.9180524992353416e-05,
       "start_acc_ratio_to_rest_tol": 0.028213603231463935,
       "start_at_rest": true,
@@ -225121,7 +225125,7 @@
       "50": 0.9500722323769037,
       "100": 0.8023034033287555
      },
-     "t_ready_r2_s": 1.1538224779942539,
+     "t_ready_r2_s": 1.1527619219996268,
      "t_exec_r2_s": 9.904,
      "metrics": {
       "joint_length_rad": 7.158071038768086,
@@ -225167,10 +225171,10 @@
      "query": "random_45",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 1.1497780149802566,
+     "t_ready_s": 1.1480605740007377,
      "info": {
-      "t_plan_s": 1.1438491640146822,
-      "chomp_solve_s": 0.568417114,
+      "t_plan_s": 1.140909800999907,
+      "chomp_solve_s": 0.564540602,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -225194,7 +225198,7 @@
       "max_jerk_ratio": 0.513340760148126,
       "jerk_judged": false,
       "min_clearance_m": 0.04,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 1.9180524992353416e-05,
       "start_acc_ratio_to_rest_tol": 0.028213603231463935,
       "start_at_rest": true,
@@ -225212,7 +225216,7 @@
       "50": 0.9500722323769037,
       "100": 0.8023034033287555
      },
-     "t_ready_r2_s": 1.1497780149802566,
+     "t_ready_r2_s": 1.1480605740007377,
      "t_exec_r2_s": 9.904,
      "metrics": {
       "joint_length_rad": 7.158071038768086,
@@ -225258,10 +225262,10 @@
      "query": "random_45",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 1.1525767379789613,
+     "t_ready_s": 1.1565343010006472,
      "info": {
-      "t_plan_s": 1.1467412030033302,
-      "chomp_solve_s": 0.570633256,
+      "t_plan_s": 1.1493897370000923,
+      "chomp_solve_s": 0.570399969,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -225285,7 +225289,7 @@
       "max_jerk_ratio": 0.513340760148126,
       "jerk_judged": false,
       "min_clearance_m": 0.04,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 1.9180524992353416e-05,
       "start_acc_ratio_to_rest_tol": 0.028213603231463935,
       "start_at_rest": true,
@@ -225303,7 +225307,7 @@
       "50": 0.9500722323769037,
       "100": 0.8023034033287555
      },
-     "t_ready_r2_s": 1.1525767379789613,
+     "t_ready_r2_s": 1.1565343010006472,
      "t_exec_r2_s": 9.904,
      "metrics": {
       "joint_length_rad": 7.158071038768086,
@@ -225349,10 +225353,10 @@
      "query": "random_45",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 1.156698068982223,
+     "t_ready_s": 1.1511971560003076,
      "info": {
-      "t_plan_s": 1.1507915549736936,
-      "chomp_solve_s": 0.573511439,
+      "t_plan_s": 1.144062512000346,
+      "chomp_solve_s": 0.566705921,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -225376,7 +225380,7 @@
       "max_jerk_ratio": 0.513340760148126,
       "jerk_judged": false,
       "min_clearance_m": 0.04,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 1.9180524992353416e-05,
       "start_acc_ratio_to_rest_tol": 0.028213603231463935,
       "start_at_rest": true,
@@ -225394,7 +225398,7 @@
       "50": 0.9500722323769037,
       "100": 0.8023034033287555
      },
-     "t_ready_r2_s": 1.156698068982223,
+     "t_ready_r2_s": 1.1511971560003076,
      "t_exec_r2_s": 9.904,
      "metrics": {
       "joint_length_rad": 7.158071038768086,
@@ -225440,10 +225444,10 @@
      "query": "random_46",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 0.6875465030025225,
+     "t_ready_s": 0.6877506390001145,
      "info": {
-      "t_plan_s": 0.684640544001013,
-      "chomp_solve_s": 0.107068096,
+      "t_plan_s": 0.6840292310007499,
+      "chomp_solve_s": 0.107458045,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -225467,7 +225471,7 @@
       "max_jerk_ratio": 0.03441497326006626,
       "jerk_judged": false,
       "min_clearance_m": 0.03274698455073451,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 8.654458631222421e-08,
       "start_acc_ratio_to_rest_tol": 0.00012695537954243719,
       "start_at_rest": true,
@@ -225485,7 +225489,7 @@
       "50": 0.8041871574327784,
       "100": 0.8034047424471422
      },
-     "t_ready_r2_s": 0.6875465030025225,
+     "t_ready_r2_s": 0.6877506390001145,
      "t_exec_r2_s": 2.4050000000000002,
      "metrics": {
       "joint_length_rad": 5.022363884435067,
@@ -225531,10 +225535,10 @@
      "query": "random_46",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 0.688436965981964,
+     "t_ready_s": 0.6887299030004215,
      "info": {
-      "t_plan_s": 0.6855051819875371,
-      "chomp_solve_s": 0.107677462,
+      "t_plan_s": 0.6849791829999958,
+      "chomp_solve_s": 0.107749511,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -225558,7 +225562,7 @@
       "max_jerk_ratio": 0.03441497326006626,
       "jerk_judged": false,
       "min_clearance_m": 0.03274698455073451,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 8.654458631222421e-08,
       "start_acc_ratio_to_rest_tol": 0.00012695537954243719,
       "start_at_rest": true,
@@ -225576,7 +225580,7 @@
       "50": 0.8041871574327784,
       "100": 0.8034047424471422
      },
-     "t_ready_r2_s": 0.688436965981964,
+     "t_ready_r2_s": 0.6887299030004215,
      "t_exec_r2_s": 2.4050000000000002,
      "metrics": {
       "joint_length_rad": 5.022363884435067,
@@ -225622,10 +225626,10 @@
      "query": "random_46",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 0.6871284069784451,
+     "t_ready_s": 0.6913559450003959,
      "info": {
-      "t_plan_s": 0.6842269279877655,
-      "chomp_solve_s": 0.107565586,
+      "t_plan_s": 0.6876347920006083,
+      "chomp_solve_s": 0.107731527,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -225649,7 +225653,7 @@
       "max_jerk_ratio": 0.03441497326006626,
       "jerk_judged": false,
       "min_clearance_m": 0.03274698455073451,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 8.654458631222421e-08,
       "start_acc_ratio_to_rest_tol": 0.00012695537954243719,
       "start_at_rest": true,
@@ -225667,7 +225671,7 @@
       "50": 0.8041871574327784,
       "100": 0.8034047424471422
      },
-     "t_ready_r2_s": 0.6871284069784451,
+     "t_ready_r2_s": 0.6913559450003959,
      "t_exec_r2_s": 2.4050000000000002,
      "metrics": {
       "joint_length_rad": 5.022363884435067,
@@ -225713,10 +225717,10 @@
      "query": "random_46",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 0.6878994430007879,
+     "t_ready_s": 0.6856908850004402,
      "info": {
-      "t_plan_s": 0.684975211013807,
-      "chomp_solve_s": 0.107640852,
+      "t_plan_s": 0.681977767000717,
+      "chomp_solve_s": 0.107678981,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -225740,7 +225744,7 @@
       "max_jerk_ratio": 0.03441497326006626,
       "jerk_judged": false,
       "min_clearance_m": 0.03274698455073451,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 8.654458631222421e-08,
       "start_acc_ratio_to_rest_tol": 0.00012695537954243719,
       "start_at_rest": true,
@@ -225758,7 +225762,7 @@
       "50": 0.8041871574327784,
       "100": 0.8034047424471422
      },
-     "t_ready_r2_s": 0.6878994430007879,
+     "t_ready_r2_s": 0.6856908850004402,
      "t_exec_r2_s": 2.4050000000000002,
      "metrics": {
       "joint_length_rad": 5.022363884435067,
@@ -225804,10 +225808,10 @@
      "query": "random_46",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 0.6878429609932937,
+     "t_ready_s": 0.6888173910001569,
      "info": {
-      "t_plan_s": 0.6849599140114151,
-      "chomp_solve_s": 0.107312041,
+      "t_plan_s": 0.6850877599999876,
+      "chomp_solve_s": 0.107565824,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -225831,7 +225835,7 @@
       "max_jerk_ratio": 0.03441497326006626,
       "jerk_judged": false,
       "min_clearance_m": 0.03274698455073451,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 8.654458631222421e-08,
       "start_acc_ratio_to_rest_tol": 0.00012695537954243719,
       "start_at_rest": true,
@@ -225849,7 +225853,7 @@
       "50": 0.8041871574327784,
       "100": 0.8034047424471422
      },
-     "t_ready_r2_s": 0.6878429609932937,
+     "t_ready_r2_s": 0.6888173910001569,
      "t_exec_r2_s": 2.4050000000000002,
      "metrics": {
       "joint_length_rad": 5.022363884435067,
@@ -225895,10 +225899,10 @@
      "query": "random_48",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 23.707655806996627,
+     "t_ready_s": 23.557958970999607,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 23.70761942199897
+      "t_plan_s": 23.557922682000026
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -225911,10 +225915,10 @@
      "query": "random_48",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 23.730784062005114,
+     "t_ready_s": 23.428189060000477,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 23.73077007799293
+      "t_plan_s": 23.428175203999672
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -225927,10 +225931,10 @@
      "query": "random_48",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 23.63767525498406,
+     "t_ready_s": 23.266156511999725,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 23.637662902008742
+      "t_plan_s": 23.26614108800004
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -225943,10 +225947,10 @@
      "query": "random_48",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 23.508164832019247,
+     "t_ready_s": 23.45284102000005,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 23.508152510999935
+      "t_plan_s": 23.452827642000557
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -225959,10 +225963,10 @@
      "query": "random_48",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 23.57212993002031,
+     "t_ready_s": 23.403926716999194,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 23.57211623401963
+      "t_plan_s": 23.403913725000166
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -225975,10 +225979,10 @@
      "query": "random_50",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 0.8097347860166337,
+     "t_ready_s": 0.8129416629999469,
      "info": {
-      "t_plan_s": 0.8066100350115448,
-      "chomp_solve_s": 0.22901109,
+      "t_plan_s": 0.8090284099998826,
+      "chomp_solve_s": 0.228507323,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -226002,7 +226006,7 @@
       "max_jerk_ratio": 0.8249608348526172,
       "jerk_judged": false,
       "min_clearance_m": 0.002231588245454219,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00012378547475007848,
       "start_acc_ratio_to_rest_tol": 0.18354882355131608,
       "start_at_rest": true,
@@ -226020,7 +226024,7 @@
       "50": 0.44269279135590967,
       "100": 0.44238697434173513
      },
-     "t_ready_r2_s": 0.8097347860166337,
+     "t_ready_r2_s": 0.8129416629999469,
      "t_exec_r2_s": 2.855,
      "metrics": {
       "joint_length_rad": 4.471898663322885,
@@ -226066,10 +226070,10 @@
      "query": "random_50",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 0.8109859020041768,
+     "t_ready_s": 0.8147721570003341,
      "info": {
-      "t_plan_s": 0.8079210249998141,
-      "chomp_solve_s": 0.227269267,
+      "t_plan_s": 0.8108667120004611,
+      "chomp_solve_s": 0.227135788,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -226093,7 +226097,7 @@
       "max_jerk_ratio": 0.8249608348526172,
       "jerk_judged": false,
       "min_clearance_m": 0.002231588245454219,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00012378547475007848,
       "start_acc_ratio_to_rest_tol": 0.18354882355131608,
       "start_at_rest": true,
@@ -226111,7 +226115,7 @@
       "50": 0.44269279135590967,
       "100": 0.44238697434173513
      },
-     "t_ready_r2_s": 0.8109859020041768,
+     "t_ready_r2_s": 0.8147721570003341,
      "t_exec_r2_s": 2.855,
      "metrics": {
       "joint_length_rad": 4.471898663322885,
@@ -226157,10 +226161,10 @@
      "query": "random_50",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 0.8095665239961818,
+     "t_ready_s": 0.8116621610006405,
      "info": {
-      "t_plan_s": 0.8064293559873477,
-      "chomp_solve_s": 0.228313017,
+      "t_plan_s": 0.8077140909999798,
+      "chomp_solve_s": 0.22766355,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -226184,7 +226188,7 @@
       "max_jerk_ratio": 0.8249608348526172,
       "jerk_judged": false,
       "min_clearance_m": 0.002231588245454219,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00012378547475007848,
       "start_acc_ratio_to_rest_tol": 0.18354882355131608,
       "start_at_rest": true,
@@ -226202,7 +226206,7 @@
       "50": 0.44269279135590967,
       "100": 0.44238697434173513
      },
-     "t_ready_r2_s": 0.8095665239961818,
+     "t_ready_r2_s": 0.8116621610006405,
      "t_exec_r2_s": 2.855,
      "metrics": {
       "joint_length_rad": 4.471898663322885,
@@ -226248,10 +226252,10 @@
      "query": "random_50",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 0.809453271998791,
+     "t_ready_s": 0.8107139359999564,
      "info": {
-      "t_plan_s": 0.8063810020103119,
-      "chomp_solve_s": 0.22958983,
+      "t_plan_s": 0.8067629209999723,
+      "chomp_solve_s": 0.228365365,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -226275,7 +226279,7 @@
       "max_jerk_ratio": 0.8249608348526172,
       "jerk_judged": false,
       "min_clearance_m": 0.002231588245454219,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00012378547475007848,
       "start_acc_ratio_to_rest_tol": 0.18354882355131608,
       "start_at_rest": true,
@@ -226293,7 +226297,7 @@
       "50": 0.44269279135590967,
       "100": 0.44238697434173513
      },
-     "t_ready_r2_s": 0.809453271998791,
+     "t_ready_r2_s": 0.8107139359999564,
      "t_exec_r2_s": 2.855,
      "metrics": {
       "joint_length_rad": 4.471898663322885,
@@ -226339,10 +226343,10 @@
      "query": "random_50",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 0.8096968330210075,
+     "t_ready_s": 0.8105477849994713,
      "info": {
-      "t_plan_s": 0.806597682996653,
-      "chomp_solve_s": 0.229245498,
+      "t_plan_s": 0.8066332520002106,
+      "chomp_solve_s": 0.228604125,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -226366,7 +226370,7 @@
       "max_jerk_ratio": 0.8249608348526172,
       "jerk_judged": false,
       "min_clearance_m": 0.002231588245454219,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00012378547475007848,
       "start_acc_ratio_to_rest_tol": 0.18354882355131608,
       "start_at_rest": true,
@@ -226384,7 +226388,7 @@
       "50": 0.44269279135590967,
       "100": 0.44238697434173513
      },
-     "t_ready_r2_s": 0.8096968330210075,
+     "t_ready_r2_s": 0.8105477849994713,
      "t_exec_r2_s": 2.855,
      "metrics": {
       "joint_length_rad": 4.471898663322885,
@@ -226430,10 +226434,10 @@
      "query": "random_54",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 3.146681782003725,
+     "t_ready_s": 3.1613012130001152,
      "info": {
-      "t_plan_s": 3.141773927025497,
-      "chomp_solve_s": 2.565831937,
+      "t_plan_s": 3.155200270000023,
+      "chomp_solve_s": 2.566006124,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -226457,7 +226461,7 @@
       "max_jerk_ratio": 0.5772750746313449,
       "jerk_judged": false,
       "min_clearance_m": 0.02812397927396012,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 2.797533301309348e-05,
       "start_acc_ratio_to_rest_tol": 0.04119732963658862,
       "start_at_rest": true,
@@ -226475,7 +226479,7 @@
       "50": 0.9789898834474184,
       "100": 0.9201663108819245
      },
-     "t_ready_r2_s": 3.146681782003725,
+     "t_ready_r2_s": 3.1613012130001152,
      "t_exec_r2_s": 7.481,
      "metrics": {
       "joint_length_rad": 4.516736449340564,
@@ -226521,10 +226525,10 @@
      "query": "random_54",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 3.1481131610053126,
+     "t_ready_s": 3.140919128999485,
      "info": {
-      "t_plan_s": 3.1430009150062688,
-      "chomp_solve_s": 2.552538345,
+      "t_plan_s": 3.134938028999386,
+      "chomp_solve_s": 2.554280433,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -226548,7 +226552,7 @@
       "max_jerk_ratio": 0.5772750746313449,
       "jerk_judged": false,
       "min_clearance_m": 0.02812397927396012,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 2.797533301309348e-05,
       "start_acc_ratio_to_rest_tol": 0.04119732963658862,
       "start_at_rest": true,
@@ -226566,7 +226570,7 @@
       "50": 0.9789898834474184,
       "100": 0.9201663108819245
      },
-     "t_ready_r2_s": 3.1481131610053126,
+     "t_ready_r2_s": 3.140919128999485,
      "t_exec_r2_s": 7.481,
      "metrics": {
       "joint_length_rad": 4.516736449340564,
@@ -226612,10 +226616,10 @@
      "query": "random_54",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 3.159359608980594,
+     "t_ready_s": 3.145206650999171,
      "info": {
-      "t_plan_s": 3.1542421789781656,
-      "chomp_solve_s": 2.576464027,
+      "t_plan_s": 3.1390850990001127,
+      "chomp_solve_s": 2.559066471,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -226639,7 +226643,7 @@
       "max_jerk_ratio": 0.5772750746313449,
       "jerk_judged": false,
       "min_clearance_m": 0.02812397927396012,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 2.797533301309348e-05,
       "start_acc_ratio_to_rest_tol": 0.04119732963658862,
       "start_at_rest": true,
@@ -226657,7 +226661,7 @@
       "50": 0.9789898834474184,
       "100": 0.9201663108819245
      },
-     "t_ready_r2_s": 3.159359608980594,
+     "t_ready_r2_s": 3.145206650999171,
      "t_exec_r2_s": 7.481,
      "metrics": {
       "joint_length_rad": 4.516736449340564,
@@ -226703,10 +226707,10 @@
      "query": "random_54",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 3.1250917020079214,
+     "t_ready_s": 3.1319290649998948,
      "info": {
-      "t_plan_s": 3.120178343000589,
-      "chomp_solve_s": 2.541190389,
+      "t_plan_s": 3.1258627470006104,
+      "chomp_solve_s": 2.54810871,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -226730,7 +226734,7 @@
       "max_jerk_ratio": 0.5772750746313449,
       "jerk_judged": false,
       "min_clearance_m": 0.02812397927396012,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 2.797533301309348e-05,
       "start_acc_ratio_to_rest_tol": 0.04119732963658862,
       "start_at_rest": true,
@@ -226748,7 +226752,7 @@
       "50": 0.9789898834474184,
       "100": 0.9201663108819245
      },
-     "t_ready_r2_s": 3.1250917020079214,
+     "t_ready_r2_s": 3.1319290649998948,
      "t_exec_r2_s": 7.481,
      "metrics": {
       "joint_length_rad": 4.516736449340564,
@@ -226794,10 +226798,10 @@
      "query": "random_54",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 3.167515548004303,
+     "t_ready_s": 3.1454234919992814,
      "info": {
-      "t_plan_s": 3.1626152439857833,
-      "chomp_solve_s": 2.584925448,
+      "t_plan_s": 3.1392481139992015,
+      "chomp_solve_s": 2.557648574,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -226821,7 +226825,7 @@
       "max_jerk_ratio": 0.5772750746313449,
       "jerk_judged": false,
       "min_clearance_m": 0.02812397927396012,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 2.797533301309348e-05,
       "start_acc_ratio_to_rest_tol": 0.04119732963658862,
       "start_at_rest": true,
@@ -226839,7 +226843,7 @@
       "50": 0.9789898834474184,
       "100": 0.9201663108819245
      },
-     "t_ready_r2_s": 3.167515548004303,
+     "t_ready_r2_s": 3.1454234919992814,
      "t_exec_r2_s": 7.481,
      "metrics": {
       "joint_length_rad": 4.516736449340564,
@@ -226885,10 +226889,10 @@
      "query": "random_55",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 23.90806265998981,
+     "t_ready_s": 23.802738697999303,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 23.908024675009074
+      "t_plan_s": 23.802700873000504
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -226901,10 +226905,10 @@
      "query": "random_55",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 24.195529756019823,
+     "t_ready_s": 24.000738877000003,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 24.195516379986657
+      "t_plan_s": 24.000724444999832
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -226917,10 +226921,10 @@
      "query": "random_55",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 23.908202997990884,
+     "t_ready_s": 23.712764562999837,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 23.90819071000442
+      "t_plan_s": 23.712751027000195
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -226933,10 +226937,10 @@
      "query": "random_55",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 23.815692290023435,
+     "t_ready_s": 23.98236073499993,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 23.81567840097705
+      "t_plan_s": 23.982346623000012
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -226949,10 +226953,10 @@
      "query": "random_55",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 24.037513978022616,
+     "t_ready_s": 24.028168836999612,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 24.03750037701684
+      "t_plan_s": 24.028155940000033
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -226965,10 +226969,10 @@
      "query": "random_58",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 3.1834108689799905,
+     "t_ready_s": 3.1717718380004953,
      "info": {
-      "t_plan_s": 3.1762216860079207,
-      "chomp_solve_s": 2.597113886,
+      "t_plan_s": 3.163225469000281,
+      "chomp_solve_s": 2.58515027,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -226992,7 +226996,7 @@
       "max_jerk_ratio": 0.11667562879735803,
       "jerk_judged": false,
       "min_clearance_m": 0.022608357838160516,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 2.8124983083207176e-06,
       "start_acc_ratio_to_rest_tol": 0.0041341876588774085,
       "start_at_rest": true,
@@ -227010,7 +227014,7 @@
       "50": 0.9930265509151679,
       "100": 0.9658026180481281
      },
-     "t_ready_r2_s": 3.1834108689799905,
+     "t_ready_r2_s": 3.1717718380004953,
      "t_exec_r2_s": 13.372,
      "metrics": {
       "joint_length_rad": 4.021470828959179,
@@ -227056,10 +227060,10 @@
      "query": "random_58",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 3.2210985450074077,
+     "t_ready_s": 3.1799929669996345,
      "info": {
-      "t_plan_s": 3.2136402319883928,
-      "chomp_solve_s": 2.628933226,
+      "t_plan_s": 3.1713082259993826,
+      "chomp_solve_s": 2.587998869,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -227083,7 +227087,7 @@
       "max_jerk_ratio": 0.11667562879735803,
       "jerk_judged": false,
       "min_clearance_m": 0.022608357838160516,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 2.8124983083207176e-06,
       "start_acc_ratio_to_rest_tol": 0.0041341876588774085,
       "start_at_rest": true,
@@ -227101,7 +227105,7 @@
       "50": 0.9930265509151679,
       "100": 0.9658026180481281
      },
-     "t_ready_r2_s": 3.2210985450074077,
+     "t_ready_r2_s": 3.1799929669996345,
      "t_exec_r2_s": 13.372,
      "metrics": {
       "joint_length_rad": 4.021470828959179,
@@ -227147,10 +227151,10 @@
      "query": "random_58",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 3.215266081999289,
+     "t_ready_s": 3.186650875999476,
      "info": {
-      "t_plan_s": 3.208079522009939,
-      "chomp_solve_s": 2.625897854,
+      "t_plan_s": 3.178074233999723,
+      "chomp_solve_s": 2.599849756,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -227174,7 +227178,7 @@
       "max_jerk_ratio": 0.11667562879735803,
       "jerk_judged": false,
       "min_clearance_m": 0.022608357838160516,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 2.8124983083207176e-06,
       "start_acc_ratio_to_rest_tol": 0.0041341876588774085,
       "start_at_rest": true,
@@ -227192,7 +227196,7 @@
       "50": 0.9930265509151679,
       "100": 0.9658026180481281
      },
-     "t_ready_r2_s": 3.215266081999289,
+     "t_ready_r2_s": 3.186650875999476,
      "t_exec_r2_s": 13.372,
      "metrics": {
       "joint_length_rad": 4.021470828959179,
@@ -227238,10 +227242,10 @@
      "query": "random_58",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 3.2183393750165123,
+     "t_ready_s": 3.2146145609995074,
      "info": {
-      "t_plan_s": 3.210946023988072,
-      "chomp_solve_s": 2.628759716,
+      "t_plan_s": 3.2058143280000877,
+      "chomp_solve_s": 2.628266067,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -227265,7 +227269,7 @@
       "max_jerk_ratio": 0.11667562879735803,
       "jerk_judged": false,
       "min_clearance_m": 0.022608357838160516,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 2.8124983083207176e-06,
       "start_acc_ratio_to_rest_tol": 0.0041341876588774085,
       "start_at_rest": true,
@@ -227283,7 +227287,7 @@
       "50": 0.9930265509151679,
       "100": 0.9658026180481281
      },
-     "t_ready_r2_s": 3.2183393750165123,
+     "t_ready_r2_s": 3.2146145609995074,
      "t_exec_r2_s": 13.372,
      "metrics": {
       "joint_length_rad": 4.021470828959179,
@@ -227329,10 +227333,10 @@
      "query": "random_58",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 3.199670679983683,
+     "t_ready_s": 3.213691478000328,
      "info": {
-      "t_plan_s": 3.1923464509891346,
-      "chomp_solve_s": 2.61137449,
+      "t_plan_s": 3.2043815950000862,
+      "chomp_solve_s": 2.610407436,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -227356,7 +227360,7 @@
       "max_jerk_ratio": 0.11667562879735803,
       "jerk_judged": false,
       "min_clearance_m": 0.022608357838160516,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 2.8124983083207176e-06,
       "start_acc_ratio_to_rest_tol": 0.0041341876588774085,
       "start_at_rest": true,
@@ -227374,7 +227378,7 @@
       "50": 0.9930265509151679,
       "100": 0.9658026180481281
      },
-     "t_ready_r2_s": 3.199670679983683,
+     "t_ready_r2_s": 3.213691478000328,
      "t_exec_r2_s": 13.372,
      "metrics": {
       "joint_length_rad": 4.021470828959179,
@@ -227420,10 +227424,10 @@
      "query": "random_60",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 0.8104555489844643,
+     "t_ready_s": 0.8077401969994753,
      "info": {
-      "t_plan_s": 0.8067639300134033,
-      "chomp_solve_s": 0.225472052,
+      "t_plan_s": 0.8031875630003924,
+      "chomp_solve_s": 0.223945713,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -227447,7 +227451,7 @@
       "max_jerk_ratio": 0.9006641085301802,
       "jerk_judged": false,
       "min_clearance_m": 0.01893051684249549,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 9.145413613446489e-05,
       "start_acc_ratio_to_rest_tol": 0.1351287459039341,
       "start_at_rest": true,
@@ -227465,7 +227469,7 @@
       "50": 0.5907284122312183,
       "100": 0.30498652821496103
      },
-     "t_ready_r2_s": 0.8104555489844643,
+     "t_ready_r2_s": 0.8077401969994753,
      "t_exec_r2_s": 4.082,
      "metrics": {
       "joint_length_rad": 5.197188435358291,
@@ -227511,10 +227515,10 @@
      "query": "random_60",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 0.8125916889985092,
+     "t_ready_s": 0.8094490220000807,
      "info": {
-      "t_plan_s": 0.8088213459996041,
-      "chomp_solve_s": 0.22693028,
+      "t_plan_s": 0.8049111410000478,
+      "chomp_solve_s": 0.224815342,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -227538,7 +227542,7 @@
       "max_jerk_ratio": 0.9006641085301802,
       "jerk_judged": false,
       "min_clearance_m": 0.01893051684249549,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 9.145413613446489e-05,
       "start_acc_ratio_to_rest_tol": 0.1351287459039341,
       "start_at_rest": true,
@@ -227556,7 +227560,7 @@
       "50": 0.5907284122312183,
       "100": 0.30498652821496103
      },
-     "t_ready_r2_s": 0.8125916889985092,
+     "t_ready_r2_s": 0.8094490220000807,
      "t_exec_r2_s": 4.082,
      "metrics": {
       "joint_length_rad": 5.197188435358291,
@@ -227602,10 +227606,10 @@
      "query": "random_60",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 0.8102307730005123,
+     "t_ready_s": 0.8078875609999159,
      "info": {
-      "t_plan_s": 0.8066251729906071,
-      "chomp_solve_s": 0.225315215,
+      "t_plan_s": 0.8033159500000693,
+      "chomp_solve_s": 0.223806412,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -227629,7 +227633,7 @@
       "max_jerk_ratio": 0.9006641085301802,
       "jerk_judged": false,
       "min_clearance_m": 0.01893051684249549,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 9.145413613446489e-05,
       "start_acc_ratio_to_rest_tol": 0.1351287459039341,
       "start_at_rest": true,
@@ -227647,7 +227651,7 @@
       "50": 0.5907284122312183,
       "100": 0.30498652821496103
      },
-     "t_ready_r2_s": 0.8102307730005123,
+     "t_ready_r2_s": 0.8078875609999159,
      "t_exec_r2_s": 4.082,
      "metrics": {
       "joint_length_rad": 5.197188435358291,
@@ -227693,10 +227697,10 @@
      "query": "random_60",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 0.8112785220146179,
+     "t_ready_s": 0.806750882000415,
      "info": {
-      "t_plan_s": 0.807702010992216,
-      "chomp_solve_s": 0.225114408,
+      "t_plan_s": 0.802112004999799,
+      "chomp_solve_s": 0.223809612,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -227720,7 +227724,7 @@
       "max_jerk_ratio": 0.9006641085301802,
       "jerk_judged": false,
       "min_clearance_m": 0.01893051684249549,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 9.145413613446489e-05,
       "start_acc_ratio_to_rest_tol": 0.1351287459039341,
       "start_at_rest": true,
@@ -227738,7 +227742,7 @@
       "50": 0.5907284122312183,
       "100": 0.30498652821496103
      },
-     "t_ready_r2_s": 0.8112785220146179,
+     "t_ready_r2_s": 0.806750882000415,
      "t_exec_r2_s": 4.082,
      "metrics": {
       "joint_length_rad": 5.197188435358291,
@@ -227784,10 +227788,10 @@
      "query": "random_60",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 0.8120762470061891,
+     "t_ready_s": 0.8068924860008337,
      "info": {
-      "t_plan_s": 0.8084036990185268,
-      "chomp_solve_s": 0.226027016,
+      "t_plan_s": 0.802441679000367,
+      "chomp_solve_s": 0.225371553,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -227811,7 +227815,7 @@
       "max_jerk_ratio": 0.9006641085301802,
       "jerk_judged": false,
       "min_clearance_m": 0.01893051684249549,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 9.145413613446489e-05,
       "start_acc_ratio_to_rest_tol": 0.1351287459039341,
       "start_at_rest": true,
@@ -227829,7 +227833,7 @@
       "50": 0.5907284122312183,
       "100": 0.30498652821496103
      },
-     "t_ready_r2_s": 0.8120762470061891,
+     "t_ready_r2_s": 0.8068924860008337,
      "t_exec_r2_s": 4.082,
      "metrics": {
       "joint_length_rad": 5.197188435358291,
@@ -227875,10 +227879,10 @@
      "query": "random_61",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 24.379412645008415,
+     "t_ready_s": 23.79876701000012,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 24.379373539995868
+      "t_plan_s": 23.798730239999713
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -227891,10 +227895,10 @@
      "query": "random_61",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 24.19907762799994,
+     "t_ready_s": 23.90608080199945,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 24.199064282991458
+      "t_plan_s": 23.90606780899998
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -227907,10 +227911,10 @@
      "query": "random_61",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 24.02453148798668,
+     "t_ready_s": 23.801269765999677,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 24.02451875200495
+      "t_plan_s": 23.80125760499959
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -227923,10 +227927,10 @@
      "query": "random_61",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 24.309978959005093,
+     "t_ready_s": 24.094997760000297,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 24.309967053995933
+      "t_plan_s": 24.09498431999964
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -227939,10 +227943,10 @@
      "query": "random_61",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 24.089365419000387,
+     "t_ready_s": 23.759299862999796,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 24.089353354997
+      "t_plan_s": 23.759285877000366
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -227955,10 +227959,10 @@
      "query": "random_63",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 6.569799557008082,
+     "t_ready_s": 6.389661838999928,
      "info": {
-      "t_plan_s": 6.536788014986087,
-      "chomp_solve_s": 5.953994708,
+      "t_plan_s": 6.351982074999796,
+      "chomp_solve_s": 5.774282045,
       "waypoints": 101
      },
      "solved_r1": false,
@@ -227986,7 +227990,7 @@
       "max_jerk_ratio": 0.08855385180694952,
       "jerk_judged": false,
       "min_clearance_m": -0.1273713226747929,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 4.703322176169422e-07,
       "start_acc_ratio_to_rest_tol": 0.0006901199611775155,
       "start_at_rest": true,
@@ -228052,10 +228056,10 @@
      "query": "random_63",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 6.498478333000094,
+     "t_ready_s": 6.440304144000038,
      "info": {
-      "t_plan_s": 6.466632559982827,
-      "chomp_solve_s": 5.886434961,
+      "t_plan_s": 6.402587866999966,
+      "chomp_solve_s": 5.82634565,
       "waypoints": 101
      },
      "solved_r1": false,
@@ -228083,7 +228087,7 @@
       "max_jerk_ratio": 0.08855385180694952,
       "jerk_judged": false,
       "min_clearance_m": -0.1273713226747929,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 4.703322176169422e-07,
       "start_acc_ratio_to_rest_tol": 0.0006901199611775155,
       "start_at_rest": true,
@@ -228149,10 +228153,10 @@
      "query": "random_63",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 6.514433684991673,
+     "t_ready_s": 6.396650826999576,
      "info": {
-      "t_plan_s": 6.484753876982722,
-      "chomp_solve_s": 5.902627602,
+      "t_plan_s": 6.360335300999395,
+      "chomp_solve_s": 5.785131459,
       "waypoints": 101
      },
      "solved_r1": false,
@@ -228180,7 +228184,7 @@
       "max_jerk_ratio": 0.08855385180694952,
       "jerk_judged": false,
       "min_clearance_m": -0.1273713226747929,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 4.703322176169422e-07,
       "start_acc_ratio_to_rest_tol": 0.0006901199611775155,
       "start_at_rest": true,
@@ -228246,10 +228250,10 @@
      "query": "random_63",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 6.52792085299734,
+     "t_ready_s": 6.464018110999859,
      "info": {
-      "t_plan_s": 6.498236405022908,
-      "chomp_solve_s": 5.911828025,
+      "t_plan_s": 6.4259025560004375,
+      "chomp_solve_s": 5.844218756,
       "waypoints": 101
      },
      "solved_r1": false,
@@ -228277,7 +228281,7 @@
       "max_jerk_ratio": 0.08855385180694952,
       "jerk_judged": false,
       "min_clearance_m": -0.1273713226747929,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 4.703322176169422e-07,
       "start_acc_ratio_to_rest_tol": 0.0006901199611775155,
       "start_at_rest": true,
@@ -228343,10 +228347,10 @@
      "query": "random_63",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 6.5337305960129015,
+     "t_ready_s": 6.487175875000503,
      "info": {
-      "t_plan_s": 6.503769627015572,
-      "chomp_solve_s": 5.92258348,
+      "t_plan_s": 6.450225735999993,
+      "chomp_solve_s": 5.8742845,
       "waypoints": 101
      },
      "solved_r1": false,
@@ -228374,7 +228378,7 @@
       "max_jerk_ratio": 0.08855385180694952,
       "jerk_judged": false,
       "min_clearance_m": -0.1273713226747929,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 4.703322176169422e-07,
       "start_acc_ratio_to_rest_tol": 0.0006901199611775155,
       "start_at_rest": true,
@@ -228440,10 +228444,10 @@
      "query": "random_69",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 0.8136526549933478,
+     "t_ready_s": 0.8049550490004549,
      "info": {
-      "t_plan_s": 0.8088993979908992,
-      "chomp_solve_s": 0.227208339,
+      "t_plan_s": 0.799888927000211,
+      "chomp_solve_s": 0.224694664,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -228467,7 +228471,7 @@
       "max_jerk_ratio": 0.8315557422922114,
       "jerk_judged": false,
       "min_clearance_m": 0.017622066646113183,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00012188963993686741,
       "start_acc_ratio_to_rest_tol": 0.1806801968484706,
       "start_at_rest": true,
@@ -228485,7 +228489,7 @@
       "50": 0.31407558828441035,
       "100": 0.2802306246831598
      },
-     "t_ready_r2_s": 0.8136526549933478,
+     "t_ready_r2_s": 0.8049550490004549,
      "t_exec_r2_s": 2.932,
      "metrics": {
       "joint_length_rad": 2.8448003595887754,
@@ -228531,10 +228535,10 @@
      "query": "random_69",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 0.8135555319895502,
+     "t_ready_s": 0.8073993230000269,
      "info": {
-      "t_plan_s": 0.810307609004667,
-      "chomp_solve_s": 0.227611617,
+      "t_plan_s": 0.8034832240000469,
+      "chomp_solve_s": 0.226158328,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -228558,7 +228562,7 @@
       "max_jerk_ratio": 0.8315557422922114,
       "jerk_judged": false,
       "min_clearance_m": 0.017622066646113183,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00012188963993686741,
       "start_acc_ratio_to_rest_tol": 0.1806801968484706,
       "start_at_rest": true,
@@ -228576,7 +228580,7 @@
       "50": 0.31407558828441035,
       "100": 0.2802306246831598
      },
-     "t_ready_r2_s": 0.8135555319895502,
+     "t_ready_r2_s": 0.8073993230000269,
      "t_exec_r2_s": 2.932,
      "metrics": {
       "joint_length_rad": 2.8448003595887754,
@@ -228622,10 +228626,10 @@
      "query": "random_69",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 0.8116392389929388,
+     "t_ready_s": 0.8045525710003858,
      "info": {
-      "t_plan_s": 0.8085129840183072,
-      "chomp_solve_s": 0.226662879,
+      "t_plan_s": 0.8006086300001698,
+      "chomp_solve_s": 0.224725704,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -228649,7 +228653,7 @@
       "max_jerk_ratio": 0.8315557422922114,
       "jerk_judged": false,
       "min_clearance_m": 0.017622066646113183,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00012188963993686741,
       "start_acc_ratio_to_rest_tol": 0.1806801968484706,
       "start_at_rest": true,
@@ -228667,7 +228671,7 @@
       "50": 0.31407558828441035,
       "100": 0.2802306246831598
      },
-     "t_ready_r2_s": 0.8116392389929388,
+     "t_ready_r2_s": 0.8045525710003858,
      "t_exec_r2_s": 2.932,
      "metrics": {
       "joint_length_rad": 2.8448003595887754,
@@ -228713,10 +228717,10 @@
      "query": "random_69",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 0.8122510699904524,
+     "t_ready_s": 0.8035811140007354,
      "info": {
-      "t_plan_s": 0.8091517600114457,
-      "chomp_solve_s": 0.22681306,
+      "t_plan_s": 0.7995916350000698,
+      "chomp_solve_s": 0.224378396,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -228740,7 +228744,7 @@
       "max_jerk_ratio": 0.8315557422922114,
       "jerk_judged": false,
       "min_clearance_m": 0.017622066646113183,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00012188963993686741,
       "start_acc_ratio_to_rest_tol": 0.1806801968484706,
       "start_at_rest": true,
@@ -228758,7 +228762,7 @@
       "50": 0.31407558828441035,
       "100": 0.2802306246831598
      },
-     "t_ready_r2_s": 0.8122510699904524,
+     "t_ready_r2_s": 0.8035811140007354,
      "t_exec_r2_s": 2.932,
      "metrics": {
       "joint_length_rad": 2.8448003595887754,
@@ -228804,10 +228808,10 @@
      "query": "random_69",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 0.8112431289919186,
+     "t_ready_s": 0.8056850880002457,
      "info": {
-      "t_plan_s": 0.8080842010094784,
-      "chomp_solve_s": 0.227205138,
+      "t_plan_s": 0.8017307790005361,
+      "chomp_solve_s": 0.225756714,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -228831,7 +228835,7 @@
       "max_jerk_ratio": 0.8315557422922114,
       "jerk_judged": false,
       "min_clearance_m": 0.017622066646113183,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00012188963993686741,
       "start_acc_ratio_to_rest_tol": 0.1806801968484706,
       "start_at_rest": true,
@@ -228849,7 +228853,7 @@
       "50": 0.31407558828441035,
       "100": 0.2802306246831598
      },
-     "t_ready_r2_s": 0.8112431289919186,
+     "t_ready_r2_s": 0.8056850880002457,
      "t_exec_r2_s": 2.932,
      "metrics": {
       "joint_length_rad": 2.8448003595887754,
@@ -228895,10 +228899,10 @@
      "query": "random_71",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 23.8726747459732,
+     "t_ready_s": 23.620617579999816,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 23.87264002399752
+      "t_plan_s": 23.62057863500013
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -228911,10 +228915,10 @@
      "query": "random_71",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 23.892694310023217,
+     "t_ready_s": 23.704470930999378,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 23.89268093300052
+      "t_plan_s": 23.704456978999588
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -228927,10 +228931,10 @@
      "query": "random_71",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 23.83970221999334,
+     "t_ready_s": 23.381445641000028,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 23.839689068001462
+      "t_plan_s": 23.381430856000406
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -228943,10 +228947,10 @@
      "query": "random_71",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 23.86796047599637,
+     "t_ready_s": 23.445949490000203,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 23.867945755977416
+      "t_plan_s": 23.44593742500001
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -228959,10 +228963,10 @@
      "query": "random_71",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 24.095327190996613,
+     "t_ready_s": 23.56641711999964,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 24.09531432701624
+      "t_plan_s": 23.56640454399985
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -228975,10 +228979,10 @@
      "query": "random_74",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 0.8155969490180723,
+     "t_ready_s": 0.8099606159994437,
      "info": {
-      "t_plan_s": 0.8122572780121118,
-      "chomp_solve_s": 0.230148155,
+      "t_plan_s": 0.8059885469992878,
+      "chomp_solve_s": 0.227649719,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -229002,7 +229006,7 @@
       "max_jerk_ratio": 0.833990511091981,
       "jerk_judged": false,
       "min_clearance_m": 0.01893401563150251,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 6.97493550324187e-05,
       "start_acc_ratio_to_rest_tol": 0.1033724291943372,
       "start_at_rest": true,
@@ -229020,7 +229024,7 @@
       "50": 0.4128815505578841,
       "100": 0.41261781255785823
      },
-     "t_ready_r2_s": 0.8155969490180723,
+     "t_ready_r2_s": 0.8099606159994437,
      "t_exec_r2_s": 2.977,
      "metrics": {
       "joint_length_rad": 5.286557276498502,
@@ -229066,10 +229070,10 @@
      "query": "random_74",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 0.8135742850136012,
+     "t_ready_s": 0.8086140430004889,
      "info": {
-      "t_plan_s": 0.8104011800023727,
-      "chomp_solve_s": 0.228720648,
+      "t_plan_s": 0.8046096210000542,
+      "chomp_solve_s": 0.227685304,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -229093,7 +229097,7 @@
       "max_jerk_ratio": 0.833990511091981,
       "jerk_judged": false,
       "min_clearance_m": 0.01893401563150251,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 6.97493550324187e-05,
       "start_acc_ratio_to_rest_tol": 0.1033724291943372,
       "start_at_rest": true,
@@ -229111,7 +229115,7 @@
       "50": 0.4128815505578841,
       "100": 0.41261781255785823
      },
-     "t_ready_r2_s": 0.8135742850136012,
+     "t_ready_r2_s": 0.8086140430004889,
      "t_exec_r2_s": 2.977,
      "metrics": {
       "joint_length_rad": 5.286557276498502,
@@ -229157,10 +229161,10 @@
      "query": "random_74",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 0.815937057021074,
+     "t_ready_s": 0.8082306380001683,
      "info": {
-      "t_plan_s": 0.8127653289993759,
-      "chomp_solve_s": 0.23083538,
+      "t_plan_s": 0.8042566160002025,
+      "chomp_solve_s": 0.228465009,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -229184,7 +229188,7 @@
       "max_jerk_ratio": 0.833990511091981,
       "jerk_judged": false,
       "min_clearance_m": 0.01893401563150251,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 6.97493550324187e-05,
       "start_acc_ratio_to_rest_tol": 0.1033724291943372,
       "start_at_rest": true,
@@ -229202,7 +229206,7 @@
       "50": 0.4128815505578841,
       "100": 0.41261781255785823
      },
-     "t_ready_r2_s": 0.815937057021074,
+     "t_ready_r2_s": 0.8082306380001683,
      "t_exec_r2_s": 2.977,
      "metrics": {
       "joint_length_rad": 5.286557276498502,
@@ -229248,10 +229252,10 @@
      "query": "random_74",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 0.8137021620059386,
+     "t_ready_s": 0.8087018850001186,
      "info": {
-      "t_plan_s": 0.8105807069805451,
-      "chomp_solve_s": 0.230274496,
+      "t_plan_s": 0.804743353000049,
+      "chomp_solve_s": 0.227467215,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -229275,7 +229279,7 @@
       "max_jerk_ratio": 0.833990511091981,
       "jerk_judged": false,
       "min_clearance_m": 0.01893401563150251,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 6.97493550324187e-05,
       "start_acc_ratio_to_rest_tol": 0.1033724291943372,
       "start_at_rest": true,
@@ -229293,7 +229297,7 @@
       "50": 0.4128815505578841,
       "100": 0.41261781255785823
      },
-     "t_ready_r2_s": 0.8137021620059386,
+     "t_ready_r2_s": 0.8087018850001186,
      "t_exec_r2_s": 2.977,
      "metrics": {
       "joint_length_rad": 5.286557276498502,
@@ -229339,10 +229343,10 @@
      "query": "random_74",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 0.8145086230069865,
+     "t_ready_s": 0.8071102149997387,
      "info": {
-      "t_plan_s": 0.8113384940079413,
-      "chomp_solve_s": 0.231305956,
+      "t_plan_s": 0.8030353589992956,
+      "chomp_solve_s": 0.227935999,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -229366,7 +229370,7 @@
       "max_jerk_ratio": 0.833990511091981,
       "jerk_judged": false,
       "min_clearance_m": 0.01893401563150251,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 6.97493550324187e-05,
       "start_acc_ratio_to_rest_tol": 0.1033724291943372,
       "start_at_rest": true,
@@ -229384,7 +229388,7 @@
       "50": 0.4128815505578841,
       "100": 0.41261781255785823
      },
-     "t_ready_r2_s": 0.8145086230069865,
+     "t_ready_r2_s": 0.8071102149997387,
      "t_exec_r2_s": 2.977,
      "metrics": {
       "joint_length_rad": 5.286557276498502,
@@ -229430,10 +229434,10 @@
      "query": "random_75",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 23.68460333699477,
+     "t_ready_s": 23.446684706999804,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 23.68456375200185
+      "t_plan_s": 23.446645218000413
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -229446,10 +229450,10 @@
      "query": "random_75",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 23.64012780599296,
+     "t_ready_s": 23.35817445199973,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 23.64011314799427
+      "t_plan_s": 23.358160916000088
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -229462,10 +229466,10 @@
      "query": "random_75",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 23.651607993000653,
+     "t_ready_s": 23.51872414599984,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 23.651594135997584
+      "t_plan_s": 23.518711089000135
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -229478,10 +229482,10 @@
      "query": "random_75",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 23.72259490401484,
+     "t_ready_s": 23.429998425999656,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 23.72258101598709
+      "t_plan_s": 23.429985306000162
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -229494,10 +229498,10 @@
      "query": "random_75",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 23.693111903994577,
+     "t_ready_s": 23.365386972000124,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 23.693098046001978
+      "t_plan_s": 23.365373948000524
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -229510,10 +229514,10 @@
      "query": "random_76",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 0.8107369609933812,
+     "t_ready_s": 0.8080725280005936,
      "info": {
-      "t_plan_s": 0.8075487090100069,
-      "chomp_solve_s": 0.224678018,
+      "t_plan_s": 0.8041641729996627,
+      "chomp_solve_s": 0.224135696,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -229537,7 +229541,7 @@
       "max_jerk_ratio": 0.8188900078587302,
       "jerk_judged": false,
       "min_clearance_m": 0.01893784904865666,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00012749056314357668,
       "start_acc_ratio_to_rest_tol": 0.18910032224539464,
       "start_at_rest": true,
@@ -229555,7 +229559,7 @@
       "50": 0.4709960801089429,
       "100": 0.4706547250346603
      },
-     "t_ready_r2_s": 0.8107369609933812,
+     "t_ready_r2_s": 0.8080725280005936,
      "t_exec_r2_s": 2.786,
      "metrics": {
       "joint_length_rad": 6.053179166719314,
@@ -229601,10 +229605,10 @@
      "query": "random_76",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 0.8103494870010763,
+     "t_ready_s": 0.8047004789996208,
      "info": {
-      "t_plan_s": 0.8071741629973985,
-      "chomp_solve_s": 0.224729348,
+      "t_plan_s": 0.8008009870000024,
+      "chomp_solve_s": 0.223392343,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -229628,7 +229632,7 @@
       "max_jerk_ratio": 0.8188900078587302,
       "jerk_judged": false,
       "min_clearance_m": 0.01893784904865666,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00012749056314357668,
       "start_acc_ratio_to_rest_tol": 0.18910032224539464,
       "start_at_rest": true,
@@ -229646,7 +229650,7 @@
       "50": 0.4709960801089429,
       "100": 0.4706547250346603
      },
-     "t_ready_r2_s": 0.8103494870010763,
+     "t_ready_r2_s": 0.8047004789996208,
      "t_exec_r2_s": 2.786,
      "metrics": {
       "joint_length_rad": 6.053179166719314,
@@ -229692,10 +229696,10 @@
      "query": "random_76",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 0.8110270129982382,
+     "t_ready_s": 0.806315763999919,
      "info": {
-      "t_plan_s": 0.8078904430149123,
-      "chomp_solve_s": 0.225575235,
+      "t_plan_s": 0.8024112820003211,
+      "chomp_solve_s": 0.223508059,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -229719,7 +229723,7 @@
       "max_jerk_ratio": 0.8188900078587302,
       "jerk_judged": false,
       "min_clearance_m": 0.01893784904865666,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00012749056314357668,
       "start_acc_ratio_to_rest_tol": 0.18910032224539464,
       "start_at_rest": true,
@@ -229737,7 +229741,7 @@
       "50": 0.4709960801089429,
       "100": 0.4706547250346603
      },
-     "t_ready_r2_s": 0.8110270129982382,
+     "t_ready_r2_s": 0.806315763999919,
      "t_exec_r2_s": 2.786,
      "metrics": {
       "joint_length_rad": 6.053179166719314,
@@ -229783,10 +229787,10 @@
      "query": "random_76",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 0.8103938330023084,
+     "t_ready_s": 0.8051024110000071,
      "info": {
-      "t_plan_s": 0.8070510779798497,
-      "chomp_solve_s": 0.22614988,
+      "t_plan_s": 0.801221512999291,
+      "chomp_solve_s": 0.223750435,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -229810,7 +229814,7 @@
       "max_jerk_ratio": 0.8188900078587302,
       "jerk_judged": false,
       "min_clearance_m": 0.01893784904865666,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00012749056314357668,
       "start_acc_ratio_to_rest_tol": 0.18910032224539464,
       "start_at_rest": true,
@@ -229828,7 +229832,7 @@
       "50": 0.4709960801089429,
       "100": 0.4706547250346603
      },
-     "t_ready_r2_s": 0.8103938330023084,
+     "t_ready_r2_s": 0.8051024110000071,
      "t_exec_r2_s": 2.786,
      "metrics": {
       "joint_length_rad": 6.053179166719314,
@@ -229874,10 +229878,10 @@
      "query": "random_76",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 0.8102278380247299,
+     "t_ready_s": 0.8049161649996677,
      "info": {
-      "t_plan_s": 0.8070413770037703,
-      "chomp_solve_s": 0.225045965,
+      "t_plan_s": 0.8010040980007034,
+      "chomp_solve_s": 0.223534908,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -229901,7 +229905,7 @@
       "max_jerk_ratio": 0.8188900078587302,
       "jerk_judged": false,
       "min_clearance_m": 0.01893784904865666,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00012749056314357668,
       "start_acc_ratio_to_rest_tol": 0.18910032224539464,
       "start_at_rest": true,
@@ -229919,7 +229923,7 @@
       "50": 0.4709960801089429,
       "100": 0.4706547250346603
      },
-     "t_ready_r2_s": 0.8102278380247299,
+     "t_ready_r2_s": 0.8049161649996677,
      "t_exec_r2_s": 2.786,
      "metrics": {
       "joint_length_rad": 6.053179166719314,
@@ -229965,10 +229969,10 @@
      "query": "random_80",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 24.189668815990444,
+     "t_ready_s": 23.890243083000314,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 24.189630061999196
+      "t_plan_s": 23.890203881999696
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -229981,10 +229985,10 @@
      "query": "random_80",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 24.01975408301223,
+     "t_ready_s": 23.898285215000215,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 24.01973907300271
+      "t_plan_s": 23.898271039000065
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -229997,10 +230001,10 @@
      "query": "random_80",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 23.91195780597627,
+     "t_ready_s": 23.913072352999734,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 23.911944110004697
+      "t_plan_s": 23.913060192999183
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -230013,10 +230017,10 @@
      "query": "random_80",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 23.981204685987905,
+     "t_ready_s": 23.707616816000154,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 23.98119121399941
+      "t_plan_s": 23.7076051669992
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -230029,10 +230033,10 @@
      "query": "random_80",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 24.12886380701093,
+     "t_ready_s": 23.909132007000153,
      "info": {
       "status": "CHOMP did not find a collision-free trajectory (error code -2)",
-      "t_plan_s": 24.12884953399771
+      "t_plan_s": 23.909119046998967
      },
      "solved_r1": false,
      "solved_r2": false,
@@ -230045,10 +230049,10 @@
      "query": "random_84",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 0.8118211389810313,
+     "t_ready_s": 0.808003018000818,
      "info": {
-      "t_plan_s": 0.8089549170108512,
-      "chomp_solve_s": 0.227859848,
+      "t_plan_s": 0.8043297139993228,
+      "chomp_solve_s": 0.22578567,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -230072,7 +230076,7 @@
       "max_jerk_ratio": 0.7688781065995353,
       "jerk_judged": false,
       "min_clearance_m": 0.018934616073599524,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00014217089028267793,
       "start_acc_ratio_to_rest_tol": 0.2114014168608236,
       "start_at_rest": true,
@@ -230090,7 +230094,7 @@
       "50": 0.7784941009364841,
       "100": 0.7776920422111286
      },
-     "t_ready_r2_s": 0.8118211389810313,
+     "t_ready_r2_s": 0.808003018000818,
      "t_exec_r2_s": 2.332,
      "metrics": {
       "joint_length_rad": 4.766027620844259,
@@ -230136,10 +230140,10 @@
      "query": "random_84",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 0.820364472019719,
+     "t_ready_s": 0.8129694539984484,
      "info": {
-      "t_plan_s": 0.8174510800163262,
-      "chomp_solve_s": 0.23114967,
+      "t_plan_s": 0.8092901959989831,
+      "chomp_solve_s": 0.227327705,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -230163,7 +230167,7 @@
       "max_jerk_ratio": 0.7688781065995353,
       "jerk_judged": false,
       "min_clearance_m": 0.018934616073599524,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00014217089028267793,
       "start_acc_ratio_to_rest_tol": 0.2114014168608236,
       "start_at_rest": true,
@@ -230181,7 +230185,7 @@
       "50": 0.7784941009364841,
       "100": 0.7776920422111286
      },
-     "t_ready_r2_s": 0.820364472019719,
+     "t_ready_r2_s": 0.8129694539984484,
      "t_exec_r2_s": 2.332,
      "metrics": {
       "joint_length_rad": 4.766027620844259,
@@ -230227,10 +230231,10 @@
      "query": "random_84",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 0.8151895490009338,
+     "t_ready_s": 0.8083871919989178,
      "info": {
-      "t_plan_s": 0.812288734014146,
-      "chomp_solve_s": 0.229572808,
+      "t_plan_s": 0.8047459199988225,
+      "chomp_solve_s": 0.227337465,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -230254,7 +230258,7 @@
       "max_jerk_ratio": 0.7688781065995353,
       "jerk_judged": false,
       "min_clearance_m": 0.018934616073599524,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00014217089028267793,
       "start_acc_ratio_to_rest_tol": 0.2114014168608236,
       "start_at_rest": true,
@@ -230272,7 +230276,7 @@
       "50": 0.7784941009364841,
       "100": 0.7776920422111286
      },
-     "t_ready_r2_s": 0.8151895490009338,
+     "t_ready_r2_s": 0.8083871919989178,
      "t_exec_r2_s": 2.332,
      "metrics": {
       "joint_length_rad": 4.766027620844259,
@@ -230318,10 +230322,10 @@
      "query": "random_84",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 0.8144057089812122,
+     "t_ready_s": 0.8073722139997699,
      "info": {
-      "t_plan_s": 0.8115290539863054,
-      "chomp_solve_s": 0.230637168,
+      "t_plan_s": 0.8036794859999645,
+      "chomp_solve_s": 0.226222261,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -230345,7 +230349,7 @@
       "max_jerk_ratio": 0.7688781065995353,
       "jerk_judged": false,
       "min_clearance_m": 0.018934616073599524,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00014217089028267793,
       "start_acc_ratio_to_rest_tol": 0.2114014168608236,
       "start_at_rest": true,
@@ -230363,7 +230367,7 @@
       "50": 0.7784941009364841,
       "100": 0.7776920422111286
      },
-     "t_ready_r2_s": 0.8144057089812122,
+     "t_ready_r2_s": 0.8073722139997699,
      "t_exec_r2_s": 2.332,
      "metrics": {
       "joint_length_rad": 4.766027620844259,
@@ -230409,10 +230413,10 @@
      "query": "random_84",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 0.8148978530080058,
+     "t_ready_s": 0.8063556060005794,
      "info": {
-      "t_plan_s": 0.8120570069877431,
-      "chomp_solve_s": 0.229634185,
+      "t_plan_s": 0.8027272629988147,
+      "chomp_solve_s": 0.22445033,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -230436,7 +230440,7 @@
       "max_jerk_ratio": 0.7688781065995353,
       "jerk_judged": false,
       "min_clearance_m": 0.018934616073599524,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00014217089028267793,
       "start_acc_ratio_to_rest_tol": 0.2114014168608236,
       "start_at_rest": true,
@@ -230454,7 +230458,7 @@
       "50": 0.7784941009364841,
       "100": 0.7776920422111286
      },
-     "t_ready_r2_s": 0.8148978530080058,
+     "t_ready_r2_s": 0.8063556060005794,
      "t_exec_r2_s": 2.332,
      "metrics": {
       "joint_length_rad": 4.766027620844259,
@@ -230500,10 +230504,10 @@
      "query": "random_86",
      "scene": "random",
      "seed": 0,
-     "t_ready_s": 0.8164039550174493,
+     "t_ready_s": 0.8107640389989683,
      "info": {
-      "t_plan_s": 0.8130831239977852,
-      "chomp_solve_s": 0.231462478,
+      "t_plan_s": 0.8066326719999779,
+      "chomp_solve_s": 0.22895371,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -230527,7 +230531,7 @@
       "max_jerk_ratio": 0.8599975593326369,
       "jerk_judged": false,
       "min_clearance_m": 0.008030913807194215,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00010907759040446052,
       "start_acc_ratio_to_rest_tol": 0.16146755776880184,
       "start_at_rest": true,
@@ -230545,7 +230549,7 @@
       "50": 0.3981716809173007,
       "100": 0.31338353711410244
      },
-     "t_ready_r2_s": 0.8164039550174493,
+     "t_ready_r2_s": 0.8107640389989683,
      "t_exec_r2_s": 3.322,
      "metrics": {
       "joint_length_rad": 4.449880750310772,
@@ -230591,10 +230595,10 @@
      "query": "random_86",
      "scene": "random",
      "seed": 1,
-     "t_ready_s": 0.8169105629785918,
+     "t_ready_s": 0.8106152990003466,
      "info": {
-      "t_plan_s": 0.8135834919812623,
-      "chomp_solve_s": 0.231175267,
+      "t_plan_s": 0.8065001239992853,
+      "chomp_solve_s": 0.228092914,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -230618,7 +230622,7 @@
       "max_jerk_ratio": 0.8599975593326369,
       "jerk_judged": false,
       "min_clearance_m": 0.008030913807194215,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00010907759040446052,
       "start_acc_ratio_to_rest_tol": 0.16146755776880184,
       "start_at_rest": true,
@@ -230636,7 +230640,7 @@
       "50": 0.3981716809173007,
       "100": 0.31338353711410244
      },
-     "t_ready_r2_s": 0.8169105629785918,
+     "t_ready_r2_s": 0.8106152990003466,
      "t_exec_r2_s": 3.322,
      "metrics": {
       "joint_length_rad": 4.449880750310772,
@@ -230682,10 +230686,10 @@
      "query": "random_86",
      "scene": "random",
      "seed": 2,
-     "t_ready_s": 0.8154813529981766,
+     "t_ready_s": 0.8150174920010613,
      "info": {
-      "t_plan_s": 0.8121645540231839,
-      "chomp_solve_s": 0.230647277,
+      "t_plan_s": 0.8108732279997639,
+      "chomp_solve_s": 0.230969841,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -230709,7 +230713,7 @@
       "max_jerk_ratio": 0.8599975593326369,
       "jerk_judged": false,
       "min_clearance_m": 0.008030913807194215,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00010907759040446052,
       "start_acc_ratio_to_rest_tol": 0.16146755776880184,
       "start_at_rest": true,
@@ -230727,7 +230731,7 @@
       "50": 0.3981716809173007,
       "100": 0.31338353711410244
      },
-     "t_ready_r2_s": 0.8154813529981766,
+     "t_ready_r2_s": 0.8150174920010613,
      "t_exec_r2_s": 3.322,
      "metrics": {
       "joint_length_rad": 4.449880750310772,
@@ -230773,10 +230777,10 @@
      "query": "random_86",
      "scene": "random",
      "seed": 3,
-     "t_ready_s": 0.8162355230015237,
+     "t_ready_s": 0.8111293960009789,
      "info": {
-      "t_plan_s": 0.8129520680231508,
-      "chomp_solve_s": 0.229681799,
+      "t_plan_s": 0.8070011650015658,
+      "chomp_solve_s": 0.228187926,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -230800,7 +230804,7 @@
       "max_jerk_ratio": 0.8599975593326369,
       "jerk_judged": false,
       "min_clearance_m": 0.008030913807194215,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00010907759040446052,
       "start_acc_ratio_to_rest_tol": 0.16146755776880184,
       "start_at_rest": true,
@@ -230818,7 +230822,7 @@
       "50": 0.3981716809173007,
       "100": 0.31338353711410244
      },
-     "t_ready_r2_s": 0.8162355230015237,
+     "t_ready_r2_s": 0.8111293960009789,
      "t_exec_r2_s": 3.322,
      "metrics": {
       "joint_length_rad": 4.449880750310772,
@@ -230864,10 +230868,10 @@
      "query": "random_86",
      "scene": "random",
      "seed": 4,
-     "t_ready_s": 0.8139175740070641,
+     "t_ready_s": 0.811351164998996,
      "info": {
-      "t_plan_s": 0.8106312399904709,
-      "chomp_solve_s": 0.227948451,
+      "t_plan_s": 0.8071043379986804,
+      "chomp_solve_s": 0.227497183,
       "waypoints": 101
      },
      "solved_r1": true,
@@ -230891,7 +230895,7 @@
       "max_jerk_ratio": 0.8599975593326369,
       "jerk_judged": false,
       "min_clearance_m": 0.008030913807194215,
-      "rule": "G3",
+      "rule": "G4",
       "start_velocity": 0.00010907759040446052,
       "start_acc_ratio_to_rest_tol": 0.16146755776880184,
       "start_at_rest": true,
@@ -230909,7 +230913,7 @@
       "50": 0.3981716809173007,
       "100": 0.31338353711410244
      },
-     "t_ready_r2_s": 0.8139175740070641,
+     "t_ready_r2_s": 0.811351164998996,
      "t_exec_r2_s": 3.322,
      "metrics": {
       "joint_length_rad": 4.449880750310772,
@@ -230957,11 +230961,11 @@
      "runs": 5,
      "time_s": {
       "n": 5,
-      "median": 0.688750061992323,
-      "iqr": 0.0009418890113011003,
-      "cv": 0.0018706039477032514,
-      "min": 0.6863279920071363,
-      "max": 0.6896108289947733
+      "median": 0.6891350150008293,
+      "iqr": 0.0012437510004019714,
+      "cv": 0.0011984070621254915,
+      "min": 0.6876107990001401,
+      "max": 0.6894518859999152
      },
      "length_rad": {
       "n": 5,
@@ -230978,11 +230982,11 @@
      "runs": 5,
      "time_s": {
       "n": 5,
-      "median": 0.6877698680036701,
-      "iqr": 0.0012502519821282476,
-      "cv": 0.0012477260530928136,
-      "min": 0.6860990560089704,
-      "max": 0.6879928190028295
+      "median": 0.6868858050002018,
+      "iqr": 0.00031633400067221373,
+      "cv": 0.0009267612600221963,
+      "min": 0.6856450920004136,
+      "max": 0.6873083529999349
      },
      "length_rad": {
       "n": 5,
@@ -230999,11 +231003,11 @@
      "runs": 5,
      "time_s": {
       "n": 5,
-      "median": 0.6880000839882996,
-      "iqr": 0.0009358419920317829,
-      "cv": 0.0010564092555262494,
-      "min": 0.6867503749963362,
-      "max": 0.6885274300002493
+      "median": 0.6876266930003112,
+      "iqr": 0.0014583569991373224,
+      "cv": 0.0018573588700880974,
+      "min": 0.686444408999705,
+      "max": 0.6896987589998389
      },
      "length_rad": {
       "n": 5,
@@ -231016,15 +231020,36 @@
      "path_dispersion_rad": 0.0,
      "path_dispersion_rel": 0.0
     },
+    "random_3": {
+     "runs": 5,
+     "time_s": {
+      "n": 5,
+      "median": 7.222319878000235,
+      "iqr": 0.016481622000355856,
+      "cv": 0.005702823986386318,
+      "min": 7.17672479400062,
+      "max": 7.290977263000059
+     },
+     "length_rad": {
+      "n": 5,
+      "median": 25.33185418551405,
+      "iqr": 0.0,
+      "cv": 0.0,
+      "min": 25.33185418551405,
+      "max": 25.33185418551405
+     },
+     "path_dispersion_rad": 0.0,
+     "path_dispersion_rel": 0.0
+    },
     "random_8": {
      "runs": 5,
      "time_s": {
       "n": 5,
-      "median": 0.6909474540152587,
-      "iqr": 0.0031812009983696043,
-      "cv": 0.003014095873316953,
-      "min": 0.6879156010109,
-      "max": 0.6927861110016238
+      "median": 0.6869266120002067,
+      "iqr": 0.002115182999659737,
+      "cv": 0.003162045797811109,
+      "min": 0.6868478280002819,
+      "max": 0.6918376639996495
      },
      "length_rad": {
       "n": 5,
@@ -231041,11 +231066,11 @@
      "runs": 5,
      "time_s": {
       "n": 5,
-      "median": 0.6923119820130523,
-      "iqr": 0.00016755799879319966,
-      "cv": 0.001408850377403866,
-      "min": 0.6910011190047953,
-      "max": 0.6937527690024581
+      "median": 0.6880828040002598,
+      "iqr": 0.0007654670007468667,
+      "cv": 0.0010083702639836609,
+      "min": 0.6870141630006401,
+      "max": 0.6887742529997922
      },
      "length_rad": {
       "n": 5,
@@ -231062,11 +231087,11 @@
      "runs": 5,
      "time_s": {
       "n": 5,
-      "median": 3.2192093070189003,
-      "iqr": 0.014032979001058266,
-      "cv": 0.004081101246858065,
-      "min": 3.1981572929944377,
-      "max": 3.2318016579956748
+      "median": 3.1788835000006657,
+      "iqr": 0.022697501000038756,
+      "cv": 0.004704558565016509,
+      "min": 3.156142286999966,
+      "max": 3.1912781010005347
      },
      "length_rad": {
       "n": 5,
@@ -231083,11 +231108,11 @@
      "runs": 5,
      "time_s": {
       "n": 5,
-      "median": 0.812131442973623,
-      "iqr": 0.0007400909962598234,
-      "cv": 0.001571016560141681,
-      "min": 0.809859842993319,
-      "max": 0.8133358070044778
+      "median": 0.8084868289997758,
+      "iqr": 0.0019037790007132571,
+      "cv": 0.0021556378215240083,
+      "min": 0.8061112020004657,
+      "max": 0.8106334960002641
      },
      "length_rad": {
       "n": 5,
@@ -231104,11 +231129,11 @@
      "runs": 5,
      "time_s": {
       "n": 5,
-      "median": 0.8203660400176886,
-      "iqr": 0.002982729987706989,
-      "cv": 0.0022195541033473514,
-      "min": 0.8171496379945893,
-      "max": 0.8210861620027572
+      "median": 0.8138625000001412,
+      "iqr": 0.0012900950005132472,
+      "cv": 0.001378615142966245,
+      "min": 0.8121989809997103,
+      "max": 0.8150401340008102
      },
      "length_rad": {
       "n": 5,
@@ -231125,11 +231150,11 @@
      "runs": 5,
      "time_s": {
       "n": 5,
-      "median": 0.8113213669857942,
-      "iqr": 0.0008032290206756443,
-      "cv": 0.0006604771458140703,
-      "min": 0.8110162999946624,
-      "max": 0.8122412399970926
+      "median": 0.8057237089997216,
+      "iqr": 0.0010730229996624985,
+      "cv": 0.001044940732937544,
+      "min": 0.8038983720007309,
+      "max": 0.8057461120006337
      },
      "length_rad": {
       "n": 5,
@@ -231146,11 +231171,11 @@
      "runs": 5,
      "time_s": {
       "n": 5,
-      "median": 0.80550164001761,
-      "iqr": 0.00379939898266457,
-      "cv": 0.002463362048390447,
-      "min": 0.8047661260061432,
-      "max": 0.808621462987503
+      "median": 0.8060479390005639,
+      "iqr": 0.001002820000394422,
+      "cv": 0.0007558305310098509,
+      "min": 0.805067938999855,
+      "max": 0.8064120779999939
      },
      "length_rad": {
       "n": 5,
@@ -231167,11 +231192,11 @@
      "runs": 5,
      "time_s": {
       "n": 5,
-      "median": 1.1538224779942539,
-      "iqr": 0.00412133100326173,
-      "cv": 0.004313136078913981,
-      "min": 1.1497780149802566,
-      "max": 1.162873681023484
+      "median": 1.1527619219996268,
+      "iqr": 0.00533714500033966,
+      "cv": 0.00338232986760291,
+      "min": 1.1480605740007377,
+      "max": 1.1575734500002
      },
      "length_rad": {
       "n": 5,
@@ -231188,11 +231213,11 @@
      "runs": 5,
      "time_s": {
       "n": 5,
-      "median": 0.6878429609932937,
-      "iqr": 0.0003529399982653558,
-      "cv": 0.000700518847813596,
-      "min": 0.6871284069784451,
-      "max": 0.688436965981964
+      "median": 0.6887299030004215,
+      "iqr": 0.0010667520000424702,
+      "cv": 0.0029730004128672334,
+      "min": 0.6856908850004402,
+      "max": 0.6913559450003959
      },
      "length_rad": {
       "n": 5,
@@ -231209,11 +231234,11 @@
      "runs": 5,
      "time_s": {
       "n": 5,
-      "median": 0.8096968330210075,
-      "iqr": 0.00016826202045194805,
-      "cv": 0.0007705362729937059,
-      "min": 0.809453271998791,
-      "max": 0.8109859020041768
+      "median": 0.8116621610006405,
+      "iqr": 0.0022277269999904092,
+      "cv": 0.0021651240115450753,
+      "min": 0.8105477849994713,
+      "max": 0.8147721570003341
      },
      "length_rad": {
       "n": 5,
@@ -231230,11 +231255,11 @@
      "runs": 5,
      "time_s": {
       "n": 5,
-      "median": 3.1481131610053126,
-      "iqr": 0.012677826976869255,
-      "cv": 0.005088573277875922,
-      "min": 3.1250917020079214,
-      "max": 3.167515548004303
+      "median": 3.145206650999171,
+      "iqr": 0.004504362999796285,
+      "cv": 0.003385459481308063,
+      "min": 3.1319290649998948,
+      "max": 3.1613012130001152
      },
      "length_rad": {
       "n": 5,
@@ -231251,11 +231276,11 @@
      "runs": 5,
      "time_s": {
       "n": 5,
-      "median": 3.215266081999289,
-      "iqr": 0.01866869503282942,
-      "cv": 0.004939986432550852,
-      "min": 3.1834108689799905,
-      "max": 3.2210985450074077
+      "median": 3.186650875999476,
+      "iqr": 0.03369851100069354,
+      "cv": 0.006174052068201454,
+      "min": 3.1717718380004953,
+      "max": 3.2146145609995074
      },
      "length_rad": {
       "n": 5,
@@ -231272,11 +231297,11 @@
      "runs": 5,
      "time_s": {
       "n": 5,
-      "median": 0.8112785220146179,
-      "iqr": 0.0016206980217248201,
-      "cv": 0.0012515533964132226,
-      "min": 0.8102307730005123,
-      "max": 0.8125916889985092
+      "median": 0.8077401969994753,
+      "iqr": 0.000995074999082135,
+      "cv": 0.0013332523303877955,
+      "min": 0.806750882000415,
+      "max": 0.8094490220000807
      },
      "length_rad": {
       "n": 5,
@@ -231293,11 +231318,11 @@
      "runs": 5,
      "time_s": {
       "n": 5,
-      "median": 0.8122510699904524,
-      "iqr": 0.0019162929966114461,
-      "cv": 0.0013511471048745342,
-      "min": 0.8112431289919186,
-      "max": 0.8136526549933478
+      "median": 0.8049550490004549,
+      "iqr": 0.001132516999859945,
+      "cv": 0.001774434814398513,
+      "min": 0.8035811140007354,
+      "max": 0.8073993230000269
      },
      "length_rad": {
       "n": 5,
@@ -231314,11 +231339,11 @@
      "runs": 5,
      "time_s": {
       "n": 5,
-      "median": 0.8145086230069865,
-      "iqr": 0.0018947870121337473,
-      "cv": 0.001320321977042605,
-      "min": 0.8135742850136012,
-      "max": 0.815937057021074
+      "median": 0.8086140430004889,
+      "iqr": 0.000471246999950381,
+      "cv": 0.0012656242166222086,
+      "min": 0.8071102149997387,
+      "max": 0.8099606159994437
      },
      "length_rad": {
       "n": 5,
@@ -231335,11 +231360,11 @@
      "runs": 5,
      "time_s": {
       "n": 5,
-      "median": 0.8103938330023084,
-      "iqr": 0.00038747399230487645,
-      "cv": 0.00040489884445439367,
-      "min": 0.8102278380247299,
-      "max": 0.8110270129982382
+      "median": 0.8051024110000071,
+      "iqr": 0.001399599000251328,
+      "cv": 0.0017445262391691048,
+      "min": 0.8047004789996208,
+      "max": 0.8080725280005936
      },
      "length_rad": {
       "n": 5,
@@ -231356,11 +231381,11 @@
      "runs": 5,
      "time_s": {
       "n": 5,
-      "median": 0.8148978530080058,
-      "iqr": 0.0007838400197215378,
-      "cv": 0.0038158700154713445,
-      "min": 0.8118211389810313,
-      "max": 0.820364472019719
+      "median": 0.808003018000818,
+      "iqr": 0.001014977999147959,
+      "cv": 0.0031551690638932494,
+      "min": 0.8063556060005794,
+      "max": 0.8129694539984484
      },
      "length_rad": {
       "n": 5,
@@ -231377,11 +231402,11 @@
      "runs": 5,
      "time_s": {
       "n": 5,
-      "median": 0.8162355230015237,
-      "iqr": 0.0009226020192727447,
-      "cv": 0.0014285156382462098,
-      "min": 0.8139175740070641,
-      "max": 0.8169105629785918
+      "median": 0.8111293960009789,
+      "iqr": 0.0005871260000276379,
+      "cv": 0.002261168803605571,
+      "min": 0.8106152990003466,
+      "max": 0.8150174920010613
      },
      "length_rad": {
       "n": 5,
@@ -231395,7 +231420,7 @@
      "path_dispersion_rel": 0.0
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G4"
   },
   "stomp": {
    "label": "STOMP",
@@ -241465,7 +241490,7 @@
      "path_dispersion_rel": 0.03471317698083223
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "trajopt": {
    "label": "TrajOpt",
@@ -256719,7 +256744,7 @@
      "path_dispersion_rel": 0.0
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "trajopt-margin": {
    "label": "TrajOpt (car-seat example settings)",
@@ -267915,7 +267940,7 @@
      "path_dispersion_rel": 0.0
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "pyroki": {
    "label": "PyRoki",
@@ -275890,7 +275915,7 @@
      "path_dispersion_rel": 0.001294399719234734
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "curobo": {
    "label": "cuRobo",
@@ -285283,7 +285308,7 @@
      "path_dispersion_rel": 0.0022928592001265034
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "curobo-default": {
    "label": "cuRobo v0.7, default LINEAR_CUDA output (diagnostic)",
@@ -295361,7 +295386,7 @@
      "path_dispersion_rel": 0.0
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "curobo-patched": {
    "label": "cuRobo (patched)",
@@ -304754,7 +304779,7 @@
      "path_dispersion_rel": 0.0022928592001265034
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "curobo-v2": {
    "label": "cuRoboV2",
@@ -312640,7 +312665,7 @@
      "path_dispersion_rel": 0.0
     }
    },
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   },
   "curobo-cubic": {
    "label": "cuRobo v0.7, CUBIC output (diagnostic)",
@@ -320476,10 +320501,10 @@
     }
    ],
    "repeat": {},
-   "gate_rule": "G3"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
   }
  },
- "note": "R12 (docs/runs.md, third review)",
+ "note": "R13 (docs/runs.md, fourth review); planned again: chomp-det",
  "problem_set": "rail_pillars",
  "tier": "full",
  "best_known": {
