@@ -385,7 +385,7 @@ from planner_bench import tables as _tables  # noqa: E402
 RC = _tables.recheck_runs(D)
 W = [2, 4, 10, 20, 50, 100]
 if any(v["runs"] for v in RC.values()):
-    fig, ax = plt.subplots(figsize=(3.5, 2.6)); ax.axhspan(1e-2, 1, color="#000000", alpha=0.07, lw=0, zorder=2.5); ax.axhline(1, color=MUTE, lw=0.6, ls=(0, (2, 2)), zorder=2.6)
+    fig, ax = plt.subplots(figsize=(4.7, 2.6)); ax.axhspan(1e-2, 1, color="#000000", alpha=0.07, lw=0, zorder=2.5); ax.axhline(1, color=MUTE, lw=0.6, ls=(0, (2, 2)), zorder=2.6)
     STY = {"curobo": "-", "curobo-cubic": (0, (1, 1.2)), "curobo-default": (0, (4, 1.5)), "curobo-v2": "-"}
     SHORTN = {"curobo": "v0.7, own knots + harness spline", "curobo-cubic": "v0.7, CUBIC (diagnostic)", "curobo-default": "v0.7, LINEAR_CUDA (diagnostic)", "curobo-v2": "V2"}
     ends = []
@@ -399,18 +399,23 @@ if any(v["runs"] for v in RC.values()):
         if k != "curobo-v2":
             ax.fill_between(W, lo, hi, color=TINT[2], alpha=0.30, lw=0, zorder=2)
         ax.plot(W, mid, color=c, lw=1.2 if k != "curobo-v2" else 1.0, ls=STY[k], zorder=3)
-        ends.append([mid[1], SHORTN[k], c])
+        ends.append([mid[-1], SHORTN[k], c])
     ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(W[0], W[-1]); ax.set_ylim(0.2, 60)
     ax.set_xticks(W); ax.set_xticklabels([str(w) for w in W]); ax.set_yticks([1, 10]); ax.set_yticklabels(["1", "10"])
     ax.axvline(4, color=INK, lw=0.7, ls=(0, (1, 1.5)), zorder=2.7)
     ax.text(4 * 1.04, 45, "the gate's\nwindow", fontsize=5.8, color=INK, ha="left", va="top")
     ax.set_xlabel("differencing window (ms)"); ax.set_ylabel(r"peak acceleration $\div$ limit," + "\nfrom the 1 ms positions as returned")
-    ends.sort(key=lambda e: -e[0]); last = None
+    # labels to the right of the 100 ms end, at least a factor 1.4 apart (log axis), each with a short leader to its line
+    ends.sort(key=lambda e: -e[0]); ys = []
     for y0, lab, c in ends:
-        y = y0 * 1.12 if last is None or abs(np.log10(last / (y0 * 1.12))) > 0.09 else last / 1.25
-        ax.text(W[1] * 1.08, y, lab, fontsize=5.8, color=c, va="bottom", ha="left"); last = y
+        ys.append(min(y0, ys[-1] / 1.4) if ys else y0)
+    lo_ = np.log10(0.25); shift = max(0.0, lo_ - np.log10(ys[-1])); ys = [y * 10 ** shift for y in ys]
+    tr = ax.get_yaxis_transform()
+    for (y0, lab, c), y in zip(ends, ys):
+        ax.plot([1.005, 1.045], [y0, y], transform=tr, color=c, lw=0.4, clip_on=False, zorder=3)
+        ax.text(1.055, y, lab, transform=tr, fontsize=5.8, color=c, va="center", ha="left", clip_on=False)
     ax.text(W[0] * 1.06, 0.23, "within the limit", fontsize=6.2, color=MUTE, ha="left", va="bottom")
-    fig.subplots_adjust(left=0.17, right=0.97, bottom=0.17, top=0.96); save(fig, "fig_recheck")
+    fig.subplots_adjust(left=0.13, right=0.66, bottom=0.17, top=0.96); save(fig, "fig_recheck")
 
 
 # ---------- tracks (results/tracks/*.json), same layout: one row per planner, one column per measure ----------
@@ -572,6 +577,24 @@ def sample_phrase():
     return f"{n} of {total:,} problems, pre-registered subsample; {how}"
 
 
+def why_zero(keys, recs_of, why_of, fig, is_zero=None, name=None):
+    """Rows of a figure whose share is 0%, each with the commonest reasons its runs failed (third review, item 3:
+    a row at 0% needs its reason in the caption). recs_of(k) -> records; why_of(r) -> reason text or None if passed."""
+    from collections import Counter
+    out = []
+    for k in keys:
+        R = recs_of(k)
+        if not R or (is_zero(k) is False if is_zero else any(why_of(r) is None for r in R)):
+            continue
+        c = Counter()
+        for r in [r for r in R if why_of(r) is not None]:
+            for w in str(why_of(r)).split(", "):
+                c[w] += 1
+        top = "; ".join(f"{w} ({n} of {len(R)} runs)" for w, n in c.most_common(3))
+        out.append(f"{name(k) if name else (ABOUT[k]['fig'] if k in ABOUT else k)}: {top}")
+    return (f" Rows at 0% and why their runs failed: " + ". ".join(out) + ".") if out else ""
+
+
 def carried_caption():
     """Third review, item 7e: rows carried from an earlier rule, named, with why (from the results files)."""
     by = {}
@@ -595,17 +618,18 @@ def gallery():
     c = entries.counts(); S = sample_phrase(); few = sorted({f for _, f in FEW})
     TQS = "Not computed"
     if TQ:                                                  # the torque track rests on the stored trajectories of the earlier run
-        TQS = ("Computed on stored trajectories: for the UR5e sets every solved run of the UR5e re-run (R11, before its trajectories were "
-               "deleted), for the Panda and UR5 those of the earlier run (R9; 1 or 2 runs per problem)")
+        TQS = ("Computed on stored trajectories, every record under the gate's current rule (G3): for the UR5e sets, and for the entries "
+               "planned again on the Panda and UR5, every solved run of the latest run (R12, before its trajectories were deleted); for the "
+               "other Panda and UR5 entries those of the earlier run (R9; 1 or 2 runs per problem), judged again under G3 ([docs/runs.md](../runs.md), T7)")
     drop = lambda f: (" Left out because a record of theirs is not under the gate's current rule: " + ", ".join(ABOUT[k]["name"] for k in DROPPED[f]) + ".") if DROPPED.get(f) else ""
     if CY:
         per = ", ".join(f"{len({r['cycle'] for p in s['planners'].values() for r in p.get('records', [])})} {TITLE.get(st, st)}" for st, s in CY["sets"].items())
         nb = len(BLOCKED); bl = ", ".join(f"{sum(1 for b in BLOCKED if b[0] == st)} of {TITLE.get(st, st)}" for st in CY["sets"] if any(b[0] == st for b in BLOCKED))
-        cyc = (f"{len(ALLCYC)} cycles ({per}) of five legs built from existing queries of the problem sets (the track's own pre-registered problem set; "
+        cyctext = (f"{len(ALLCYC)} cycles ({per}) of five legs built from existing queries of the problem sets (the track's own pre-registered problem set; "
                f"runs and rules in [docs/runs.md](../runs.md), T7). {nb} of them ({bl}) have a leg whose start or goal collides on the current model, so no entry "
                f"can complete them: they are left out of the share completed, which is over the other {len(ALLCYC) - nb}.") if nb else f"{len(ALLCYC)} cycles ({per})."
     else:
-        cyc = "No cycle results."
+        cyctext = "No cycle results."
     t = f"""# Figures
 
 Drawn by `scripts/figs.py` and `scripts/fig_system.py` from `results/*.json`; names and counts come from `benchmark/planners.yaml`. Do not edit this file: it is written by `scripts/figs.py`.
@@ -625,7 +649,7 @@ Drawn by `scripts/figs.py` and `scripts/fig_system.py` from `results/*.json`; na
 ![Block diagram: problem, planners, one gate, measures](fig_system.png)
 
 ## Quality
-{S}. Solved share with its 95% interval (the small tick is the share as returned, before the gate's uniform slow-down, where it differs), the planner's own planning time, the time to a 1 kHz trajectory (planning plus the harness's time-parameterisation), path length, closest approach to an obstacle, and the seconds of motion of the trajectory that passed the gate, as executed: timed by the planner where it times its own trajectory (cuRobo, PyRoki), otherwise by the harness, whose time law stops at every waypoint of the sampling planners' paths and puts a cubic spline through the optimisers' positions ([docs/measures.md](../measures.md)); this column has no ring, because who timed it differs.{carried_caption()}
+{S}. Solved share with its 95% interval (the small tick is the share as returned, before the gate's uniform slow-down, where it differs), the planner's own planning time, the time to a 1 kHz trajectory (planning plus the harness's time-parameterisation), path length, closest approach to an obstacle, and the seconds of motion of the trajectory that passed the gate, as executed: timed by the planner where it times its own trajectory (cuRobo, PyRoki), otherwise by the harness, whose time law stops at every waypoint of the sampling planners' paths and puts its spline (a quintic that starts and ends at rest) through the optimisers' positions and through PyRoki's and cuRobo v0.7's timed knots ([docs/measures.md](../measures.md)); this column has no ring, because who timed it differs.{carried_caption()}{why_zero(ROWS, lambda k: recs(k), lambda r: None if r.get("solved_r2") else (r.get("why") or "not solved"), "fig_quality")}
 ![Solved, planning time, time to trajectory, path length, closest approach and trajectory duration for {len(ROWS)} planner entries](fig_quality.png)
 
 ## Cost and repeatability
@@ -645,21 +669,22 @@ RECHECK_SENTENCE
 ![Peak acceleration implied by the 1 ms positions as returned against the differencing window, for cuRobo v0.7's three outputs and cuRobo V2](fig_recheck.png)
 
 ## Track: payload and torque feasibility
-Share of each planner's solved runs whose joint torques stay within the manufacturer's limits with 0, 1, 3 and 5 kg at the tool, by inverse dynamics on stored trajectories; inertias and limits are from description files, not identified on a robot. The timing scored is the trajectory as it passed the gate: the harness's time law for VAMP, OMPL, CHOMP, STOMP and TrajOpt (a stop at every waypoint, or a cubic spline through their positions), the planner's own only for cuRobo and PyRoki. The UR5e rows take velocity and acceleration from the positions, as the gate does since decision 2; the Panda and UR5 rows (R9) used a planner's own where it reported them. So these shares say as much about the time law as about the planner, and the figure has no ring. {TQS}.{drop("fig_torque")}
+Share of each planner's solved runs whose joint torques stay within the manufacturer's limits with 0, 1, 3 and 5 kg at the tool, by inverse dynamics on stored trajectories; inertias and limits are from description files, not identified on a robot. The timing scored is the trajectory as it passed the gate: the harness's time law for VAMP, OMPL, CHOMP, STOMP and TrajOpt (a stop at every waypoint, or a quintic spline through their positions), and for PyRoki and cuRobo v0.7 the harness's spline through their own timed knots; cuRobo V2 is scored on its own timing. Velocity and acceleration are the positions differenced at the gate's step, for every row. So these shares say as much about the time law as about the planner, and the figure has no ring. {TQS}.{drop("fig_torque")}
 ![Share of solved runs within torque limits at four payloads, and peak torque over limit at 5 kg](fig_torque.png)
 
 ## Track: Cartesian tool paths
-Lines, arcs and blended sequences at a commanded tool speed: how often each entry holds path and speed, how far its plan leaves the path, how much it rounds corners, how far its speed is off, and whether it refuses paths that cannot be held; entries marked † take no tool speed and are scored on the path only (cuRobo v0.7, the patched build the track registered, also takes only lines at a fixed orientation); 42 tool paths of the track's own pre-registered set (run T2), one run each; all values are properties of the plan, not measured robot accuracy.
+Lines, arcs and blended sequences at a commanded tool speed: how often each entry holds path and speed, how far its plan leaves the path, how much it rounds corners, how far its speed is off, and whether it refuses paths that cannot be held; entries marked † take no tool speed and are scored on the path only (cuRobo v0.7, the patched build the track registered, also takes only lines at a fixed orientation); 42 tool paths of the track's own pre-registered set (run T2), one run each; all values are properties of the plan, not measured robot accuracy. Judged under the gate's current rule (G3): a plan that starts or stops with more than a quarter of the UR5e's acceleration limit fails, whatever its path.{why_zero(list(CT["entries"]) if CT else [], lambda k: [r for r in CT["entries"][k]["records"] if r.get("expect") == "feasible" and r.get("outcome") != "not supported"], lambda r: None if r.get("outcome") == "held" else (", ".join(r.get("violations") or []) or r.get("outcome")), "fig_cartesian", name=lambda k: SHORT.get(k, k)) if CT else ""}
 ![Path and speed held, path deviation, corner round-off, speed error and honest refusal for five Cartesian entries](fig_cartesian.png)
 
 The controller-in-the-loop track (run T3) is preliminary and has no figure; its tables, and the reasons, are in [docs/results.md](../results.md).
 
 ## Track: whole pick-and-place cycles
-{cyc} Every leg is planned twice in fresh processes and judged at zero tolerance: cycles completed, planning plus motion time, the planning share of it, planning time from the median to the 99th percentile, and how often two runs of the same input give the same trajectory bit for bit.{drop("fig_cycle")}
+{cyctext} Every leg is planned twice in fresh processes and judged at zero tolerance: cycles completed, planning plus motion time, the planning share of it, planning time from the median to the 99th percentile, and how often two runs of the same input give the same trajectory bit for bit.{drop("fig_cycle")}{why_zero(ROWS, lambda k: [r["passes"][0] for st, s_ in CY["sets"].items() for r in (s_["planners"].get(k) or {}).get("records", []) if (st, r["cycle"]) not in BLOCKED], lambda p: None if p.get("solved") else (p.get("why") or "not solved"), "fig_cycle",
+    is_zero=lambda k: not cyc(k)[1]) if CY else ""}
 ![Cycles completed, cycle time, planning share, planning time to the 99th percentile and determinism](fig_cycle.png)
 
 ## Track: scene-error sweep
-35 queries of the earlier run's problem sets (run T5), each planned against a scene whose obstacles are shifted by 2, 5, 10 or 20 mm and checked against the true scene (one run per problem and error size, zero tolerance): the share of its solved runs that collide, beside its closest approach to an obstacle when there is no error.{drop("fig_scene_error")}
+35 queries of the earlier run's problem sets (the track's own pre-registered set, run T5; every row under the gate's current rule, run T7), each planned against a scene whose obstacles are shifted by 2, 5, 10 or 20 mm and checked against the true scene (one run per problem and error size, zero tolerance): the share of its solved runs that collide, beside its closest approach to an obstacle when there is no error.{drop("fig_scene_error")}
 ![Share of solved runs that collide with the true scene at four error sizes, and closest approach without error](fig_scene_error.png)
 """
     sent = _tables.recheck_sentence(D) + " Every set, at its own limits, under the gate's current rule; runs and rules in [docs/runs.md](../runs.md). Up to v0.6 this figure was drawn from run D3 (the replaced UR5e model and 12 rad/s²); D3's own table stays in [docs/results.md](../results.md)."

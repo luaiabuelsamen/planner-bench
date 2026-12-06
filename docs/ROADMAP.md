@@ -4,7 +4,7 @@ What planner-bench covers today, what a survey of existing benchmarks says is mi
 
 ## Today
 
-Point-to-point planning in static, exactly known scenes: 16 planners in 21 planner entries beside 3 baselines, three arms (one of them also on a rail) on five problem sets, one 1 kHz check applied to every planner's timed trajectory, on a Jetson Orin NX.
+Point-to-point planning in static, exactly known scenes: 16 planners in 22 planner entries beside 3 baselines, three arms (one of them also on a rail) on five problem sets, one 1 kHz check applied to every planner's timed trajectory, on a Jetson Orin NX.
 
 The five tracks of the order of work below are built and have results ([results.md](results.md); `planner-bench track NAME`): payload and torque feasibility on every entry's stored trajectories; Cartesian tool paths with the track's own entries (Pilz, MoveIt's Cartesian path, cuRobo, Descartes with TrajOpt, and a baseline); controller in the loop on a subsample of UR5e trajectories; whole pick-and-place cycles and a scene-error sweep with every entry. The controller track is preliminary: it ran on an emulated controller simulator in one of its two modes ([LIMITATIONS.md](LIMITATIONS.md)). What remains open is in [LIMITATIONS.md](LIMITATIONS.md).
 

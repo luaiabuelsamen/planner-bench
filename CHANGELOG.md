@@ -57,6 +57,21 @@
 - **Item 7f, SphereTree.** docs/LICENSES.md records that the UR5e arm spheres were computed with foam running
   SphereTree, whose notice permits use for educational, research and non-profit purposes, as an open question for a
   lawyer (not resolved).
+- **R12 and T7 (items 1, 3, 4, 7c, 7d planned again).** cuRobo v0.7's main row (its own knots through the harness
+  spline) solves 232 of 270 UR5e, 201 of 210 Panda and 39 of 210 UR5 runs; CUBIC solves none (diagnostic). Every
+  track record with a figure is under G3 or carried and marked: in the cycle track cuRobo v0.7 completes 8 of 14 cycles
+  (4 of 18 before). The 4 `rail_pillars` cycles with a colliding leg end now leave the table's denominator as well as
+  the figure's (`tracks.cycle.summarize`). T7 was cut by a power loss and resumed as registered, with the tracks' disk
+  floor at 8 GB for the resumption (docs/runs.md, "T7 resumption").
+- **Test changed openly:** `tests/test_cycle.py::test_cycles_are_closed_loops_of_five_legs_with_free_endpoints`
+  compared the cycles' pick and place legs with the bundled `rail_pillars` queries, some of which item 7d recomputed
+  by IK. It now compares them with the configurations the cycles were built from (`original_start`/`original_goal`,
+  kept beside the recomputed ones). Nothing else in it changed. The four tests the review asked for (trapezoid passes
+  with enough slow-down, clamped spline fails rest, starting in motion fails, jerk not pass/fail on UR robots) were
+  already added with items 1 and 2.
+- **Figures:** fig_recheck's labels moved beside the line ends (they overlapped); captions of the quality, torque,
+  cycle and scene-error figures and the track tables name the current time law (quintic) and the runs they rest on;
+  docs/LIMITATIONS.md gives the subsample as 230 problems again (R12 restored the 9 recovered problems).
 
 ## Unreleased (2026-11-26, local; the four open decisions; runs S2, D5, R11, R11s, G2, T6)
 
