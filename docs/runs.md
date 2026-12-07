@@ -1397,6 +1397,11 @@ Records replaced are in `runs/<track>/before_g4/`. After T8, `scripts/mark_gate_
   STOMP 1; TrajOpt example settings 3; the straight line, PTP, LIN, CHOMP, TrajOpt defaults and PyRoki 0. Without the
   amendment every entry that answers a zero-length query with a single sample completes none (above). Over the 14
   cycles of the figure: VAMP RRT-Connect 13, OMPL RRT-Connect 14, cuRobo v0.7 8, cuRobo V2 12, PyRoki 2, as in T7.
+  **Correction (fifth review):** "unchanged for every entry but LINEAR_CUDA" was wrong for CHOMP deterministic. Its
+  Panda cycles were 0 of 6 as recorded and 2 of 6 only because amendment 1 as first written dropped its six approach
+  legs, which it failed with its own error (CHOMP error code −2), in T8 and before it. Under the revised amendment
+  (below) CHOMP deterministic completes 0 of 6 Panda cycles and 2 of the figure's 14, as before T8; every other number
+  in this paragraph stands.
   **`rail_pillars` CHOMP deterministic** (B): 0 of 2 open cycles before and after; its legs solved 22 → 24 of 30.
 - **Scene error, solved runs (of 56) and of them colliding with the true scene, before → after:** Panda: PTP 7 → 0;
   OMPL PRM 46 (14) → 40 (15); CHOMP deterministic 38 (0) → 42 (3); PyRoki 7 (0) → 9 (1); LINEAR_CUDA (diagnostic)
@@ -1412,3 +1417,19 @@ Records replaced are in `runs/<track>/before_g4/`. After T8, `scripts/mark_gate_
   clamped-cubic trajectories of the spline-timed entries and the Panda example's oldest files, which no current row rests
   on). Every carried row's own source: 1,607 trajectories, 0 changes (fig_quality caption; this replaces the earlier
   caption's 4,007, which counted G3's sources).
+
+### T8 amendment 1, revised after the fifth review (2026-12-07; no planning, records unchanged)
+
+The fifth review (`~/review/pb5/REVIEW5.md`, `cycle_amend.log`) found that amendment 1 as first written was not
+neutral. It dropped every no-motion leg, whatever the entry did with it. For the entries that answer such a leg with
+a single sample (failed only as "too short") that is the fair treatment. But CHOMP deterministic does not answer it:
+MoveIt CHOMP reports "did not find a collision-free trajectory (error code −2)" on all six Panda approach legs, in T8
+and in the records before it. Dropping those legs removed six genuine planner failures and raised CHOMP
+deterministic's cycles completed from 2 of 14 to 4 of 14 in fig_cycle (Panda 0 → 2 of 6), in its favour, after T8's
+data were in. **Revised rule** (`tracks/cycle.py`, `no_motion_failed` and `summarize`; `scripts/figs.py`, fig_cycle): a leg
+whose start equals its goal counts as passed, at no time, only when the planner answered it (returned a trajectory,
+even a single sample); a leg the planner failed with its own error (nothing returned) stays failed, and its cycle is
+not completed. Cycle time, planning time and determinism still leave every no-motion leg out, for every entry. Result:
+CHOMP deterministic 0 of 6 Panda cycles, 2 of 14 in the figure; every other entry as under amendment 1 as first written,
+which is what the review's "fix" column gives. A test covers the rule
+(`tests/test_cycle.py`, `test_a_zero_length_leg_the_planner_failed_with_its_own_error_counts_as_failed`).

@@ -93,6 +93,13 @@ def no_motion_legs(st):
     return [q["name"] for q in raw if float(np.abs(np.asarray(q["start"], float) - np.asarray(goal(q), float)).max()) <= NO_MOTION_RAD]
 
 
+def no_motion_failed(p):
+    """T8 amendment 1, revised after the fifth review: a leg whose start equals its goal counts as passed (at no time)
+    only when the planner answered it (returned a trajectory, even one sample); a leg the planner failed with its own
+    error (nothing returned) stays failed. Older records without "returned" count as answered."""
+    return p.get("returned", True) is False
+
+
 def run_one(name, st, cfg, runs_dir, log):
     if (Path(runs_dir) / "cycle" / "records" / st / f"{name}.json").exists():      # measured in an earlier start of this run
         log(f"kept {name} on {st} from an earlier start"); return True
@@ -139,7 +146,8 @@ def collect(planners_file="benchmark/planners.yaml", runs_dir="runs", results_di
 
 def summarize(res, planner):
     """One planner over every set: legs, cycles, cycle time, planning-time percentiles, determinism."""
-    # legs that are no motion leave the cycle for every entry (T8 amendment 1); older files without the list keep every leg
+    # legs that are no motion leave the cycle for every entry when answered, and fail it when the planner failed them
+    # (T8 amendment 1, revised after the fifth review); older files without the list keep every leg
     legs = [r for s in res["sets"].values() for r in (s["planners"].get(planner) or {}).get("records", [])
             if r.get("query") not in set(s.get("legs_no_motion") or [])]
     if not legs:
@@ -147,10 +155,12 @@ def summarize(res, planner):
     cyc, blocked = {}, set()
     for st, s in res["sets"].items():                   # cycles with a leg whose start or goal collides on the current model leave
         for r in (s["planners"].get(planner) or {}).get("records", []):     # the denominator (third review, item 4)
-            if r.get("query") in set(s.get("legs_no_motion") or []):
-                continue
             if r["cycle"] in set(s.get("cycles_blocked") or []):
                 blocked.add((st, r["cycle"])); continue
+            if r.get("query") in set(s.get("legs_no_motion") or []):
+                if no_motion_failed(r["passes"][0]):     # the planner failed it with its own error: the cycle is not completed
+                    cyc.setdefault((st, r["cycle"]), []).append(r["passes"][0])
+                continue
             cyc.setdefault((st, r["cycle"]), []).append(r["passes"][0])
     done = [c for c in cyc.values() if all(p["solved"] for p in c)]
     total = [sum(p["t_ready_s"] + p["t_exec_s"] for p in c) for c in done]

@@ -60,6 +60,21 @@ def test_a_leg_that_is_no_motion_leaves_the_cycle():
     assert (s["legs"], s["cycles_completed"]) == (4, 1) and np.allclose(s["cycle_time_s"], [4 * 1.1])
 
 
+def test_a_zero_length_leg_the_planner_failed_with_its_own_error_counts_as_failed():
+    """T8 amendment 1, revised after the fifth review: a no-motion leg is passed only if the planner answered it."""
+    ok = {"solved": True, "returned": True, "t_answer_s": 0.1, "t_ready_s": 0.1, "t_exec_s": 1.0, "why": None}
+    one_sample = {"solved": False, "returned": True, "t_answer_s": 0.1, "t_ready_s": 0.1, "t_exec_s": None, "why": "too short"}
+    error = {"solved": False, "returned": False, "t_answer_s": 0.8, "why": "CHOMP did not find a collision-free trajectory (error code -2)"}
+    det = {"both_returned": True, "identical": True, "path_difference_rad": 0.0, "duration_difference_s": 0.0}
+    rest = lambda c: [{"query": f"c{c}_{i}_x", "cycle": c, "passes": [ok, ok], "determinism": det} for i in range(2, 6)]
+    recs = [{"query": "c0_1_approach", "cycle": 0, "passes": [error, error], "determinism": {"both_returned": False, "same_outcome": True}}] + rest(0)
+    recs += [{"query": "c1_1_approach", "cycle": 1, "passes": [one_sample, one_sample], "determinism": det}] + rest(1)
+    res = {"sets": {"a": {"legs_no_motion": ["c0_1_approach", "c1_1_approach"], "planners": {"p": {"records": recs}}}}}
+    s = cycle.summarize(res, "p")
+    assert (s["cycles"], s["cycles_completed"]) == (2, 1) and np.allclose(s["cycle_time_s"], [4 * 1.1])
+    assert not cycle.no_motion_failed(one_sample) and cycle.no_motion_failed(error)
+
+
 def test_the_panda_cycle_approach_legs_are_the_only_legs_without_motion():
     assert cycle.no_motion_legs("mbm_panda") == [f"c{i}_1_approach" for i in range(6)]
     assert cycle.no_motion_legs("ur5e_pillars") == [] and cycle.no_motion_legs("rail_pillars") == []
