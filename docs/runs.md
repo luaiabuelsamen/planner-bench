@@ -1370,3 +1370,17 @@ replaces (G3):
   240 → 245/350; STOMP 154 → 155/350; `curobo` and `curobo-patched` 201 → 201/210; `curobo-default` (diagnostic)
   168 → 140/210 (61 runs beyond the slow-down cap on acceleration and jerk); CUBIC (diagnostic) 0 → 0. **Panda
   example:** PTP 5 → 0/30, `curobo-default` 20 → 17/30, the others unchanged.
+
+### T8 amendment 1: legs that are no motion (registered 2026-12-06 22:20, after T8's planning, before any figure uses it)
+
+T8 finished at 21:56 (result below). Reading its Panda cycle records showed that each of the Panda cycle set's six
+"approach" legs starts exactly where it ends (largest joint difference 0.0 rad; the UR5e cycle sets have none). An
+entry that answers such a query with a single sample (the straight line, PTP, LIN, every VAMP and OMPL entry: Ruckig
+over zero distance) fails it as "too short" (third review, item 7a: fewer than 7 samples), and so completes no Panda
+cycle; entries that return a fixed-length trajectory pass it. Before T8 these rows were v0.5 records, judged before the
+"too short" rule, so this did not show. It measures the time law's answer to a non-question, not planning. **Amendment:**
+in the cycle track's summary (`tracks/cycle.py`, `summarize`) a leg whose start equals its goal (largest joint
+difference ≤ 10⁻⁹ rad, listed per set as `legs_no_motion` in `results/tracks/cycle.json`) is not part of its cycle, for
+every entry alike: it counts neither for completion nor in cycle time, planning time or determinism. The records keep
+every leg as measured; the gate is unchanged (a real trajectory under 7 samples still fails). Nothing is planned again.
+The caption of fig_cycle says so.
