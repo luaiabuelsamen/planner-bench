@@ -1371,7 +1371,7 @@ replaces (G3):
   168 → 140/210 (61 runs beyond the slow-down cap on acceleration and jerk); CUBIC (diagnostic) 0 → 0. **Panda
   example:** PTP 5 → 0/30, `curobo-default` 20 → 17/30, the others unchanged.
 
-### T8 amendment 1: legs that are no motion (registered 2026-12-06 22:20, after T8's planning, before any figure uses it)
+### T8 amendment 1: legs that are no motion (registered 2026-12-06 21:58, after T8's planning, before any figure uses it); the heading first said 22:20, a time typed ahead of the clock
 
 T8 finished at 21:56 (result below). Reading its Panda cycle records showed that each of the Panda cycle set's six
 "approach" legs starts exactly where it ends (largest joint difference 0.0 rad; the UR5e cycle sets have none). An
