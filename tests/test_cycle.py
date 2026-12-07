@@ -47,6 +47,24 @@ def test_cycle_summary_known_answer():
     assert (s["pairs"], s["identical"], s["same_within_tolerance"], s["outcome_differs"]) == (10, 5, 5, 1)
 
 
+def test_a_leg_that_is_no_motion_leaves_the_cycle():
+    """T8 amendment 1: a leg whose start equals its goal is not part of its cycle, for every entry alike."""
+    leg = lambda solved: {"solved": solved, "t_answer_s": 0.1, "t_ready_s": 0.1, "t_exec_s": 1.0, "why": None if solved else "too short"}
+    det = {"both_returned": True, "identical": True, "path_difference_rad": 0.0, "duration_difference_s": 0.0}
+    recs = [{"query": "c0_1_approach", "cycle": 0, "passes": [leg(False), leg(False)], "determinism": det}]
+    recs += [{"query": f"c0_{i}_x", "cycle": 0, "passes": [leg(True), leg(True)], "determinism": det} for i in range(2, 6)]
+    res = {"sets": {"a": {"planners": {"p": {"records": recs}}}}}
+    assert cycle.summarize(res, "p")["cycles_completed"] == 0
+    res["sets"]["a"]["legs_no_motion"] = ["c0_1_approach"]
+    s = cycle.summarize(res, "p")
+    assert (s["legs"], s["cycles_completed"]) == (4, 1) and np.allclose(s["cycle_time_s"], [4 * 1.1])
+
+
+def test_the_panda_cycle_approach_legs_are_the_only_legs_without_motion():
+    assert cycle.no_motion_legs("mbm_panda") == [f"c{i}_1_approach" for i in range(6)]
+    assert cycle.no_motion_legs("ur5e_pillars") == [] and cycle.no_motion_legs("rail_pillars") == []
+
+
 def test_path_difference_of_a_shifted_path():
     a = np.linspace([0.0, 0.0], [1.0, 2.0], 500)
     assert cycle.path_difference(a, a) == 0 and abs(cycle.path_difference(a, a + [0.0, 0.03]) - 0.03) < 1e-12

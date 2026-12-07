@@ -1384,3 +1384,31 @@ difference ≤ 10⁻⁹ rad, listed per set as `legs_no_motion` in `results/trac
 every entry alike: it counts neither for completion nor in cycle time, planning time or determinism. The records keep
 every leg as measured; the gate is unchanged (a real trajectory under 7 samples still fails). Nothing is planned again.
 The caption of fig_cycle says so.
+
+### T8 result (2026-12-06 15:47 to 21:56; marked, re-judged and drawn 21:56 to 22:45)
+
+Log `runs/logs/T8.log` (board log `T8_board.log`); no load wait was needed (load ≤ 2 and GPU idle before every step).
+Records replaced are in `runs/<track>/before_g4/`. After T8, `scripts/mark_gate_rules.py --g4` marked 1,470 cycle and
+1,036 scene-error records `G3, identical under G4` (UR robots, no joint-limit failure) and left no G3 record unmarked.
+**No v0.5 record remains in the cycle or scene-error track (item D).**
+- **Cycle, Panda (every entry, G4), with amendment 1:** cycles completed out of 6 are unchanged for every entry but
+  cuRobo v0.7's LINEAR_CUDA diagnostic (3 → 0, acceleration beyond the slow-down cap): VAMP 5, 4, 5, 5, 6; OMPL
+  RRT-Connect 6, fine 6, PRM 3, KPIECE 2, RRT\* 2, BIT\* 2; cuRobo v0.7 4, patched 4; cuRobo V2 5; CHOMP deterministic 2;
+  STOMP 1; TrajOpt example settings 3; the straight line, PTP, LIN, CHOMP, TrajOpt defaults and PyRoki 0. Without the
+  amendment every entry that answers a zero-length query with a single sample completes none (above). Over the 14
+  cycles of the figure: VAMP RRT-Connect 13, OMPL RRT-Connect 14, cuRobo v0.7 8, cuRobo V2 12, PyRoki 2, as in T7.
+  **`rail_pillars` CHOMP deterministic** (B): 0 of 2 open cycles before and after; its legs solved 22 → 24 of 30.
+- **Scene error, solved runs (of 56) and of them colliding with the true scene, before → after:** Panda: PTP 7 → 0;
+  OMPL PRM 46 (14) → 40 (15); CHOMP deterministic 38 (0) → 42 (3); PyRoki 7 (0) → 9 (1); LINEAR_CUDA (diagnostic)
+  39 → 28; every other Panda entry the same counts as its v0.5 record. UR5: CHOMP deterministic 13 (0) → 27 (1),
+  STOMP 18 (3) → 19 (4), TrajOpt example settings 30 (9) → 31 (9), PyRoki 0 → 3 (0), cuRobo v0.7 10 (1) → 15 (1), patched
+  11 (1) → 15 (1), OMPL PRM 39 (9) → 41 (14); the straight line, VAMP, the other OMPL entries and cuRobo V2 the same counts.
+- **Torque:** R13's records where R13 planned (every `rail_free` entry; the B and C entries), R12's elsewhere on the
+  UR5e sets, R9's stored Panda and UR5 trajectories judged under G4 for the entries planned in neither; R12's Panda rows
+  of CHOMP, TrajOpt both settings and PyRoki carried (G4 changes none of their stored verdicts). **Cartesian:** judged
+  again under G4, no planning.
+- **G4 re-judge, final file** (`results/diagnostics/g4_rejudge.json`, 22:28, from the committed code): identical to the
+  dry run registered above (6,894 trajectories, 340 changes: R12's tenth as stated there; the rest are R9's and R10's
+  clamped-cubic trajectories of the spline-timed entries and the Panda example's oldest files, which no current row rests
+  on). Every carried row's own source: 1,607 trajectories, 0 changes (fig_quality caption; this replaces the earlier
+  caption's 4,007, which counted G3's sources).

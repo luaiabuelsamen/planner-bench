@@ -718,7 +718,7 @@
   "sequence_too_fast_0": "the fast section is outside the middle half of the path"
  },
  "gate": {
-  "rule": "G3",
+  "rule": "G4",
   "rate_hz": 1000,
   "step_ms": 2,
   "padding_ms": 20,
@@ -727,12 +727,22 @@
   "acceleration_tolerance": 1.05,
   "jerk_tolerance": 1.05,
   "jerk_pass_fail": "only where the setup's jerk limit is published (limits.jerk_judged); otherwise reported",
+  "jerk_difference": {
+   "where_judged": "backward third difference at 1 ms, as libfranka differences commanded positions",
+   "where_reported_only": "central at 2 ms"
+  },
   "rest": {
    "velocity_rad_s": 0.01,
    "acceleration_fraction_of_limit": 0.25,
+   "acceleration_tolerance": "the fraction of the limit on every robot (no jerk-based raise since G4)",
    "at": "first and last sample",
-   "difference": "one-sided, third order, at the gate's step"
+   "velocity_difference": "one-sided, third order, at 2 ms",
+   "acceleration_difference": {
+    "where_jerk_judged": "[8 d1 - d2] / 2h^2 at h = 1 ms, exact for a cubic last 2 ms at zero velocity",
+    "elsewhere": "one-sided, third order, at 2 ms"
+   }
   },
+  "harness_spline": "quintic, rest to rest; a joint whose spline leaves its limits while its knots do not is interpolated by a bounded C2 piecewise quintic (traj.spline_through)",
   "end_tolerance_rad": 0.001,
   "bound_tolerance_rad": 1e-05,
   "min_samples": 7,

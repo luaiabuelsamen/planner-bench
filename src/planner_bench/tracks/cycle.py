@@ -83,6 +83,16 @@ def blocked_cycles(st):
     return {"legs": legs, "cycles": sorted(cycles)}
 
 
+NO_MOTION_RAD = 1e-9
+
+
+def no_motion_legs(st):
+    """Legs whose start equals their goal (T8 amendment 1): no motion, so not part of the cycle for any entry."""
+    raw = json.loads((HERE / st / "problems.json").read_text())["queries"]
+    goal = lambda q: q["goal"][0] if isinstance(q["goal"][0], list) else q["goal"]
+    return [q["name"] for q in raw if float(np.abs(np.asarray(q["start"], float) - np.asarray(goal(q), float)).max()) <= NO_MOTION_RAD]
+
+
 def run_one(name, st, cfg, runs_dir, log):
     if (Path(runs_dir) / "cycle" / "records" / st / f"{name}.json").exists():      # measured in an earlier start of this run
         log(f"kept {name} on {st} from an earlier start"); return True
@@ -122,18 +132,23 @@ def collect(planners_file="benchmark/planners.yaml", runs_dir="runs", results_di
         d = Path(runs_dir) / "cycle" / "records" / st
         blocked = blocked_cycles(st)
         res["sets"][st] = {"cycles": len({r["cycle"] for r in raw}), "legs": len(raw), "cycles_blocked": blocked["cycles"], "legs_blocked": blocked["legs"],
+                           "legs_no_motion": no_motion_legs(st),
                            "planners": {n: json.loads((d / f"{n}.json").read_text()) for n in cfg if (d / f"{n}.json").exists()}}
     return write("cycle", res, results_dir)
 
 
 def summarize(res, planner):
     """One planner over every set: legs, cycles, cycle time, planning-time percentiles, determinism."""
-    legs = [r for s in res["sets"].values() for r in (s["planners"].get(planner) or {}).get("records", [])]
+    # legs that are no motion leave the cycle for every entry (T8 amendment 1); older files without the list keep every leg
+    legs = [r for s in res["sets"].values() for r in (s["planners"].get(planner) or {}).get("records", [])
+            if r.get("query") not in set(s.get("legs_no_motion") or [])]
     if not legs:
         return None
     cyc, blocked = {}, set()
     for st, s in res["sets"].items():                   # cycles with a leg whose start or goal collides on the current model leave
         for r in (s["planners"].get(planner) or {}).get("records", []):     # the denominator (third review, item 4)
+            if r.get("query") in set(s.get("legs_no_motion") or []):
+                continue
             if r["cycle"] in set(s.get("cycles_blocked") or []):
                 blocked.add((st, r["cycle"])); continue
             cyc.setdefault((st, r["cycle"]), []).append(r["passes"][0])

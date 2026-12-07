@@ -29,6 +29,7 @@ from matplotlib.transforms import offset_copy  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from planner_bench import entries, stats  # noqa: E402
+from planner_bench import gate as _gate  # noqa: E402
 
 plt.rcParams.update({"font.family": ["Times New Roman", "Liberation Serif", "DejaVu Serif"], "font.size": 7.2, "axes.linewidth": 0.5,
                      "xtick.major.width": 0.5, "ytick.major.width": 0.5, "xtick.major.size": 2.2, "ytick.major.size": 2.2,
@@ -226,9 +227,9 @@ PCT = dict(xlim=(0, 100), ticks=[0, 50, 100])
 
 # ---------- 1. quality: the main figure ----------
 rowfig([
-    col("Solved", f"% of runs, {TOL_MM:g} mm tol.", solved_share, better="high", **PCT, mmd=5, mmd_text="5 percentage points",
+    col("Solved", f"%, {TOL_MM:g} mm tol.", solved_share, better="high", **PCT, mmd=5, mmd_text="5 percentage points",
         mark=lambda k: (lambda c: c and c["m"])(solved_share(k, "solved_r1"))),
-    col("Solved, rail free", "% of runs, not pooled", lambda k: solved_share(k, sets=(FREE,)), better="high", **PCT, mmd=5, mmd_text="5 percentage points",
+    col("Solved, rail free", "%, not pooled", lambda k: solved_share(k, sets=(FREE,)), better="high", **PCT, mmd=5, mmd_text="5 percentage points",
         mark=lambda k: (lambda c: c and c["m"])(solved_share(k, "solved_r1", sets=(FREE,)))),
     col("Planning time", "the planner's own", lambda k: med(k, lambda r: (r.get("info") or {}).get("t_plan_s")), better="low", **TIME, mmd=1e-3, mmd_text="1 ms"),
     col("Time to trajectory", "planning + harness", lambda k: med(k, tt), better="low", **TIME,
@@ -434,7 +435,6 @@ def track(name):
 
 
 one = lambda v: [[x] for x in v if x is not None]            # every value its own group: no repeats to resample together
-from planner_bench import gate as _gate  # noqa: E402
 DROPPED = {}                                                 # figure -> entries left out because a record is not under the current rule
 
 
@@ -517,9 +517,10 @@ if CY:
     # cycles a leg of which starts or ends in collision on the current model: no entry can complete them (item 4)
     BLOCKED = {(st, c) for st, s in CY["sets"].items() for c in s.get("cycles_blocked", [])}
     ALLCYC = {(st, r["cycle"]) for st, s in CY["sets"].items() for p in s["planners"].values() for r in p.get("records", [])}
+    NOMOTION = {(st, q) for st, s in CY["sets"].items() for q in s.get("legs_no_motion") or []}     # T8 amendment 1
 
     def cyc(k):
-        legs = [(st, r) for st, s in CY["sets"].items() for r in (s["planners"].get(k) or {}).get("records", [])]
+        legs = [(st, r) for st, s in CY["sets"].items() for r in (s["planners"].get(k) or {}).get("records", []) if (st, r["query"]) not in NOMOTION]
         C = {}
         for st, r in legs:
             if (st, r["cycle"]) not in BLOCKED:
@@ -620,31 +621,57 @@ def free_note():
 
 
 def carried_caption():
-    """Third review, item 7e: rows carried from an earlier rule, named, with why (from the results files)."""
-    by = {}
-    for st in SETS:
-        for k in (D[st].get("gate") or {}).get("carried") or []:
+    """Rows not planned again under the gate's current rule (G4), named, with why (fourth review; from the results files and
+    results/diagnostics/g4_rejudge.json)."""
+    carried, ident = {}, {}
+    for st in ALL_SETS:
+        g = D[st].get("gate") or {}
+        for k in g.get("carried") or []:
             if k in ROWS:
-                by.setdefault(k, []).append(TITLE[st])
-    if not by:
-        return " Every row is under the gate's current rule (G3)."
-    G3F = "results/diagnostics/g3_rejudge.json"
-    G = [x for x in json.load(open(G3F))["rows"] if x["entry"] in by and x["set"] in SETS] if os.path.exists(G3F) else []
-    n = sum(x["files"] for x in G); ch = sum(x["pass_to_fail"] + x["fail_to_pass"] for x in G)
-    return (" Rows carried from an earlier rule: " + "; ".join(f"{ABOUT[k]['fig']} on {' and '.join(v)}" for k, v in by.items())
-            + ". Their records are R10's (before decision 2); R10 deleted their trajectories after measuring them except every tenth "
-            "problem's, so most of their runs cannot be judged again. G3 applied to every stored trajectory of these entries on these sets "
-            f"({n:,}: R10's tenth and the earlier run R9's) changes {ch} verdict{'s' if ch != 1 else ''} ([docs/runs.md](../runs.md), G3 re-judge); "
-            "every other row was planned again under G3.")
+                carried.setdefault(k, []).append(st)
+        for k in g.get("identical_under_g4") or []:
+            if k in ROWS:
+                ident.setdefault(k, []).append(st)
+    if not carried and not ident:
+        return f" Every row is under the gate's current rule ({_gate.RULE})."
+    out = ""
+    if carried:
+        G4F = "results/diagnostics/g4_rejudge.json"
+        # only the stored trajectories of the run each carried row rests on: R12's kept tenth for a row carried from G3, R10's kept
+        # tenth and R9's for a row carried from R10 (R9's and R10's spline-timed files are clamped cubics no current row rests on)
+        src_of = lambda k, st: {"R12 kept tenth"} if (P[st][k].get("gate_rule") or "").startswith("carried: G3") else {"R10 kept tenth", "R9"}
+        G = [x for x in json.load(open(G4F))["rows"] if x["entry"] in carried and x["set"] in carried[x["entry"]]
+             and x["source"] in src_of(x["entry"], x["set"])] if os.path.exists(G4F) else []
+        n = sum(x["files"] for x in G); ch = sum(x["pass_to_fail"] + x["fail_to_pass"] for x in G)
+        src = sorted({x["source"] for x in G})
+        out += (" Rows carried on the Panda set from an earlier run (most of their trajectories were deleted after measuring, so most runs "
+                "cannot be judged again): " + "; ".join(ABOUT[k]['name'] for k in carried)
+                + f". G4 applied to every stored trajectory of the run each of these rows rests on ({n:,}: R12's kept tenth for the rows carried "
+                f"from G3, R10's kept tenth and R9's for the others) changes {ch} verdict{'s' if ch != 1 else ''}; R9's and R10's clamped-cubic "
+                f"trajectories of the spline-timed entries, which no row rests on, do change ([docs/runs.md](../runs.md), G4 re-judge).")
+    if ident:
+        old = {}                                            # rows on a UR set whose records are R10's, carried under G3 before G4
+        for k, sts in ident.items():
+            for st in sts:
+                if (P[st][k].get("gate_rule") or "").startswith("carried"):
+                    old.setdefault(k, []).append(TITLE[st])
+        out += (" On the UR5 and UR5e sets the rows not planned again are judged identically by G4: there G4 differs from G3 only for a "
+                "run of a knot-timed entry that failed on joint limits, and the entries with such runs were planned again. They are G3 "
+                "records" + (", except " + "; ".join(f"on {st}: " + ", ".join(ABOUT[k]['name'] for k, v in old.items() if st in v)
+                                                    for st in dict.fromkeys(x for v in old.values() for x in v))
+                             + ", whose records are R10's, carried under G3 (G3 re-judge: no verdict changed)" if old else "") + ".")
+    return out
 
 
 def gallery():
     c = entries.counts(); S = sample_phrase(); SP = sample_phrase(POOLED); few = sorted({f for _, f in FEW})
     TQS = "Not computed"
     if TQ:                                                  # the torque track rests on the stored trajectories of the earlier run
-        TQS = ("Computed on stored trajectories, every record under the gate's current rule (G3): for the UR5e sets, and for the entries "
-               "planned again on the Panda and UR5, every solved run of the latest run (R12, before its trajectories were deleted); for the "
-               "other Panda and UR5 entries those of the earlier run (R9; 1 or 2 runs per problem), judged again under G3 ([docs/runs.md](../runs.md), T7)")
+        TQS = ("Computed on stored trajectories: every solved run of the latest run that planned the entry on the set (R13 under the gate's current "
+               "rule, G4, or R12 under G3), computed before that run deleted its trajectories; for the Panda and UR5 entries planned in neither, the "
+               "earlier run's stored trajectories (R9; 1 or 2 runs per problem) judged again under G4. R12's rows on the UR robots are G3 records that "
+               "G4 judges identically there; R12's Panda rows of CHOMP, TrajOpt (both settings) and PyRoki are carried, G4 changing none of their "
+               "stored verdicts ([docs/runs.md](../runs.md), T8 and the G4 re-judge)")
     drop = lambda f: (" Left out because a record of theirs is not under the gate's current rule: " + ", ".join(ABOUT[k]["name"] for k in DROPPED[f]) + ".") if DROPPED.get(f) else ""
     if CY:
         per = ", ".join(f"{len({r['cycle'] for p in s['planners'].values() for r in p.get('records', [])})} {TITLE.get(st, st)}" for st, s in CY["sets"].items())
@@ -652,6 +679,12 @@ def gallery():
         cyctext = (f"{len(ALLCYC)} cycles ({per}) of five legs built from existing queries of the problem sets (the track's own pre-registered problem set; "
                f"runs and rules in [docs/runs.md](../runs.md), T7). {nb} of them ({bl}) have a leg whose start or goal collides on the current model, so no entry "
                f"can complete them: they are left out of the share completed, which is over the other {len(ALLCYC) - nb}.") if nb else f"{len(ALLCYC)} cycles ({per})."
+        nm = len(NOMOTION)
+        cyctext += ((" The Panda's cycles were planned again under the gate's current rule (G4, run T8); the UR5e's are G3 records that G4 judges "
+                     "identically there (a UR robot, no joint-limit failure), except CHOMP deterministic on the rail, planned again.")
+                    + (f" {nm} legs (each Panda cycle's approach) start exactly where they end; they are not motions, and an entry that answers them "
+                       "with a single sample would fail the gate's minimum length, so they are left out of every cycle for every entry "
+                       "([docs/runs.md](../runs.md), T8 amendment 1)." if nm else ""))
     else:
         cyctext = "No cycle results."
     t = f"""# Figures
@@ -697,18 +730,18 @@ Share of each planner's solved runs whose joint torques stay within the manufact
 ![Share of solved runs within torque limits at four payloads, and peak torque over limit at 5 kg](fig_torque.png)
 
 ## Track: Cartesian tool paths
-Lines, arcs and blended sequences at a commanded tool speed: how often each entry holds path and speed, how far its plan leaves the path, how much it rounds corners, how far its speed is off, and whether it refuses paths that cannot be held; entries marked † take no tool speed and are scored on the path only (cuRobo v0.7, the patched build the track registered, also takes only lines at a fixed orientation); 42 tool paths of the track's own pre-registered set (run T2), one run each; all values are properties of the plan, not measured robot accuracy. Judged under the gate's current rule (G3): a plan that starts or stops with more than a quarter of the UR5e's acceleration limit fails, whatever its path.{why_zero(list(CT["entries"]) if CT else [], lambda k: [r for r in CT["entries"][k]["records"] if r.get("expect") == "feasible" and r.get("outcome") != "not supported"], lambda r: None if r.get("outcome") == "held" else (", ".join(r.get("violations") or []) or r.get("outcome")), "fig_cartesian", name=lambda k: SHORT.get(k, k)) if CT else ""}
+Lines, arcs and blended sequences at a commanded tool speed: how often each entry holds path and speed, how far its plan leaves the path, how much it rounds corners, how far its speed is off, and whether it refuses paths that cannot be held; entries marked † take no tool speed and are scored on the path only (cuRobo v0.7, the patched build the track registered, also takes only lines at a fixed orientation); 42 tool paths of the track's own pre-registered set (run T2), one run each; all values are properties of the plan, not measured robot accuracy. Judged again under the gate's current rule ({((CT or {}).get('gate') or {}).get('rule') or _gate.RULE}; run T8, no planning): a plan that starts or stops with more than a quarter of the UR5e's acceleration limit fails, whatever its path.{why_zero(list(CT["entries"]) if CT else [], lambda k: [r for r in CT["entries"][k]["records"] if r.get("expect") == "feasible" and r.get("outcome") != "not supported"], lambda r: None if r.get("outcome") == "held" else (", ".join(r.get("violations") or []) or r.get("outcome")), "fig_cartesian", name=lambda k: SHORT.get(k, k)) if CT else ""}
 ![Path and speed held, path deviation, corner round-off, speed error and honest refusal for five Cartesian entries](fig_cartesian.png)
 
 The controller-in-the-loop track (run T3) is preliminary and has no figure; its tables, and the reasons, are in [docs/results.md](../results.md).
 
 ## Track: whole pick-and-place cycles
-{cyctext} Every leg is planned twice in fresh processes and judged at zero tolerance: cycles completed, planning plus motion time, the planning share of it, planning time from the median to the 99th percentile, and how often two runs of the same input give the same trajectory bit for bit.{drop("fig_cycle")}{why_zero(ROWS, lambda k: [r["passes"][0] for st, s_ in CY["sets"].items() for r in (s_["planners"].get(k) or {}).get("records", []) if (st, r["cycle"]) not in BLOCKED], lambda p: None if p.get("solved") else (p.get("why") or "not solved"), "fig_cycle",
+{cyctext} Every leg is planned twice in fresh processes and judged at zero tolerance: cycles completed, planning plus motion time, the planning share of it, planning time from the median to the 99th percentile, and how often two runs of the same input give the same trajectory bit for bit.{drop("fig_cycle")}{why_zero(ROWS, lambda k: [r["passes"][0] for st, s_ in CY["sets"].items() for r in (s_["planners"].get(k) or {}).get("records", []) if (st, r["cycle"]) not in BLOCKED and (st, r["query"]) not in NOMOTION], lambda p: None if p.get("solved") else (p.get("why") or "not solved"), "fig_cycle",
     is_zero=lambda k: not cyc(k)[1]) if CY else ""}
 ![Cycles completed, cycle time, planning share, planning time to the 99th percentile and determinism](fig_cycle.png)
 
 ## Track: scene-error sweep
-35 queries of the earlier run's problem sets (the track's own pre-registered set, run T5; every row under the gate's current rule, run T7), each planned against a scene whose obstacles are shifted by 2, 5, 10 or 20 mm and checked against the true scene (one run per problem and error size, zero tolerance): the share of its solved runs that collide, beside its closest approach to an obstacle when there is no error.{drop("fig_scene_error")}
+35 queries of the earlier run's problem sets (the track's own pre-registered set, run T5). The Panda rows, and on the UR5 the rows of the straight line, VAMP, OMPL, cuRobo V2 and the knot-timed optimisers that had runs fail on joint limits (CHOMP deterministic, STOMP, TrajOpt example settings, PyRoki, cuRobo v0.7 and its patched build), were planned again under the gate's current rule (G4, run T8); the other UR5 and the UR5e rows are G3 records that G4 judges identically there (a UR robot, no joint-limit failure), each planned against a scene whose obstacles are shifted by 2, 5, 10 or 20 mm and checked against the true scene (one run per problem and error size, zero tolerance): the share of its solved runs that collide, beside its closest approach to an obstacle when there is no error.{drop("fig_scene_error")}
 ![Share of solved runs that collide with the true scene at four error sizes, and closest approach without error](fig_scene_error.png)
 """
     sent = _tables.recheck_sentence(D) + " Every set, at its own limits, under the gate's current rule; runs and rules in [docs/runs.md](../runs.md). Up to v0.6 this figure was drawn from run D3 (the replaced UR5e model and 12 rad/s²); D3's own table stays in [docs/results.md](../results.md)."

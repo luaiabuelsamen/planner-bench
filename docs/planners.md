@@ -14,15 +14,15 @@ Every entry of `benchmark/planners.yaml`, what it runs, and what its time includ
 | `lin` | LIN, trapezoidal (baseline) | not drawn (baseline) | CPU | at the end of the line, a singularity or a joint limit | – | 5 |
 | `vamp` | VAMP RRT-Connect | RRT-Connect | CPU | first solution, or VAMP's default cap of 100,000 iterations | – | 5 |
 | `vamp-prm` | VAMP PRM | PRM | CPU | first solution, or 10,000 iterations (set here: VAMP has no time limit) | – | 5 |
-| `vamp-fcit` | VAMP FCIT* | FCIT* | CPU | 10,000 samples, added in batches of 1,000 with a search after each; it does not stop at a first solution | 10,000 samples (10 batches): reached it in 1,131 of 1,131 runs (19 report no count); **fixed effort** | 5 |
-| `vamp-aorrtc` | VAMP AORRTC | AORRTC | CPU | 10,000 iterations, or at once when the straight line between start and goal is free | 10,000 iterations: reached it in 868 of 1,133 runs (17 report no count); stopped earlier in 265 (median 0.1 ms), every one of them on a query whose straight line passes the gate; not a fixed effort, but its time is the cap's in most runs | 5 |
-| `vamp-grrtstar` | VAMP RRT* | RRT* | CPU | 10,000 iterations | 10,000 iterations: reached it in 1,133 of 1,133 runs (17 report no count); **fixed effort** | 5 |
+| `vamp-fcit` | VAMP FCIT* | FCIT* | CPU | 10,000 samples, added in batches of 1,000 with a search after each; it does not stop at a first solution | 10,000 samples (10 batches): reached it in 1,061 of 1,061 runs (29 report no count); **fixed effort** | 5 |
+| `vamp-aorrtc` | VAMP AORRTC | AORRTC | CPU | 10,000 iterations, or at once when the straight line between start and goal is free | 10,000 iterations: reached it in 868 of 1,063 runs (27 report no count); stopped earlier in 195 (median 0.3 ms), every one of them on a query whose straight line passes the gate; not a fixed effort, but its time is the cap's in most runs | 5 |
+| `vamp-grrtstar` | VAMP RRT* | RRT* | CPU | 10,000 iterations | 10,000 iterations: reached it in 1,063 of 1,063 runs (27 report no count); **fixed effort** | 5 |
 | `ompl-rrtconnect` | OMPL RRT-Connect | RRT-Connect | CPU | first solution, or 30 s | – | 5 |
 | `ompl-rrtconnect-fine` | OMPL RRT-Connect, fine edge check (a second setting or build of `ompl-rrtconnect`) | not drawn: in the tables only | CPU | first solution, or 30 s | – | 5 |
 | `ompl-prm` | OMPL PRM | PRM | CPU | first solution, or 30 s | – | 5 |
 | `ompl-kpiece` | OMPL KPIECE | KPIECE | CPU | first solution, or 30 s | – | 5 |
-| `ompl-rrtstar` | OMPL RRT*, 1 s | RRT*, 1 s | CPU | 1 s | 1 s: reached it in 1,150 of 1,150 runs; **fixed effort** | 5 |
-| `ompl-bitstar` | OMPL BIT*, 1 s | BIT*, 1 s | CPU | 1 s, or earlier when its solution cannot improve (the free straight line) | 1 s: reached it in 885 of 1,150 runs; stopped earlier in 265 (median 1.7 ms), every one of them on a query whose straight line passes the gate; not a fixed effort, but its time is the cap's in most runs | 5 |
+| `ompl-rrtstar` | OMPL RRT*, 1 s | RRT*, 1 s | CPU | 1 s | 1 s: reached it in 1,090 of 1,090 runs; **fixed effort** | 5 |
+| `ompl-bitstar` | OMPL BIT*, 1 s | BIT*, 1 s | CPU | 1 s, or earlier when its solution cannot improve (the free straight line) | 1 s: reached it in 895 of 1,090 runs; stopped earlier in 195 (median 1.9 ms), every one of them on a query whose straight line passes the gate; not a fixed effort, but its time is the cap's in most runs | 5 |
 | `chomp` | CHOMP | CHOMP | CPU | 200 iterations per attempt, up to 5 recovery attempts, 10 s per attempt | – | 5 |
 | `chomp-det` | CHOMP, deterministic (a second setting or build of `chomp`) | CHOMP, deterministic | CPU | 200 iterations per attempt, up to 5 recovery attempts, 10 s per attempt | – | 5 |
 | `stomp` | STOMP (library optimiser, task re-implemented) | STOMP* | CPU | first valid trajectory, 1,000 iterations or 10 s | – | 5 |

@@ -1,0 +1,8004 @@
+{
+ "rule": {
+  "rule": "G4",
+  "rate_hz": 1000,
+  "step_ms": 2,
+  "padding_ms": 20,
+  "differences": "central, positions only",
+  "velocity_tolerance": 1.01,
+  "acceleration_tolerance": 1.05,
+  "jerk_tolerance": 1.05,
+  "jerk_pass_fail": "only where the setup's jerk limit is published (limits.jerk_judged); otherwise reported",
+  "jerk_difference": {
+   "where_judged": "backward third difference at 1 ms, as libfranka differences commanded positions",
+   "where_reported_only": "central at 2 ms"
+  },
+  "rest": {
+   "velocity_rad_s": 0.01,
+   "acceleration_fraction_of_limit": 0.25,
+   "acceleration_tolerance": "the fraction of the limit on every robot (no jerk-based raise since G4)",
+   "at": "first and last sample",
+   "velocity_difference": "one-sided, third order, at 2 ms",
+   "acceleration_difference": {
+    "where_jerk_judged": "[8 d1 - d2] / 2h^2 at h = 1 ms, exact for a cubic last 2 ms at zero velocity",
+    "elsewhere": "one-sided, third order, at 2 ms"
+   }
+  },
+  "harness_spline": "quintic, rest to rest; a joint whose spline leaves its limits while its knots do not is interpolated by a bounded C2 piecewise quintic (traj.spline_through)",
+  "end_tolerance_rad": 0.001,
+  "bound_tolerance_rad": 1e-05,
+  "min_samples": 7,
+  "penetration_tolerance_m": 0.0001,
+  "slow_down": {
+   "search": "bisection on the judged limits, then the full gate",
+   "cap": 10.0,
+   "relative_tolerance": 0.005,
+   "applies_when": "every failure is a judged limit"
+  }
+ },
+ "compared_with": "gate.py at 9a9029e (G3)",
+ "rows": [
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_panda",
+   "entry": "chomp",
+   "files": 25,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_panda",
+   "entry": "chomp-det",
+   "files": 30,
+   "pass_g3": 25,
+   "pass_g4": 25,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 5,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_panda",
+   "entry": "curobo",
+   "files": 20,
+   "pass_g3": 20,
+   "pass_g4": 20,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_panda",
+   "entry": "curobo-cubic",
+   "files": 20,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_panda",
+   "entry": "curobo-default",
+   "files": 20,
+   "pass_g3": 16,
+   "pass_g4": 14,
+   "pass_to_fail": 2,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 2,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "acceleration": 2,
+    "jerk": 2,
+    "slow-down cap": 2
+   },
+   "changes": [
+    {
+     "query": "table_under_pick_2",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "table_under_pick_2",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    }
+   ]
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_panda",
+   "entry": "curobo-patched",
+   "files": 20,
+   "pass_g3": 20,
+   "pass_g4": 20,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_panda",
+   "entry": "lin",
+   "files": 20,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_panda",
+   "entry": "ptp",
+   "files": 35,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_panda",
+   "entry": "pyroki",
+   "files": 4,
+   "pass_g3": 2,
+   "pass_g4": 2,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_panda",
+   "entry": "stomp",
+   "files": 11,
+   "pass_g3": 9,
+   "pass_g4": 9,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_panda",
+   "entry": "trajopt",
+   "files": 30,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_panda",
+   "entry": "trajopt-margin",
+   "files": 30,
+   "pass_g3": 25,
+   "pass_g4": 25,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "chomp",
+   "files": 15,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "chomp-det",
+   "files": 25,
+   "pass_g3": 20,
+   "pass_g4": 20,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "curobo",
+   "files": 4,
+   "pass_g3": 3,
+   "pass_g4": 4,
+   "pass_to_fail": 0,
+   "fail_to_pass": 1,
+   "retimed_bounded": 1,
+   "g3_disagrees_with_results_file": 1,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "passes after slow-down": 1
+   },
+   "changes": [
+    {
+     "query": "table_under_pick_3",
+     "seed": 2,
+     "g3": false,
+     "g4": true,
+     "g4_reasons": [],
+     "bounded_joints": [
+      5
+     ],
+     "in_results_file": true
+    }
+   ]
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "curobo-default",
+   "files": 3,
+   "pass_g3": 3,
+   "pass_g4": 3,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "curobo-patched",
+   "files": 4,
+   "pass_g3": 3,
+   "pass_g4": 4,
+   "pass_to_fail": 0,
+   "fail_to_pass": 1,
+   "retimed_bounded": 1,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "passes after slow-down": 1
+   },
+   "changes": [
+    {
+     "query": "table_under_pick_3",
+     "seed": 2,
+     "g3": false,
+     "g4": true,
+     "g4_reasons": [],
+     "bounded_joints": [
+      5
+     ],
+     "in_results_file": true
+    }
+   ]
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "lin",
+   "files": 5,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "ptp",
+   "files": 35,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "pyroki",
+   "files": 9,
+   "pass_g3": 0,
+   "pass_g4": 6,
+   "pass_to_fail": 0,
+   "fail_to_pass": 6,
+   "retimed_bounded": 8,
+   "g3_disagrees_with_results_file": 5,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "passes after slow-down": 6
+   },
+   "changes": [
+    {
+     "query": "bookshelf_small_43",
+     "seed": 0,
+     "g3": false,
+     "g4": true,
+     "g4_reasons": [],
+     "bounded_joints": [
+      5
+     ],
+     "in_results_file": true
+    },
+    {
+     "query": "bookshelf_small_43",
+     "seed": 1,
+     "g3": false,
+     "g4": true,
+     "g4_reasons": [],
+     "bounded_joints": [
+      5
+     ],
+     "in_results_file": true
+    },
+    {
+     "query": "bookshelf_small_43",
+     "seed": 2,
+     "g3": false,
+     "g4": true,
+     "g4_reasons": [],
+     "bounded_joints": [
+      5
+     ],
+     "in_results_file": true
+    },
+    {
+     "query": "table_pick_1",
+     "seed": 0,
+     "g3": false,
+     "g4": true,
+     "g4_reasons": [],
+     "bounded_joints": [
+      5
+     ],
+     "in_results_file": true
+    },
+    {
+     "query": "table_pick_1",
+     "seed": 1,
+     "g3": false,
+     "g4": true,
+     "g4_reasons": [],
+     "bounded_joints": [
+      5
+     ],
+     "in_results_file": true
+    },
+    {
+     "query": "table_pick_1",
+     "seed": 2,
+     "g3": false,
+     "g4": true,
+     "g4_reasons": [],
+     "bounded_joints": [
+      5
+     ],
+     "in_results_file": true
+    }
+   ]
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "stomp",
+   "files": 20,
+   "pass_g3": 12,
+   "pass_g4": 12,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 1,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "trajopt",
+   "files": 30,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "trajopt-margin",
+   "files": 30,
+   "pass_g3": 20,
+   "pass_g4": 25,
+   "pass_to_fail": 0,
+   "fail_to_pass": 5,
+   "retimed_bounded": 5,
+   "g3_disagrees_with_results_file": 5,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "passes as returned": 5
+   },
+   "changes": [
+    {
+     "query": "table_under_pick_3",
+     "seed": 0,
+     "g3": false,
+     "g4": true,
+     "g4_reasons": [],
+     "bounded_joints": [
+      5
+     ],
+     "in_results_file": true
+    },
+    {
+     "query": "table_under_pick_3",
+     "seed": 1,
+     "g3": false,
+     "g4": true,
+     "g4_reasons": [],
+     "bounded_joints": [
+      5
+     ],
+     "in_results_file": true
+    },
+    {
+     "query": "table_under_pick_3",
+     "seed": 2,
+     "g3": false,
+     "g4": true,
+     "g4_reasons": [],
+     "bounded_joints": [
+      5
+     ],
+     "in_results_file": true
+    },
+    {
+     "query": "table_under_pick_3",
+     "seed": 3,
+     "g3": false,
+     "g4": true,
+     "g4_reasons": [],
+     "bounded_joints": [
+      5
+     ],
+     "in_results_file": true
+    },
+    {
+     "query": "table_under_pick_3",
+     "seed": 4,
+     "g3": false,
+     "g4": true,
+     "g4_reasons": [],
+     "bounded_joints": [
+      5
+     ],
+     "in_results_file": true
+    }
+   ]
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "panda_mbm",
+   "entry": "chomp",
+   "files": 3,
+   "pass_g3": 3,
+   "pass_g4": 3,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "panda_mbm",
+   "entry": "chomp-det",
+   "files": 3,
+   "pass_g3": 3,
+   "pass_g4": 3,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "panda_mbm",
+   "entry": "curobo",
+   "files": 5,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "panda_mbm",
+   "entry": "curobo-cubic",
+   "files": 5,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "panda_mbm",
+   "entry": "curobo-default",
+   "files": 5,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "panda_mbm",
+   "entry": "curobo-patched",
+   "files": 5,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "panda_mbm",
+   "entry": "ptp",
+   "files": 5,
+   "pass_g3": 5,
+   "pass_g4": 0,
+   "pass_to_fail": 5,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 5,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "start acceleration": 5,
+    "end acceleration": 5
+   },
+   "changes": [
+    {
+     "query": "table_pick_1",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "table_pick_1",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "table_pick_1",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "table_pick_1",
+     "seed": 3,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "table_pick_1",
+     "seed": 4,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    }
+   ]
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "panda_mbm",
+   "entry": "pyroki",
+   "files": 3,
+   "pass_g3": 3,
+   "pass_g4": 3,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "panda_mbm",
+   "entry": "stomp",
+   "files": 3,
+   "pass_g3": 3,
+   "pass_g4": 3,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "panda_mbm",
+   "entry": "trajopt",
+   "files": 3,
+   "pass_g3": 3,
+   "pass_g4": 3,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "panda_mbm",
+   "entry": "trajopt-margin",
+   "files": 3,
+   "pass_g3": 3,
+   "pass_g4": 3,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "chomp",
+   "files": 5,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "chomp-det",
+   "files": 10,
+   "pass_g3": 10,
+   "pass_g4": 10,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "curobo",
+   "files": 6,
+   "pass_g3": 6,
+   "pass_g4": 6,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "curobo-cubic",
+   "files": 6,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "curobo-default",
+   "files": 6,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "curobo-patched",
+   "files": 6,
+   "pass_g3": 6,
+   "pass_g4": 6,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "curobo-v2",
+   "files": 6,
+   "pass_g3": 6,
+   "pass_g4": 6,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "lin",
+   "files": 5,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "ompl-bitstar",
+   "files": 10,
+   "pass_g3": 10,
+   "pass_g4": 10,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "ompl-kpiece",
+   "files": 10,
+   "pass_g3": 10,
+   "pass_g4": 10,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "ompl-prm",
+   "files": 10,
+   "pass_g3": 10,
+   "pass_g4": 10,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "ompl-rrtconnect",
+   "files": 10,
+   "pass_g3": 10,
+   "pass_g4": 10,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "ompl-rrtconnect-fine",
+   "files": 10,
+   "pass_g3": 10,
+   "pass_g4": 10,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "ompl-rrtstar",
+   "files": 10,
+   "pass_g3": 10,
+   "pass_g4": 10,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "ptp",
+   "files": 15,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "pyroki",
+   "files": 6,
+   "pass_g3": 6,
+   "pass_g4": 6,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "stomp",
+   "files": 10,
+   "pass_g3": 10,
+   "pass_g4": 10,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "straight-line",
+   "files": 15,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "trajopt",
+   "files": 10,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "trajopt-margin",
+   "files": 10,
+   "pass_g3": 10,
+   "pass_g4": 10,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "vamp",
+   "files": 10,
+   "pass_g3": 10,
+   "pass_g4": 10,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "vamp-aorrtc",
+   "files": 10,
+   "pass_g3": 10,
+   "pass_g4": 10,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "vamp-fcit",
+   "files": 10,
+   "pass_g3": 10,
+   "pass_g4": 10,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "vamp-grrtstar",
+   "files": 10,
+   "pass_g3": 10,
+   "pass_g4": 10,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "entry": "vamp-prm",
+   "files": 10,
+   "pass_g3": 10,
+   "pass_g4": 10,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "chomp",
+   "files": 15,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "chomp-det",
+   "files": 15,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "curobo",
+   "files": 9,
+   "pass_g3": 3,
+   "pass_g4": 3,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "curobo-cubic",
+   "files": 9,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "curobo-default",
+   "files": 9,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "curobo-patched",
+   "files": 9,
+   "pass_g3": 3,
+   "pass_g4": 3,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "curobo-v2",
+   "files": 9,
+   "pass_g3": 3,
+   "pass_g4": 3,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "lin",
+   "files": 10,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "ompl-bitstar",
+   "files": 15,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "ompl-kpiece",
+   "files": 15,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "ompl-prm",
+   "files": 15,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "ompl-rrtconnect",
+   "files": 15,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "ompl-rrtconnect-fine",
+   "files": 15,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "ompl-rrtstar",
+   "files": 15,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "ptp",
+   "files": 15,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "pyroki",
+   "files": 9,
+   "pass_g3": 3,
+   "pass_g4": 3,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "stomp",
+   "files": 15,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "straight-line",
+   "files": 15,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "trajopt",
+   "files": 15,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "trajopt-margin",
+   "files": 15,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "vamp",
+   "files": 15,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "vamp-aorrtc",
+   "files": 15,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "vamp-fcit",
+   "files": 15,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "vamp-grrtstar",
+   "files": 15,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "entry": "vamp-prm",
+   "files": 15,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_pillars",
+   "entry": "chomp",
+   "files": 15,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_pillars",
+   "entry": "chomp-det",
+   "files": 10,
+   "pass_g3": 10,
+   "pass_g4": 10,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_pillars",
+   "entry": "curobo",
+   "files": 9,
+   "pass_g3": 9,
+   "pass_g4": 9,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_pillars",
+   "entry": "curobo-cubic",
+   "files": 9,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_pillars",
+   "entry": "curobo-default",
+   "files": 9,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_pillars",
+   "entry": "curobo-patched",
+   "files": 9,
+   "pass_g3": 9,
+   "pass_g4": 9,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_pillars",
+   "entry": "curobo-v2",
+   "files": 9,
+   "pass_g3": 9,
+   "pass_g4": 9,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_pillars",
+   "entry": "ompl-bitstar",
+   "files": 15,
+   "pass_g3": 15,
+   "pass_g4": 15,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_pillars",
+   "entry": "ompl-kpiece",
+   "files": 15,
+   "pass_g3": 15,
+   "pass_g4": 15,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_pillars",
+   "entry": "ompl-prm",
+   "files": 15,
+   "pass_g3": 15,
+   "pass_g4": 15,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_pillars",
+   "entry": "ompl-rrtconnect",
+   "files": 15,
+   "pass_g3": 15,
+   "pass_g4": 15,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_pillars",
+   "entry": "ompl-rrtconnect-fine",
+   "files": 15,
+   "pass_g3": 15,
+   "pass_g4": 15,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_pillars",
+   "entry": "ompl-rrtstar",
+   "files": 13,
+   "pass_g3": 13,
+   "pass_g4": 13,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_pillars",
+   "entry": "ptp",
+   "files": 15,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_pillars",
+   "entry": "pyroki",
+   "files": 2,
+   "pass_g3": 1,
+   "pass_g4": 1,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_pillars",
+   "entry": "straight-line",
+   "files": 15,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_pillars",
+   "entry": "trajopt",
+   "files": 15,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_pillars",
+   "entry": "vamp",
+   "files": 15,
+   "pass_g3": 14,
+   "pass_g4": 14,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_pillars",
+   "entry": "vamp-aorrtc",
+   "files": 15,
+   "pass_g3": 15,
+   "pass_g4": 15,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_pillars",
+   "entry": "vamp-fcit",
+   "files": 15,
+   "pass_g3": 15,
+   "pass_g4": 15,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_pillars",
+   "entry": "vamp-grrtstar",
+   "files": 15,
+   "pass_g3": 15,
+   "pass_g4": 15,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_pillars",
+   "entry": "vamp-prm",
+   "files": 15,
+   "pass_g3": 15,
+   "pass_g4": 15,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_cell",
+   "entry": "chomp-det",
+   "files": 5,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_cell",
+   "entry": "curobo",
+   "files": 3,
+   "pass_g3": 3,
+   "pass_g4": 3,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_cell",
+   "entry": "curobo-cubic",
+   "files": 3,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_cell",
+   "entry": "curobo-default",
+   "files": 3,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_cell",
+   "entry": "curobo-patched",
+   "files": 3,
+   "pass_g3": 3,
+   "pass_g4": 3,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_cell",
+   "entry": "curobo-v2",
+   "files": 3,
+   "pass_g3": 3,
+   "pass_g4": 3,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_cell",
+   "entry": "lin",
+   "files": 5,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_cell",
+   "entry": "ompl-bitstar",
+   "files": 5,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_cell",
+   "entry": "ompl-kpiece",
+   "files": 5,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_cell",
+   "entry": "ompl-prm",
+   "files": 5,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_cell",
+   "entry": "ompl-rrtconnect",
+   "files": 5,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_cell",
+   "entry": "ompl-rrtconnect-fine",
+   "files": 5,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_cell",
+   "entry": "ompl-rrtstar",
+   "files": 5,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_cell",
+   "entry": "ptp",
+   "files": 5,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_cell",
+   "entry": "stomp",
+   "files": 5,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_cell",
+   "entry": "straight-line",
+   "files": 5,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_cell",
+   "entry": "trajopt",
+   "files": 5,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_cell",
+   "entry": "trajopt-margin",
+   "files": 5,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_cell",
+   "entry": "vamp",
+   "files": 5,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_cell",
+   "entry": "vamp-aorrtc",
+   "files": 5,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_cell",
+   "entry": "vamp-fcit",
+   "files": 5,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_cell",
+   "entry": "vamp-grrtstar",
+   "files": 5,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_cell",
+   "entry": "vamp-prm",
+   "files": 5,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_panda",
+   "entry": "chomp",
+   "files": 25,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_panda",
+   "entry": "chomp-det",
+   "files": 30,
+   "pass_g3": 25,
+   "pass_g4": 0,
+   "pass_to_fail": 25,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "start acceleration": 25,
+    "end acceleration": 25
+   },
+   "changes": [
+    {
+     "query": "bookshelf_thin_5",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_5",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_5",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_5",
+     "seed": 3,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_5",
+     "seed": 4,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_3",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_3",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_3",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_3",
+     "seed": 3,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_3",
+     "seed": 4,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_1",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_1",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_1",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_1",
+     "seed": 3,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_1",
+     "seed": 4,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_18",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_18",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_18",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_18",
+     "seed": 3,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_18",
+     "seed": 4,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_6",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_6",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_6",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_6",
+     "seed": 3,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_6",
+     "seed": 4,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    }
+   ]
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_panda",
+   "entry": "curobo",
+   "files": 20,
+   "pass_g3": 17,
+   "pass_g4": 14,
+   "pass_to_fail": 3,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "acceleration": 3,
+    "jerk": 3,
+    "slow-down cap": 3
+   },
+   "changes": [
+    {
+     "query": "table_under_pick_2",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_under_pick_2",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_under_pick_2",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    }
+   ]
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_panda",
+   "entry": "curobo-patched",
+   "files": 20,
+   "pass_g3": 17,
+   "pass_g4": 14,
+   "pass_to_fail": 3,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "acceleration": 3,
+    "jerk": 3,
+    "slow-down cap": 3
+   },
+   "changes": [
+    {
+     "query": "table_under_pick_2",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_under_pick_2",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_under_pick_2",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    }
+   ]
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_panda",
+   "entry": "curobo-v2",
+   "files": 21,
+   "pass_g3": 21,
+   "pass_g4": 21,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_panda",
+   "entry": "lin",
+   "files": 20,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_panda",
+   "entry": "ompl-bitstar",
+   "files": 21,
+   "pass_g3": 20,
+   "pass_g4": 20,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_panda",
+   "entry": "ompl-kpiece",
+   "files": 21,
+   "pass_g3": 20,
+   "pass_g4": 20,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_panda",
+   "entry": "ompl-prm",
+   "files": 29,
+   "pass_g3": 28,
+   "pass_g4": 28,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_panda",
+   "entry": "ompl-rrtconnect",
+   "files": 35,
+   "pass_g3": 34,
+   "pass_g4": 34,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_panda",
+   "entry": "ompl-rrtconnect-fine",
+   "files": 35,
+   "pass_g3": 35,
+   "pass_g4": 35,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_panda",
+   "entry": "ompl-rrtstar",
+   "files": 4,
+   "pass_g3": 4,
+   "pass_g4": 4,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_panda",
+   "entry": "ptp",
+   "files": 35,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_panda",
+   "entry": "pyroki",
+   "files": 5,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 1,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_panda",
+   "entry": "stomp",
+   "files": 11,
+   "pass_g3": 9,
+   "pass_g4": 0,
+   "pass_to_fail": 9,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "start acceleration": 9,
+    "end acceleration": 9
+   },
+   "changes": [
+    {
+     "query": "box_3",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_3",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_3",
+     "seed": 3,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_3",
+     "seed": 4,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_18",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_18",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_18",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_18",
+     "seed": 3,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_18",
+     "seed": 4,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    }
+   ]
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_panda",
+   "entry": "straight-line",
+   "files": 35,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_panda",
+   "entry": "trajopt",
+   "files": 30,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_panda",
+   "entry": "trajopt-margin",
+   "files": 30,
+   "pass_g3": 30,
+   "pass_g4": 0,
+   "pass_to_fail": 30,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 5,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "start acceleration": 30,
+    "end acceleration": 30
+   },
+   "changes": [
+    {
+     "query": "bookshelf_thin_5",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "bookshelf_thin_5",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "bookshelf_thin_5",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "bookshelf_thin_5",
+     "seed": 3,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "bookshelf_thin_5",
+     "seed": 4,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "cage_3",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "cage_3",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "cage_3",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "cage_3",
+     "seed": 3,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "cage_3",
+     "seed": 4,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "box_3",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "box_3",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "box_3",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "box_3",
+     "seed": 3,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "box_3",
+     "seed": 4,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "bookshelf_tall_1",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "bookshelf_tall_1",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "bookshelf_tall_1",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "bookshelf_tall_1",
+     "seed": 3,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "bookshelf_tall_1",
+     "seed": 4,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "bookshelf_small_18",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "bookshelf_small_18",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "bookshelf_small_18",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "bookshelf_small_18",
+     "seed": 3,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "bookshelf_small_18",
+     "seed": 4,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "table_pick_6",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "table_pick_6",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "table_pick_6",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "table_pick_6",
+     "seed": 3,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "table_pick_6",
+     "seed": 4,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    }
+   ]
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_panda",
+   "entry": "vamp",
+   "files": 35,
+   "pass_g3": 34,
+   "pass_g4": 34,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_panda",
+   "entry": "vamp-aorrtc",
+   "files": 35,
+   "pass_g3": 31,
+   "pass_g4": 31,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_panda",
+   "entry": "vamp-fcit",
+   "files": 35,
+   "pass_g3": 34,
+   "pass_g4": 34,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_panda",
+   "entry": "vamp-grrtstar",
+   "files": 35,
+   "pass_g3": 34,
+   "pass_g4": 34,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_panda",
+   "entry": "vamp-prm",
+   "files": 28,
+   "pass_g3": 27,
+   "pass_g4": 27,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "chomp",
+   "files": 15,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "chomp-det",
+   "files": 25,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "curobo",
+   "files": 4,
+   "pass_g3": 4,
+   "pass_g4": 4,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "curobo-patched",
+   "files": 4,
+   "pass_g3": 4,
+   "pass_g4": 4,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "curobo-v2",
+   "files": 9,
+   "pass_g3": 9,
+   "pass_g4": 9,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "lin",
+   "files": 5,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "ompl-bitstar",
+   "files": 28,
+   "pass_g3": 28,
+   "pass_g4": 28,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "ompl-kpiece",
+   "files": 26,
+   "pass_g3": 26,
+   "pass_g4": 26,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "ompl-prm",
+   "files": 33,
+   "pass_g3": 33,
+   "pass_g4": 33,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "ompl-rrtconnect",
+   "files": 35,
+   "pass_g3": 34,
+   "pass_g4": 34,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "ompl-rrtconnect-fine",
+   "files": 35,
+   "pass_g3": 35,
+   "pass_g4": 35,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "ompl-rrtstar",
+   "files": 15,
+   "pass_g3": 15,
+   "pass_g4": 15,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "ptp",
+   "files": 35,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "pyroki",
+   "files": 8,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "stomp",
+   "files": 20,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "straight-line",
+   "files": 35,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "trajopt",
+   "files": 30,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "trajopt-margin",
+   "files": 30,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "vamp",
+   "files": 35,
+   "pass_g3": 34,
+   "pass_g4": 34,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "vamp-aorrtc",
+   "files": 34,
+   "pass_g3": 33,
+   "pass_g4": 33,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "vamp-fcit",
+   "files": 35,
+   "pass_g3": 34,
+   "pass_g4": 34,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "vamp-grrtstar",
+   "files": 34,
+   "pass_g3": 34,
+   "pass_g4": 34,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_ur5",
+   "entry": "vamp-prm",
+   "files": 32,
+   "pass_g3": 32,
+   "pass_g4": 32,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_panda",
+   "entry": "chomp",
+   "files": 104,
+   "pass_g3": 12,
+   "pass_g4": 12,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_panda",
+   "entry": "chomp-det",
+   "files": 59,
+   "pass_g3": 48,
+   "pass_g4": 5,
+   "pass_to_fail": 43,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "start acceleration": 37,
+    "end acceleration": 39
+   },
+   "changes": [
+    {
+     "query": "bookshelf_thin_5",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_6",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_7",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_23",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_43",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_51",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_53",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_84",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_85",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_3",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_10",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_58",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_75",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_79",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_100",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_1",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_9",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_13",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_38",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_58",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_82",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_93",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_95",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_18",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_30",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_60",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_61",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_74",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_80",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_86",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_under_pick_14",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_under_pick_24",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_under_pick_44",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_under_pick_46",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_under_pick_63",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_under_pick_94",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_under_pick_96",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_6",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_55",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_56",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_57",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_79",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_80",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    }
+   ]
+  },
+  {
+   "source": "R9",
+   "set": "mbm_panda",
+   "entry": "curobo",
+   "files": 66,
+   "pass_g3": 56,
+   "pass_g4": 42,
+   "pass_to_fail": 14,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "acceleration": 14,
+    "jerk": 14,
+    "slow-down cap": 14
+   },
+   "changes": [
+    {
+     "query": "bookshelf_thin_51",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_10",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_40",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_58",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_74",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_75",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_89",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_95",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_30",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_51",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_74",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_under_pick_94",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_under_pick_96",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_6",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    }
+   ]
+  },
+  {
+   "source": "R9",
+   "set": "mbm_panda",
+   "entry": "curobo-patched",
+   "files": 66,
+   "pass_g3": 58,
+   "pass_g4": 44,
+   "pass_to_fail": 14,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "acceleration": 14,
+    "jerk": 14,
+    "slow-down cap": 14
+   },
+   "changes": [
+    {
+     "query": "bookshelf_thin_51",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_10",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_40",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_58",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_74",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_75",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_89",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_95",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_30",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_51",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_74",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_under_pick_2",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_under_pick_96",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_6",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    }
+   ]
+  },
+  {
+   "source": "R9",
+   "set": "mbm_panda",
+   "entry": "curobo-v2",
+   "files": 63,
+   "pass_g3": 63,
+   "pass_g4": 63,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_panda",
+   "entry": "lin",
+   "files": 40,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_panda",
+   "entry": "ompl-bitstar",
+   "files": 101,
+   "pass_g3": 92,
+   "pass_g4": 92,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_panda",
+   "entry": "ompl-kpiece",
+   "files": 97,
+   "pass_g3": 95,
+   "pass_g4": 95,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_panda",
+   "entry": "ompl-prm",
+   "files": 126,
+   "pass_g3": 125,
+   "pass_g4": 125,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_panda",
+   "entry": "ompl-rrtconnect",
+   "files": 140,
+   "pass_g3": 137,
+   "pass_g4": 137,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_panda",
+   "entry": "ompl-rrtconnect-fine",
+   "files": 140,
+   "pass_g3": 140,
+   "pass_g4": 140,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_panda",
+   "entry": "ompl-rrtstar",
+   "files": 22,
+   "pass_g3": 21,
+   "pass_g4": 21,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_panda",
+   "entry": "ptp",
+   "files": 70,
+   "pass_g3": 5,
+   "pass_g4": 0,
+   "pass_to_fail": 5,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "start acceleration": 5,
+    "end acceleration": 2
+   },
+   "changes": [
+    {
+     "query": "bookshelf_tall_25",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_24",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_15",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_38",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_96",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    }
+   ]
+  },
+  {
+   "source": "R9",
+   "set": "mbm_panda",
+   "entry": "pyroki",
+   "files": 19,
+   "pass_g3": 11,
+   "pass_g4": 1,
+   "pass_to_fail": 10,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "start acceleration": 10,
+    "end acceleration": 10
+   },
+   "changes": [
+    {
+     "query": "bookshelf_thin_85",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_25",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_38",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_95",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_24",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_30",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_60",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_15",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_38",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_96",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    }
+   ]
+  },
+  {
+   "source": "R9",
+   "set": "mbm_panda",
+   "entry": "stomp",
+   "files": 70,
+   "pass_g3": 61,
+   "pass_g4": 0,
+   "pass_to_fail": 61,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "start acceleration": 60,
+    "end acceleration": 61
+   },
+   "changes": [
+    {
+     "query": "bookshelf_thin_7",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_7",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_23",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_23",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_43",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_51",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_51",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_85",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_85",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "cage_94",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "cage_94",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "cage_98",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "cage_98",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_3",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_10",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_10",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_58",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_74",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_74",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_75",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_75",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_79",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_100",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_13",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_13",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_25",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_25",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_38",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_38",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_58",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_58",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_93",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_93",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_18",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_18",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_24",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_24",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_30",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_30",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_60",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_60",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_67",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_80",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_80",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_86",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_86",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_under_pick_46",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_15",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_15",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_38",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_38",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_55",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_55",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_56",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_56",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_79",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_79",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_80",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_80",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_96",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_96",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    }
+   ]
+  },
+  {
+   "source": "R9",
+   "set": "mbm_panda",
+   "entry": "straight-line",
+   "files": 70,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_panda",
+   "entry": "trajopt",
+   "files": 57,
+   "pass_g3": 5,
+   "pass_g4": 0,
+   "pass_to_fail": 5,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "start acceleration": 5,
+    "end acceleration": 5
+   },
+   "changes": [
+    {
+     "query": "bookshelf_tall_25",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_24",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_15",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_38",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_96",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    }
+   ]
+  },
+  {
+   "source": "R9",
+   "set": "mbm_panda",
+   "entry": "trajopt-margin",
+   "files": 52,
+   "pass_g3": 51,
+   "pass_g4": 0,
+   "pass_to_fail": 51,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "start acceleration": 50,
+    "end acceleration": 51
+   },
+   "changes": [
+    {
+     "query": "bookshelf_thin_5",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_6",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_7",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_23",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_43",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_51",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_74",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_84",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_thin_85",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "cage_3",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "cage_29",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "cage_46",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "cage_68",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "cage_94",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "cage_98",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "cage_100",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_3",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_10",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_40",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_58",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_74",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_75",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_79",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_1",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_9",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_13",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_25",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_38",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_58",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_82",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_93",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_95",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_18",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_24",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_30",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_60",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_61",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_67",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_74",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_80",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_86",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_6",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_15",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_38",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_55",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_56",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_57",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_71",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_79",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_80",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_96",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    }
+   ]
+  },
+  {
+   "source": "R9",
+   "set": "mbm_panda",
+   "entry": "vamp",
+   "files": 140,
+   "pass_g3": 138,
+   "pass_g4": 138,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_panda",
+   "entry": "vamp-aorrtc",
+   "files": 140,
+   "pass_g3": 123,
+   "pass_g4": 123,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_panda",
+   "entry": "vamp-fcit",
+   "files": 139,
+   "pass_g3": 134,
+   "pass_g4": 134,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_panda",
+   "entry": "vamp-grrtstar",
+   "files": 140,
+   "pass_g3": 137,
+   "pass_g4": 137,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_panda",
+   "entry": "vamp-prm",
+   "files": 111,
+   "pass_g3": 109,
+   "pass_g4": 109,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_ur5",
+   "entry": "chomp",
+   "files": 62,
+   "pass_g3": 2,
+   "pass_g4": 2,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_ur5",
+   "entry": "chomp-det",
+   "files": 57,
+   "pass_g3": 2,
+   "pass_g4": 2,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_ur5",
+   "entry": "curobo",
+   "files": 18,
+   "pass_g3": 15,
+   "pass_g4": 15,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_ur5",
+   "entry": "curobo-patched",
+   "files": 18,
+   "pass_g3": 14,
+   "pass_g4": 14,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_ur5",
+   "entry": "curobo-v2",
+   "files": 32,
+   "pass_g3": 32,
+   "pass_g4": 32,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_ur5",
+   "entry": "lin",
+   "files": 9,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_ur5",
+   "entry": "ompl-bitstar",
+   "files": 103,
+   "pass_g3": 101,
+   "pass_g4": 101,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_ur5",
+   "entry": "ompl-kpiece",
+   "files": 104,
+   "pass_g3": 103,
+   "pass_g4": 103,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_ur5",
+   "entry": "ompl-prm",
+   "files": 120,
+   "pass_g3": 120,
+   "pass_g4": 120,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_ur5",
+   "entry": "ompl-rrtconnect",
+   "files": 140,
+   "pass_g3": 138,
+   "pass_g4": 138,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_ur5",
+   "entry": "ompl-rrtconnect-fine",
+   "files": 140,
+   "pass_g3": 140,
+   "pass_g4": 140,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_ur5",
+   "entry": "ompl-rrtstar",
+   "files": 31,
+   "pass_g3": 31,
+   "pass_g4": 31,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_ur5",
+   "entry": "ptp",
+   "files": 70,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_ur5",
+   "entry": "pyroki",
+   "files": 12,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_ur5",
+   "entry": "stomp",
+   "files": 59,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_ur5",
+   "entry": "straight-line",
+   "files": 70,
+   "pass_g3": 1,
+   "pass_g4": 1,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_ur5",
+   "entry": "trajopt",
+   "files": 58,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_ur5",
+   "entry": "trajopt-margin",
+   "files": 45,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_ur5",
+   "entry": "vamp",
+   "files": 140,
+   "pass_g3": 135,
+   "pass_g4": 135,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_ur5",
+   "entry": "vamp-aorrtc",
+   "files": 137,
+   "pass_g3": 114,
+   "pass_g4": 114,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_ur5",
+   "entry": "vamp-fcit",
+   "files": 140,
+   "pass_g3": 131,
+   "pass_g4": 131,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_ur5",
+   "entry": "vamp-grrtstar",
+   "files": 137,
+   "pass_g3": 133,
+   "pass_g4": 133,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "R9",
+   "set": "mbm_ur5",
+   "entry": "vamp-prm",
+   "files": 112,
+   "pass_g3": 108,
+   "pass_g4": 108,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "Panda example",
+   "set": "panda_mbm",
+   "entry": "chomp",
+   "files": 9,
+   "pass_g3": 3,
+   "pass_g4": 3,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "Panda example",
+   "set": "panda_mbm",
+   "entry": "chomp-det",
+   "files": 15,
+   "pass_g3": 15,
+   "pass_g4": 3,
+   "pass_to_fail": 12,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "start acceleration": 12,
+    "end acceleration": 12
+   },
+   "changes": [
+    {
+     "query": "table_under_pick_1",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_under_pick_1",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_under_pick_1",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_1",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_1",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_1",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_1",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_1",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_tall_1",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_1",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_1",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "box_1",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    }
+   ]
+  },
+  {
+   "source": "Panda example",
+   "set": "panda_mbm",
+   "entry": "curobo-default",
+   "files": 24,
+   "pass_g3": 18,
+   "pass_g4": 17,
+   "pass_to_fail": 1,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "acceleration": 1,
+    "jerk": 1,
+    "slow-down cap": 1
+   },
+   "changes": [
+    {
+     "query": "bookshelf_tall_1",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "acceleration",
+      "jerk",
+      "slow-down cap"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    }
+   ]
+  },
+  {
+   "source": "Panda example",
+   "set": "panda_mbm",
+   "entry": "curobo-v2",
+   "files": 15,
+   "pass_g3": 15,
+   "pass_g4": 15,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "Panda example",
+   "set": "panda_mbm",
+   "entry": "lin",
+   "files": 10,
+   "pass_g3": 0,
+   "pass_g4": 0,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "Panda example",
+   "set": "panda_mbm",
+   "entry": "ompl-bitstar",
+   "files": 21,
+   "pass_g3": 20,
+   "pass_g4": 20,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "Panda example",
+   "set": "panda_mbm",
+   "entry": "ompl-kpiece",
+   "files": 22,
+   "pass_g3": 22,
+   "pass_g4": 22,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "Panda example",
+   "set": "panda_mbm",
+   "entry": "ompl-prm",
+   "files": 23,
+   "pass_g3": 23,
+   "pass_g4": 23,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "Panda example",
+   "set": "panda_mbm",
+   "entry": "ompl-rrtconnect",
+   "files": 30,
+   "pass_g3": 29,
+   "pass_g4": 29,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "Panda example",
+   "set": "panda_mbm",
+   "entry": "ompl-rrtconnect-fine",
+   "files": 30,
+   "pass_g3": 29,
+   "pass_g4": 29,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "Panda example",
+   "set": "panda_mbm",
+   "entry": "ompl-rrtstar",
+   "files": 7,
+   "pass_g3": 7,
+   "pass_g4": 7,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "Panda example",
+   "set": "panda_mbm",
+   "entry": "ptp",
+   "files": 30,
+   "pass_g3": 5,
+   "pass_g4": 0,
+   "pass_to_fail": 5,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "start acceleration": 5,
+    "end acceleration": 5
+   },
+   "changes": [
+    {
+     "query": "table_pick_1",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_1",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_1",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_1",
+     "seed": 3,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_1",
+     "seed": 4,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    }
+   ]
+  },
+  {
+   "source": "Panda example",
+   "set": "panda_mbm",
+   "entry": "pyroki",
+   "files": 8,
+   "pass_g3": 4,
+   "pass_g4": 0,
+   "pass_to_fail": 4,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 1,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "start acceleration": 4,
+    "end acceleration": 4
+   },
+   "changes": [
+    {
+     "query": "table_pick_1",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "table_pick_1",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "table_pick_1",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "bookshelf_tall_1",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    }
+   ]
+  },
+  {
+   "source": "Panda example",
+   "set": "panda_mbm",
+   "entry": "stomp",
+   "files": 10,
+   "pass_g3": 7,
+   "pass_g4": 0,
+   "pass_to_fail": 7,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "start acceleration": 7,
+    "end acceleration": 7
+   },
+   "changes": [
+    {
+     "query": "table_pick_1",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_1",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_pick_1",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "table_under_pick_1",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_1",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_1",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    },
+    {
+     "query": "bookshelf_small_1",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": false
+    }
+   ]
+  },
+  {
+   "source": "Panda example",
+   "set": "panda_mbm",
+   "entry": "straight-line",
+   "files": 30,
+   "pass_g3": 5,
+   "pass_g4": 5,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "Panda example",
+   "set": "panda_mbm",
+   "entry": "trajopt",
+   "files": 15,
+   "pass_g3": 3,
+   "pass_g4": 0,
+   "pass_to_fail": 3,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "start acceleration": 3,
+    "end acceleration": 3
+   },
+   "changes": [
+    {
+     "query": "table_pick_1",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "table_pick_1",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "table_pick_1",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    }
+   ]
+  },
+  {
+   "source": "Panda example",
+   "set": "panda_mbm",
+   "entry": "trajopt-margin",
+   "files": 15,
+   "pass_g3": 15,
+   "pass_g4": 0,
+   "pass_to_fail": 15,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {
+    "start acceleration": 15,
+    "end acceleration": 15
+   },
+   "changes": [
+    {
+     "query": "table_pick_1",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "table_pick_1",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "table_pick_1",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "table_under_pick_1",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "table_under_pick_1",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "table_under_pick_1",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "bookshelf_small_1",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "bookshelf_small_1",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "bookshelf_small_1",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "bookshelf_tall_1",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "bookshelf_tall_1",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "bookshelf_tall_1",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "box_1",
+     "seed": 0,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "box_1",
+     "seed": 1,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    },
+    {
+     "query": "box_1",
+     "seed": 2,
+     "g3": true,
+     "g4": false,
+     "g4_reasons": [
+      "start acceleration",
+      "end acceleration"
+     ],
+     "bounded_joints": null,
+     "in_results_file": true
+    }
+   ]
+  },
+  {
+   "source": "Panda example",
+   "set": "panda_mbm",
+   "entry": "vamp",
+   "files": 30,
+   "pass_g3": 29,
+   "pass_g4": 29,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "Panda example",
+   "set": "panda_mbm",
+   "entry": "vamp-aorrtc",
+   "files": 30,
+   "pass_g3": 27,
+   "pass_g4": 27,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "Panda example",
+   "set": "panda_mbm",
+   "entry": "vamp-fcit",
+   "files": 29,
+   "pass_g3": 26,
+   "pass_g4": 26,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "Panda example",
+   "set": "panda_mbm",
+   "entry": "vamp-grrtstar",
+   "files": 30,
+   "pass_g3": 28,
+   "pass_g4": 28,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  },
+  {
+   "source": "Panda example",
+   "set": "panda_mbm",
+   "entry": "vamp-prm",
+   "files": 25,
+   "pass_g3": 25,
+   "pass_g4": 25,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0,
+   "g3_disagrees_with_results_file": 0,
+   "reproduce_err_max": 0.0,
+   "g4_reasons_of_changes": {},
+   "changes": []
+  }
+ ],
+ "totals": [
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_panda",
+   "files": 265,
+   "pass_g3": 117,
+   "pass_g4": 115,
+   "pass_to_fail": 2,
+   "fail_to_pass": 0,
+   "retimed_bounded": 5
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "mbm_ur5",
+   "files": 180,
+   "pass_g3": 66,
+   "pass_g4": 79,
+   "pass_to_fail": 0,
+   "fail_to_pass": 13,
+   "retimed_bounded": 16
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "panda_mbm",
+   "files": 43,
+   "pass_g3": 38,
+   "pass_g4": 33,
+   "pass_to_fail": 5,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_pillars",
+   "files": 226,
+   "pass_g3": 179,
+   "pass_g4": 179,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "rail_free",
+   "files": 334,
+   "pass_g3": 97,
+   "pass_g4": 97,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_pillars",
+   "files": 280,
+   "pass_g3": 200,
+   "pass_g4": 200,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0
+  },
+  {
+   "source": "R12 kept tenth",
+   "set": "ur5e_cell",
+   "files": 105,
+   "pass_g3": 79,
+   "pass_g4": 79,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_panda",
+   "files": 595,
+   "pass_g3": 420,
+   "pass_g4": 350,
+   "pass_to_fail": 70,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0
+  },
+  {
+   "source": "R10 kept tenth",
+   "set": "mbm_ur5",
+   "files": 562,
+   "pass_g3": 355,
+   "pass_g4": 355,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0
+  },
+  {
+   "source": "R9",
+   "set": "mbm_panda",
+   "files": 2032,
+   "pass_g3": 1626,
+   "pass_g4": 1423,
+   "pass_to_fail": 203,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0
+  },
+  {
+   "source": "R9",
+   "set": "mbm_ur5",
+   "files": 1814,
+   "pass_g3": 1320,
+   "pass_g4": 1320,
+   "pass_to_fail": 0,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0
+  },
+  {
+   "source": "Panda example",
+   "set": "panda_mbm",
+   "files": 458,
+   "pass_g3": 355,
+   "pass_g4": 308,
+   "pass_to_fail": 47,
+   "fail_to_pass": 0,
+   "retimed_bounded": 0
+  }
+ ]
+}

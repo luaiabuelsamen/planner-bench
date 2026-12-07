@@ -19,6 +19,14 @@
 - **`rail_free` gets its mounting plane** (owner's decision): 6 of the 91 problems it put in collision were recovered
   by IK for the same tool poses, 85 dropped; the set has 18 problems, all run (subsample `r13`).
 - **Figures:** the pooled figures pool the four sets with obstacles; `rail_free` is shown on its own.
+- **R13 and T8 run** (resumed after a board restart; runs wait while the load is above 2 or the GPU is busy). No v0.5
+  record is left in the cycle or scene-error tracks; every UR track record not planned again is marked `G3, identical
+  under G4`.
+- **Cycle track, T8 amendment 1:** a leg whose start equals its goal (each Panda cycle's approach) is left out of its
+  cycle for every entry (`tracks/cycle.py`: `no_motion_legs`, `legs_no_motion` in `cycle.json`). New tests:
+  `test_a_leg_that_is_no_motion_leaves_the_cycle`, `test_the_panda_cycle_approach_legs_are_the_only_legs_without_motion`.
+- **Captions:** the carried rows' re-judge count is over the run each row rests on (1,607 trajectories, 0 changes);
+  the UR5's R10 rows are named as carried under G3; the Cartesian caption reads G4.
 
 ## 0.7.0 (unreleased, local; third review of 2026-12-01)
 
