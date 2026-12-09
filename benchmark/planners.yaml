@@ -3,11 +3,11 @@
 #   python, env: the interpreter and environment it runs in (default: the current ones)
 #   seeds:    how many times each query is planned (default: --seeds)
 #   sets:     problem sets it runs on (default: all)         by_set: options that differ per problem set
-# ${NAME} is an environment variable: see docs/running.md for the ones used on the Jetson.
+# ${NAME} is an environment variable: see docs/method/running.md for the ones used on the Jetson.
 #
-# Runs per query on the five full problem sets (docs/runs.md, R10): 5 for every CPU entry (given on the command line,
+# Runs per query on the five full problem sets (docs/record/runs.md, R10): 5 for every CPU entry (given on the command line,
 # or *five where the entry has its own `seeds:` for the six-query examples), 3 for every GPU entry (*three).
-# The UR5e example (ur5e_cell) runs the same way since R11 (docs/runs.md); the Panda example keeps 3 runs per query.
+# The UR5e example (ur5e_cell) runs the same way since R11 (docs/record/runs.md); the Panda example keeps 3 runs per query.
 five: &five {panda_mbm: {seeds: 5}, ur5_mbm: {seeds: 5}, ur5e_rail_pillars: {seeds: 5}, ur5e_rail_free: {seeds: 5}, ur5e_pillars: {seeds: 5}, ur5e_cell: {seeds: 5}}
 three: &three {panda_mbm: {seeds: 3}, ur5_mbm: {seeds: 3}, ur5e_rail_pillars: {seeds: 3}, ur5e_rail_free: {seeds: 3}, ur5e_pillars: {seeds: 3}, ur5e_cell: {seeds: 3}}
 planners:
@@ -35,7 +35,7 @@ planners:
   stomp: {seeds: 3, by_set: *five}
   # TrajOpt (tesseract-robotics/trajopt 0.35.0) in Docker: scripts/build/build_trajopt.sh
   trajopt: {seeds: 3, by_set: *five}                    # tesseract_planning's default profiles: no safety margin, 11 states
-  # the same with the collision and solver settings of tesseract_planning's car seat example (docs/planners.md)
+  # the same with the collision and solver settings of tesseract_planning's car seat example (docs/method/planners.md)
   trajopt-margin: {planner: trajopt, label: "TrajOpt (car-seat example settings)", seeds: 3, by_set: *five, params: {collision_evaluator: LVS_CONTINUOUS, longest_valid_segment_length: 0.1, collision_cost_margin: 0.005, collision_cost_coeff: 50, collision_cost_margin_buffer: 0.01, collision_constraint_margin: 0.0, collision_constraint_coeff: 10, collision_constraint_margin_buffer: 0.005, max_iter: 200, min_approx_improve: 1.0e-3, min_trust_box_size: 1.0e-3}}
   # GPU planners
   pyroki:
@@ -47,7 +47,7 @@ planners:
       LD_LIBRARY_PATH: "${PYROKI_CUDNN}:/usr/local/cuda/lib64"
       XLA_FLAGS: --xla_gpu_autotune_level=0
       XLA_PYTHON_CLIENT_PREALLOCATE: "false"
-  # cuRobo v0.7: the main row outputs cubic-spline positions; its default (linear_cuda) is the second row (docs/decisions.md, 2)
+  # cuRobo v0.7: the main row outputs cubic-spline positions; its default (linear_cuda) is the second row (docs/record/decisions.md, 2)
   curobo: {python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_SRC}"}, output: knots, by_set: *three}   # its own timed knots through the harness spline (third review, item 3)
   curobo-cubic: {planner: curobo, label: "cuRobo v0.7, CUBIC output (diagnostic)", python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_SRC}"}, interpolation_type: cubic, by_set: *three}
   curobo-default: {planner: curobo, label: "cuRobo v0.7, default LINEAR_CUDA output (diagnostic)", python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_SRC}"}, by_set: *three}
@@ -59,9 +59,9 @@ planners:
 #   family:  the figure's three groups (vamp, ompl, optimisation); baselines have none
 #   name:    in tables and docs      fig: in figures      runs_on: CPU or GPU
 #   of:      this entry is a second setting or build of that entry, not another planner
-#   figure:  false if the entry is not a row of the figures (it is in the tables of docs/results.md)
-#   stops:   when the entry stops planning one query, besides the 30 s budget every entry has (docs/planners.md)
-#   (whether an entry always runs to its iteration or time cap is read from the results: tables.effort, docs/planners.md)
+#   figure:  false if the entry is not a row of the figures (it is in the tables of docs/results/index.md)
+#   stops:   when the entry stops planning one query, besides the 30 s budget every entry has (docs/method/planners.md)
+#   (whether an entry always runs to its iteration or time cap is read from the results: tables.effort, docs/method/planners.md)
 #   own_timing: true if the 1 kHz trajectory's timing is the planner's own (the others are timed by the harness)
 about:
   straight-line: {kind: baseline, name: "Straight line (baseline)", runs_on: CPU, stops: "nothing to stop: one profile"}

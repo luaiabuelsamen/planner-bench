@@ -1,8 +1,8 @@
-# The controller-in-the-loop track (docs/running.md, "Controller track on an x86 machine"), on GitHub's own x86 runner,
+# The controller-in-the-loop track (docs/method/running.md, "Controller track on an x86 machine"), on GitHub's own x86 runner,
 # where Universal Robots' controller simulator runs natively (its image is amd64 only; Universal Robots' own
 # Universal_Robots_Client_Library CI runs it on ubuntu-24.04 runners). Manual dispatch only: it never starts by itself
 # and so uses no minutes unless someone starts it. The simulator image is pulled from Docker Hub at run time and is not
-# stored or redistributed here (its licence is not stated). The track stays preliminary (docs/decisions.md, decision 4).
+# stored or redistributed here (its licence is not stated). The track stays preliminary (docs/record/decisions.md, decision 4).
 # What it can run on a CPU-only runner: the point-to-point trajectories of VAMP and OMPL RRT-Connect on the UR5e set
 # with pillars, and the LIN baseline's tool paths; the other entries of the track need a GPU, ROS 2 or Docker images
 # built from source and are skipped. Results are uploaded as an artifact, not committed.

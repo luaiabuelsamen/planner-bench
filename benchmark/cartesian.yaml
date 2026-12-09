@@ -1,6 +1,6 @@
 # Entries of the Cartesian track (planner-bench track cartesian): `planner:` picks the adapter (default: the entry's
 # name; src/planner_bench/tracks/cartesian/planners.py), `python`/`env` the interpreter and environment it runs in,
-# `gpu: true` asks for an idle GPU first. ${NAME} is an environment variable (docs/running.md).
+# `gpu: true` asks for an idle GPU first. ${NAME} is an environment variable (docs/method/running.md).
 planners:
   lin: {}                                              # the trapezoidal LIN baseline, extended to arcs and sequences
   pilz: {driver: "${CARTESIAN_DRIVER}"}                # MoveIt's Pilz planner: LIN, CIRC, blended sequence (scripts/build/build_cartesian.sh)
