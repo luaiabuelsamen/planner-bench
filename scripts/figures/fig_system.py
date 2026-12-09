@@ -61,11 +61,11 @@ for i,(c,name,mem) in enumerate(rowsB):
 T(274,49,f"{COUNT['planners']} planners in {COUNT['planner_entries']} entries, and {COUNT['baselines']} baselines;",fontsize=6.0,ha="center",color=MUTE); T(274,40,"each returns a path, or its own timed trajectory",fontsize=6.0,ha="center",color=MUTE)
 # C gate
 panel(390,Y0,170,H,"C) One gate for every planner")
-steps=["to a timed trajectory: the planner's\nown timing, or the harness's","sample at 1 kHz","one check of every sample: collision,\njoint range; velocity, acceleration\nand jerk from the positions"]
-ys=[158,118,66]; hs=[36,24,36]
+steps=["to a timed trajectory: the planner's\nown timing, or the harness's","sample at 1 kHz","one check of every sample: collision,\njoint range; velocity, acceleration\nand jerk from the positions;\nat rest at both ends"]
+ys=[164,128,64]; hs=[32,22,50]
 for s,y,h in zip(steps,ys,hs):
-    box(400,y,150,h); T(475,y+h/2,s,fontsize=6.4,ha="center",va="center",linespacing=1.15)
-arrow((475,158),(475,143)); arrow((475,118),(475,103))
+    box(400,y,150,h,lw=1.0); T(475,y+h/2,s,fontsize=6.4,ha="center",va="center",linespacing=1.15)
+arrow((475,164),(475,150)); arrow((475,128),(475,114))
 T(475,49,r"pass within the budget $\Rightarrow$ solved",fontsize=6.4,ha="center",color=INK)
 # D measures
 panel(578,Y0,134,H,"D) Measures")
@@ -75,7 +75,6 @@ for i,m in enumerate(ms):
 T(645,45,"tables and figures,\nall from result files",fontsize=6.2,ha="center",color=MUTE,linespacing=1.15)
 # arrows between panels
 arrow((158,130),(176,130)); arrow((372,130),(390,130)); arrow((560,130),(578,130))
-T(381,137,r"$q$",fontsize=6.4,ha="center")
 # dashed: the gate reads the same model as the planners
 ax.plot([83,83,475],[Y0,14,14],color=MUTE,lw=0.8,ls=(0,(3,2)),zorder=2); arrow((475,14),(475,Y0),dashed=False,c=MUTE)
 T(279,18,"the gate checks against the same spheres and limits the planners were given",fontsize=6.2,ha="center",color=MUTE)
