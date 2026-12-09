@@ -1,6 +1,6 @@
 """R12 (docs/runs.md, third review): put R12's rows into the results files, carry the others with their rule marked.
 
-    python scripts/merge_r12.py [--r12 runs/r12/results] [--results results]
+    python scripts/merge_r12.py [--r12 runs/planning/2026-12-02/results] [--results results]
 
 For every set R12 ran on: an entry R12 planned replaces the file's row; every other entry keeps its records, marked
 `gate_rule` = "carried: <the rule it was judged under>; G3 changes no verdict of this entry's stored trajectories (G3
@@ -26,7 +26,7 @@ def carried_note(p, old_gate):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--r12", default=str(ROOT / "runs/r12/results")); ap.add_argument("--results", default=str(ROOT / "results"))
+    ap.add_argument("--r12", default=str(ROOT / "runs/planning/2026-12-02/results")); ap.add_argument("--results", default=str(ROOT / "results"))
     a = ap.parse_args()
     for f12 in sorted(Path(a.r12).glob("*.json")):
         new = json.loads(f12.read_text()); f = Path(a.results) / f12.name

@@ -17,7 +17,7 @@ as scripts/regate_g3.py counts it. Counted per source, set and entry; changes li
 
 Sources: R12's kept tenth (every set and example), R10's kept tenth (the Panda and UR5 entries carried from R10), R9's
 stored trajectories of the Panda and UR5 sets (the torque track's carried rows) and the Panda example's carried entries
-(runs/panda_mbm, every trajectory kept).
+(runs/planning/2026-11-23_panda_6/panda_mbm, every trajectory kept).
 """
 import argparse
 import importlib.util
@@ -43,13 +43,13 @@ SETS = ROOT / "src/planner_bench/sets"; EX = ROOT / "src/planner_bench/examples"
 EVEN = {"chomp", "chomp-det", "stomp", "trajopt", "trajopt-margin"}          # evenly timed points -> spline_timed
 TIMED = {"pyroki", "curobo", "curobo-patched"}                               # timed knots -> spline_through
 SOURCES = [  # (label, runs directory, set, setup file, subset, results file to compare with or None)
-    *[("R12 kept tenth", ROOT / "runs/r12" / s, s, SETS / s / "setup.yaml", "r9", s) for s in ("mbm_panda", "mbm_ur5")],
-    ("R12 kept tenth", ROOT / "runs/r12/panda_mbm", "panda_mbm", EX / "panda_mbm/setup.yaml", None, "panda_mbm"),
-    *[("R12 kept tenth", ROOT / "runs/r12" / s, s, SETS / s / "setup.yaml", "r12", s) for s in ("rail_pillars", "rail_free", "ur5e_pillars")],
-    ("R12 kept tenth", ROOT / "runs/r12/ur5e_cell", "ur5e_cell", EX / "ur5e_cell/setup.yaml", None, "ur5e_cell"),
-    *[("R10 kept tenth", ROOT / "runs/r10" / s, s, SETS / s / "setup.yaml", "r9", s) for s in ("mbm_panda", "mbm_ur5")],
-    *[("R9", ROOT / "runs" / s, s, SETS / s / "setup.yaml", "r9", None) for s in ("mbm_panda", "mbm_ur5")],
-    ("Panda example", ROOT / "runs/panda_mbm", "panda_mbm", EX / "panda_mbm/setup.yaml", None, "panda_mbm"),
+    *[("R12 kept tenth", ROOT / "runs/planning/2026-12-02" / s, s, SETS / s / "setup.yaml", "r9", s) for s in ("mbm_panda", "mbm_ur5")],
+    ("R12 kept tenth", ROOT / "runs/planning/2026-12-02/panda_mbm", "panda_mbm", EX / "panda_mbm/setup.yaml", None, "panda_mbm"),
+    *[("R12 kept tenth", ROOT / "runs/planning/2026-12-02" / s, s, SETS / s / "setup.yaml", "r12", s) for s in ("rail_pillars", "rail_free", "ur5e_pillars")],
+    ("R12 kept tenth", ROOT / "runs/planning/2026-12-02/ur5e_cell", "ur5e_cell", EX / "ur5e_cell/setup.yaml", None, "ur5e_cell"),
+    *[("R10 kept tenth", ROOT / "runs/planning/2026-11-25" / s, s, SETS / s / "setup.yaml", "r9", s) for s in ("mbm_panda", "mbm_ur5")],
+    *[("R9", ROOT / "runs/planning/2026-11-24" / s, s, SETS / s / "setup.yaml", "r9", None) for s in ("mbm_panda", "mbm_ur5")],
+    ("Panda example", ROOT / "runs/planning/2026-11-23_panda_6/panda_mbm", "panda_mbm", EX / "panda_mbm/setup.yaml", None, "panda_mbm"),
 ]
 _S = {}
 _G3 = None

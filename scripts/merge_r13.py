@@ -1,6 +1,6 @@
 """R13 (docs/runs.md, "Fourth review"): put R13's rows into the results files and mark every other row with how G4 treats it.
 
-    python scripts/merge_r13.py [--r13 runs/r13/results] [--results results]
+    python scripts/merge_r13.py [--r13 runs/planning/2026-12-06/results] [--results results]
 
 For every results file (the five sets and the two examples):
   - an entry R13 planned replaces the file's row, gate_rule G4;
@@ -38,7 +38,7 @@ def note(p, st):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--r13", default=str(ROOT / "runs/r13/results")); ap.add_argument("--results", default=str(ROOT / "results"))
+    ap.add_argument("--r13", default=str(ROOT / "runs/planning/2026-12-06/results")); ap.add_argument("--results", default=str(ROOT / "results"))
     a = ap.parse_args()
     for st in FILES:
         f = Path(a.results) / f"{st}.json"; old = json.loads(f.read_text())

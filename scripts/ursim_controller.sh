@@ -1,7 +1,7 @@
 #!/bin/bash
 # Start or stop the UR controller simulator for `planner-bench track controller`.
 #   scripts/ursim_controller.sh start [ROBOT_TYPE]    (default UR5e)   prints the address to use as URSIM_HOST
-#   scripts/ursim_controller.sh log > runs/controller/controller_stream.log     the controller's log, after a run
+#   scripts/ursim_controller.sh log > runs/tracks/controller/controller_stream.log     the controller's log, after a run
 #   scripts/ursim_controller.sh stop
 #
 # WARNING (found 2026-11-24, docs/runs.md, T3 amendment 3): on the Jetson's 5.15 kernel every start of this container leaves

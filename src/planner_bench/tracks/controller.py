@@ -158,7 +158,7 @@ def subsample(results_dir="results", runs_dir="runs"):
             continue
         for kind in ("line", "arc", "sequence"):
             rows = [r for r in cart["entries"][e]["records"] if r["kind"] == kind and r["expect"] == "feasible" and r.get("returned")][:CART_EACH]
-            out += [("tool path", e, r["task"], str(Path(runs_dir) / "cartesian" / e / f"{r['task']}.npz"), None) for r in rows]
+            out += [("tool path", e, r["task"], str(Path(runs_dir) / "tracks" / "cartesian" / e / f"{r['task']}.npz"), None) for r in rows]
     return out
 
 
@@ -188,8 +188,8 @@ def run(host, results_dir="results", runs_dir="runs", limit=0, mode="stream"):
     ee = setup.robot_cfg["end_effector"]; tool = lambda q: setup.robot.link_pose(q, ee)[:, :3, 3]
     items = subsample(results_dir, runs_dir)[: limit or None]
     link = Link(host); robot_mode = link.power_on()
-    out = Path(runs_dir) / "controller" / mode; out.mkdir(parents=True, exist_ok=True)
-    part = Path(runs_dir) / "controller" / f"run_{mode}.partial.json"
+    out = Path(runs_dir) / "tracks" / "controller" / mode; out.mkdir(parents=True, exist_ok=True)
+    part = Path(runs_dir) / "tracks" / "controller" / f"run_{mode}.partial.json"
     if part.exists():                                              # resumed after a restart of the controller
         res = json.loads(part.read_text()); res["controller_restarts"] = res.get("controller_restarts", 0) + 1
     else:
@@ -250,14 +250,14 @@ def run(host, results_dir="results", runs_dir="runs", limit=0, mode="stream"):
               f"lag {1e3 * rec['lag_s']:.0f} ms, after lag {1e3 * rec['tool_dev_max_lag_removed_m']:.3f} mm, added {rec['added_duration_s']}"), flush=True)
     link.close()
     res["loadavg_end"] = open("/proc/loadavg").read().split()[:3]
-    f = Path(runs_dir) / "controller" / f"run_{mode}.json"; f.write_text(json.dumps(res, indent=1, default=float)); part.unlink()
+    f = Path(runs_dir) / "tracks" / "controller" / f"run_{mode}.json"; f.write_text(json.dumps(res, indent=1, default=float)); part.unlink()
     return collect(results_dir, runs_dir)
 
 
 def collect(results_dir="results", runs_dir="runs"):
-    """results/tracks/controller.json from the run files of each mode (runs/controller/run_<mode>.json), with every
+    """results/tracks/controller.json from the run files of each mode (runs/tracks/controller/run_<mode>.json), with every
     measure recomputed from the recorded controller streams and the stored plans, and the controller's own torque
-    warnings (its log, saved as runs/controller/controller_<mode>.log) counted per trajectory."""
+    warnings (its log, saved as runs/tracks/controller/controller_<mode>.log) counted per trajectory."""
     import json
     from pathlib import Path
     from ..config import load_setup
@@ -267,7 +267,7 @@ def collect(results_dir="results", runs_dir="runs"):
     setup = load_setup(Path(__file__).resolve().parents[1] / "sets" / P2P_SET / "setup.yaml", "r9")
     ee = setup.robot_cfg["end_effector"]; tool = lambda q: setup.robot.link_pose(q, ee)[:, :3, 3]
     plans = {(p, n): (path, scale) for _, p, n, path, scale in subsample(results_dir, runs_dir)}
-    d = Path(runs_dir) / "controller"; res = {"track": "controller", "modes": {}, "records": []}
+    d = Path(runs_dir) / "tracks" / "controller"; res = {"track": "controller", "modes": {}, "records": []}
     for mode in ("stream", "program"):
         f = d / f"run_{mode}.json"
         if not f.exists():

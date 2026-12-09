@@ -1,12 +1,12 @@
 """T8's torque track (docs/runs.md, "Fourth review"): every row under G4, or a G3 row G4 judges identically or carries.
 
-    python scripts/torque_t8.py [--r13 runs/r13] [--r12 runs/r12] [--r9 runs/t7_r9] [--results results]
+    python scripts/torque_t8.py [--r13 runs/planning/2026-12-06] [--r12 runs/planning/2026-12-02] [--r9 runs/tracks/torque] [--results results]
 
 Per set and entry, the run its records rest on:
   - R13's runs where R13 planned the entry on the set (torque records computed before R13 deleted its trajectories): G4;
   - otherwise R12's runs where R12 planned it: on a UR robot "G3, identical under G4" (docs/runs.md, fourth review), on
     the Panda "carried: G3; G4 changes no verdict of this entry's stored trajectories (G4 re-judge)";
-  - otherwise (the Panda and UR5 entries carried from R10) R9's stored trajectories judged under G4 (runs/t7_r9/results,
+  - otherwise (the Panda and UR5 entries carried from R10) R9's stored trajectories judged under G4 (runs/tracks/torque/results,
     `bench --collect-only` after the cache version changed; nothing planned): G4.
 Writes results/tracks/torque.json.
 """
@@ -37,8 +37,8 @@ def compute(results_dir, runs_dir, sets, label, jobs):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--r13", default=str(ROOT / "runs/r13")); ap.add_argument("--r12", default=str(ROOT / "runs/r12"))
-    ap.add_argument("--r9", default=str(ROOT / "runs/t7_r9")); ap.add_argument("--results", default=str(ROOT / "results"))
+    ap.add_argument("--r13", default=str(ROOT / "runs/planning/2026-12-06")); ap.add_argument("--r12", default=str(ROOT / "runs/planning/2026-12-02"))
+    ap.add_argument("--r9", default=str(ROOT / "runs/tracks/torque")); ap.add_argument("--results", default=str(ROOT / "results"))
     ap.add_argument("--jobs", type=int, default=6); a = ap.parse_args()
     sets = UR5E + MBM
     r13sets = [st for st in sets if (Path(a.r13) / "results" / f"{st}.json").exists()]

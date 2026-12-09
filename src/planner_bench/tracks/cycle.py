@@ -42,7 +42,7 @@ def path_difference(a, b):
 def measure(st, name, runs_dir):
     """Gate both passes of one planner on one set, compare them, and return its leg records."""
     setup = load_setup(setup_path(st)); raw = json.loads((HERE / st / "problems.json").read_text())["queries"]
-    passes = [common.load_worker(Path(runs_dir) / "cycle" / f"pass{p}" / st / name) for p in range(1, PASSES + 1)]
+    passes = [common.load_worker(Path(runs_dir) / "tracks" / "cycle" / f"pass{p}" / st / name) for p in range(1, PASSES + 1)]
     meta = passes[0][0]
     out = {"label": meta.get("label"), "version": meta.get("version"), "error": meta.get("error"), "seeded": meta.get("seeded"), "records": []}
     for q, r in zip(setup.queries, raw):
@@ -101,18 +101,18 @@ def no_motion_failed(p):
 
 
 def run_one(name, st, cfg, runs_dir, log):
-    if (Path(runs_dir) / "cycle" / "records" / st / f"{name}.json").exists():      # measured in an earlier start of this run
+    if (Path(runs_dir) / "tracks" / "cycle" / "records" / st / f"{name}.json").exists():      # measured in an earlier start of this run
         log(f"kept {name} on {st} from an earlier start"); return True
     for p in range(1, PASSES + 1):
-        if not common.run_planner(setup_path(st), name, cfg, Path(runs_dir) / "cycle" / f"pass{p}" / st, log):
+        if not common.run_planner(setup_path(st), name, cfg, Path(runs_dir) / "tracks" / "cycle" / f"pass{p}" / st, log):
             log(f"no output for {name} on {st} (pass {p})"); return False
     rec = measure(st, name, runs_dir)
     if (cfg.get(name) or {}).get("label"):
         rec["label"] = cfg[name]["label"]
-    f = Path(runs_dir) / "cycle" / "records" / st / f"{name}.json"; f.parent.mkdir(parents=True, exist_ok=True)
+    f = Path(runs_dir) / "tracks" / "cycle" / "records" / st / f"{name}.json"; f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(json.dumps(rec, default=float))
     for p in range(1, PASSES + 1):
-        common.drop_trajectories(Path(runs_dir) / "cycle" / f"pass{p}" / st / name)
+        common.drop_trajectories(Path(runs_dir) / "tracks" / "cycle" / f"pass{p}" / st / name)
     log(f"measured {name} on {st}: {sum(r['passes'][0]['solved'] for r in rec['records'])}/{len(rec['records'])} legs solved")
     return True
 
@@ -121,7 +121,7 @@ def run(planners_file="benchmark/planners.yaml", names=None, runs_dir="runs", re
     from ..cli import load_planners_file
     cfg, _ = load_planners_file(planners_file)
     names = names or list(cfg)
-    log = common.logger(Path(runs_dir) / "logs" / "T4.log")
+    log = common.logger(Path(runs_dir) / "tracks" / "cycle" / "log" / "T4.log")
     log(f"T4 start: {names}")
     again = [(n, st) for n in names for st in SETS if not run_one(n, st, cfg, runs_dir, log)]
     left = [(n, st) for n, st in again if not run_one(n, st, cfg, runs_dir, log)]      # what was skipped is tried once more at the end
@@ -136,7 +136,7 @@ def collect(planners_file="benchmark/planners.yaml", runs_dir="runs", results_di
     res["gate"] = gate.rule_summary()
     for st in SETS:
         raw = json.loads((HERE / st / "problems.json").read_text())["queries"]
-        d = Path(runs_dir) / "cycle" / "records" / st
+        d = Path(runs_dir) / "tracks" / "cycle" / "records" / st
         blocked = blocked_cycles(st)
         res["sets"][st] = {"cycles": len({r["cycle"] for r in raw}), "legs": len(raw), "cycles_blocked": blocked["cycles"], "legs_blocked": blocked["legs"],
                            "legs_no_motion": no_motion_legs(st),

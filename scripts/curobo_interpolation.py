@@ -1,9 +1,9 @@
 """Diagnostic D3 (docs/runs.md): what cuRobo v0.7's 1 ms positions imply, per output interpolation and per differencing window.
 
-    python scripts/curobo_interpolation.py [--runs runs/d3] [--out results/diagnostics/curobo_interpolation.json]
+    python scripts/curobo_interpolation.py [--runs runs/diagnostics/curobo_interpolation] [--out results/diagnostics/curobo_interpolation.json]
 
-Reads what `planner-bench bench --planners-file benchmark/diagnostics/curobo_interpolation.yaml --runs runs/d3
---results runs/d3/results` wrote: the gate's verdicts from the per-set results, and the trajectories exactly as cuRobo
+Reads what `planner-bench bench --planners-file benchmark/diagnostics/curobo_interpolation.yaml --runs runs/diagnostics/curobo_interpolation
+--results runs/diagnostics/curobo_interpolation/results` wrote: the gate's verdicts from the per-set results, and the trajectories exactly as cuRobo
 returned them (not slowed down) for what their positions imply."""
 import argparse
 import json
@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT / "src")
 from planner_bench import metrics  # noqa: E402
 
 SETS = ("mbm_panda", "mbm_ur5", "rail_pillars", "rail_free", "ur5e_pillars")
-ap = argparse.ArgumentParser(); ap.add_argument("--runs", default="runs/d3"); ap.add_argument("--out", default="results/diagnostics/curobo_interpolation.json")
+ap = argparse.ArgumentParser(); ap.add_argument("--runs", default="runs/diagnostics/curobo_interpolation"); ap.add_argument("--out", default="results/diagnostics/curobo_interpolation.json")
 a = ap.parse_args()
 out = {"diagnostic": "D3", "what": "stock cuRobo v0.7.7, one run per query of the r9 subsample, once per output interpolation",
        "recheck_window_ms": {"velocity": 2, "acceleration": 4, "jerk": 8}, "windows_ms": list(metrics.RECHECK_WINDOWS_MS),

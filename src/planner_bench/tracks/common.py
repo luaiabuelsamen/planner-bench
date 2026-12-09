@@ -2,7 +2,7 @@
 time through the benchmark's own worker, and the gate without the slower measures.
 
 Trajectories of these tracks are measured as soon as a planner has finished and then deleted (they would not fit
-the board's disk next to the main run's); what is kept is one compact record file per planner, runs/<track>/.../
+the board's disk next to the main run's); what is kept is one compact record file per planner, runs/tracks/<track>/.../
 records.json, from which the results file is rebuilt.
 """
 from __future__ import annotations

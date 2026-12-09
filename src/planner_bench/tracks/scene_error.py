@@ -46,7 +46,7 @@ def against_truth(setup, query, true_scene, tr, t_ready):
 
 def measure(st, name, runs_dir):
     setup = load_setup(setup_path(st)); raw = json.loads((HERE / st / "problems.json").read_text())["queries"]
-    meta, recs = common.load_worker(Path(runs_dir) / "scene_error" / st / name)
+    meta, recs = common.load_worker(Path(runs_dir) / "tracks" / "scene_error" / st / name)
     out = {"label": meta.get("label"), "version": meta.get("version"), "error": meta.get("error"), "records": []}
     for q, r in zip(setup.queries, raw):
         rec = {"query": q.name, "base": r["base"], "family": r["family"], "error_mm": r["error_mm"], "ends_blocked": r["ends_clear_of_shifted_scene_m"] < 0,
@@ -61,15 +61,15 @@ def measure(st, name, runs_dir):
 
 
 def run_one(name, st, cfg, runs_dir, log):
-    if (Path(runs_dir) / "scene_error" / "records" / st / f"{name}.json").exists():      # measured in an earlier start of this run
+    if (Path(runs_dir) / "tracks" / "scene_error" / "records" / st / f"{name}.json").exists():      # measured in an earlier start of this run
         log(f"kept {name} on {st} from an earlier start"); return True
-    out = Path(runs_dir) / "scene_error" / st
+    out = Path(runs_dir) / "tracks" / "scene_error" / st
     if not common.run_planner(setup_path(st), name, cfg, out, log):
         log(f"no output for {name} on {st}"); return False
     rec = measure(st, name, runs_dir)
     if (cfg.get(name) or {}).get("label"):
         rec["label"] = cfg[name]["label"]
-    f = Path(runs_dir) / "scene_error" / "records" / st / f"{name}.json"; f.parent.mkdir(parents=True, exist_ok=True)
+    f = Path(runs_dir) / "tracks" / "scene_error" / "records" / st / f"{name}.json"; f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(json.dumps(rec, default=float))
     common.drop_trajectories(out / name)
     s = [r for r in rec["records"] if r["solved"]]
@@ -81,7 +81,7 @@ def run(planners_file="benchmark/planners.yaml", names=None, runs_dir="runs", re
     from ..cli import load_planners_file
     cfg, _ = load_planners_file(planners_file)
     names = names or list(cfg)
-    log = common.logger(Path(runs_dir) / "logs" / "T5.log")
+    log = common.logger(Path(runs_dir) / "tracks" / "scene_error" / "log" / "T5.log")
     log(f"T5 start: {names}")
     again = [(n, st) for n in names for st in SETS if not run_one(n, st, cfg, runs_dir, log)]
     left = [(n, st) for n, st in again if not run_one(n, st, cfg, runs_dir, log)]      # what was skipped is tried once more at the end
@@ -96,7 +96,7 @@ def collect(planners_file="benchmark/planners.yaml", runs_dir="runs", results_di
     res = {"track": "scene_error", "errors_mm": list(ERRORS_MM), "sets": {}, "gate": gate.rule_summary()}
     for st in SETS:
         raw = json.loads((HERE / st / "problems.json").read_text())["queries"]
-        base = sorted({r["base"] for r in raw}); d = Path(runs_dir) / "scene_error" / "records" / st
+        base = sorted({r["base"] for r in raw}); d = Path(runs_dir) / "tracks" / "scene_error" / "records" / st
         main = json.loads((Path(results_dir) / f"{st}.json").read_text())["planners"]
         planners = {}
         for n in cfg:

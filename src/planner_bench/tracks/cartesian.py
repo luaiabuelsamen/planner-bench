@@ -315,11 +315,11 @@ def track_setup(meta):
 
 
 def collect(runs_dir="runs", results_dir="results", entries=None):
-    """Judge the worker output in runs/cartesian/ and write results/tracks/cartesian.json."""
+    """Judge the worker output in runs/tracks/cartesian/ and write results/tracks/cartesian.json."""
     from ..runner import load_traj
     from . import write
     meta, tasks = load_tasks(); setup = track_setup(meta); link = meta["tool_link"]
-    out = Path(runs_dir) / "cartesian"
+    out = Path(runs_dir) / "tracks" / "cartesian"
     names = entries or sorted(d.name for d in out.iterdir() if (d / "timings.json").exists())
     res = {"track": "cartesian", "robot_set": meta["robot_set"], "tool_link": link, "seed": meta["seed"],
            "tolerances": {"path_m": PATH_TOL_M, "orientation_rad": ORI_TOL_RAD, "speed": SPEED_TOL, "middle": list(MIDDLE)},
@@ -393,7 +393,7 @@ def main(a):
     f = a.planners_file if Path(a.planners_file).name != "planners.yaml" else str(Path(a.planners_file).with_name("cartesian.yaml"))
     cfg, _ = load_planners_file(f)
     names = [x.strip() for x in a.planners.split(",")] if a.planners else list(cfg)
-    out = Path(a.runs) / "cartesian"; out.mkdir(parents=True, exist_ok=True)
+    out = Path(a.runs) / "tracks" / "cartesian"; out.mkdir(parents=True, exist_ok=True)
     if not a.collect_only:
         for n in names:
             opts = dict(cfg.get(n) or {}); py = opts.pop("python", None) or sys.executable
