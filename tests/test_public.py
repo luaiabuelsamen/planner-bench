@@ -86,8 +86,8 @@ def test_counts_in_the_readme_and_roadmap_follow_the_planners_file():
 
 
 def test_limitations_are_written_for_a_reader_and_the_working_log_is_gone():
-    """docs/LIMITATIONS.md is the reader's list of limitations and open decisions: impersonal, no working-log words."""
-    s = (ROOT / "docs" / "LIMITATIONS.md").read_text()
+    """docs/results/limitations.md is the reader's list of limitations and open decisions: impersonal, no working-log words."""
+    s = (ROOT / "docs" / "results" / "limitations.md").read_text()
     for w in (r"\bI\b", r"\bI'", r"\bmy\b", r"\bjobs?\b", r"\bowner\b", r"\bsessions?\b", r"\bwe\b"):
         assert not re.search(w, s), w
     assert "## Open decisions" in s
@@ -96,7 +96,7 @@ def test_limitations_are_written_for_a_reader_and_the_working_log_is_gone():
 
 def test_the_package_licence_names_the_third_party_files():
     # Until 2026-11-26 this test required the licence field to name the NVIDIA-licensed (non-commercial) UR5e sphere
-    # files. They were removed (docs/decisions.md, decision 1); the field must now point to NOTICE and the provenance
+    # files. They were removed (docs/record/decisions.md, decision 1); the field must now point to NOTICE and the provenance
     # table, and name no NVIDIA licence.
     s = (ROOT / "pyproject.toml").read_text()
     lic = re.search(r'^license = \{text = "([^"]*)"\}', s, re.M)
@@ -104,10 +104,10 @@ def test_the_package_licence_names_the_third_party_files():
 
 
 # The NVIDIA licence header of cuRobo v0.7's files, as its configs and sources carry it. Documentation may quote it
-# (docs/decisions.md and docs/LICENSES.md do, to say why files were removed); no other tracked file may contain it.
+# (docs/record/decisions.md and docs/LICENSES.md do, to say why files were removed); no other tracked file may contain it.
 NVIDIA_MARKERS = ("NVIDIA CORPORATION", "without an express license agreement from NVIDIA",
                   "NVIDIA CORPORATION, its affiliates and licensors retain all intellectual")
-QUOTING_DOCS = {"docs/decisions.md", "docs/LICENSES.md", "tests/test_public.py"}
+QUOTING_DOCS = {"docs/record/decisions.md", "docs/LICENSES.md", "tests/test_public.py"}
 
 
 def test_no_tracked_file_carries_the_nvidia_licence_header():

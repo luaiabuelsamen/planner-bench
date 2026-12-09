@@ -1,4 +1,4 @@
-"""Fourth review, item A (docs/runs.md, "Fourth review"): the mounting plane in `ur5e_rail_free`, and new starts and goals by
+"""Fourth review, item A (docs/record/runs.md, "Fourth review"): the mounting plane in `ur5e_rail_free`, and new starts and goals by
 IK for the problems it puts in collision.
 
     python scripts/sets/add_rail_free_plane.py [--jobs 6] [--write]
@@ -105,14 +105,14 @@ def main():
             r = raw[n]; r["recomputed_by_ik"] = [e for e in ("start", "goal") if e in res[n]]
             for e in r["recomputed_by_ik"]:
                 r[f"original_{e}"] = r[e]; r[e] = res[n][e]["q"]
-        P["mounting_plane"] = {"obstacle": "mounting_plane", "as": "ur5e_rail_pillars' floor (fourth review, item A; docs/runs.md)"}
+        P["mounting_plane"] = {"obstacle": "mounting_plane", "as": "ur5e_rail_pillars' floor (fourth review, item A; docs/record/runs.md)"}
         P["collide_on_model"] = {"model": "UR5e model of the third review, with the mounting plane (fourth review, item A)",
                                  "rule": "start or goal enters an obstacle or a checked sphere pair at all (zero tolerance), after the IK recovery",
                                  "queries": {n: "mounting plane; no collision-free IK solution for the same tool pose" for n in out["not_recovered"]},
                                  "recovered_by_ik": out["recovered"]}
         (SET / "problems.json").write_text(json.dumps(P))
         drop = set(out["not_recovered"])
-        subs["r13"] = {"rule": "every problem of ur5e_rail_free left with the mounting plane (fourth review, item A; docs/runs.md, R13): problems "
+        subs["r13"] = {"rule": "every problem of ur5e_rail_free left with the mounting plane (fourth review, item A; docs/record/runs.md, R13): problems "
                                "whose start or goal collides with it take ends recomputed by IK for the same tool poses; those with no "
                                "collision-free IK solution are dropped. The set keeps too few problems for a subsample, so all are run; "
                                "r9's that remain are among them", "queries": [q["name"] for q in P["queries"] if q["name"] not in drop],

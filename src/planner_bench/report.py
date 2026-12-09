@@ -136,7 +136,7 @@ def measures(res):
         by_q = {}
         for r in recs:
             by_q.setdefault(r["query"], []).append(r["solved_r2"])
-        # spread over repeats: only with five runs per query, over the queries solved on all five (docs/measures.md)
+        # spread over repeats: only with five runs per query, over the queries solved on all five (docs/method/measures.md)
         rep = [v for v in (p.get("repeat") or {}).values() if seeds >= MIN_REPEATS and v["runs"] >= MIN_REPEATS]
         recs_q = {}
         for r in recs:

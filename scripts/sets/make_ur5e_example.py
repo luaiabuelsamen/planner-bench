@@ -17,7 +17,7 @@ those configurations first. Needs trimesh and python-fcl. Queries: start and goa
 tool in a named region, each goal joint shifted by whole turns to the value nearest the start's (v0.2), the moving links at least 1 cm from every obstacle and from self-collision, and chosen so that the straight
 joint-space line between them collides.
 Limits: velocity 180 deg/s on every joint (UR5e datasheet), 5 rad/s^2 (Universal Robots' ur_moveit_config), 500 rad/s^3
-(no published source): docs/decisions.md, 3. (Up to v0.5: 12 rad/s^2, cuRobo's value.)
+(no published source): docs/record/decisions.md, 3. (Up to v0.5: 12 rad/s^2, cuRobo's value.)
 
 Since 2026-11-26 the example's robot files (ur5e_spherized.urdf, ur5e.srdf) are written by scripts/sets/make_ur5e_spheres.py,
 the same files as the UR5e sets'; steps 1 and 2 above, and this script's robot output, are how v0.1 and v0.2 were made.
@@ -204,7 +204,7 @@ def nearest_equivalent(rob, start, goal):
 
 
 def build(dst, seed=0, skip=None):
-    """skip: {query name: n} takes the (n+1)-th valid start/goal pair instead of the first (docs/runs.md, R4)."""
+    """skip: {query name: n} takes the (n+1)-th valid start/goal pair instead of the first (docs/record/runs.md, R4)."""
     skip = skip or {}
     rob = load_robot(dst / "ur5e_spherized.urdf", dst / "ur5e.srdf")
     sc = scenes(); rng = np.random.default_rng(seed); queries = []
@@ -212,7 +212,7 @@ def build(dst, seed=0, skip=None):
         scene = Scene.from_dict(sc[sn])
         S, G = sample_region(rob, scene, A, rng), sample_region(rob, scene, Bq, rng)
         # select the pair as v0.1 did (its unshifted line collides), then shift the goal; keep it if the shifted line
-        # still collides, so v0.2 has v0.1's start and goal poses (docs/runs.md, R4 amendment 1)
+        # still collides, so v0.2 has v0.1's start and goal poses (docs/record/runs.md, R4 amendment 1)
         pairs = ((s, nearest_equivalent(rob, s, g)) for s in S for g in G if line_collides(rob, scene, s, g))
         valid = (p for p in pairs if line_collides(rob, scene, *p))
         pick = next((p for i, p in enumerate(valid) if i >= skip.get(name, 0)), None)
@@ -228,7 +228,7 @@ def build(dst, seed=0, skip=None):
            "# v0.2: goals are the 2π-equivalent nearest the start (v0.1's shelf_mid_to_side had no solution).\n"
            "# Robot: Universal Robots' UR5e description (BSD-3-Clause), with foam spheres fitted to its collision meshes and Universal\n"
            "# Robots' self-collision pairs (scripts/sets/make_ur5e_spheres.py; the same files as the UR5e sets).\n"
-           "# Limits (docs/decisions.md, 3): 180 deg/s on every joint (UR5e datasheet; Universal Robots' ur_description joint_limits.yaml);\n"
+           "# Limits (docs/record/decisions.md, 3): 180 deg/s on every joint (UR5e datasheet; Universal Robots' ur_description joint_limits.yaml);\n"
            "# 5 rad/s^2, Universal Robots' ur_moveit_config joint_limits.yaml (chosen conservatively; UR publishes no acceleration limit);\n"
            "# 500 rad/s^3: no published source, one value for every planner.\n"
            "# VAMP needs a build with the ur5e module: scripts/build/build_vamp.sh. Written by scripts/sets/make_ur5e_example.py.\n")

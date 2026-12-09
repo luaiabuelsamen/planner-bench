@@ -69,8 +69,8 @@
    "curobo-v2",
    "curobo-cubic"
   ],
-  "carried_rule": "records judged under an earlier rule, carried because G4 changes no verdict of the entry's stored trajectories (docs/runs.md, G4 re-judge)",
-  "identical_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+  "carried_rule": "records judged under an earlier rule, carried because G4 changes no verdict of the entry's stored trajectories (docs/record/runs.md, G4 re-judge)",
+  "identical_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
  },
  "limits": {
   "velocity": [
@@ -14330,7 +14330,7 @@
      "path_dispersion_rel": 0.0
     }
    },
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   },
   "ptp": {
    "label": "PTP (trapezoidal)",
@@ -29202,7 +29202,7 @@
     }
    ],
    "repeat": {},
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   },
   "lin": {
    "label": "LIN (trapezoidal)",
@@ -31789,7 +31789,7 @@
     }
    ],
    "repeat": {},
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   },
   "vamp": {
    "label": "VAMP",
@@ -46273,7 +46273,7 @@
      "path_dispersion_rel": 0.14114517020090891
     }
    },
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   },
   "vamp-prm": {
    "label": "VAMP PRM",
@@ -60761,7 +60761,7 @@
      "path_dispersion_rel": 0.28304254129528095
     }
    },
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   },
   "vamp-fcit": {
    "label": "VAMP FCIT*",
@@ -79128,7 +79128,7 @@
      "path_dispersion_rel": 0.14484883988660183
     }
    },
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   },
   "vamp-aorrtc": {
    "label": "VAMP AORRTC",
@@ -97760,7 +97760,7 @@
      "path_dispersion_rel": 0.049769987066097206
     }
    },
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   },
   "vamp-grrtstar": {
    "label": "VAMP RRT*",
@@ -116681,7 +116681,7 @@
      "path_dispersion_rel": 0.07599335142451859
     }
    },
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   },
   "ompl-rrtconnect": {
    "label": "OMPL RRT-Connect",
@@ -131308,7 +131308,7 @@
      "path_dispersion_rel": 0.165033355676693
     }
    },
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   },
   "ompl-rrtconnect-fine": {
    "label": "OMPL RRT-Connect (fine edge check)",
@@ -145930,7 +145930,7 @@
      "path_dispersion_rel": 0.165033355676693
     }
    },
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   },
   "ompl-prm": {
    "label": "OMPL PRM",
@@ -160552,7 +160552,7 @@
      "path_dispersion_rel": 0.18369755543791233
     }
    },
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   },
   "ompl-kpiece": {
    "label": "OMPL KPIECE",
@@ -175179,7 +175179,7 @@
      "path_dispersion_rel": 0.18548964076895685
     }
    },
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   },
   "ompl-rrtstar": {
    "label": "OMPL RRT*",
@@ -192690,7 +192690,7 @@
      "path_dispersion_rel": 0.2205464839922813
     }
    },
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   },
   "ompl-bitstar": {
    "label": "OMPL BIT*",
@@ -211889,7 +211889,7 @@
      "path_dispersion_rel": 0.1577625045950251
     }
    },
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   },
   "chomp": {
    "label": "CHOMP (MoveIt)",
@@ -225988,7 +225988,7 @@
      "path_dispersion_rel": 0.0
     }
    },
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   },
   "chomp-det": {
    "label": "CHOMP (MoveIt, deterministic)",
@@ -236346,7 +236346,7 @@
      "path_dispersion_rel": 0.0
     }
    },
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   },
   "stomp": {
    "label": "STOMP",
@@ -244430,7 +244430,7 @@
      "path_dispersion_rel": 0.009345775481748256
     }
    },
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   },
   "trajopt": {
    "label": "TrajOpt",
@@ -259244,7 +259244,7 @@
      "path_dispersion_rel": 0.0
     }
    },
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   },
   "trajopt-margin": {
    "label": "TrajOpt (car-seat example settings)",
@@ -267738,7 +267738,7 @@
      "path_dispersion_rel": 0.0
     }
    },
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   },
   "pyroki": {
    "label": "PyRoki",
@@ -274896,7 +274896,7 @@
      "path_dispersion_rel": 5.723662729237166e-05
     }
    },
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   },
   "curobo": {
    "label": "cuRobo",
@@ -285284,7 +285284,7 @@
      "path_dispersion_rel": 0.0
     }
    },
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   },
   "curobo-default": {
    "label": "cuRobo v0.7, default LINEAR_CUDA output (diagnostic)",
@@ -295886,7 +295886,7 @@
     }
    ],
    "repeat": {},
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   },
   "curobo-patched": {
    "label": "cuRobo (patched)",
@@ -306274,7 +306274,7 @@
      "path_dispersion_rel": 0.0
     }
    },
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   },
   "curobo-v2": {
    "label": "cuRoboV2",
@@ -315132,7 +315132,7 @@
      "path_dispersion_rel": 0.0
     }
    },
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   },
   "curobo-cubic": {
    "label": "cuRobo v0.7, CUBIC output (diagnostic)",
@@ -323356,10 +323356,10 @@
     }
    ],
    "repeat": {},
-   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+   "gate_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
   }
  },
- "note": "R13 (docs/runs.md, fourth review); nothing planned again",
+ "note": "R13 (docs/record/runs.md, fourth review); nothing planned again",
  "problem_set": "ur5e_pillars",
  "tier": "full",
  "best_known": {

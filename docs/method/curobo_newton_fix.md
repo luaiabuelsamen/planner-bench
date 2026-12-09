@@ -28,7 +28,7 @@ they set it to 5000000.0, and the buffer that holds `best_cost` is created fille
 instead of ones times 5000000.0. Nothing else changes. The patched build is kept outside this repository.
 
 **Results with the fix:**
-- **UR5e example:** cuRobo solves 4 of 6 queries, all passing the gate (`docs/results_ur5e_curobo_fixed.json`). The other two:
+- **UR5e example:** cuRobo solves 4 of 6 queries, all passing the gate (`docs/record/early/results_ur5e_curobo_fixed.json`). The other two:
   - `shelf_mid_to_side` has no solution (see the README).
   - In `pillars_left_to_right`, the goal lies inside the lamp's bounding box, which is how cuRobo receives sphere obstacles.
 - **Panda example:** unchanged, 5 of 6.

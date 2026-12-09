@@ -24,7 +24,7 @@ def test_set_loads_whole_with_no_start_or_goal_in_collision(name):
     fam = {q.scene_name for q in s.queries}
     assert fam == ({"exact", "random"} if name in ("ur5e_rail_pillars", "ur5e_rail_free", "ur5e_pillars") else
                    {"bookshelf_small", "bookshelf_tall", "bookshelf_thin", "box", "cage", "table_pick", "table_under_pick"})
-    # Since the UR5e model of 2026-11-26 (docs/decisions.md, 1), the UR5e sets list the problems whose start or goal
+    # Since the UR5e model of 2026-11-26 (docs/record/decisions.md, 1), the UR5e sets list the problems whose start or goal
     # collides on it (problems.json, collide_on_model). The list must be exact: every listed problem collides, every
     # other start and goal is free, as every start and goal had to be before.
     ruled_out = json.loads((SETS[name].parent / "problems.json").read_text()).get("collide_on_model", {}).get("queries", {})

@@ -1,6 +1,6 @@
 # Running the GPU planners on a Jetson Orin
 
-`docs/results_gpu.json` came from the bundled example, with the `planners:` section below. Each planner runs in its own environment:
+`docs/record/early/results_gpu.json` came from the bundled example, with the `planners:` section below. Each planner runs in its own environment:
 - cuRobo v0.7.7 in a venv with NVIDIA's Jetson PyTorch build;
 - PyRoki in a venv with JAX 0.6.2 and the PyPI `jax-cuda12-plugin`;
 - VAMP from a local build.

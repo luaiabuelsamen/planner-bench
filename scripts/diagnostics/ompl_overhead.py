@@ -1,4 +1,4 @@
-"""Diagnostic D4 (docs/runs.md): what the Python call per collision check costs the benchmark's OMPL entries.
+"""Diagnostic D4 (docs/record/runs.md): what the Python call per collision check costs the benchmark's OMPL entries.
 
     source local/env.sh; PYTHONPATH=$VAMP_BUILD python scripts/diagnostics/ompl_overhead.py [--driver .ompl_build/build/ompl_driver] [--runs 5]
 

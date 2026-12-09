@@ -6,14 +6,29 @@
 pip install -e ".[vamp,ompl]"                 # the CPU planners with wheels or a short build
 planner-bench demo                            # the Panda problem set, every planner that works here, about a minute
 planner-bench bench --planners straight-line,ptp,lin,vamp,ompl-rrtconnect --seeds 5
-planner-bench report                          # docs/results.md and results/figures/
+planner-bench report                          # docs/results/ and results/figures/
 ```
 
 - `planner-bench demo` and `planner-bench run SETUP.yaml` plan, gate and write `table.md`, `figure.png` and `results.json` into `planner_bench_out/`.
-- `planner-bench bench` runs the planners of `benchmark/planners.yaml` on the two six-query examples (`--sets demo`, the default), on the five full problem sets (`--sets full`), or on the sets you name. `--subset r9` runs the pre-registered stratified subsample of each full set; the whole of them is about 1,700 problems and days of board time. `scripts/history/run_full.sh` is the full run as it was done here (one planner at a time, GPU idle checks, disk checks). Worker output (the 1 kHz trajectories) goes to `runs/<set>/<planner>/`; every measure goes to `results/<set>.json`. Planners that already ran are kept, so you can add one at a time. `--collect-only` recomputes the measures from the stored trajectories without planning.
+- `planner-bench bench` runs the planners of `benchmark/planners.yaml` on the two six-query examples (`--sets demo`, the default), on the five full problem sets (`--sets full`), or on the sets you name. `--subset r9` runs the pre-registered stratified subsample of each full set; the whole of them is about 1,700 problems and days of board time. `scripts/history/run_full.sh` is the full run as it was done here (one planner at a time, GPU idle checks, disk checks). Worker output (the 1 kHz trajectories) goes to `runs/<set>/<planner>/`; every measure goes to `results/<set>.json` (an example's to `results/examples/<name>.json`). Planners that already ran are kept, so you can add one at a time. `--collect-only` recomputes the measures from the stored trajectories without planning.
 - `planner-bench report` writes every table and figure from `results/*.json`.
 
 Each planner runs in its own process, with the interpreter and environment its entry names, so cuRobo can stay in its own CUDA environment.
+
+## What needs runs/
+
+`runs/` holds the trajectories and worker output behind the results (about 7 GB). It is **not in git**; it is kept
+beside the repository and archived separately. `runs/MANIFEST.json` lists, for every results file and figure, the
+`runs/` folders it was computed from, and marks which folders a current number rests on.
+
+- **Need only `results/` (work in a fresh clone):** `planner-bench report` (docs/results/, results/summary.json,
+  results/figures/, the generated blocks of README.md and docs/method/planners.md), `python scripts/figures/figs.py` and
+  `python scripts/figures/fig_system.py` (docs/figs/), and the test suite.
+- **Need `runs/`:** `planner-bench bench --collect-only` (a results file, again from the stored trajectories),
+  `planner-bench track NAME --collect-only` (a track's results file), `python scripts/rejudge/rejudge.py`
+  (results/diagnostics/rejudge_current_rule.json), `python scripts/run/torque_from_runs.py` (results/tracks/torque.json),
+  `python scripts/run/merge.py` (a run's rows into results/) and `python scripts/diagnostics/curobo_interpolation.py`.
+  Planning itself writes `runs/`: `planner-bench bench` and `scripts/run/plan.sh`.
 
 ## What each planner needs
 
@@ -43,7 +58,7 @@ export PYROKI_SITE=/path/to/pyroki_site                     # the sm_87 shim, be
 export PYROKI_CUDNN=/path/to/pyroki-venv/lib/python3.10/site-packages/nvidia/cudnn/lib
 export CUROBO_PYTHON=/path/to/curobo-venv/bin/python
 export CUROBO_SRC=/path/to/curobo/src                       # v0.7.7 as released
-export CUROBO_PATCHED_SRC=/path/to/patched/curobo/src       # with docs/curobo_newton_fix.md applied
+export CUROBO_PATCHED_SRC=/path/to/patched/curobo/src       # with docs/method/curobo_newton_fix.md applied
 export CUROBO_V2_PYTHON=/path/to/curobo-v2-venv/bin/python  # cuRoboV2 (v0.8), its own environment
 ```
 
@@ -68,7 +83,7 @@ pytest -q        # CPU only; the VAMP, OMPL and CHOMP tests run when those are i
 
 ## Tracks
 
-Each track writes `results/tracks/NAME.json`; `planner-bench report` then adds its tables to `docs/results.md`, and `python scripts/figures/figs.py` draws its figure. What each measures: [measures.md](measures.md). What was run: [runs.md](runs.md), T1 to T5.
+Each track writes `results/tracks/NAME.json`; `planner-bench report` then adds its page to `docs/results/`, and `python scripts/figures/figs.py` draws its figure. What each measures: [measures.md](measures.md). What was run: [runs.md](../record/runs.md), T1 to T5.
 
 | Track | Command | Needs | Time on the Jetson |
 |---|---|---|---|
@@ -85,7 +100,7 @@ Each track writes `results/tracks/NAME.json`; `planner-bench report` then adds i
 
 ### Controller track on an x86 machine
 
-The controller track is preliminary (docs/decisions.md, decision 4): on the Jetson it ran under processor emulation,
+The controller track is preliminary (docs/record/decisions.md, decision 4): on the Jetson it ran under processor emulation,
 in one of its two modes, and it is not run there again. Universal Robots' simulator image is amd64 only and runs
 natively on an x86-64 Linux machine with Docker; Universal Robots runs it in the CI of its own client library on
 GitHub's `ubuntu-24.04` runners. Pull the image when you run the track; do not store it with the benchmark or pass it on

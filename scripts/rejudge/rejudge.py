@@ -1,4 +1,4 @@
-"""G4 re-judge (docs/runs.md, "Fourth review"): every stored trajectory of the current results, under G3 as recorded
+"""G4 re-judge (docs/record/runs.md, "Fourth review"): every stored trajectory of the current results, under G3 as recorded
 and under G4. No planning.
 
     python scripts/rejudge/rejudge.py [--jobs 6] [--out results/diagnostics/rejudge_current_rule.json]

@@ -21,7 +21,7 @@ rail joint, are what the "rail mount" gets. Nothing is added for the fixed rail 
 
 The base against the upper arm cannot be checked with covering spheres: their meshes come within 0.02 mm at the
 shoulder (results/diagnostics/ur5e_base_upper_arm_pair.json), so the two covers overlap in every configuration. That
-pair is written into the four SRDFs as not checked (docs/runs.md, S3).
+pair is written into the four SRDFs as not checked (docs/record/runs.md, S3).
 
 Writes the base spheres into the four UR5e URDFs (sets/ur5e_pillars, sets/ur5e_rail_pillars, sets/ur5e_rail_free,
 examples/ur5e_cell) under DIR (default: the repository's src/planner_bench), leaving every other sphere as it is, and the
@@ -116,7 +116,7 @@ def main():
             f"{ZMIN * 1e3:.0f} mm (the mounting flange), none below the mounting plane, by scripts/sets/add_ur5e_base_spheres.py.")
     for f in FILES:
         add(pkg / f, C, R, note)
-    for f in SRDFS:                       # the base against the upper arm is not checked (docs/runs.md, S3)
+    for f in SRDFS:                       # the base against the upper arm is not checked (docs/record/runs.md, S3)
         t = (pkg / f).read_text()
         if 'link1="base_link_inertia" link2="upper_arm_link"' not in t:
             (pkg / f).write_text(t.replace("</robot>", PAIR + "</robot>"))

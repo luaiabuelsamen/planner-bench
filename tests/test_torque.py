@@ -99,7 +99,7 @@ def test_summary_counts_only_rated_payloads():
 
 def test_static_torques_agree_with_universal_robots_own_controller(ur5e):
     """At rest at this configuration, with no payload, the UR controller simulator (URControl 10.x, robot type UR5e)
-    reported these target joint torques over RTDE (`target_moment`); recorded 2026-11-24, docs/runs.md, T3 amendment 2.
+    reported these target joint torques over RTDE (`target_moment`); recorded 2026-11-24, docs/record/runs.md, T3 amendment 2.
     The configuration is the controller's reading rounded to a milliradian, hence the tolerance."""
     _, d = ur5e
     q = np.array([-1.679, -2.706, -0.546, 1.26, -1.992, -0.561])

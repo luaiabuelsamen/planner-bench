@@ -240,7 +240,7 @@ def distributions(results, path):
     cols = [("length_ratio_best", "path length ÷ best known", False, None), ("clearance_min_m", "closest approach to an obstacle (mm)", False, 1e3),
             ("jerk_int_sq", "∫jerk² as executed (rad²/s⁵, log),\nonly entries that time their own trajectory", True, None)]
     from . import entries
-    own = lambda n: bool(entries.about().get(n, {}).get("own_timing"))      # docs/measures.md: jerk of anyone else is the harness's time law
+    own = lambda n: bool(entries.about().get(n, {}).get("own_timing"))      # docs/method/measures.md: jerk of anyone else is the harness's time law
     recs, label = {}, {}
     for res in results.values():
         for n, p in res["planners"].items():

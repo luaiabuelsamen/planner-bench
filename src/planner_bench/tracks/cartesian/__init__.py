@@ -56,7 +56,7 @@ TOOL_ACC = 1.0                 # m/s^2: the tool acceleration and deceleration e
 MIDDLE = (0.25, 0.75)          # the part of the path length over which the speed measures are taken
 PROBLEMS = Path(__file__).with_name("problems.json")
 CANNOT = ("too_fast", "blocked", "unreachable")
-# docs/runs.md, T2 amendment 1: labelled too fast by the generator, but the fast section is outside the middle half of
+# docs/record/runs.md, T2 amendment 1: labelled too fast by the generator, but the fast section is outside the middle half of
 # the path, where the speed is measured, so the commanded speed can be held there. Not scored.
 WITHDRAWN = {"arc_too_fast_0": "the fast section is outside the middle half of the path",
              "sequence_too_fast_0": "the fast section is outside the middle half of the path"}

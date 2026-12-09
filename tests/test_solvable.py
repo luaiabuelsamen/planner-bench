@@ -1,4 +1,4 @@
-"""Every bundled query has a solution: VAMP RRT-Connect, long budget, several sampler offsets (docs/runs.md, R4).
+"""Every bundled query has a solution: VAMP RRT-Connect, long budget, several sampler offsets (docs/record/runs.md, R4).
 
 A query that no planner can solve says nothing about the planners. Skipped when VAMP, or the robot's module, is missing.
 Slow only when a query is hard: a solvable query is usually found in milliseconds.

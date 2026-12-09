@@ -4,12 +4,12 @@
 #   scripts/run/ursim_controller.sh log > runs/tracks/controller/controller_stream.log     the controller's log, after a run
 #   scripts/run/ursim_controller.sh stop
 #
-# WARNING (found 2026-11-24, docs/runs.md, T3 amendment 3): on the Jetson's 5.15 kernel every start of this container leaves
+# WARNING (found 2026-11-24, docs/record/runs.md, T3 amendment 3): on the Jetson's 5.15 kernel every start of this container leaves
 # its 1.5 GB in-memory image store pinned in the kernel after the container is removed (emulated amd64 programs run from an
 # overlay filesystem are never released). Ten starts took about 14 GB; only a reboot gives it back. Do not use this on a
 # shared board without a plan for that.
 #
-# What this runs, and what it does not (docs/runs.md, T3):
+# What this runs, and what it does not (docs/record/runs.md, T3):
 # - Image universalrobots/ursim_polyscopex:10.14.0. It is a Docker-in-Docker image for arm64 whose inner images
 #   (controller, user interface, services) are all amd64: on an aarch64 host they run under QEMU user emulation
 #   (the host needs qemu-x86_64 registered in binfmt_misc).

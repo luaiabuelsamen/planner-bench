@@ -1,4 +1,4 @@
-"""Item 7d of the third review (docs/runs.md, R12): new start and goal configurations, by IK on the current UR5e model,
+"""Item 7d of the third review (docs/record/runs.md, R12): new start and goal configurations, by IK on the current UR5e model,
 for the `ur5e_rail_pillars` problems whose start or goal collides on it, for the same tool poses.
 
     python scripts/sets/recover_rail_pillars_ik.py [--write]

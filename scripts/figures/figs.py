@@ -29,6 +29,7 @@ from matplotlib.transforms import offset_copy  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from planner_bench import entries, stats  # noqa: E402
+from planner_bench.glossary import plain  # noqa: E402
 from planner_bench import gate as _gate  # noqa: E402
 from planner_bench.tracks import cycle as _cycle  # noqa: E402
 
@@ -39,7 +40,7 @@ plt.rcParams.update({"font.family": ["Times New Roman", "Liberation Serif", "Dej
 INK = "#111111"; MUTE = "#555555"; RULE = "#e0e0e0"
 FAM = ["#0072B2", "#009E73", "#D55E00"]; TINT = ["#a9cbe3", "#a6d9c8", "#f0c0a0"]
 FAMKEY = {"vamp": 0, "ompl": 1, "optimisation": 2}
-# the five full problem sets; the six-query examples are in docs/results.md. The pooled figures and columns rest on the four
+# the five full problem sets; the six-query examples are in docs/results/index.md. The pooled figures and columns rest on the four
 # sets with obstacles (POOLED); `ur5e_rail_free`, whose only obstacle is the arm's mounting plane, is shown on its own and never
 # pooled (fourth review, item A: pooled, its easy problems lifted the optimisers' Solved share by up to 11.5 points).
 ALL_SETS = ("panda_mbm", "ur5_mbm", "ur5e_rail_pillars", "ur5e_pillars", "ur5e_rail_free")
@@ -240,7 +241,7 @@ rowfig([
     col("Closest approach", "mm to an obstacle", lambda k: med(k, lambda r: None if r["metrics"].get("clearance_min_m") is None else 1e3 * r["metrics"]["clearance_min_m"]),
         better="high", xlim=(0, 45), ticks=[0, 20, 40], mmd=1, mmd_text="1 mm"),
     # seconds of motion of the trajectory that passed the gate: the planner's own timing where it has one, otherwise the
-    # harness's time law (for the sampling planners it stops at every waypoint: docs/measures.md). No ring: who timed it differs.
+    # harness's time law (for the sampling planners it stops at every waypoint: docs/method/measures.md). No ring: who timed it differs.
     col("Trajectory duration", "s of motion, as executed", lambda k: med(k, lambda r: r.get("t_exec_r2_s")), xlim=(0, 8), ticks=[0, 4, 8],
         why="who timed the trajectory differs between entries")],
     "fig_quality")
@@ -342,7 +343,7 @@ rowlabels(ax, rows, heads, -0.318, -0.305); save(fig, "fig_scenes")
 # ---------- 4. solved within time: one labelled line per family (its best by solved share), a band for the family's range ----------
 T0, T1 = 1e-3, 30.0
 GRID = np.logspace(np.log10(T0), np.log10(T1), 400)
-BUDGETS = [(1.0, "1 s"), (10.0, "10 s"), (30.0, "30 s")]     # the time budgets in use (docs/planners.md): where they cut a curve
+BUDGETS = [(1.0, "1 s"), (10.0, "10 s"), (30.0, "30 s")]     # the time budgets in use (docs/method/planners.md): where they cut a curve
 
 
 def curve(k, s):
@@ -510,7 +511,7 @@ if CT:
         col("Honest refusal", "% of unholdable paths", lambda k: pct(k, "cannot", "refused"), better="high", **PCT, mmd=5, mmd_text="5 percentage points")],
         "fig_cartesian", height=1.75, groups=CG, eligible=lambda k: CE[k]["speed_input"], axes=(0.19, 0.56))   # the ring: only entries that take a tool speed
 
-# ---------- the controller track (run T3) is preliminary and has no figure: docs/results.md says why ----------
+# ---------- the controller track (run T3) is preliminary and has no figure: docs/results/index.md says why ----------
 
 # ---------- 9. whole pick-and-place cycles (run T4) ----------
 CY = track("cycle")
@@ -653,7 +654,7 @@ def carried_caption():
                 "cannot be judged again): " + "; ".join(ABOUT[k]['name'] for k in carried)
                 + f". G4 applied to every stored trajectory of the run each of these rows rests on ({n:,}: R12's kept tenth for the rows carried "
                 f"from G3, R10's kept tenth and R9's for the others) changes {ch} verdict{'s' if ch != 1 else ''}; R9's and R10's clamped-cubic "
-                f"trajectories of the spline-timed entries, which no row rests on, do change ([docs/runs.md](../runs.md), G4 re-judge).")
+                f"trajectories of the spline-timed entries, which no row rests on, do change ([docs/record/runs.md](../record/runs.md), G4 re-judge).")
     if ident:
         old = {}                                            # rows on a UR set whose records are R10's, carried under G3 before G4
         for k, sts in ident.items():
@@ -676,13 +677,13 @@ def gallery():
                "rule, G4, or R12 under G3), computed before that run deleted its trajectories; for the Panda and UR5 entries planned in neither, the "
                "earlier run's stored trajectories (R9; 1 or 2 runs per problem) judged again under G4. R12's rows on the UR robots are G3 records that "
                "G4 judges identically there; R12's Panda rows of CHOMP, TrajOpt (both settings) and PyRoki are carried, G4 changing none of their "
-               "stored verdicts ([docs/runs.md](../runs.md), T8 and the G4 re-judge)")
+               "stored verdicts ([docs/record/runs.md](../record/runs.md), T8 and the G4 re-judge)")
     drop = lambda f: (" Left out because a record of theirs is not under the gate's current rule: " + ", ".join(ABOUT[k]["name"] for k in DROPPED[f]) + ".") if DROPPED.get(f) else ""
     if CY:
         per = ", ".join(f"{len({r['cycle'] for p in s['planners'].values() for r in p.get('records', [])})} {TITLE.get(st, st)}" for st, s in CY["sets"].items())
         nb = len(BLOCKED); bl = ", ".join(f"{sum(1 for b in BLOCKED if b[0] == st)} of {TITLE.get(st, st)}" for st in CY["sets"] if any(b[0] == st for b in BLOCKED))
         cyctext = (f"{len(ALLCYC)} cycles ({per}) of five legs built from existing queries of the problem sets (the track's own pre-registered problem set; "
-               f"runs and rules in [docs/runs.md](../runs.md), T7). {nb} of them ({bl}) have a leg whose start or goal collides on the current model, so no entry "
+               f"runs and rules in [docs/record/runs.md](../record/runs.md), T7). {nb} of them ({bl}) have a leg whose start or goal collides on the current model, so no entry "
                f"can complete them: they are left out of the share completed, which is over the other {len(ALLCYC) - nb}.") if nb else f"{len(ALLCYC)} cycles ({per})."
         nm = len(NOMOTION)
         NMFAIL = {k: n for k in ROWS if (n := sum(1 for st, s in CY["sets"].items() for r in (s["planners"].get(k) or {}).get("records", [])
@@ -693,7 +694,7 @@ def gallery():
                        "with a single sample would fail the gate's minimum length, so a leg the entry answered (returned a trajectory) counts as passed, "
                        "at no time, while a leg the planner failed with its own error stays failed and its cycle is not completed"
                        + (" (legs failed so: " + "; ".join(f"{ABOUT[k]['name']} {n}" for k, n in sorted(NMFAIL.items(), key=lambda x: -x[1])) + ")" if NMFAIL else "")
-                       + " ([docs/runs.md](../runs.md), T8 amendment 1, revised after the fifth review)." if nm else ""))
+                       + " ([docs/record/runs.md](../record/runs.md), T8 amendment 1, revised after the fifth review)." if nm else ""))
     else:
         cyctext = "No cycle results."
     SECARRIED = ""
@@ -711,22 +712,22 @@ def gallery():
 
 Drawn by `scripts/figures/figs.py` and `scripts/figures/fig_system.py` from `results/*.json`; names and counts come from `benchmark/planners.yaml`. Do not edit this file: it is written by `scripts/figures/figs.py`.
 
-**What the results figures rest on:** {S}. Each figure draws {len(ROWS)} of the {c['planner_entries']} planner entries; the other {c['planner_entries'] - len(ROWS)} (a second setting or build of an entry that is drawn) and the {c['baselines']} baselines are in [docs/results.md](../results.md).
+**What the results figures rest on:** {S}. Each figure draws {len(ROWS)} of the {c['planner_entries']} planner entries; the other {c['planner_entries'] - len(ROWS)} (a second setting or build of an entry that is drawn) and the {c['baselines']} baselines are in [docs/results/index.md](../results/index.md).
 
 **How to read a row figure.**
 - One row per planner, one column per measure, one colour per family: blue for VAMP's samplers, green for OMPL's, orange for the optimisers.
 - The dot is the median over that planner's own solved runs and the bar is the middle half of them. In a column that is a share (a percentage), the bar is the 95% interval of the share.
 - "Solved" means the trajectory passed the 1 kHz gate within 30 s, with a penetration of at most {TOL_MM:g} mm accepted (the stated tolerance, the same for every planner; the zero-tolerance counts are in the tables).
 - A bar or dot that would leave the axis is cut there and marked with a small arrowhead.
-- **The black ring** marks the best entry of a column only where (1) its 95% interval and the runner-up's do not overlap, (2) the two values differ by at least the column's minimum meaningful difference (listed at the end of this page), and (3) both entries solve at least half their runs. Otherwise there is no ring. Intervals: for a share, the wider of the Wilson interval on runs and a bootstrap over problems; for a median, a bootstrap over problems. Time is ringed only on the planner's own planning time, never on a time that includes the harness's. A column whose values have no interval, or that has no stated difference, never has a ring. In the spread columns, an entry whose repeats returned the same path every time (SAME_PATH_LIST, read from the results) is never ringed, and neither is an entry that ran to its iteration or time cap in more than half its runs (FIXED_LIST, read from the results: [docs/planners.md](../planners.md)) for its time spread.
-- **STOMP\\*** is the ros-industrial STOMP library's optimiser with the task (noise, cost, filter) of MoveIt's stomp_moveit re-implemented here, because stomp_moveit does not exist for this ROS version ([docs/planners.md](../planners.md)).
-- OMPL's times include a Python call per collision check and are upper bounds for OMPL: OMPL_SENTENCE ([docs/planners.md](../planners.md)).
+- **The black ring** marks the best entry of a column only where (1) its 95% interval and the runner-up's do not overlap, (2) the two values differ by at least the column's minimum meaningful difference (listed at the end of this page), and (3) both entries solve at least half their runs. Otherwise there is no ring. Intervals: for a share, the wider of the Wilson interval on runs and a bootstrap over problems; for a median, a bootstrap over problems. Time is ringed only on the planner's own planning time, never on a time that includes the harness's. A column whose values have no interval, or that has no stated difference, never has a ring. In the spread columns, an entry whose repeats returned the same path every time (SAME_PATH_LIST, read from the results) is never ringed, and neither is an entry that ran to its iteration or time cap in more than half its runs (FIXED_LIST, read from the results: [docs/method/planners.md](../method/planners.md)) for its time spread.
+- **STOMP\\*** is the ros-industrial STOMP library's optimiser with the task (noise, cost, filter) of MoveIt's stomp_moveit re-implemented here, because stomp_moveit does not exist for this ROS version ([docs/method/planners.md](../method/planners.md)).
+- OMPL's times include a Python call per collision check and are upper bounds for OMPL: OMPL_SENTENCE ([docs/method/planners.md](../method/planners.md)).
 
 ## How the benchmark works
 ![Block diagram: problem, planners, one gate, measures](fig_system.png)
 
 ## Quality
-{SP}.{free_note()} Solved share with its 95% interval (the small tick is the share as returned, before the gate's uniform slow-down, where it differs), the planner's own planning time, the time to a 1 kHz trajectory (planning plus the harness's time-parameterisation), path length, closest approach to an obstacle, and the seconds of motion of the trajectory that passed the gate, as executed: timed by the planner where it times its own trajectory (cuRobo, PyRoki), otherwise by the harness, whose time law stops at every waypoint of the sampling planners' paths and puts its spline (a quintic that starts and ends at rest) through the optimisers' positions and through PyRoki's and cuRobo v0.7's timed knots ([docs/measures.md](../measures.md)); this column has no ring, because who timed it differs.{carried_caption()}{why_zero(ROWS, lambda k: recs(k), lambda r: None if r.get("solved_r2") else (r.get("why") or "not solved"), "fig_quality")}
+{SP}.{free_note()} Solved share with its 95% interval (the small tick is the share as returned, before the gate's uniform slow-down, where it differs), the planner's own planning time, the time to a 1 kHz trajectory (planning plus the harness's time-parameterisation), path length, closest approach to an obstacle, and the seconds of motion of the trajectory that passed the gate, as executed: timed by the planner where it times its own trajectory (cuRobo, PyRoki), otherwise by the harness, whose time law stops at every waypoint of the sampling planners' paths and puts its spline (a quintic that starts and ends at rest) through the optimisers' positions and through PyRoki's and cuRobo v0.7's timed knots ([docs/method/measures.md](../method/measures.md)); this column has no ring, because who timed it differs.{carried_caption()}{why_zero(ROWS, lambda k: recs(k), lambda r: None if r.get("solved_r2") else (r.get("why") or "not solved"), "fig_quality")}
 ![Solved, planning time, time to trajectory, path length, closest approach and trajectory duration for {len(ROWS)} planner entries](fig_quality.png)
 
 ## Cost and repeatability
@@ -738,7 +739,7 @@ Drawn by `scripts/figures/figs.py` and `scripts/figures/fig_system.py` from `res
 ![Planner by scene family grid](fig_scenes.png)
 
 ## Solved within time
-{S}. One panel per problem set, `ur5e_rail_free` (mounting plane only) last, (e); nothing is pooled. One labelled line per family and problem set: the family's entry that solves most there; the band is the range of the family's other entries. This is where the entries' different budgets show: the dotted lines are the time budgets in use (1 s for OMPL RRT\\*, at most 1 s for BIT\\*, 10 s per attempt for CHOMP and STOMP; every entry stops at 30 s, the right edge), and the entries with an iteration cap instead are listed in [docs/planners.md](../planners.md).
+{S}. One panel per problem set, `ur5e_rail_free` (mounting plane only) last, (e); nothing is pooled. One labelled line per family and problem set: the family's entry that solves most there; the band is the range of the family's other entries. This is where the entries' different budgets show: the dotted lines are the time budgets in use (1 s for OMPL RRT\\*, at most 1 s for BIT\\*, 10 s per attempt for CHOMP and STOMP; every entry stops at 30 s, the right edge), and the entries with an iteration cap instead are listed in [docs/method/planners.md](../method/planners.md).
 ![Share of runs solved within a given time, per problem set](fig_time.png)
 
 ## What cuRobo's 1 ms positions imply, by output and by window
@@ -753,7 +754,7 @@ Share of each planner's solved runs whose joint torques stay within the manufact
 Lines, arcs and blended sequences at a commanded tool speed: how often each entry holds path and speed, how far its plan leaves the path, how much it rounds corners, how far its speed is off, and whether it refuses paths that cannot be held; entries marked † take no tool speed and are scored on the path only (cuRobo v0.7, the patched build the track registered, also takes only lines at a fixed orientation); 42 tool paths of the track's own pre-registered set (run T2), one run each; all values are properties of the plan, not measured robot accuracy. Judged again under the gate's current rule ({((CT or {}).get('gate') or {}).get('rule') or _gate.RULE}; run T8, no planning): a plan that starts or stops with more than a quarter of the UR5e's acceleration limit fails, whatever its path.{why_zero(list(CT["entries"]) if CT else [], lambda k: [r for r in CT["entries"][k]["records"] if r.get("expect") == "feasible" and r.get("outcome") != "not supported"], lambda r: None if r.get("outcome") == "held" else (", ".join(r.get("violations") or []) or r.get("outcome")), "fig_cartesian", name=lambda k: SHORT.get(k, k)) if CT else ""}
 ![Path and speed held, path deviation, corner round-off, speed error and honest refusal for five Cartesian entries](fig_cartesian.png)
 
-The controller-in-the-loop track (run T3) is preliminary and has no figure; its tables, and the reasons, are in [docs/results.md](../results.md).
+The controller-in-the-loop track (run T3) is preliminary and has no figure; its tables, and the reasons, are in [docs/results/index.md](../results/index.md).
 
 ## Track: whole pick-and-place cycles
 {cyctext} Every leg is planned twice in fresh processes and judged at zero tolerance: cycles completed, planning plus motion time, the planning share of it, planning time from the median to the 99th percentile, and how often two runs of the same input give the same trajectory bit for bit.{drop("fig_cycle")}{why_zero(ROWS, lambda k: [r["passes"][0] for st, s_ in CY["sets"].items() for r in (s_["planners"].get(k) or {}).get("records", []) if (st, r["cycle"]) not in BLOCKED and (st, r["query"]) not in NOMOTION], lambda p: None if p.get("solved") else (p.get("why") or "not solved"), "fig_cycle",
@@ -764,7 +765,7 @@ The controller-in-the-loop track (run T3) is preliminary and has no figure; its 
 35 queries of the earlier run's problem sets (the track's own pre-registered set, run T5). The Panda rows, and on the UR5 the rows of the straight line, VAMP, OMPL, cuRobo V2 and the knot-timed optimisers that had runs fail on joint limits (CHOMP deterministic, STOMP, TrajOpt example settings, PyRoki, cuRobo v0.7 and its patched build), were planned again under the gate's current rule (G4, run T8); the other UR5 and the UR5e rows are G3 records that G4 judges identically there (a UR robot, no joint-limit failure), each planned against a scene whose obstacles are shifted by 2, 5, 10 or 20 mm and checked against the true scene (one run per problem and error size, zero tolerance): the share of its solved runs that collide, beside its closest approach to an obstacle when there is no error. That last column is not planned in this track: it is each entry's own runs on the same queries in the main benchmark, and where an entry's main records are carried from earlier runs, so is the column{SECARRIED} (labelled `carried: …` in `results/tracks/scene_error.json`); it is a geometric measure, and the gate's current rule changes no verdict of those entries' stored trajectories.{drop("fig_scene_error")}
 ![Share of solved runs that collide with the true scene at four error sizes, and closest approach without error](fig_scene_error.png)
 """
-    sent = _tables.recheck_sentence(D) + " Every set, at its own limits, under the gate's current rule; runs and rules in [docs/runs.md](../runs.md). Up to v0.6 this figure was drawn from run D3 (the replaced UR5e model and 12 rad/s²); D3's own table stays in [docs/results.md](../results.md)."
+    sent = _tables.recheck_sentence(D) + " Every set, at its own limits, under the gate's current rule; runs and rules in [docs/record/runs.md](../record/runs.md). Up to v0.6 this figure was drawn from run D3 (the replaced UR5e model and 12 rad/s²); D3's own table stays in [docs/results/index.md](../results/index.md)."
     D4F = "results/diagnostics/ompl_overhead.json"; ompl = "the factor was not measured"
     if os.path.exists(D4F):
         from planner_bench import tables
@@ -775,7 +776,7 @@ The controller-in-the-loop track (run T3) is preliminary and has no figure; its 
         figs.setdefault(f, []).append(f"  - {c}: {m}" + (f"; ringed: {ABOUT[b]['name'] if b in ABOUT else b}" if b else ""))
     rings = "\n\n## Minimum meaningful difference, per figure and column\n\nTwo values closer than this are not called different, whatever their intervals. Each line also names the entry ringed, if any.\n\n" + "\n".join(
         f"- `{f}`\n" + "\n".join(v) for f, v in figs.items()) + "\n"
-    Path("docs/figs/README.md").write_text(t.replace("RECHECK_SENTENCE", sent).replace("OMPL_SENTENCE", ompl).replace("SAME_PATH_LIST", names(SAME_PATH)).replace("FIXED_LIST", names([k for k in ROWS if (EFFORT.get(k) or {}).get("mostly_at_cap")])) + rings)
+    Path("docs/figs/README.md").write_text(plain(t.replace("RECHECK_SENTENCE", sent).replace("OMPL_SENTENCE", ompl).replace("SAME_PATH_LIST", names(SAME_PATH)).replace("FIXED_LIST", names([k for k in ROWS if (EFFORT.get(k) or {}).get("mostly_at_cap")])) + rings))
 
 
 gallery()

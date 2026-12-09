@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 
 NAMES = ("torque", "cartesian", "controller", "cycle", "scene_error")
-# Tracks whose results are preliminary: a section in docs/results.md that says so and why, and no figure.
+# Tracks whose results are preliminary: a section in docs/results/index.md that says so and why, and no figure.
 PRELIMINARY = {
     "controller": [
         "Universal Robots' controller simulator ran under processor emulation (its amd64 images on an arm64 board, slower "
@@ -21,8 +21,8 @@ PRELIMINARY = {
         "whether the lag and the deviations come from the controller or from the client is not settled.",
         "The cause of the large deviations on plans that run near the joint speed limit is inferred, not shown.",
         "Its UR5e trajectories were planned on the sphere model and the 12 rad/s^2 limit that decisions 1 and 3 replaced "
-        "(docs/decisions.md); it is not run again on this board (decision 4). How to run it on an x86 machine: "
-        "docs/running.md, \"Controller track on an x86 machine\".",
+        "(docs/record/decisions.md); it is not run again on this board (decision 4). How to run it on an x86 machine: "
+        "docs/method/running.md, \"Controller track on an x86 machine\".",
     ],
 }
 

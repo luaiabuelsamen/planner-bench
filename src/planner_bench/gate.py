@@ -1,4 +1,4 @@
-"""The 1 kHz gate, identical for every planner (rule G4, docs/runs.md "Fourth review"; G3 before it; docs/gate.md).
+"""The 1 kHz gate, identical for every planner (rule G4, docs/record/runs.md "Fourth review"; G3 before it; docs/method/gate.md).
 
 G4 differs from G3 only where jerk is judged (the Panda) and in the harness spline (traj.spline_through):
   - rest: the end acceleration tolerance is REST_ACC_FRAC of the limit on every robot (G3 raised it where jerk is judged
@@ -29,7 +29,7 @@ planner: a trajectory that starts or ends moving steps in velocity where the pad
 difference sees; one that stops with acceleration left steps in acceleration, which the jerk difference sees. The rest
 condition adds the small residual motion those differences cannot resolve.
 
-Positions only (docs/decisions.md, decision 2). Velocity, acceleration and jerk are central differences of the padded
+Positions only (docs/record/decisions.md, decision 2). Velocity, acceleration and jerk are central differences of the padded
 1 kHz positions at one step for every planner, H_STEP = 2 samples (2 ms):
     v(t) = [q(t+h) - q(t-h)] / 2h                         (4 ms footprint)
     a(t) = [q(t+h) - 2 q(t) + q(t-h)] / h^2                (4 ms footprint)
@@ -53,7 +53,7 @@ import numpy as np
 
 from .traj import DT, Trajectory, slow_down
 
-RULE = "G4"      # the gate's rule (docs/runs.md): recorded with every verdict
+RULE = "G4"      # the gate's rule (docs/record/runs.md): recorded with every verdict
 TOL = 1.01       # velocity
 TOL_FD = 1.05    # acceleration and jerk, differenced from positions
 H_STEP = 2       # samples: the differencing step of velocity and acceleration, and of jerk where it is only reported, 2 ms
@@ -66,7 +66,7 @@ REST_ACC_FRAC = 0.25  # of the acceleration limit, at the first and the last sam
 MIN_SAMPLES = 3 * H_STEP + 1   # the one-sided rest differences span 3 steps (item 7a)
 SLOW_CAP = 10.0       # the largest slow-down tried
 SLOW_REL_TOL = 0.005  # the bisection stops when the bracket is narrower than 0.5%
-# The stated penetration tolerance, the same for every planner (docs/runs.md, run G1): 0.1 mm, the pose repeatability
+# The stated penetration tolerance, the same for every planner (docs/record/runs.md, run G1): 0.1 mm, the pose repeatability
 # of the least repeatable robot in the benchmark. A sphere that enters an obstacle, or another sphere, by no more than
 # this is reported with its depth and does not fail the `_tol` verdict; the zero-tolerance verdict is kept beside it.
 PEN_TOL = 1e-4

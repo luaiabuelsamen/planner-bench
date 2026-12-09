@@ -1,4 +1,4 @@
-"""Diagnostic D3 (docs/runs.md): what cuRobo v0.7's 1 ms positions imply, per output interpolation and per differencing window.
+"""Diagnostic D3 (docs/record/runs.md): what cuRobo v0.7's 1 ms positions imply, per output interpolation and per differencing window.
 
     python scripts/diagnostics/curobo_interpolation.py [--runs runs/diagnostics/curobo_interpolation] [--out results/diagnostics/curobo_interpolation.json]
 

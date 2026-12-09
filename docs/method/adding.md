@@ -29,11 +29,11 @@
    - **An improving planner** sets `anytime = True` and either puts `cost_trace: [(seconds, cost), ...]` in the info it returns or implements `trace(query)`.
 2. **Register it** in `REGISTRY` in `src/planner_bench/planners/__init__.py`.
 3. **List it** in `benchmark/planners.yaml`, with the interpreter it needs (`python:`) if it lives in its own environment. Give it a colour family and marker in `STYLE` in `src/planner_bench/plots.py`.
-4. **Write the run down** in `docs/runs.md` before running it, then:
+4. **Write the run down** in `docs/record/runs.md` before running it, then:
 
    ```bash
    planner-bench bench --planners mine     # runs it on every problem set, keeps the other planners' runs
-   planner-bench report                    # regenerates docs/results.md and the figures
+   planner-bench report                    # regenerates docs/results/ and the figures
    ```
 
 A test with a two-joint robot (`tests/data/`) is enough to check an adapter end to end: see `tests/test_adapters.py`.

@@ -1,4 +1,4 @@
-"""R13 (docs/runs.md, "Fourth review"): put R13's rows into the results files and mark every other row with how G4 treats it.
+"""R13 (docs/record/runs.md, "Fourth review"): put R13's rows into the results files and mark every other row with how G4 treats it.
 
     python scripts/run/merge.py [--r13 runs/planning/2026-12-06/results] [--results results]
 
@@ -24,7 +24,7 @@ from planner_bench.paths import results_file  # noqa: E402
 FILES = ("panda_mbm", "ur5_mbm", "ur5e_rail_pillars", "ur5e_rail_free", "ur5e_pillars", "panda_6", "ur5e_cell")
 PANDA = {"panda_mbm", "panda_6"}
 IDENT = ("G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, "
-         "and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)")
+         "and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)")
 
 
 def note(p, st):
@@ -59,12 +59,12 @@ def main():
         out = dict(src); out["planners"] = planners
         out["gate"] = dict(gate.rule_summary(), jerk_judged=(old.get("gate") or {}).get("jerk_judged"), carried=carried, identical_under_g4=ident,
                            carried_rule="records judged under an earlier rule, carried because G4 changes no verdict of the entry's stored "
-                                        "trajectories (docs/runs.md, G4 re-judge)",
+                                        "trajectories (docs/record/runs.md, G4 re-judge)",
                            identical_rule=IDENT)
         if new is not None:
             out["gate"]["jerk_judged"] = (new.get("gate") or {}).get("jerk_judged", out["gate"]["jerk_judged"])
         out.pop("best_known", None); runner.best_known(out)
-        out["note"] = "R13 (docs/runs.md, fourth review)" + (f"; planned again: {', '.join(k for k in planners if k not in carried + ident)}" if new else "; nothing planned again")
+        out["note"] = "R13 (docs/record/runs.md, fourth review)" + (f"; planned again: {', '.join(k for k in planners if k not in carried + ident)}" if new else "; nothing planned again")
         f.write_text(json.dumps(out, indent=1, default=float))
         print(st, "R13:", [k for k in planners if k not in carried + ident], "carried:", carried, "identical:", len(ident))
 

@@ -175,7 +175,7 @@ def torque_warnings(log_text):
 
 def run(host, results_dir="results", runs_dir="runs", limit=0, mode="stream"):
     """mode 'stream': one target per controller cycle sent over RTDE by this client (the registered run).
-    mode 'program': the same targets written into one controller program (docs/runs.md, T3 amendment 1)."""
+    mode 'program': the same targets written into one controller program (docs/record/runs.md, T3 amendment 1)."""
     import json
     import time
     from pathlib import Path

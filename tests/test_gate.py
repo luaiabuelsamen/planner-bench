@@ -119,7 +119,7 @@ def test_a_graze_that_is_also_too_fast_is_slowed_down_only_under_the_tolerance(t
     assert gate.slow_down_factor(r) is None and gate.slow_down_factor(r, tol=True) > 1
 
 
-# Decision 2 (docs/decisions.md): the gate judges positions only, differenced at 2 ms, never a planner's derivatives.
+# Decision 2 (docs/record/decisions.md): the gate judges positions only, differenced at 2 ms, never a planner's derivatives.
 def test_reported_derivatives_are_ignored(two_link):
     t = np.linspace(0, 0.3, 7); q = np.linspace(S, G, 7)
     fast = spline_through(t, q)                                    # far over the limits
@@ -137,7 +137,7 @@ def test_a_trajectory_exactly_at_its_limits_passes(two_link):
     assert r["valid"] and r["max_acc_ratio"] <= 1 + 1e-9          # ... and a difference over 4 ms never exceeds it
 
 
-# G3 (docs/runs.md), third review item 1: rest to rest is one rule for every planner. Up to v0.6 the test below
+# G3 (docs/record/runs.md), third review item 1: rest to rest is one rule for every planner. Up to v0.6 the test below
 # accepted a clamped stop (zero velocity, nonzero acceleration at the last sample): that was the finding. Changed openly
 # (CHANGELOG 0.7.0): a clamped stop now fails, and an end still moving fails as before.
 def _clamped(T=2.0):
@@ -278,7 +278,7 @@ def test_padding_makes_short_but_valid_trajectories_differencable(two_link):
     assert len(v) == gate.MIN_SAMPLES + 2 * gate.PAD - 2 * gate.H_STEP and np.abs(j).max() == 0
 
 
-# G4 (docs/runs.md, fourth review). Item C: on the Panda the rest tolerance is the same fraction of the acceleration
+# G4 (docs/record/runs.md, fourth review). Item C: on the Panda the rest tolerance is the same fraction of the acceleration
 # limit as on the UR robots, and jerk is judged at 1 ms, as Franka's controller differences commanded positions.
 def _panda():
     from pathlib import Path

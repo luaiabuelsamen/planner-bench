@@ -3,7 +3,7 @@
   ruckig_through(path)   a geometric path (waypoints) timed with Ruckig, rest to rest at each waypoint, each segment
                          exactly on the straight joint-space line the planner checked
   spline_through(t, q)   timed knots (an optimiser's output) through a quintic spline that starts and ends at rest
-                         (zero velocity and acceleration; G3, docs/runs.md; up to v0.6 a clamped cubic, which ends at
+                         (zero velocity and acceleration; G3, docs/record/runs.md; up to v0.6 a clamped cubic, which ends at
                          zero velocity but not zero acceleration)
   slow_down(traj, s)     the same trajectory played s times slower (R2)
 """

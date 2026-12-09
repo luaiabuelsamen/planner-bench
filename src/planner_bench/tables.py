@@ -1,6 +1,6 @@
 """Markdown tables of every measure, generated from results/<set>.json (never typed by hand).
 
-    planner-bench report        writes docs/results.md, results/summary.json and the figures (plots.py)
+    planner-bench report        writes docs/results/index.md, results/summary.json and the figures (plots.py)
 """
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .glossary import plain
 from .paths import EXAMPLE_NAMES
 from .report import RECHECK_TYPES, measures
 
@@ -20,7 +21,7 @@ SET_SHORT = {"panda_mbm": "Panda MBM", "ur5_mbm": "UR5 MBM", "ur5e_rail_pillars"
              "ur5e_pillars": "UR5e, pillars", "panda_6": "Panda example", "ur5e_cell": "UR5e example"}
 
 
-# The main run (docs/runs.md, R10) measured every trajectory and then deleted it, keeping those of every KEEP_EVERY-th
+# The main run (docs/record/runs.md, R10) measured every trajectory and then deleted it, keeping those of every KEEP_EVERY-th
 # problem of each set's subsample (scripts/history/run_r10.sh, KEEP=10; `bench --drop-trajectories --keep-every 10`).
 KEEP_EVERY = 10
 
@@ -35,7 +36,7 @@ def kept_note(results):
             f"set's subsample: {' + '.join(str(v) for v in kept.values())} = {sum(kept.values())} of {sum(r['queries'] for r in full.values())} problems, "
             "every run of every entry). Every trajectory was measured, with every measure in these tables, as soon as its planner had finished, and the "
             "others were then deleted: keeping all of them would have taken the board's disk below the free space it must keep. So a measure added "
-            "later can be computed on the kept tenth only. The main runs are R10 for the Panda and UR5 and R11 for the UR5e ([runs.md](runs.md)). "
+            "later can be computed on the kept tenth only. The main runs are R10 for the Panda and UR5 and R11 for the UR5e ([runs.md](../record/runs.md)). "
             "The torque track's UR5e rows were computed from R11's trajectories before they were deleted; its Panda and UR5 rows, and the "
             "controller track, rest on R9's trajectories, which were all kept.\n")
 
@@ -138,7 +139,7 @@ def success_table(rows):
 
 
 def time_table(rows):
-    """Time to an executable trajectory, split into the planner's own work and the harness's (docs/measures.md)."""
+    """Time to an executable trajectory, split into the planner's own work and the harness's (docs/method/measures.md)."""
     head = ["Planner", "Solved runs (n)", "Planning time, median [95% interval]", "Harness time (to 1 kHz, rescaling), median",
             "Time to trajectory, median [95% interval]", "quartiles", "Motion time as executed, median [95% interval]"]
     out = []
@@ -169,7 +170,7 @@ def quality_table(rows):
 
 def duration_table(rows):
     """Seconds of motion: as executed (the figure's column), and under the one spline law applied to every planner's path
-    (docs/measures.md says why that one is in the tables only)."""
+    (docs/method/measures.md says why that one is in the tables only)."""
     head = ["Planner", "Motion time as executed, median [95% interval]", "who timed it", "Under the one spline law (no stops; penalises corners), median [95% interval]"]
     from . import entries
     out = []
@@ -198,7 +199,7 @@ def jerk_table(rows):
 
 
 def carried_note(rows, st=None, results_dir="results"):
-    """Entries whose records were judged under an earlier gate rule and carried (docs/runs.md, G3 re-judge and R12),
+    """Entries whose records were judged under an earlier gate rule and carried (docs/record/runs.md, G3 re-judge and R12),
     with what G3 did to their stored trajectories (results/diagnostics/rejudge_rest_to_rest_rule.json). Third review, item 7e."""
     c = [r for r in rows if (r.get("gate_rule") or "").startswith(("carried", "R10"))]
     if not c:
@@ -211,7 +212,7 @@ def carried_note(rows, st=None, results_dir="results"):
     test = (f" G3 applied to every stored trajectory of these entries on this set ({n:,} runs: {', '.join(src)}) changes "
             f"{ch} verdict{'s' if ch != 1 else ''} (`results/diagnostics/rejudge_rest_to_rest_rule.json`)." if G else "")
     return ("\n**Carried, judged under an earlier rule:** " + ", ".join(r["label"] for r in c) + ". These entries were not planned "
-            "again under G3 (docs/runs.md, R12): their records are R10's, judged before decision 2, and R10 deleted their trajectories "
+            "again under G3 (docs/record/runs.md, R12): their records are R10's, judged before decision 2, and R10 deleted their trajectories "
             "after measuring them except every tenth problem's, so most of their runs cannot be judged again. Their time law (Ruckig) "
             "or their own (cuRobo V2) is unchanged by G3." + test + " Every other entry of this set was planned again under G3.\n")
 
@@ -229,7 +230,7 @@ SENS_DIR = "sensitivity_acc12"
 
 
 def sensitivity_section(results_dir, main):
-    """The UR5e at 12 rad/s^2 against 5 rad/s^2 on the same problems (docs/runs.md, R11s; docs/decisions.md, 3)."""
+    """The UR5e at 12 rad/s^2 against 5 rad/s^2 on the same problems (docs/record/runs.md, R11s; docs/record/decisions.md, 3)."""
     d = Path(results_dir) / SENS_DIR
     if not d.exists():
         return []
@@ -237,11 +238,11 @@ def sensitivity_section(results_dir, main):
     sens = load_results(d)
     out = ["\n## UR5e acceleration limit: 5 rad/s² (the results above) against 12 rad/s² (sensitivity)\n",
            "The same problems, entries and runs per query planned again with 12 rad/s² (the value used up to v0.5, from cuRobo's "
-           "configuration; docs/runs.md, R11s), everything else unchanged. Reported here only. Solved: runs passing the gate at "
+           "configuration; docs/record/runs.md, R11s), everything else unchanged. Reported here only. Solved: runs passing the gate at "
            "the stated tolerance; medians over each setting's own solved runs.\n",
            "**Not comparable row by row with the results above:** the 12 rad/s² runs (R11s) were judged under decision 2's rule, on "
            "the UR5e model before its base spheres; the 5 rad/s² columns are the current results (R12, rule G3, base spheres; some "
-           "entries carried). R11s was not run again in the third review (docs/runs.md, R12). The 12 rad/s² columns say what the "
+           "entries carried). R11s was not run again in the third review (docs/record/runs.md, R12). The 12 rad/s² columns say what the "
            "earlier rule and model gave at that limit, nothing more.\n"]
     for st, r12 in sens.items():
         if st not in main:
@@ -383,11 +384,62 @@ def scaling_table(results):
     return md(head, out)
 
 
+PAGES = [  # (file, title, test on a section's heading), in the order the index lists them
+    ("panda_mbm.md", "Panda, MotionBenchMaker", lambda h: h.endswith("(`panda_mbm`)")),
+    ("ur5_mbm.md", "UR5, MotionBenchMaker", lambda h: h.endswith("(`ur5_mbm`)")),
+    ("ur5e_rail_pillars.md", "UR5e on a rail, two pillars", lambda h: h.endswith("(`ur5e_rail_pillars`)")),
+    ("ur5e_rail_free.md", "UR5e on a rail, no obstacles", lambda h: h.endswith("(`ur5e_rail_free`)")),
+    ("ur5e_pillars.md", "UR5e, two pillars", lambda h: h.endswith("(`ur5e_pillars`)")),
+    ("examples.md", "the two examples", lambda h: h.endswith(("(`panda_6`)", "(`ur5e_cell`)"))),
+    ("sensitivity_ur5e_acceleration.md", "UR5e acceleration limit (sensitivity)", lambda h: h.startswith("UR5e acceleration limit")),
+    ("diagnostics.md", "diagnostics", lambda h: h.startswith("Diagnostic")),
+    ("track_torque.md", "payload and torque track", lambda h: h.startswith("Track: payload")),
+    ("track_cartesian.md", "Cartesian tool-path track", lambda h: h.startswith("Track: Cartesian")),
+    ("track_controller.md", "controller-in-the-loop track", lambda h: h.startswith("Track: controller")),
+    ("track_cycle.md", "pick-and-place cycle track", lambda h: h.startswith("Track: whole pick-and-place")),
+    ("track_scene_error.md", "scene-error track", lambda h: h.startswith("Track: scene-error")),
+]
+
+
+def results_pages(results):
+    """docs/results/ as pages: index.md (the problem sets, the figures, scaling, and a list of the pages), one page per
+    problem set, one for the examples, the sensitivity run, the diagnostics, and one per track. The text is results_md's,
+    cut at its sections."""
+    text = results_md(results)
+    head, *secs = text.split("\n## ")
+    pages = {"index.md": [head]}
+    for s in secs:
+        h = s.split("\n", 1)[0].strip()
+        name = next((f for f, _, test in PAGES if test(h)), "index.md")
+        pages.setdefault(name, []).append("## " + s)
+    out = {}
+    for f, title, _ in PAGES:
+        if f in pages:
+            body = "\n".join(x.rstrip("\n") + "\n" for x in pages[f])
+            out[f] = (f"# Results: {title}\n\nGenerated by `planner-bench report`; every page is listed in [the index](index.md).\n\n" + body)
+    listing = "\n## Pages\n\n" + "".join(f"- [{title[0].upper() + title[1:]}]({f})\n" for f, title, _ in PAGES if f in out)
+    listing += "- [Limitations](limitations.md) (written by hand)\n"
+    idx = "\n".join(x.rstrip("\n") + "\n" for x in pages["index.md"])
+    out["index.md"] = idx + listing
+    return {f: plain(s) for f, s in out.items()}        # run codes in words (glossary.py)
+
+
+def write_results_pages(results, doc):
+    """Write the results as pages into the directory doc (or as one file if doc ends in .md). Returns the files."""
+    doc = Path(doc)
+    if doc.suffix == ".md":
+        doc.write_text(plain(results_md(results))); return [doc]
+    doc.mkdir(parents=True, exist_ok=True); made = []
+    for f, s in results_pages(results).items():
+        (doc / f).write_text(s); made.append(doc / f)
+    return made
+
+
 def results_md(results):
     main = main_sets(results); demo = {st: r for st, r in results.items() if st not in main}
-    fig = lambda f, alt: f"\n![{alt}](../results/figures/{f}.png)\n"
+    fig = lambda f, alt: f"\n![{alt}](../../results/figures/{f}.png)\n"
     parts = ["# Results\n", "Generated by `planner-bench report` from `results/*.json`. Do not edit: change the results and regenerate. "
-             "What each measure means is in [measures.md](measures.md); what was run, and when, is in [runs.md](runs.md).\n",
+             "What each measure means is in [measures.md](../method/measures.md); what was run, and when, is in [runs.md](../record/runs.md).\n",
              "\n## Problem sets\n",
              md(["Set", "Robot joints", "Queries run", "Scene families", "Results file"],
                 [[f"{SET_TITLES.get(st, st)} (`{st}`)", str(r["dof"]), sample_note(r), ", ".join(r["scenes"]), f"`results/{'examples/' if st in EXAMPLE_NAMES else ''}{st}.json`"] for st, r in results.items()]),
@@ -412,7 +464,7 @@ def results_md(results):
                   f"{sample_note(res)}; {res['dof']} joints, {res['budget_s']:g} s budget. A run is one query planned once; "
                   f"each planner planned every query {' or '.join(str(s) for s in seeds)} time{'s' if seeds != [1] else ''}. Medians are over runs that passed the gate "
                   f"with penetrations of at most {(res.get('gate') or {}).get('penetration_tolerance_m', 0) * 1e3:g} mm accepted (the stated tolerance, "
-                  "[gate.md](gate.md)); the zero-tolerance count is beside it.\n",
+                  "[gate.md](../method/gate.md)); the zero-tolerance count is beside it.\n",
                   carried_note(rows, st, getattr(results, "dir", None) or "results"),
                   "\n### Success\n", success_table(rows), rest_note(rows),
                   "\n### Time\n", time_table(rows),
@@ -494,19 +546,19 @@ def update_readme(results, path="README.md"):
     if START not in s or END not in s:
         return False
     a, b = s.index(START) + len(START), s.index(END)
-    new = s[:a] + "\n" + readme_table(results) + s[b:]
+    new = s[:a] + "\n" + plain(readme_table(results)) + s[b:]
     if new != s:
         p.write_text(new)
     return new != s
 
 
 # ------------------------------------------------------------- diagnostic D3: cuRobo v0.7's output interpolation
-D3_WINDOWS = (4, 20, 100)       # ms: the re-check's own window and the two others shown (docs/runs.md, D3)
+D3_WINDOWS = (4, 20, 100)       # ms: the re-check's own window and the two others shown (docs/record/runs.md, D3)
 
 
 def d3_classes(d):
     """Per interpolation option, the share of the trajectories cuRobo returned that fail the re-check on acceleration
-    at the registered 4 ms window, and its class by the rule fixed in docs/runs.md, D3: 'fails' (at least 95%),
+    at the registered 4 ms window, and its class by the rule fixed in docs/record/runs.md, D3: 'fails' (at least 95%),
     'passes' (at most 5%), or 'mixed'."""
     out = {}
     for k, o in d["options"].items():
@@ -523,7 +575,7 @@ def d3_sample(d, results=None):
 
 
 def d3_sentence(d, short=False):
-    """What was measured, worded by the rule of docs/runs.md, D3. Every number is from the diagnostic's result file.
+    """What was measured, worded by the rule of docs/record/runs.md, D3. Every number is from the diagnostic's result file.
     short: only which options fail and how the size depends on the window (for a figure caption)."""
     cl = {k: v for k, v in d3_classes(d).items() if v[1]}; name = lambda k: f"`{k}`"
     by = lambda c: [k for k, (_, x) in cl.items() if x == c]
@@ -591,13 +643,13 @@ def d3_section(results_dir):
                     + [f"{kd['median']:.0f} ms ({kd['min']:.0f} to {kd['max']:.0f})" if kd else "–"])
     return ["\n## Diagnostic: cuRobo v0.7's output interpolation and the positions-only re-check\n",
             "Stock cuRobo v0.7.7 on the same problems, one run each, once per output interpolation that runs here "
-            "([runs.md](runs.md), D3). The re-check differences positions over 4 ms for acceleration (2 ms for velocity, 8 ms for jerk); "
+            "([runs.md](../record/runs.md), D3). The re-check differences positions over 4 ms for acceleration (2 ms for velocity, 8 ms for jerk); "
             "the last columns show what the same positions, exactly as returned, imply at that window and at two longer ones. "
             "\"Solved\" is the gate's verdict: it uses the velocity and acceleration cuRobo supplies, and differences the positions over 1 ms where it supplies none.\n\n",
             d3_sentence(d) + "\n\n", md(head, rows)]
 
 
-# ------------------------------------------------- docs/planners.md: every entry, its name and its budget, in one table
+# ------------------------------------------------- docs/method/planners.md: every entry, its name and its budget, in one table
 ENTRIES_START, ENTRIES_END = "<!-- entries-table:start (generated by `planner-bench report` from benchmark/planners.yaml; do not edit) -->", "<!-- entries-table:end -->"
 
 
@@ -752,7 +804,7 @@ D4_START, D4_END = "<!-- d4:start -->", "<!-- d4:end -->"
 
 
 def d4_sentence(d, short=False):
-    """What diagnostic D4 measured (docs/runs.md): the benchmark's OMPL adapter against a compiled OMPL driver on the
+    """What diagnostic D4 measured (docs/record/runs.md): the benchmark's OMPL adapter against a compiled OMPL driver on the
     same checker. Worded by the rule fixed there; every number is from results/diagnostics/ompl_overhead.json."""
     a = d["summary"]["all"]; py, cc = a["python"], a["compiled"]
     per_set = [v["factor_median_planning_time"] for k, v in d["summary"].items() if k != "all"]
@@ -761,7 +813,7 @@ def d4_sentence(d, short=False):
         return (f"about {f:.1f} times a compiled OMPL's with the same collision checker "
                 f"({min(per_set):.1f} to {max(per_set):.1f} over the five sets; measured for RRT-Connect, inferred for the other OMPL entries)")
     return (f"Measured for RRT-Connect on the {len({(r['set'], r['query']) for r in d['records']['python']})} problems, "
-            f"{d['runs_per_query']} runs each ([runs.md](runs.md), D4): the median planning time through the Python bindings is "
+            f"{d['runs_per_query']} runs each ([runs.md](../record/runs.md), D4): the median planning time through the Python bindings is "
             f"{py['t_plan_median_s'] * 1e3:.0f} ms, and {cc['t_plan_median_s'] * 1e3:.0f} ms for a compiled driver that calls the same checker from "
             f"OMPL's C++ library: about {f:.1f} times ({min(per_set):.1f} to {max(per_set):.1f} over the five sets). Per collision check: "
             f"{py['time_per_check_us']:.1f} µs against {cc['time_per_check_us']:.1f} µs. Both solve every run they were given "
@@ -770,30 +822,33 @@ def d4_sentence(d, short=False):
             f"ratio is inferred, not measured: their time is also mostly collision checks, but the share differs.")
 
 
+READER_PAGES = ("README.md", "docs/figs/README.md")     # pages a reader starts from: run codes in words (glossary.plain)
+
+
 def update_documents(results, root="."):
-    """Every generated block outside docs/results.md: the entries table of docs/planners.md, and the sentences that
-    README.md, docs/planners.md and docs/figs/README.md quote from the diagnostics. Returns the files changed."""
+    """Every generated block outside docs/results/index.md: the entries table of docs/method/planners.md, and the sentences that
+    README.md, docs/method/planners.md and docs/figs/README.md quote from the diagnostics. Returns the files changed."""
     root = Path(root); changed = []
-    if update_block(root / "docs" / "planners.md", ENTRIES_START, ENTRIES_END, entries_table(results)):
-        changed.append("docs/planners.md (entries)")
+    if update_block(root / "docs" / "method" / "planners.md", ENTRIES_START, ENTRIES_END, entries_table(results)):
+        changed.append("docs/method/planners.md (entries)")
     if main_sets(results):
         for doc in ("README.md",):
-            if update_inline(root / doc, "<!-- sample:start -->", "<!-- sample:end -->", sample_phrase(results)) | \
-               update_inline(root / doc, "<!-- counts:start -->", "<!-- counts:end -->", counts_phrase()):
+            if update_inline(root / doc, "<!-- sample:start -->", "<!-- sample:end -->", plain(sample_phrase(results))) | \
+               update_inline(root / doc, "<!-- counts:start -->", "<!-- counts:end -->", plain(counts_phrase())):
                 changed.append(f"{doc} (sample, counts)")
     f = Path(getattr(results, "dir", None) or root / "results") / "diagnostics" / "curobo_interpolation.json"
     if f.exists():
         d3 = json.loads(f.read_text()); where = d3_sample(d3, results) + ". "
         sent = d3_sentence(d3)
         short = recheck_sentence(results)            # README and gallery: from the current results (third review, item 5)
-        for doc, text in (("README.md", short), ("docs/figs/README.md", short), ("docs/planners.md", "Run D3 (2026-11-24, on the replaced UR5e model and 12 rad/s², 230 problems): " + sent)):
-            if update_block(root / doc, D3_START, D3_END, text, inline=True):
+        for doc, text in (("README.md", short), ("docs/figs/README.md", short), ("docs/method/planners.md", "Run D3 (2026-11-24, on the replaced UR5e model and 12 rad/s², 230 problems): " + sent)):
+            if update_block(root / doc, D3_START, D3_END, plain(text) if doc in READER_PAGES else text, inline=True):
                 changed.append(f"{doc} (D3)")
     f = Path(getattr(results, "dir", None) or root / "results") / "diagnostics" / "ompl_overhead.json"
     if f.exists():
         d = json.loads(f.read_text())
-        for doc, text in (("README.md", d4_sentence(d, short=True)), ("docs/figs/README.md", d4_sentence(d, short=True)), ("docs/planners.md", d4_sentence(d))):
-            if update_block(root / doc, D4_START, D4_END, text, inline=True):
+        for doc, text in (("README.md", d4_sentence(d, short=True)), ("docs/figs/README.md", d4_sentence(d, short=True)), ("docs/method/planners.md", d4_sentence(d))):
+            if update_block(root / doc, D4_START, D4_END, plain(text) if doc in READER_PAGES else text, inline=True):
                 changed.append(f"{doc} (D4)")
     return changed
 

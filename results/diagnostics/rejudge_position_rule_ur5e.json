@@ -1,5 +1,5 @@
 {
- "what": "Run G2 (docs/runs.md): R10's kept Panda and UR5 trajectories judged again under the position rule (decision 2).",
+ "what": "Run G2 (docs/record/runs.md): R10's kept Panda and UR5 trajectories judged again under the position rule (decision 2).",
  "gate": {
   "step_ms": 2,
   "tol_velocity": 1.01,

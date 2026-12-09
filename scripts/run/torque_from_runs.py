@@ -1,10 +1,10 @@
-"""T8's torque track (docs/runs.md, "Fourth review"): every row under G4, or a G3 row G4 judges identically or carries.
+"""T8's torque track (docs/record/runs.md, "Fourth review"): every row under G4, or a G3 row G4 judges identically or carries.
 
     python scripts/run/torque_from_runs.py [--r13 runs/planning/2026-12-06] [--r12 runs/planning/2026-12-02] [--r9 runs/tracks/torque] [--results results]
 
 Per set and entry, the run its records rest on:
   - R13's runs where R13 planned the entry on the set (torque records computed before R13 deleted its trajectories): G4;
-  - otherwise R12's runs where R12 planned it: on a UR robot "G3, identical under G4" (docs/runs.md, fourth review), on
+  - otherwise R12's runs where R12 planned it: on a UR robot "G3, identical under G4" (docs/record/runs.md, fourth review), on
     the Panda "carried: G3; G4 changes no verdict of this entry's stored trajectories (G4 re-judge)";
   - otherwise (the Panda and UR5 entries carried from R10) R9's stored trajectories judged under G4 (runs/tracks/torque/results,
     `bench --collect-only` after the cache version changed; nothing planned): G4.
@@ -21,7 +21,7 @@ from planner_bench import gate  # noqa: E402
 from planner_bench.tracks import torque  # noqa: E402
 
 UR5E, MBM = ("ur5e_rail_pillars", "ur5e_rail_free", "ur5e_pillars"), ("panda_mbm", "ur5_mbm")
-IDENT = "G3, identical under G4: a UR robot, where G4 differs from G3 only for a knot-timed run that failed on joint limits (docs/runs.md, fourth review)"
+IDENT = "G3, identical under G4: a UR robot, where G4 differs from G3 only for a knot-timed run that failed on joint limits (docs/record/runs.md, fourth review)"
 
 
 def compute(results_dir, runs_dir, sets, label, jobs):

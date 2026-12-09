@@ -1,5 +1,5 @@
 {
- "what": "Run S2 (docs/runs.md): how many gate verdicts of the stored UR5e trajectories change when the cuRobo-derived sphere\nmodel is replaced by the one made from Universal Robots' meshes with foam (scripts/sets/make_ur5e_spheres.py), and why.",
+ "what": "Run S2 (docs/record/runs.md): how many gate verdicts of the stored UR5e trajectories change when the cuRobo-derived sphere\nmodel is replaced by the one made from Universal Robots' meshes with foam (scripts/sets/make_ur5e_spheres.py), and why.",
  "models": [
   "old",
   "new",

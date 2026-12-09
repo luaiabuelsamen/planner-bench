@@ -1,8 +1,8 @@
 # Decisions
 
-The decisions that were open in docs/LIMITATIONS.md until 2026-11-26, as settled then after research into primary
+The decisions that were open in docs/results/limitations.md until 2026-11-26, as settled then after research into primary
 sources: what was decided, the facts it rests on with their sources, and what was done. Runs are in [runs.md](runs.md);
-numbers are in [results.md](results.md); the provenance of every model file is in [LICENSES.md](LICENSES.md).
+numbers are in [results.md](../results/index.md); the provenance of every model file is in [LICENSES.md](../LICENSES.md).
 
 ## 1. UR5e collision spheres: replaced
 
@@ -18,7 +18,7 @@ derived from NVIDIA-licensed cuRobo v0.7 files the same way.
 - Universal Robots' Universal_Robots_ROS2_Description (BSD-3-Clause) has the UR5e's collision meshes.
 - foam (github.com/CoMMALab/foam, MIT) makes sphere models from a URDF or meshes.
 
-**Audit.** Every robot, sphere and scene file is in [LICENSES.md](LICENSES.md) with its source and licence. A
+**Audit.** Every robot, sphere and scene file is in [LICENSES.md](../LICENSES.md) with its source and licence. A
 sphere-by-sphere comparison with cuRobo's configs (`scripts/sets/audit_spheres.py`,
 `results/diagnostics/sphere_provenance.json`) found the replaced UR5e model equal to cuRobo v0.7's `ur5e.yml` in all
 27 spheres, no match for VAMP's UR5, and 51 of 59 of VAMP's Panda spheres equal to cuRobo v0.7's
@@ -97,7 +97,7 @@ robot from the setup's URDF and SRDF through their adapters, as before, so they 
 
 **Removed.** The cuRobo-derived model files, run S1's 30 mm model, `licenses/NVIDIA_cuRobo_LICENSE.txt`, the NVIDIA
 paragraphs of NOTICE and the package's licence field, and the lines of cuRobo source quoted in
-docs/curobo_newton_fix.md. `tests/test_public.py` fails if a tracked file other than the documents that quote it
+docs/method/curobo_newton_fix.md. `tests/test_public.py` fails if a tracked file other than the documents that quote it
 contains NVIDIA's licence header. **The git history still holds the removed files**: a public release must start from
 a fresh history; the history is not rewritten here.
 
@@ -109,7 +109,7 @@ pre-registered `r9` without them): 40 of `ur5e_rail_pillars`' 103 problems (all 
 On the stored trajectories of R9 and R10 the new model changes 874 of 3,891 verdicts (22%), all from pass to fail, 730
 of them on an obstacle only; on `ur5e_rail_free` none (run S2).
 
-**Open: the Panda.** See [LICENSES.md](LICENSES.md), "Open": 51 of the 59 spheres of VAMP's Panda equal spheres of a
+**Open: the Panda.** See [LICENSES.md](../LICENSES.md), "Open": 51 of the 59 spheres of VAMP's Panda equal spheres of a
 cuRobo v0.7 config; replacing them the same way was tried and makes the start or goal of 687 of the 699 Panda
 problems collide, 685 of them in self-collision (`scripts/diagnostics/panda_foam_trial.py`,
 `results/diagnostics/panda_foam_trial.json`). Left for a decision.
@@ -128,7 +128,7 @@ outcome recorded. The same rule applies to cuRobo V2 and PyRoki.
 - `get_batch_interpolated_trajectory` (`src/curobo/util/trajectory.py`) may not handle QUINTIC (run D3's smoke test
   saw it raise "Unknown interpolation type").
 - robometrics, which cuRobo's own MotionBenchMaker numbers use, checks positions only.
-- Run D3 (docs/runs.md): with LINEAR_CUDA and LINEAR, cuRobo v0.7's positions fail a positions-only check of
+- Run D3 (docs/record/runs.md): with LINEAR_CUDA and LINEAR, cuRobo v0.7's positions fail a positions-only check of
   acceleration over 4 ms on at least 95% of the trajectories it returns; with CUBIC on 11%.
 
 **What the gate does now** (`src/planner_bench/gate.py`). Velocity, acceleration and jerk are central differences of the
@@ -141,7 +141,7 @@ at the same step, [3q(T) − 4q(T−h) + q(T−2h)] / 2h; before anything was pl
 difference, [11q(T) − 18q(T−h) + 9q(T−2h) − 2q(T−3h)] / 6h, exact for a constant-jerk end (G2 amendment 1), which is
 what the code used. (This paragraph said "second-order" until the third review found it.) Since the third review the
 gate also pads both ends, checks rest at the start as well, checks acceleration at both ends, and judges jerk only
-where a published limit exists (G3, [gate.md](gate.md)). For a
+where a published limit exists (G3, [gate.md](../method/gate.md)). For a
 trajectory whose samples are exact, each difference is a weighted average of the true derivative over its footprint,
 so a trajectory within its limits passes; a trajectory whose positions step or kink is judged on what the steps imply.
 Why 2 ms and not 1 ms: single-precision positions near π are rounded by up to 1.2·10⁻⁷ rad, which the jerk difference
@@ -180,14 +180,14 @@ window was still drawn from run D3 (the replaced UR5e model, 12 rad/s², 230 pro
 used the new results; the review found that. Since then it is drawn from the current results files (every set at its own
 limits, under the gate's current rule): every trajectory each cuRobo row returned, as returned (`implied_acc_as_returned`
 in each record), for cuRobo v0.7's main row (its knots through the harness spline), its CUBIC and LINEAR_CUDA diagnostic
-rows, and cuRobo V2, with the gate's 4 ms window marked. D3's table, with its LINEAR line, stays in docs/results.md,
+rows, and cuRobo V2, with the gate's 4 ms window marked. D3's table, with its LINEAR line, stays in docs/results/diagnostics.md,
 labelled with D3's model and limits.
 
 ## 3. UR5e limits
 
 **Decision (2026-11-26).** Velocity 180°/s on every joint. Acceleration 5 rad/s², from Universal Robots'
 ur_moveit_config, as the main setting; 12 rad/s² as a sensitivity run on the same problems, reported in
-docs/results.md only. Jerk: no source exists; one value for every planner. Torque limits from Universal Robots'
+docs/results/sensitivity_ur5e_acceleration.md only. Jerk: no source exists; one value for every planner. Torque limits from Universal Robots'
 article. The Panda's and UR5's limits audited the same way and changed only if wrong.
 
 **Sources** (copies installed with ROS 2 Humble on the board, and the UR description checkout):
@@ -201,7 +201,7 @@ article. The Panda's and UR5's limits audited the same way and changed only if w
 | UR5e torque (torque track) | 150, 150, 150, 28, 28, 28 N·m | Universal Robots' article "Max. joint torques", as `ur_description` `config/ur5e/joint_limits.yaml` cites it; the article adds that the full value cannot be used in an application |
 | Rail (`base_x`) | 1 m/s; acceleration and jerk as the arm's (5 m/s², 500 m/s³; 12 m/s² in the sensitivity run) | velocity from the rail's model in VentionMotionPlanner (`ur5e_x.urdf`, MuJoCo); no published acceleration or jerk; before, 12 and 500 from cuRobo's `ur5e_x.yml` |
 | UR5 velocity | 180°/s, every joint | UR5 (CB3) datasheet; `ur_description` `config/ur5/joint_limits.yaml` (180°, citing the UR5 user manual 3.13). **Correct; unchanged** |
-| UR5 acceleration, jerk | 12 rad/s², 500 rad/s³ (jerk reported, not judged, since G3) | no Universal Robots source (the UR5 file says acceleration limits are not publicly available; `ur_moveit_config`'s 5.0 applies to every UR). Not contradicted by a published limit, so **unchanged**, and stated as unsourced (docs/LIMITATIONS.md) |
+| UR5 acceleration, jerk | 12 rad/s², 500 rad/s³ (jerk reported, not judged, since G3) | no Universal Robots source (the UR5 file says acceleration limits are not publicly available; `ur_moveit_config`'s 5.0 applies to every UR). Not contradicted by a published limit, so **unchanged**, and stated as unsourced (docs/results/limitations.md) |
 | Panda velocity, acceleration, jerk | 2.175/2.61 rad/s, 15/7.5/10/12.5/15/20/20 rad/s², 7500/3750/5000/6250/7500/10000/10000 rad/s³ | Franka's own limits as its control library libfranka encodes them (`include/franka/rate_limiting.h`: kMaxJointVelocity, kMaxJointAcceleration, kMaxJointJerk, without the safety margins), copied by vamp-bench from libfranka e88d08f with that citation. **Not re-checked in this audit**: neither libfranka nor Franka's datasheet could be fetched (no network beyond the named repositories) or is installed on the board. **Unchanged** |
 
 **What changes.** Every UR5e number: the three UR5e sets and the UR5e example are planned again at 5 rad/s² (run R11),
@@ -210,7 +210,7 @@ the torque a trajectory asks for.
 
 ## 4. The controller track stays preliminary
 
-**Decision (2026-11-26).** The controller-in-the-loop track stays preliminary and out of the README. docs/running.md
+**Decision (2026-11-26).** The controller-in-the-loop track stays preliminary and out of the README. docs/method/running.md
 says how to run it on an x86 machine (the image pulled at run time, never redistributed), and a GitHub Actions
 workflow runs it only on manual dispatch, so it never uses minutes by itself. URSim is not started on the Jetson again.
 
@@ -219,6 +219,6 @@ runs it on GitHub's ubuntu-24.04 runners; the image's licence is not stated.
 
 **What was done.** `.github/workflows/controller.yml` (trigger `workflow_dispatch` only; plans the UR5e set with pillars
 with the CPU entries a runner can install, pulls the simulator, runs the chosen mode, uploads the results as an
-artifact); docs/running.md, "Controller track on an x86 machine"; the track's subsample skips planners that were not
+artifact); docs/method/running.md, "Controller track on an x86 machine"; the track's subsample skips planners that were not
 run on the machine. Neither has been run: the workflow was not dispatched (that needs a push, which is not done here),
 and the simulator was not started on the board.

@@ -2,7 +2,7 @@
 
 Every trajectory from every planner goes through the same check (`src/planner_bench/gate.py`). A second, finer check that trusts only positions is described under "Re-check" in [measures.md](measures.md).
 
-The trajectory is sampled every 1 ms. The rule is **G4** ([runs.md](runs.md), "Fourth review"; G3 before it, "Third
+The trajectory is sampled every 1 ms. The rule is **G4** ([runs.md](../record/runs.md), "Fourth review"; G3 before it, "Third
 review"); every results file records it in its `gate` block (steps, tolerances, padding, rest tolerance and how it is
 read, the jerk difference, slow-down search, the harness spline, which limits are pass/fail).
 
@@ -47,7 +47,7 @@ form reads it as zero and reads a clamped stop exactly. G3 instead raised the Pa
 allows over 6 ms, 22.5 to 60 rad/s², above every Panda acceleration limit, so a stop with up to the whole limit left
 passed (fourth review, item C). A clamped stop with 0.69 of the limit left now fails (`tests/test_gate.py`).
 
-**Positions only, for every planner** ([decisions.md](decisions.md), 2). Velocity or acceleration a planner reports
+**Positions only, for every planner** ([decisions.md](../record/decisions.md), 2). Velocity or acceleration a planner reports
 beside its positions is never used: a controller that is sent positions sees what the positions imply. For a trajectory
 whose samples are exact, each difference is a weighted average of the true derivative, so a trajectory within its limits
 (and at rest at its ends, so that the padding continues it) passes. The 5% on acceleration and jerk covers the rounding of
@@ -57,7 +57,7 @@ acceleration where it supplied them; until v0.6 it differenced inside the trajec
 (velocity), and judged jerk on every robot.
 
 **One penetration rule for every planner, two counts.** For every run that returned a trajectory the results give the deepest penetration of an obstacle and of a checked sphere pair at any sample. Success is then counted twice:
-- **at the stated tolerance, 0.1 mm:** a penetration of at most 0.1 mm does not fail the trajectory. This is the count the figures show. 0.1 mm is the pose repeatability of the least repeatable arm in the benchmark (Panda and UR5: ±0.1 mm; UR5e: ±0.03 mm; manufacturers' figures): a commanded penetration smaller than that cannot be told from contact on the robot. The value and the reason were written down before any count was made ([runs.md](runs.md), G1).
+- **at the stated tolerance, 0.1 mm:** a penetration of at most 0.1 mm does not fail the trajectory. This is the count the figures show. 0.1 mm is the pose repeatability of the least repeatable arm in the benchmark (Panda and UR5: ±0.1 mm; UR5e: ±0.03 mm; manufacturers' figures): a commanded penetration smaller than that cannot be told from contact on the robot. The value and the reason were written down before any count was made ([runs.md](../record/runs.md), G1).
 - **at zero tolerance:** any penetration fails. The tables give this count beside the other, and the depth of every rejected run that touches something.
 
 The tolerance applies to penetration only, and to every planner alike: a planner whose own solver allows small penetrations (TrajOpt's constraint tolerance is about 0.1 mm) and a planner whose edge check misses a graze between waypoints (the sampling planners) are judged by the same number.
@@ -81,8 +81,8 @@ jerk difference would see), and the factor is recorded per run (`R2.scale`). A r
 
 ## What the benchmark does not do
 
-- **No meshes at run time.** The robot must be described by spheres, and obstacles must be boxes, spheres or cylinders. To make spheres from meshes: the UR5e files are made with [foam](https://github.com/CoMMALab/foam) by `scripts/sets/make_ur5e_spheres.py` (cover each link's collision mesh, then grow the spheres until a dense sample of the mesh is inside; [decisions.md](decisions.md), 1); `scripts/sets/spherize_urdf.py` is a simpler cover with a stated margin.
+- **No meshes at run time.** The robot must be described by spheres, and obstacles must be boxes, spheres or cylinders. To make spheres from meshes: the UR5e files are made with [foam](https://github.com/CoMMALab/foam) by `scripts/sets/make_ur5e_spheres.py` (cover each link's collision mesh, then grow the spheres until a dense sample of the mesh is inside; [decisions.md](../record/decisions.md), 1); `scripts/sets/spherize_urdf.py` is a simpler cover with a stated margin.
 - **No pose goals and no IK.** Queries are joint-space start and goal configurations.
 - **No dynamics.** Joint torque limits, payload and tracking error are not checked. The gate checks kinematic limits only.
-- **A subsample, not the whole sets.** The five full problem sets hold 1,697 problems; the results are for a pre-registered stratified subsample of them ([runs.md](runs.md), R9), because the whole does not fit this board's disk and time. The two example sets have six queries each.
+- **A subsample, not the whole sets.** The five full problem sets hold 1,697 problems; the results are for a pre-registered stratified subsample of them ([runs.md](../record/runs.md), R9), because the whole does not fit this board's disk and time. The two example sets have six queries each.
 - **Tested on one machine.** Every planner has run on a Jetson Orin NX: cuRobo v0.7.7 and PyRoki with JAX 0.6.2. Other GPUs and versions have not been tried.

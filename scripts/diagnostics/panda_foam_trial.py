@@ -1,4 +1,4 @@
-"""Could the Panda's spheres be replaced the way the UR5e's were? (docs/LICENSES.md, "Open"; docs/decisions.md, 1)
+"""Could the Panda's spheres be replaced the way the UR5e's were? (docs/LICENSES.md, "Open"; docs/record/decisions.md, 1)
 
     python scripts/diagnostics/panda_foam_trial.py VAMP_RESOURCES_PANDA [--foam ~/src/foam]   -> results/diagnostics/panda_foam_trial.json
 

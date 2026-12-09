@@ -1,4 +1,4 @@
-"""Try cuRobo v0.7's QUINTIC output interpolation once, and record what happens (docs/runs.md, D5).
+"""Try cuRobo v0.7's QUINTIC output interpolation once, and record what happens (docs/record/runs.md, D5).
 
     python scripts/diagnostics/curobo_quintic.py SETUP.yaml OUT.json     # in cuRobo v0.7's environment, PYTHONPATH=cuRobo's src
 

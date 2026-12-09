@@ -1,6 +1,6 @@
 """After one planner has been measured on one set (bench --collect-only, trajectories still on disk): compute the
 torque track's records for it from its trajectories, then delete them except every KEEP-th problem's, and mark the
-measurement as the durable record of the run (as `bench --drop-trajectories` does). docs/runs.md, R11.
+measurement as the durable record of the run (as `bench --drop-trajectories` does). docs/record/runs.md, R11.
 
     python scripts/run/torque_then_drop.py SET PLANNER RUNS_DIR RESULTS_DIR SUBSET KEEP
 

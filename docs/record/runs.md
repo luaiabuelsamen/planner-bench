@@ -1,3 +1,297 @@
+> **Reading this file.** This is the pre-registration log: every run, written down before it ran, and its result
+> after. Nothing below the line has been edited since it was written. The repository was reorganised in 0.8.1 (layout only;
+> no number changed), so the paths and problem-set names the entries cite are the old ones. The tables here map them to
+> where they are now. The codes the entries use (R9, T8, G4, ...) are explained in [glossary.md](glossary.md).
+
+## Paths since the 0.8.1 layout
+
+Problem-set names (in results files, folders and the CLI; the old names still work as `--sets` aliases):
+
+| before 0.8.1 | now |
+|---|---|
+| `mbm_panda` | `panda_mbm` |
+| `mbm_ur5` | `ur5_mbm` |
+| `rail_pillars` | `ur5e_rail_pillars` |
+| `rail_free` | `ur5e_rail_free` |
+| `panda_mbm` | `panda_6` (the six-query example) |
+
+Paths (a folder renames everything below it; inside the runs/ folders, the set folders and `results/<set>.json`
+files follow the names above; runs/ is not in git, see `runs/MANIFEST.json`):
+
+| before 0.8.1 | now |
+|---|---|
+| `scripts/build_cartesian.sh` | `scripts/build/build_cartesian.sh` |
+| `scripts/build_chomp.sh` | `scripts/build/build_chomp.sh` |
+| `scripts/build_descartes.sh` | `scripts/build/build_descartes.sh` |
+| `scripts/build_ompl_driver.sh` | `scripts/build/build_ompl_driver.sh` |
+| `scripts/build_stomp.sh` | `scripts/build/build_stomp.sh` |
+| `scripts/build_trajopt.sh` | `scripts/build/build_trajopt.sh` |
+| `scripts/build_vamp.sh` | `scripts/build/build_vamp.sh` |
+| `scripts/build_vamp_offline.sh` | `scripts/build/build_vamp_offline.sh` |
+| `scripts/make_vamp_modules.sh` | `scripts/build/make_vamp_modules.sh` |
+| `scripts/cartesian_driver/` | `scripts/build/cartesian_driver/` |
+| `scripts/chomp_driver/` | `scripts/build/chomp_driver/` |
+| `scripts/descartes_driver/` | `scripts/build/descartes_driver/` |
+| `scripts/ompl_driver/` | `scripts/build/ompl_driver/` |
+| `scripts/stomp_driver/` | `scripts/build/stomp_driver/` |
+| `scripts/trajopt_driver/` | `scripts/build/trajopt_driver/` |
+| `scripts/vamp_modules/` | `scripts/build/vamp_modules/` |
+| `scripts/import_vamp_bench_sets.py` | `scripts/sets/import_vamp_bench_sets.py` |
+| `scripts/make_panda_example.py` | `scripts/sets/make_panda_example.py` |
+| `scripts/make_ur5e_example.py` | `scripts/sets/make_ur5e_example.py` |
+| `scripts/make_subsample.py` | `scripts/sets/make_subsample.py` |
+| `scripts/make_ur5e_spheres.py` | `scripts/sets/make_ur5e_spheres.py` |
+| `scripts/make_ur5e_set_spheres.py` | `scripts/sets/make_ur5e_set_spheres.py` |
+| `scripts/add_ur5e_base_spheres.py` | `scripts/sets/add_ur5e_base_spheres.py` |
+| `scripts/add_rail_free_plane.py` | `scripts/sets/add_rail_free_plane.py` |
+| `scripts/recover_rail_pillars_ik.py` | `scripts/sets/recover_rail_pillars_ik.py` |
+| `scripts/spherize_urdf.py` | `scripts/sets/spherize_urdf.py` |
+| `scripts/make_dynamics_models.py` | `scripts/sets/make_dynamics_models.py` |
+| `scripts/make_cartesian_problems.py` | `scripts/sets/make_cartesian_problems.py` |
+| `scripts/make_cycle_problems.py` | `scripts/sets/make_cycle_problems.py` |
+| `scripts/make_scene_error_problems.py` | `scripts/sets/make_scene_error_problems.py` |
+| `scripts/ur5e_never_pairs.py` | `scripts/sets/ur5e_never_pairs.py` |
+| `scripts/audit_spheres.py` | `scripts/sets/audit_spheres.py` |
+| `scripts/make_r12_subset.py` | `scripts/history/make_r12_subset.py` |
+| `scripts/run_r11.sh` | `scripts/run/plan.sh` |
+| `scripts/merge_r13.py` | `scripts/run/merge.py` |
+| `scripts/gpu_idle.py` | `scripts/run/gpu_idle.py` |
+| `scripts/torque_then_drop.py` | `scripts/run/torque_then_drop.py` |
+| `scripts/torque_t8.py` | `scripts/run/torque_from_runs.py` |
+| `scripts/relative_paths.py` | `scripts/run/relative_paths.py` |
+| `scripts/ursim_controller.sh` | `scripts/run/ursim_controller.sh` |
+| `scripts/ursim/` | `scripts/run/ursim/` |
+| `scripts/regate_g4.py` | `scripts/rejudge/rejudge.py` |
+| `scripts/figs.py` | `scripts/figures/figs.py` |
+| `scripts/fig_system.py` | `scripts/figures/fig_system.py` |
+| `scripts/curobo_interpolation.py` | `scripts/diagnostics/curobo_interpolation.py` |
+| `scripts/curobo_quintic.py` | `scripts/diagnostics/curobo_quintic.py` |
+| `scripts/ompl_overhead.py` | `scripts/diagnostics/ompl_overhead.py` |
+| `scripts/panda_foam_trial.py` | `scripts/diagnostics/panda_foam_trial.py` |
+| `scripts/run_full.sh` | `scripts/history/run_full.sh` |
+| `scripts/run_r10.sh` | `scripts/history/run_r10.sh` |
+| `scripts/run_r12.sh` | `scripts/history/run_r12.sh` |
+| `scripts/run_r13.sh` | `scripts/history/run_r13.sh` |
+| `scripts/run_t4b.sh` | `scripts/history/run_t4b.sh` |
+| `scripts/run_t6.sh` | `scripts/history/run_t6.sh` |
+| `scripts/run_t7.sh` | `scripts/history/run_t7.sh` |
+| `scripts/run_t7_resume.sh` | `scripts/history/run_t7_resume.sh` |
+| `scripts/run_t8.sh` | `scripts/history/run_t8.sh` |
+| `scripts/regate_g2.py` | `scripts/history/regate_g2.py` |
+| `scripts/regate_g3.py` | `scripts/history/regate_g3.py` |
+| `scripts/regate_s3.py` | `scripts/history/regate_s3.py` |
+| `scripts/regate_spheres.py` | `scripts/history/regate_spheres.py` |
+| `scripts/regate_spheres_s2.py` | `scripts/history/regate_spheres_s2.py` |
+| `scripts/merge_g2.py` | `scripts/history/merge_g2.py` |
+| `scripts/make_r11_subset.py` | `scripts/history/make_r11_subset.py` |
+| `scripts/mark_gate_rules.py` | `scripts/history/mark_gate_rules.py` |
+| `scripts/torque_t7.py` | `scripts/history/torque_t7.py` |
+| `scripts/pb_floor8.py` | `scripts/history/pb_floor8.py` |
+| `src/planner_bench/planners/industrial.py` | `src/planner_bench/planners/industrial_planner.py` |
+| `src/planner_bench/planners/line.py` | `src/planner_bench/planners/line_planner.py` |
+| `src/planner_bench/tracks/cartesian.py` | `src/planner_bench/tracks/cartesian/__init__.py` |
+| `src/planner_bench/tracks/cartesian_curobo.py` | `src/planner_bench/tracks/cartesian/curobo.py` |
+| `src/planner_bench/tracks/cartesian_descartes.py` | `src/planner_bench/tracks/cartesian/descartes.py` |
+| `src/planner_bench/tracks/cartesian_planners.py` | `src/planner_bench/tracks/cartesian/planners.py` |
+| `src/planner_bench/tracks/cartesian_worker.py` | `src/planner_bench/tracks/cartesian/worker.py` |
+| `src/planner_bench/tracks/cartesian_problems.json` | `src/planner_bench/tracks/cartesian/problems.json` |
+| `src/planner_bench/tracks/controller.py` | `src/planner_bench/tracks/controller/__init__.py` |
+| `src/planner_bench/tracks/controller_link.py` | `src/planner_bench/tracks/controller/link.py` |
+| `src/planner_bench/tracks/cycle.py` | `src/planner_bench/tracks/cycle/__init__.py` |
+| `src/planner_bench/tracks/scene_error.py` | `src/planner_bench/tracks/scene_error/__init__.py` |
+| `src/planner_bench/tracks/cycle/mbm_panda/` | `src/planner_bench/tracks/cycle/problems/panda_mbm/` |
+| `src/planner_bench/tracks/cycle/rail_pillars/` | `src/planner_bench/tracks/cycle/problems/ur5e_rail_pillars/` |
+| `src/planner_bench/tracks/cycle/ur5e_pillars/` | `src/planner_bench/tracks/cycle/problems/ur5e_pillars/` |
+| `src/planner_bench/tracks/scene_error/mbm_panda/` | `src/planner_bench/tracks/scene_error/problems/panda_mbm/` |
+| `src/planner_bench/tracks/scene_error/mbm_ur5/` | `src/planner_bench/tracks/scene_error/problems/ur5_mbm/` |
+| `src/planner_bench/tracks/scene_error/ur5e_pillars/` | `src/planner_bench/tracks/scene_error/problems/ur5e_pillars/` |
+| `src/planner_bench/sets/mbm_panda/` | `src/planner_bench/sets/panda_mbm/` |
+| `src/planner_bench/sets/mbm_ur5/` | `src/planner_bench/sets/ur5_mbm/` |
+| `src/planner_bench/sets/rail_pillars/` | `src/planner_bench/sets/ur5e_rail_pillars/` |
+| `src/planner_bench/sets/rail_free/` | `src/planner_bench/sets/ur5e_rail_free/` |
+| `src/planner_bench/examples/panda_mbm/` | `src/planner_bench/examples/panda_6/` |
+| `tests/test_new_planners.py` | `tests/test_adapters.py` |
+| `results/mbm_panda.json` | `results/panda_mbm.json` |
+| `results/mbm_ur5.json` | `results/ur5_mbm.json` |
+| `results/rail_pillars.json` | `results/ur5e_rail_pillars.json` |
+| `results/rail_free.json` | `results/ur5e_rail_free.json` |
+| `results/panda_mbm.json` | `results/examples/panda_6.json` |
+| `results/ur5e_cell.json` | `results/examples/ur5e_cell.json` |
+| `results/sensitivity_acc12/rail_free.json` | `results/sensitivity_acc12/ur5e_rail_free.json` |
+| `results/sensitivity_acc12/rail_pillars.json` | `results/sensitivity_acc12/ur5e_rail_pillars.json` |
+| `results/diagnostics/g4_rejudge.json` | `results/diagnostics/rejudge_current_rule.json` |
+| `results/diagnostics/g3_rejudge.json` | `results/diagnostics/rejudge_rest_to_rest_rule.json` |
+| `results/diagnostics/g2_position_rule.json` | `results/diagnostics/rejudge_position_rule.json` |
+| `results/diagnostics/g2_amendment_r11.json` | `results/diagnostics/rejudge_position_rule_ur5e.json` |
+| `results/diagnostics/g2_amendment_r11s.json` | `results/diagnostics/rejudge_position_rule_ur5e_acc12.json` |
+| `results/diagnostics/ur5e_base_s3.json` | `results/diagnostics/ur5e_base_spheres_effect.json` |
+| `results/diagnostics/ur5e_base_s3_all_pairs.json` | `results/diagnostics/ur5e_base_spheres_effect_all_pairs.json` |
+| `results/diagnostics/ur5e_spheres_s2.json` | `results/diagnostics/ur5e_spheres_foam_effect.json` |
+| `docs/gate.md` | `docs/method/gate.md` |
+| `docs/measures.md` | `docs/method/measures.md` |
+| `docs/planners.md` | `docs/method/planners.md` |
+| `docs/adding.md` | `docs/method/adding.md` |
+| `docs/running.md` | `docs/method/running.md` |
+| `docs/curobo_newton_fix.md` | `docs/method/curobo_newton_fix.md` |
+| `docs/jetson_gpu_setup.md` | `docs/method/jetson_gpu_setup.md` |
+| `docs/LIMITATIONS.md` | `docs/results/limitations.md` |
+| `docs/runs.md` | `docs/record/runs.md` |
+| `docs/decisions.md` | `docs/record/decisions.md` |
+| `docs/history.md` | `docs/record/history.md` |
+| `docs/figure_cpu.png` | `docs/record/early/figure_cpu.png` |
+| `docs/figure_gpu.png` | `docs/record/early/figure_gpu.png` |
+| `docs/figure_ur5e.png` | `docs/record/early/figure_ur5e.png` |
+| `docs/figure_ur5e_v02.png` | `docs/record/early/figure_ur5e_v02.png` |
+| `docs/results_cpu.json` | `docs/record/early/results_cpu.json` |
+| `docs/results_gpu.json` | `docs/record/early/results_gpu.json` |
+| `docs/results_ur5e.json` | `docs/record/early/results_ur5e.json` |
+| `docs/results_ur5e_curobo_dt05.json` | `docs/record/early/results_ur5e_curobo_dt05.json` |
+| `docs/results_ur5e_curobo_fixed.json` | `docs/record/early/results_ur5e_curobo_fixed.json` |
+| `docs/results_ur5e_v02.json` | `docs/record/early/results_ur5e_v02.json` |
+| `docs/table_cpu.md` | `docs/record/early/table_cpu.md` |
+| `docs/table_gpu.md` | `docs/record/early/table_gpu.md` |
+| `docs/table_ur5e.md` | `docs/record/early/table_ur5e.md` |
+| `docs/table_ur5e_v02.md` | `docs/record/early/table_ur5e_v02.md` |
+| `runs/r13/` | `runs/planning/2026-12-06/` |
+| `runs/r12/` | `runs/planning/2026-12-02/` |
+| `runs/g2/` | `runs/planning/2026-11-26_panda_ur5/` |
+| `runs/r10/` | `runs/planning/2026-11-25/` |
+| `runs/mbm_panda/` | `runs/planning/2026-11-24/panda_mbm/` |
+| `runs/mbm_ur5/` | `runs/planning/2026-11-24/ur5_mbm/` |
+| `runs/panda_mbm/` | `runs/planning/2026-11-23_panda_6/panda_6/` |
+| `runs/r13/mbm_panda/` | `runs/planning/2026-12-06/panda_mbm/` |
+| `runs/r13/mbm_ur5/` | `runs/planning/2026-12-06/ur5_mbm/` |
+| `runs/r13/rail_pillars/` | `runs/planning/2026-12-06/ur5e_rail_pillars/` |
+| `runs/r13/rail_free/` | `runs/planning/2026-12-06/ur5e_rail_free/` |
+| `runs/r13/ur5e_pillars/` | `runs/planning/2026-12-06/ur5e_pillars/` |
+| `runs/r13/panda_mbm/` | `runs/planning/2026-12-06/panda_6/` |
+| `runs/r13/ur5e_cell/` | `runs/planning/2026-12-06/ur5e_cell/` |
+| `runs/r12/mbm_panda/` | `runs/planning/2026-12-02/panda_mbm/` |
+| `runs/r12/mbm_ur5/` | `runs/planning/2026-12-02/ur5_mbm/` |
+| `runs/r12/rail_pillars/` | `runs/planning/2026-12-02/ur5e_rail_pillars/` |
+| `runs/r12/rail_free/` | `runs/planning/2026-12-02/ur5e_rail_free/` |
+| `runs/r12/ur5e_pillars/` | `runs/planning/2026-12-02/ur5e_pillars/` |
+| `runs/r12/panda_mbm/` | `runs/planning/2026-12-02/panda_6/` |
+| `runs/r12/ur5e_cell/` | `runs/planning/2026-12-02/ur5e_cell/` |
+| `runs/g2/mbm_panda/` | `runs/planning/2026-11-26_panda_ur5/panda_mbm/` |
+| `runs/g2/mbm_ur5/` | `runs/planning/2026-11-26_panda_ur5/ur5_mbm/` |
+| `runs/g2/rail_pillars/` | `runs/planning/2026-11-26_panda_ur5/ur5e_rail_pillars/` |
+| `runs/g2/rail_free/` | `runs/planning/2026-11-26_panda_ur5/ur5e_rail_free/` |
+| `runs/g2/ur5e_pillars/` | `runs/planning/2026-11-26_panda_ur5/ur5e_pillars/` |
+| `runs/g2/panda_mbm/` | `runs/planning/2026-11-26_panda_ur5/panda_6/` |
+| `runs/g2/ur5e_cell/` | `runs/planning/2026-11-26_panda_ur5/ur5e_cell/` |
+| `runs/r10/mbm_panda/` | `runs/planning/2026-11-25/panda_mbm/` |
+| `runs/r10/mbm_ur5/` | `runs/planning/2026-11-25/ur5_mbm/` |
+| `runs/r10/rail_pillars/` | `runs/superseded/r10_ur5e/rail_pillars/` |
+| `runs/r10/rail_free/` | `runs/superseded/r10_ur5e/rail_free/` |
+| `runs/r10/ur5e_pillars/` | `runs/superseded/r10_ur5e/ur5e_pillars/` |
+| `runs/r10/panda_mbm/` | `runs/planning/2026-11-25/panda_6/` |
+| `runs/r10/ur5e_cell/` | `runs/planning/2026-11-25/ur5e_cell/` |
+| `runs/r13/results/mbm_panda.json` | `runs/planning/2026-12-06/results/panda_mbm.json` |
+| `runs/r13/results/mbm_ur5.json` | `runs/planning/2026-12-06/results/ur5_mbm.json` |
+| `runs/r13/results/rail_pillars.json` | `runs/planning/2026-12-06/results/ur5e_rail_pillars.json` |
+| `runs/r13/results/rail_free.json` | `runs/planning/2026-12-06/results/ur5e_rail_free.json` |
+| `runs/r13/results/ur5e_pillars.json` | `runs/planning/2026-12-06/results/ur5e_pillars.json` |
+| `runs/r13/results/panda_mbm.json` | `runs/planning/2026-12-06/results/panda_6.json` |
+| `runs/r13/results/ur5e_cell.json` | `runs/planning/2026-12-06/results/ur5e_cell.json` |
+| `runs/r12/results/mbm_panda.json` | `runs/planning/2026-12-02/results/panda_mbm.json` |
+| `runs/r12/results/mbm_ur5.json` | `runs/planning/2026-12-02/results/ur5_mbm.json` |
+| `runs/r12/results/rail_pillars.json` | `runs/planning/2026-12-02/results/ur5e_rail_pillars.json` |
+| `runs/r12/results/rail_free.json` | `runs/planning/2026-12-02/results/ur5e_rail_free.json` |
+| `runs/r12/results/ur5e_pillars.json` | `runs/planning/2026-12-02/results/ur5e_pillars.json` |
+| `runs/r12/results/panda_mbm.json` | `runs/planning/2026-12-02/results/panda_6.json` |
+| `runs/r12/results/ur5e_cell.json` | `runs/planning/2026-12-02/results/ur5e_cell.json` |
+| `runs/g2/results/mbm_panda.json` | `runs/planning/2026-11-26_panda_ur5/results/panda_mbm.json` |
+| `runs/g2/results/mbm_ur5.json` | `runs/planning/2026-11-26_panda_ur5/results/ur5_mbm.json` |
+| `runs/g2/results/rail_pillars.json` | `runs/planning/2026-11-26_panda_ur5/results/ur5e_rail_pillars.json` |
+| `runs/g2/results/rail_free.json` | `runs/planning/2026-11-26_panda_ur5/results/ur5e_rail_free.json` |
+| `runs/g2/results/ur5e_pillars.json` | `runs/planning/2026-11-26_panda_ur5/results/ur5e_pillars.json` |
+| `runs/g2/results/panda_mbm.json` | `runs/planning/2026-11-26_panda_ur5/results/panda_6.json` |
+| `runs/g2/results/ur5e_cell.json` | `runs/planning/2026-11-26_panda_ur5/results/ur5e_cell.json` |
+| `runs/r10/results/mbm_panda.json` | `runs/planning/2026-11-25/results/panda_mbm.json` |
+| `runs/r10/results/mbm_ur5.json` | `runs/planning/2026-11-25/results/ur5_mbm.json` |
+| `runs/r10/results/rail_pillars.json` | `runs/planning/2026-11-25/results/ur5e_rail_pillars.json` |
+| `runs/r10/results/rail_free.json` | `runs/planning/2026-11-25/results/ur5e_rail_free.json` |
+| `runs/r10/results/ur5e_pillars.json` | `runs/planning/2026-11-25/results/ur5e_pillars.json` |
+| `runs/r10/results/panda_mbm.json` | `runs/planning/2026-11-25/results/panda_6.json` |
+| `runs/r10/results/ur5e_cell.json` | `runs/planning/2026-11-25/results/ur5e_cell.json` |
+| `runs/r13/before_restart/` | `runs/superseded/r13_before_restart/` |
+| `runs/t7_r9/` | `runs/tracks/torque/` |
+| `runs/t7_r9/mbm_panda/` | `runs/tracks/torque/panda_mbm/` |
+| `runs/t7_r9/mbm_ur5/` | `runs/tracks/torque/ur5_mbm/` |
+| `runs/t7_r9/results/mbm_panda.json` | `runs/tracks/torque/results/panda_mbm.json` |
+| `runs/t7_r9/results/mbm_ur5.json` | `runs/tracks/torque/results/ur5_mbm.json` |
+| `runs/cycle/` | `runs/tracks/cycle/` |
+| `runs/scene_error/` | `runs/tracks/scene_error/` |
+| `runs/cartesian/` | `runs/tracks/cartesian/` |
+| `runs/controller/` | `runs/tracks/controller/` |
+| `runs/cycle/before_g3/` | `runs/superseded/cycle_before_g3/` |
+| `runs/cycle/before_g4/` | `runs/superseded/cycle_before_g4/` |
+| `runs/cycle/before_r11/` | `runs/superseded/cycle_before_r11/` |
+| `runs/cycle/lowmem_2026-11-24/` | `runs/superseded/cycle_lowmem_2026-11-24/` |
+| `runs/scene_error/before_g3/` | `runs/superseded/scene_error_before_g3/` |
+| `runs/scene_error/before_g4/` | `runs/superseded/scene_error_before_g4/` |
+| `runs/scene_error/before_r11/` | `runs/superseded/scene_error_before_r11/` |
+| `runs/cartesian/before_r11/` | `runs/superseded/cartesian_before_r11/` |
+| `runs/controller/aborted_first_attempt/` | `runs/superseded/controller_aborted_first_attempt/` |
+| `runs/controller/second_attempt_stuck.log` | `runs/superseded/controller_second_attempt_stuck.log` |
+| `runs/d3/` | `runs/diagnostics/curobo_interpolation/` |
+| `runs/r11s/` | `runs/diagnostics/ur5e_acc12_sensitivity/` |
+| `runs/r11/` | `runs/diagnostics/ur5e_model_2026-11-26/` |
+| `runs/rail_free/` | `runs/superseded/r9_ur5e/rail_free/` |
+| `runs/rail_pillars/` | `runs/superseded/r9_ur5e/rail_pillars/` |
+| `runs/ur5e_pillars/` | `runs/superseded/r9_ur5e/ur5e_pillars/` |
+| `runs/ur5e_cell/` | `runs/superseded/r9_ur5e/ur5e_cell/` |
+| `runs/panda_mbm_unused/` | `runs/superseded/panda_6_unused/` |
+| `runs/logs/R13.log` | `runs/planning/2026-12-06/log/R13.log` |
+| `runs/logs/R13.nohup` | `runs/planning/2026-12-06/log/R13.nohup` |
+| `runs/logs/R13b_chain.out` | `runs/planning/2026-12-06/log/R13b_chain.out` |
+| `runs/logs/R12.log` | `runs/planning/2026-12-02/log/R12.log` |
+| `runs/logs/R12.nohup` | `runs/planning/2026-12-02/log/R12.nohup` |
+| `runs/logs/G2.log` | `runs/planning/2026-11-26_panda_ur5/log/G2.log` |
+| `runs/logs/R10.log` | `runs/planning/2026-11-25/log/R10.log` |
+| `runs/logs/R9.log` | `runs/planning/2026-11-24/log/R9.log` |
+| `runs/logs/D3.log` | `runs/diagnostics/curobo_interpolation/log/D3.log` |
+| `runs/logs/R11.log` | `runs/diagnostics/ur5e_model_2026-11-26/log/R11.log` |
+| `runs/logs/R11s.log` | `runs/diagnostics/ur5e_acc12_sensitivity/log/R11s.log` |
+| `runs/logs/T4.log` | `runs/tracks/cycle/log/T4.log` |
+| `runs/logs/T4_completion.out` | `runs/tracks/cycle/log/T4_completion.out` |
+| `runs/logs/T4b.out` | `runs/tracks/cycle/log/T4b.out` |
+| `runs/logs/T4b_board.log` | `runs/tracks/cycle/log/T4b_board.log` |
+| `runs/logs/T5.log` | `runs/tracks/scene_error/log/T5.log` |
+| `runs/logs/T5_completion.out` | `runs/tracks/scene_error/log/T5_completion.out` |
+| `runs/logs/T6.log` | `runs/tracks/torque/log/T6.log` |
+| `runs/logs/T6_board.log` | `runs/tracks/torque/log/T6_board.log` |
+| `runs/logs/T7.log` | `runs/tracks/torque/log/T7.log` |
+| `runs/logs/T7_board.log` | `runs/tracks/torque/log/T7_board.log` |
+| `runs/logs/T7.nohup` | `runs/tracks/torque/log/T7.nohup` |
+| `runs/logs/T7_resume.nohup` | `runs/tracks/torque/log/T7_resume.nohup` |
+| `runs/logs/T8.log` | `runs/tracks/torque/log/T8.log` |
+| `runs/logs/T8_board.log` | `runs/tracks/torque/log/T8_board.log` |
+| `runs/logs/R5.log` | `runs/superseded/logs/R5.log` |
+| `runs/logs/R6.log` | `runs/superseded/logs/R6.log` |
+| `runs/logs/R7.log` | `runs/superseded/logs/R7.log` |
+| `runs/logs/R8.log` | `runs/superseded/logs/R8.log` |
+| `runs/logs/D4.log` | `runs/superseded/logs/D4.log` |
+| `runs/logs/G1.log` | `runs/superseded/logs/G1.log` |
+| `scripts/merge_r12.py` | `scripts/history/merge_r12.py` |
+| `docs/results.md` | docs/results/ (one page per problem set and track; index.md lists them) |
+| `.scratch/wt_r12` | deleted (a build tree or scratch copy nothing reads) |
+| `.scratch/wt_r13` | deleted (a build tree or scratch copy nothing reads) |
+| `.scratch/wt_r13b` | deleted (a build tree or scratch copy nothing reads) |
+| `.scratch/results_before_r13_merge` | deleted (a build tree or scratch copy nothing reads) |
+| `.scratch/err.txt` | deleted (a build tree or scratch copy nothing reads) |
+| `.scratch/smoke` | deleted (a build tree or scratch copy nothing reads) |
+| `.scratch/smoke_res` | deleted (a build tree or scratch copy nothing reads) |
+| `.scratch/all.patch` | deleted (a build tree or scratch copy nothing reads) |
+| `.scratch/items.patch` | deleted (a build tree or scratch copy nothing reads) |
+| `.scratch/__pycache__` | deleted (a build tree or scratch copy nothing reads) |
+| `.vamp_build` | deleted (a build tree or scratch copy nothing reads) |
+| `.vamp_build_full` | deleted (a build tree or scratch copy nothing reads) |
+| `.vamp_build_r11` | deleted (a build tree or scratch copy nothing reads) |
+
+---
+
 # Runs
 
 Each run behind a figure or table in this repository, written down before it was run. Changes to a plan are logged under it before they are applied. (2026-11-24: wording that named a person or a working session was made neutral throughout this file; no number, plan or decision was changed.)

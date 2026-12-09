@@ -1,4 +1,4 @@
-"""The UR5e robot files (scripts/sets/make_ur5e_spheres.py; docs/decisions.md, decision 1): made from Universal Robots'
+"""The UR5e robot files (scripts/sets/make_ur5e_spheres.py; docs/record/decisions.md, decision 1): made from Universal Robots'
 own files only, covering UR's collision meshes, with UR's own self-collision pairs, and self-collision-free in the
 joint configurations Universal Robots' own files name."""
 import json
@@ -60,7 +60,7 @@ def test_skipped_pairs_are_urs_own_or_proven_never_in_contact(urdf):
     got = pairs(srdf_of(urdf))
     never = json.loads((ROOT / "results/diagnostics/ur5e_never_pairs.json").read_text())["pairs"]
     proven = {frozenset(n["pair"]) for n in never if n["never"] and n["lower_bound_m"] > 0}
-    # Third review, item 7c (docs/runs.md, S3; changed openly, CHANGELOG 0.7.0): since the base carries spheres, the base
+    # Third review, item 7c (docs/record/runs.md, S3; changed openly, CHANGELOG 0.7.0): since the base carries spheres, the base
     # against the upper arm is not checked either, because their meshes come within 0.02 mm at the shoulder, so any
     # covering spheres overlap there in every configuration. Exactly that pair, and only with that measurement.
     base = json.loads((ROOT / "results/diagnostics/ur5e_base_upper_arm_pair.json").read_text())["pairs"][0]

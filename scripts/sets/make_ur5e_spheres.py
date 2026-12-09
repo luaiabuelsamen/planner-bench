@@ -32,7 +32,7 @@ Method, per moving link (shoulder, upper arm, forearm, three wrist links)
   The base (base_link_inertia) gets no spheres, as in the model replaced: in every scene that uses these files it
   stands on a table, floor or mounting box that is itself an obstacle 2 mm to 100 mm below it, so a cover of the base
   would touch the support. The linear rail of the rail variants is not modelled either: it is fixed, below the
-  mounting plane, and in `ur5e_rail_pillars` under the floor obstacle (docs/decisions.md).
+  mounting plane, and in `ur5e_rail_pillars` under the floor obstacle (docs/record/decisions.md).
 
 Outputs (in the repository)
   sets/ur5e_pillars/ur5e_spherized.urdf, ur5e.srdf; sets/ur5e_rail_pillars and sets/ur5e_rail_free: ur5e_rail_spherized.urdf,

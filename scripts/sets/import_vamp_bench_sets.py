@@ -39,10 +39,10 @@ DST = REPO / "src/planner_bench/sets"
 PI = 3.14159265
 PANDA = REPO / "src/planner_bench/examples/panda_6"
 
-ARM_NOTE = ("(docs/decisions.md, 3): 180 deg/s on every joint (UR5e datasheet; Universal Robots' ur_description joint_limits.yaml);\n"
+ARM_NOTE = ("(docs/record/decisions.md, 3): 180 deg/s on every joint (UR5e datasheet; Universal Robots' ur_description joint_limits.yaml);\n"
             "# 5 rad/s^2, Universal Robots' ur_moveit_config joint_limits.yaml (chosen conservatively; UR publishes no acceleration limit);\n"
             "# 500 rad/s^3: no published source, one value for every planner")
-RAIL_NOTE = ("(docs/decisions.md, 3): arm 180 deg/s, 5 rad/s^2 (Universal Robots' ur_moveit_config), 500 rad/s^3 (no published\n"
+RAIL_NOTE = ("(docs/record/decisions.md, 3): arm 180 deg/s, 5 rad/s^2 (Universal Robots' ur_moveit_config), 500 rad/s^3 (no published\n"
              "# source); rail 1 m/s (VentionMotionPlanner's rail model), 5 m/s^2 and 500 m/s^3 as the arm (no published source)")
 SETS = {
     "panda_mbm": dict(
@@ -57,7 +57,7 @@ SETS = {
         pkl="third_party/vamp/resources/ur5/problems.pkl", urdf=VB / "third_party/vamp/resources/ur5/ur5_spherized.urdf",
         srdf=VB / "third_party/vamp/resources/ur5/ur5.srdf", robot={"end_effector": "tool0", "vamp_module": "ur5"},
         limits={"velocity": PI, "acceleration": 12.0, "jerk": 500.0},
-        limits_note="180 deg/s (UR5 datasheet; the URDF's 0.5 rad/s is not used), 12 rad/s^2 and 500 rad/s^3 (no Universal Robots source: UR publishes none; the values came from cuRobo; kept, docs/decisions.md, 3)"),
+        limits_note="180 deg/s (UR5 datasheet; the URDF's 0.5 rad/s is not used), 12 rad/s^2 and 500 rad/s^3 (no Universal Robots source: UR publishes none; the values came from cuRobo; kept, docs/record/decisions.md, 3)"),
     "ur5e_rail_pillars": dict(
         title="UR5e on a linear rail, floor and two pillars (103 problems; the paper scene `gantry_pillars` of vamp-bench)",
         pkl="problems/gantry_pillars.pkl", urdf="ur5e_rail_spherized.urdf", srdf="ur5e_rail.srdf",

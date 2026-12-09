@@ -13,9 +13,9 @@ when cuRobo returns, before the harness's spline. Otherwise the output is cuRobo
 `interpolation_type:` picks how cuRobo makes it from the knots: linear_cuda, linear, cubic, quintic or
 kunz_stilman_optimal (curobo.util.trajectory.InterpolateType); left out, cuRobo's own default (linear_cuda in v0.7.7).
 The diagnostic rows `curobo-cubic` (CUBIC; the main row from decision 2 until the third review) and `curobo-default`
-(LINEAR_CUDA) use it. docs/runs.md, D3, compares the options.
+(LINEAR_CUDA) use it. docs/record/runs.md, D3, compares the options.
 
-Tested with cuRobo v0.7.7 (ebb7170) on a Jetson Orin NX (docs/results_gpu.json).
+Tested with cuRobo v0.7.7 (ebb7170) on a Jetson Orin NX (docs/record/early/results_gpu.json).
 """
 import os
 import tempfile

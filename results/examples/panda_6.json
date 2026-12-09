@@ -61,8 +61,8 @@
    "curobo-v2"
   ],
   "identical_under_g4": [],
-  "carried_rule": "records judged under an earlier rule, carried because G4 changes no verdict of the entry's stored trajectories (docs/runs.md, G4 re-judge)",
-  "identical_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)"
+  "carried_rule": "records judged under an earlier rule, carried because G4 changes no verdict of the entry's stored trajectories (docs/record/runs.md, G4 re-judge)",
+  "identical_rule": "G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, and this entry has none on this set or was not knot-timed (docs/record/runs.md, fourth review)"
  },
  "limits": {
   "velocity": [
@@ -54833,7 +54833,7 @@
    "gate_rule": "G4"
   }
  },
- "note": "R13 (docs/runs.md, fourth review); planned again: ptp, lin, chomp-det, stomp, curobo-default, curobo, curobo-cubic, curobo-patched",
+ "note": "R13 (docs/record/runs.md, fourth review); planned again: ptp, lin, chomp-det, stomp, curobo-default, curobo, curobo-cubic, curobo-patched",
  "problem_set": "panda_6",
  "tier": "demo",
  "best_known": {

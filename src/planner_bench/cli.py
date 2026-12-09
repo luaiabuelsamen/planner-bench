@@ -49,7 +49,7 @@ GPU_PROBE = {"pyroki": "import jax; print(jax.default_backend())", "curobo": "im
 
 
 # Left out of the demo even with a GPU, to keep it under a minute: on a Jetson Orin NX GPU, PyRoki took up to 35 s
-# per query (docs/results_gpu.json).
+# per query (docs/record/early/results_gpu.json).
 SLOW = {"pyroki": "up to 35 s per query, even on a GPU (add it with --planners)"}
 
 
@@ -139,13 +139,13 @@ def bench(a):
 
 
 def report_all(a):
-    """Tables and figures from the results files: docs/results.md, results/summary.json, results/figures/*.png."""
+    """Tables and figures from the results files: docs/results/*.md, results/summary.json, results/figures/*.png."""
     import json
     from . import plots, tables
     results = tables.load_results(a.results)
     if not results:
         raise SystemExit(f"no results in {a.results}/")
-    Path(a.doc).write_text(tables.results_md(results))
+    tables.write_results_pages(results, a.doc)
     (Path(a.results) / "summary.json").write_text(json.dumps(tables.summary(results), indent=1, default=float))
     made = plots.write_all(results, Path(a.results) / "figures")
     if tables.update_readme(results):
@@ -198,7 +198,7 @@ def main(argv=None):
     b.add_argument("--quiet", action="store_true"); b.add_argument("--collect-only", action="store_true", help="no planning: gate and measure what is in --runs")
     b.add_argument("--no-collect", action="store_true", help="plan only; gate and measure later with --collect-only")
     r = sub.add_parser("report", help="tables and figures from the results files")
-    r.add_argument("--results", default="results"); r.add_argument("--doc", default="docs/results.md")
+    r.add_argument("--results", default="results"); r.add_argument("--doc", default="docs/results", help="a directory for the pages (default docs/results), or one .md file")
     k = sub.add_parser("track", help="a track beyond point-to-point planning (docs/ROADMAP.md): writes results/tracks/<name>.json")
     k.add_argument("name", choices=["torque", "cartesian", "controller", "cycle", "scene-error"])
     k.add_argument("--results", default="results"); k.add_argument("--runs", default="runs"); k.add_argument("--jobs", type=int, default=1)

@@ -1,6 +1,6 @@
 # What is measured
 
-Every measure is computed by the harness (`src/planner_bench/metrics.py`), the same way for every planner, from the planner's 1 kHz trajectory and the scene. Lengths, clearance and the re-check use planner-bench's own forward kinematics and exact obstacle shapes, not any planner's. Each has a known-answer test in `tests/test_metrics.py`. The numbers are in [results.md](results.md).
+Every measure is computed by the harness (`src/planner_bench/metrics.py`), the same way for every planner, from the planner's 1 kHz trajectory and the scene. Lengths, clearance and the re-check use planner-bench's own forward kinematics and exact obstacle shapes, not any planner's. Each has a known-answer test in `tests/test_metrics.py`. The numbers are in [results.md](../results/index.md).
 
 A **run** is one query planned once. A planner plans every query several times (seed index 0, 1, …). Unless a table says otherwise, a number is the median over the runs that passed the gate.
 
@@ -23,7 +23,7 @@ A **run** is one query planned once. A planner plans every query several times (
 - **n** is given with every share: runs solved of runs made.
 - **A share's 95% interval** is given two ways: the Wilson interval on runs, and a percentile bootstrap that resamples whole problems (2,000 resamples). Runs of one problem are not independent: a planner that fails a problem on one seed tends to fail it on the others, and an entry that ignores the seed repeats itself exactly. The Wilson interval is then too narrow, so the figures draw, and the ring uses, the wider of the two.
 - **A median's 95% interval** is the same bootstrap over problems.
-- **The ring** in a figure marks the best entry of a column only if its interval and the runner-up's do not overlap, the two values differ by at least the column's stated minimum meaningful difference (for example 1 ms for planning time, 0.1 mm for path deviation), and both entries solve at least half their runs. Otherwise the column has no ring. Time is ringed on the planner's own planning time, never on a time that includes the harness's; spread columns never ring an entry whose repeats returned the same path every time. The differences, column by column, are in [figs/README.md](figs/README.md).
+- **The ring** in a figure marks the best entry of a column only if its interval and the runner-up's do not overlap, the two values differ by at least the column's stated minimum meaningful difference (for example 1 ms for planning time, 0.1 mm for path deviation), and both entries solve at least half their runs. Otherwise the column has no ring. Time is ringed on the planner's own planning time, never on a time that includes the harness's; spread columns never ring an entry whose repeats returned the same path every time. The differences, column by column, are in [figs/README.md](../figs/README.md).
 
 ## Path length
 
@@ -58,11 +58,11 @@ The distance from the nearest robot sphere to the nearest obstacle, sampled ever
 
 ## Re-check
 
-Since decision 2 ([decisions.md](decisions.md)) the gate, too, judges positions only, differenced at 2 ms (velocity over 4 ms where the re-check uses 2 ms; acceleration and jerk as here). What the re-check adds is the look between the 1 kHz samples, for collisions and joint limits.
+Since decision 2 ([decisions.md](../record/decisions.md)) the gate, too, judges positions only, differenced at 2 ms (velocity over 4 ms where the re-check uses 2 ms; acceleration and jerk as here). What the re-check adds is the look between the 1 kHz samples, for collisions and joint limits.
 
 - **Collision, self-collision, joint limits:** positions are interpolated until no joint moves more than 1 mrad between checks (at most 16 points per millisecond).
 - **Velocity, acceleration, jerk:** central differences of the positions over 2 ms (velocity), 4 ms (acceleration) and 8 ms (jerk), with a 1% tolerance on velocity and 5% on acceleration and jerk. (The gate itself, where jerk is judged, differences jerk at 1 ms as libfranka does: [gate.md](gate.md).) Differencing over a few milliseconds keeps single-precision rounding below the tolerance. It also averages over spikes shorter than that.
-- **The window matters, and is stated with every number.** A velocity step between two samples reads as an acceleration of the step divided by half the window, whatever the motion was. The results therefore also give the peak acceleration implied by the positions at windows of 2, 4, 10, 20, 50 and 100 ms (`recheck.by_window`), and the tables show 4, 20 and 100 ms where it matters (cuRobo v0.7, [runs.md](runs.md), D3).
+- **The window matters, and is stated with every number.** A velocity step between two samples reads as an acceleration of the step divided by half the window, whatever the motion was. The results therefore also give the peak acceleration implied by the positions at windows of 2, 4, 10, 20, 50 and 100 ms (`recheck.by_window`), and the tables show 4, 20 and 100 ms where it matters (cuRobo v0.7, [runs.md](../record/runs.md), D3).
 - **Reported:** how many runs have a violation, by type, among the runs that passed the gate and among all runs that returned a trajectory.
 
 ## Repeatability
@@ -100,7 +100,7 @@ For planners that keep improving a solution: the median path cost ÷ best known 
 
 ## Tracks
 
-Measures beyond point-to-point planning, one track each (`src/planner_bench/tracks/`, results in `results/tracks/`, tables at the end of [results.md](results.md)). `planner-bench track NAME` runs one.
+Measures beyond point-to-point planning, one track each (`src/planner_bench/tracks/`, results in `results/tracks/`, tables at the end of [results.md](../results/index.md)). `planner-bench track NAME` runs one.
 
 ### Payload and torque feasibility (`planner-bench track torque`)
 

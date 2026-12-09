@@ -1,4 +1,4 @@
-"""Markdown sections of docs/results.md for the tracks, generated from results/tracks/*.json (never typed by hand)."""
+"""Markdown sections of docs/results/index.md for the tracks, generated from results/tracks/*.json (never typed by hand)."""
 from __future__ import annotations
 
 import numpy as np
@@ -41,8 +41,8 @@ def torque_section(res):
              "slow-down where that was needed; only cuRobo V2 is scored on its own timing. Velocity and acceleration, for every row: the "
              "positions held at rest before and after and differenced at the gate's step, as the gate judges them (G3). UR5e sets and the "
              "entries planned again on the Panda and UR5: R12's runs; the other Panda and UR5 entries: R9's stored trajectories judged "
-             "again under G3. Plan: [runs.md](runs.md), T1, T6 and T7; "
-             "definitions: [measures.md](measures.md).\n",
+             "again under G3. Plan: [runs.md](../record/runs.md), T1, T6 and T7; "
+             "definitions: [measures.md](../method/measures.md).\n",
              "\n### Robots, sources and which payloads are within the rating\n",
              md(["Set", "Model", "Gripper in the model", "Rated payload"] + [kg(m) for m in P] + ["Inertias and limits from"],
                 [[SET_TITLES.get(st, st), s["robot"], f"{s['gripper_kg']:.2f} kg", f"{res['rated_payload_kg'][s['robot']]:g} kg"]
@@ -129,8 +129,8 @@ def cartesian_section(res):
              f"A run *holds* a path when the tool stays within {1e3 * tol['path_m']:g} mm and {np.rad2deg(tol['orientation_rad']):g}° of it, reaches its end, keeps the "
              f"mean tool speed over the middle half within {100 * tol['speed']:g}% of the commanded speed, and passes the 1 kHz check. "
              "A returned trajectory that does not is *warned* if the planner said so itself and *silent* if not. Since run T6 on the UR5e model, limits "
-             "and position rule of decisions 1 to 3 (docs/decisions.md). Plan and amendment: [runs.md](runs.md), T2 and T6; "
-             "definitions: [measures.md](measures.md).\n",
+             "and position rule of decisions 1 to 3 (docs/record/decisions.md). Plan and amendment: [runs.md](../record/runs.md), T2 and T6; "
+             "definitions: [measures.md](../method/measures.md).\n",
              "\n### Verdicts\n",
              md(["Entry", "Takes a tool speed", f"Can be held ({n_ok}): held", "warned", "silent", "refused", "not supported",
                  f"Too fast ({n_bad['too_fast']}): refused", f"Blocked ({n_bad['blocked']}): refused", f"Out of reach ({n_bad['unreachable']}): refused",
@@ -210,8 +210,8 @@ def cycle_section(res):
             "measuring, so these records were not judged again. "
             + (f"Cycles with a leg whose start or goal collides on the current model ({sum(len(s.get('cycles_blocked') or []) for s in res['sets'].values())}) "
                "cannot be completed by any entry and are left out of *Cycles completed*; their legs stay in *Legs solved*. ") +
-            "Plan: [runs.md](runs.md), T4, T4b, T6 and T7; "
-            "definitions: [measures.md](measures.md).\n",
+            "Plan: [runs.md](../record/runs.md), T4, T4b, T6 and T7; "
+            "definitions: [measures.md](../method/measures.md).\n",
             "\n### Cycles, cycle time, tail of the planning time, determinism\n",
             md(["Planner", "Legs solved", "Cycles completed", "Cycle time, s: median (largest)", "Planning share of cycle time, median",
                 "Planning time: median", "95th percentile", "99th percentile", "largest", "answers",
@@ -241,8 +241,8 @@ def scene_error_section(res):
             + ", ".join(f"{blocked[mm]} at {mm} mm" for mm in E) + ". Every record is under the gate's current rule (G3; run T7): on the UR5e every entry was planned again; on the Panda and UR5 "
             "the entries planned again in R12; the others (straight line, VAMP, OMPL, cuRobo V2) keep T5's records, carried: G3 changed none "
             "of these entries' verdicts on the stored trajectories of the main problem sets (G3 re-judge); the track's own trajectories were "
-            "deleted after measuring, so these records were not judged again. Plan: [runs.md](runs.md), T5, T6 and T7; "
-            "definitions: [measures.md](measures.md).\n",
+            "deleted after measuring, so these records were not judged again. Plan: [runs.md](../record/runs.md), T5, T6 and T7; "
+            "definitions: [measures.md](../method/measures.md).\n",
             "\n### Solved in the given scene, and collisions with the true scene\n",
             md(["Planner"] + [f"solved, {mm} mm" for mm in E] + [f"collides, {mm} mm" for mm in E] + ["Deepest penetration (mm)"], rows),
             "\n### Against the planner's closest approach with no error (same queries, main run)\n",
@@ -279,7 +279,7 @@ def controller_section(res):
              "these trajectories predate G3's quintic), not by the planner; "
              "cuRobo and PyRoki by their own timing. The gate of the time (before decision 2) judged cuRobo on the acceleration it reports; the controller is sent positions "
              "only, which for cuRobo v0.7 imply much larger accelerations (see the diagnostic above). "
-             "Plan and amendment: [runs.md](runs.md), T3; definitions: [measures.md](measures.md).\n"]
+             "Plan and amendment: [runs.md](../record/runs.md), T3; definitions: [measures.md](../method/measures.md).\n"]
     for mode in res["modes"]:
         keys = []
         for r in res["records"]:

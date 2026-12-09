@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.8.1 (unreleased, local): layout only, no number changed
+
+The repository is reorganised so that a reader can find their way without the history. Every table, figure and
+results file was regenerated after each step and compared with the previous release: identical, except for file paths
+and problem-set names written inside them; every figure is pixel-identical. Old paths are mapped at the top of
+[docs/record/runs.md](docs/record/runs.md).
+
+- **Problem-set names, robot first:** `mbm_panda` -> `panda_mbm`, `mbm_ur5` -> `ur5_mbm`, `rail_pillars` ->
+  `ur5e_rail_pillars`, `rail_free` -> `ur5e_rail_free`; the six-query Panda example `panda_mbm` -> `panda_6`. In
+  src/, results/ (examples now under `results/examples/`), the identifiers inside the results JSON, planners.yaml, the
+  tests and the docs. The old names still work as `bench --sets` aliases and `demo --example panda_mbm` gives `panda_6`.
+  **One change of meaning:** `bench --sets panda_mbm` now runs the full Panda set, not the example.
+- **docs/:** `docs/results/` replaces docs/results.md, one page per problem set and track plus an index
+  (`planner-bench report --doc` takes a directory; a `.md` path still writes one file); `docs/method/` (gate, measures,
+  planners, adding, running and two set-up notes); `docs/record/` (runs.md with a header and the path map above the
+  unedited log, decisions.md, history.md, the v0.1/v0.2 outputs in `early/`, the fourth and fifth reviews, and a
+  glossary of run codes). LIMITATIONS.md -> docs/results/limitations.md. The README and docs/results/ say what each run
+  code stands for (`planner_bench/glossary.py`); the results files keep the codes as stored.
+- **scripts/:** grouped into build/, sets/, run/, rejudge/, figures/, diagnostics/ and history/ (scripts that only
+  reproduce a past step). `run/plan.sh` is the former run_r11.sh with flags added (proved to issue the same commands
+  for the R12 and R13 invocations); `run/merge.py` is merge_r13.py; `rejudge/rejudge.py` is regate_g4.py;
+  `run/torque_from_runs.py` is torque_t8.py.
+- **src/:** `planners/industrial.py`, `line.py` -> `industrial_planner.py`, `line_planner.py`; the Cartesian,
+  controller, cycle and scene-error tracks are packages (`tracks/cartesian/{planners,worker,curobo,descartes}.py`,
+  `tracks/controller/link.py`, `tracks/<track>/problems/<set>/`). Diagnostics files renamed by what they are
+  (`g4_rejudge.json` -> `rejudge_current_rule.json`, `g3_rejudge.json` -> `rejudge_rest_to_rest_rule.json`, `g2_*` ->
+  `rejudge_position_rule*`, `ur5e_base_s3*` -> `ur5e_base_spheres_effect*`, `ur5e_spheres_s2` -> `ur5e_spheres_foam_effect`).
+- **tests:** `test_new_planners.py` -> `test_adapters.py`; paths and set names in tests follow the moves; the
+  docs tests read docs/results/ page by page, and the preliminary-track test compares the page's wording of a quoted
+  sentence (run codes in words). No assertion is weakened; the same 227 tests run.
+- **runs/** (not in git) is grouped as `runs/planning/<date>/`, `runs/tracks/<track>/`, `runs/diagnostics/<name>/` and
+  `runs/superseded/`, with `runs/MANIFEST.json` and `runs/main/<set>/<entry>` links; docs/method/running.md says which
+  outputs need it.
+
 ## 0.8.0 (unreleased, local; fourth review of 2026-12-06)
 
 - **Gate rule G4 (docs/runs.md, "Fourth review").** On the Panda (where jerk is judged) the end-acceleration tolerance
