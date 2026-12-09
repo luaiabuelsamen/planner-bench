@@ -27,7 +27,7 @@ def test_model_description_lists_the_whole_shared_model():
     assert kinds.count("pair") == len(rob.self_pairs) and kinds.count("limit") == rob.dof
 
 
-@pytest.mark.parametrize("example", ["panda_mbm", "ur5e_cell"])
+@pytest.mark.parametrize("example", ["panda_6", "ur5e_cell"])
 def test_driver_collision_verdicts_match_the_shared_model(example):
     s = load_setup(EXAMPLES[example])
     P = get("stomp")(s, {})

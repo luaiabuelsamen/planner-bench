@@ -4,7 +4,7 @@ What the results do not show, what could not be measured, and the decisions that
 
 ## Scope
 
-- **A subsample, on one board.** The figures and main tables rest on 218 of the 1,697 problems of the five problem sets: the stratified subsample drawn before any planner ran ([runs.md](runs.md), R9), whole again since R12 (the 9 `rail_pillars` problems whose start or goal collides on the current UR5e model take start and goal recomputed by IK for the same tool poses; third review, item 7d), except `rail_free`, which since the fourth review has its mounting plane and keeps only the 18 of its 103 problems that are collision-free with it (subsample `r13`, all 18; R13), with 5 runs per problem for CPU entries and 3 for GPU entries (R10). The whole would need on the order of 60 GB of disk and over 100 hours of board time; `planner-bench bench --sets full` runs it. Everything ran on one Jetson Orin NX 16 GB.
+- **A subsample, on one board.** The figures and main tables rest on 218 of the 1,697 problems of the five problem sets: the stratified subsample drawn before any planner ran ([runs.md](runs.md), R9), whole again since R12 (the 9 `ur5e_rail_pillars` problems whose start or goal collides on the current UR5e model take start and goal recomputed by IK for the same tool poses; third review, item 7d), except `ur5e_rail_free`, which since the fourth review has its mounting plane and keeps only the 18 of its 103 problems that are collision-free with it (subsample `r13`, all 18; R13), with 5 runs per problem for CPU entries and 3 for GPU entries (R10). The whole would need on the order of 60 GB of disk and over 100 hours of board time; `planner-bench bench --sets full` runs it. Everything ran on one Jetson Orin NX 16 GB.
 - **Not every trajectory is kept.** Every trajectory of the main run was measured and then deleted, except those of every tenth problem ([results.md](results.md), "Problem sets"). A measure added later can be computed on that tenth only. So on the Panda set the rows of the entries not planned again (every VAMP and OMPL entry, the straight line and cuRobo V2, R10's records; CHOMP, TrajOpt both settings and PyRoki, R12's) are carried: G4 applied to every stored trajectory of the run each rests on changes no verdict, and the figures and tables name them as carried ([runs.md](runs.md), G4 re-judge, R13). On the UR5 the same R10 rows are judged identically by G4 (no judged jerk there), as by G3 before.
 - **Spreads need five repeats.** The GPU entries ran three times per problem, so they have no time or path spread.
 - **Scaling** with the number of joints is not isolated: the sets differ in robot and scenes as well. Scaling with the number of obstacles is a rank correlation over three to seven scene families.
@@ -43,8 +43,8 @@ What the results do not show, what could not be measured, and the decisions that
 
 ## Open decisions
 
-- **`rail_free` and the mounting plane** (decided after the fourth review): the set now has the mounting
-  plane (`rail_pillars`' floor). 91 of its 103 problems started or ended in collision with it; 6 were recovered by IK
+- **`ur5e_rail_free` and the mounting plane** (decided after the fourth review): the set now has the mounting
+  plane (`ur5e_rail_pillars`' floor). 91 of its 103 problems started or ended in collision with it; 6 were recovered by IK
   for the same tool poses and 85 dropped (77 of their colliding ends put the tool itself below the plane), so the set
   has 18 problems and all of them are run. Its only obstacle is the plane, so it is easy for every planner and is never
   pooled with the other four sets in a figure ([runs.md](runs.md), fourth review).

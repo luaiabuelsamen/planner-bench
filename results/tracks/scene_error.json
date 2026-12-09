@@ -7,7 +7,7 @@
   20
  ],
  "sets": {
-  "mbm_panda": {
+  "panda_mbm": {
    "queries": 14,
    "ends_blocked": {
     "2": 0,
@@ -22105,7 +22105,7 @@
     }
    }
   },
-  "mbm_ur5": {
+  "ur5_mbm": {
    "queries": 14,
    "ends_blocked": {
     "2": 0,

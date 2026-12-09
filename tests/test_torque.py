@@ -66,7 +66,7 @@ def test_torque_is_affine_in_the_payload(ur5e):
     assert abs(pk[3][0] - (np.abs(d.torques(q, v, a, 5.0)) / d.limit).max()) < 1e-9
 
 
-@pytest.mark.parametrize("st", ["ur5e_pillars", "rail_pillars", "mbm_ur5", "mbm_panda"])
+@pytest.mark.parametrize("st", ["ur5e_pillars", "ur5e_rail_pillars", "ur5_mbm", "panda_mbm"])
 def test_dynamics_model_is_the_benchmarks_mechanism(st):
     """The Pinocchio model's tool frame is where the shared model's forward kinematics puts it."""
     s = load_setup(SETS / st / "setup.yaml", "r9"); d = torque.build(s.robot, s.robot_cfg)
@@ -84,9 +84,9 @@ def test_a_different_mechanism_is_refused():
 
 
 def test_rating_counts_the_gripper():
-    s = load_setup(SETS / "mbm_panda" / "setup.yaml", "r9"); d = torque.build(s.robot, s.robot_cfg)
+    s = load_setup(SETS / "panda_mbm" / "setup.yaml", "r9"); d = torque.build(s.robot, s.robot_cfg)
     assert abs(d.gripper_kg - 0.76) < 1e-9 and d.rated(1.0) and not d.rated(3.0)   # Franka: 3 kg including the hand
-    s = load_setup(SETS / "rail_pillars" / "setup.yaml", "r9"); d = torque.build(s.robot, s.robot_cfg)
+    s = load_setup(SETS / "ur5e_rail_pillars" / "setup.yaml", "r9"); d = torque.build(s.robot, s.robot_cfg)
     assert np.isnan(d.limit[0]) and d.rated(5.0)                 # the rail has no manufacturer's limit: not judged
 
 

@@ -15,7 +15,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT / "src"))
 from planner_bench import metrics  # noqa: E402
 
-SETS = ("mbm_panda", "mbm_ur5", "rail_pillars", "rail_free", "ur5e_pillars")
+SETS = ("panda_mbm", "ur5_mbm", "ur5e_rail_pillars", "ur5e_rail_free", "ur5e_pillars")
 ap = argparse.ArgumentParser(); ap.add_argument("--runs", default="runs/diagnostics/curobo_interpolation"); ap.add_argument("--out", default="results/diagnostics/curobo_interpolation.json")
 a = ap.parse_args()
 out = {"diagnostic": "D3", "what": "stock cuRobo v0.7.7, one run per query of the r9 subsample, once per output interpolation",

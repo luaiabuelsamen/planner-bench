@@ -22,7 +22,7 @@ from planner_bench import stats  # noqa: E402
 from planner_bench.config import load_setup  # noqa: E402
 from planner_bench.scene import matrix_to_euler_xyz, quat_to_matrix  # noqa: E402
 
-SETS = ("mbm_panda", "mbm_ur5", "rail_pillars", "rail_free", "ur5e_pillars")
+SETS = ("panda_mbm", "ur5_mbm", "ur5e_rail_pillars", "ur5e_rail_free", "ur5e_pillars")
 ap = argparse.ArgumentParser(); ap.add_argument("--driver", default=".ompl_build/build/ompl_driver"); ap.add_argument("--runs", type=int, default=5)
 ap.add_argument("--subset", default="r9"); ap.add_argument("--out", default="results/diagnostics/ompl_overhead.json"); ap.add_argument("--limit", type=int, default=0)
 a = ap.parse_args()

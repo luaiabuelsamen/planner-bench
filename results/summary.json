@@ -1,5 +1,5 @@
 {
- "mbm_panda": {
+ "panda_mbm": {
   "queries": 70,
   "dof": 7,
   "budget_s": 30.0,
@@ -6171,7 +6171,7 @@
    }
   ]
  },
- "mbm_ur5": {
+ "ur5_mbm": {
   "queries": 70,
   "dof": 6,
   "budget_s": 30.0,
@@ -12376,7 +12376,7 @@
    }
   ]
  },
- "rail_pillars": {
+ "ur5e_rail_pillars": {
   "queries": 30,
   "dof": 7,
   "budget_s": 30.0,
@@ -17247,7 +17247,7 @@
    }
   ]
  },
- "rail_free": {
+ "ur5e_rail_free": {
   "queries": 18,
   "dof": 7,
   "budget_s": 30.0,
@@ -26296,7 +26296,7 @@
    }
   ]
  },
- "panda_mbm": {
+ "panda_6": {
   "queries": 6,
   "dof": 7,
   "budget_s": 30.0,
@@ -35014,7 +35014,7 @@
   "straight-line": {
    "label": "Straight line (baseline)",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 3,
      "obstacle_counts": [
@@ -35025,7 +35025,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.0023627420014236122
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 1,
      "obstacle_counts": [
@@ -35034,7 +35034,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.0042683810024755076
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -35043,7 +35043,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.0036358655052026734
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -35061,7 +35061,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.0033621370093896985
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 1,
      "obstacle_counts": [
@@ -35082,28 +35082,28 @@
   "ptp": {
    "label": "PTP, trapezoidal (baseline)",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 0,
      "obstacle_counts": [],
      "spearman_time_vs_obstacles": null,
      "t_ready_s": null
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 0,
      "obstacle_counts": [],
      "spearman_time_vs_obstacles": null,
      "t_ready_s": null
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 0,
      "obstacle_counts": [],
      "spearman_time_vs_obstacles": null,
      "t_ready_s": null
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 0,
      "obstacle_counts": [],
@@ -35117,7 +35117,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": null
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 0,
      "obstacle_counts": [],
@@ -35136,28 +35136,28 @@
   "lin": {
    "label": "LIN, trapezoidal (baseline)",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 0,
      "obstacle_counts": [],
      "spearman_time_vs_obstacles": null,
      "t_ready_s": null
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 0,
      "obstacle_counts": [],
      "spearman_time_vs_obstacles": null,
      "t_ready_s": null
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 0,
      "obstacle_counts": [],
      "spearman_time_vs_obstacles": null,
      "t_ready_s": null
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 0,
      "obstacle_counts": [],
@@ -35171,7 +35171,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": null
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 0,
      "obstacle_counts": [],
@@ -35190,7 +35190,7 @@
   "vamp": {
    "label": "VAMP RRT-Connect",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -35203,7 +35203,7 @@
      "spearman_time_vs_obstacles": -0.2727723627949905,
      "t_ready_s": 0.007879420998506248
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -35216,7 +35216,7 @@
      "spearman_time_vs_obstacles": 0.36369648372665403,
      "t_ready_s": 0.008855061500071315
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -35225,7 +35225,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.008187038503820077
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -35243,7 +35243,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.008660973500809632
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 6,
      "obstacle_counts": [
@@ -35269,7 +35269,7 @@
   "vamp-prm": {
    "label": "VAMP PRM",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -35282,7 +35282,7 @@
      "spearman_time_vs_obstacles": 0.1454785934906616,
      "t_ready_s": 0.016890377999516204
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -35295,7 +35295,7 @@
      "spearman_time_vs_obstacles": 0.6182840223353118,
      "t_ready_s": 0.016864172004716238
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -35304,7 +35304,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.00942646099429112
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -35322,7 +35322,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.009086638019653037
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 5,
      "obstacle_counts": [
@@ -35347,7 +35347,7 @@
   "vamp-fcit": {
    "label": "VAMP FCIT*",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -35360,7 +35360,7 @@
      "spearman_time_vs_obstacles": -0.0727392967453308,
      "t_ready_s": 0.05301091299770633
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -35373,7 +35373,7 @@
      "spearman_time_vs_obstacles": 0.6182840223353118,
      "t_ready_s": 0.09034530500503024
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -35382,7 +35382,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.044916399026988074
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -35400,7 +35400,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.04491206249804236
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 6,
      "obstacle_counts": [
@@ -35426,7 +35426,7 @@
   "vamp-aorrtc": {
    "label": "VAMP AORRTC",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -35439,7 +35439,7 @@
      "spearman_time_vs_obstacles": -0.2909571869813232,
      "t_ready_s": 0.06056325399913476
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -35452,7 +35452,7 @@
      "spearman_time_vs_obstacles": -0.10910894511799621,
      "t_ready_s": 0.028612573998543667
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -35461,7 +35461,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.040719937009271234
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -35479,7 +35479,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.14898567050113343
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 6,
      "obstacle_counts": [
@@ -35505,7 +35505,7 @@
   "vamp-grrtstar": {
    "label": "VAMP RRT*",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -35518,7 +35518,7 @@
      "spearman_time_vs_obstacles": -0.21821789023599242,
      "t_ready_s": 0.030545916999471956
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -35531,7 +35531,7 @@
      "spearman_time_vs_obstacles": -0.1454785934906616,
      "t_ready_s": 0.03670110799794202
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -35540,7 +35540,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.024033289024373516
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -35558,7 +35558,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.03903064000769518
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 6,
      "obstacle_counts": [
@@ -35584,7 +35584,7 @@
   "ompl-rrtconnect": {
    "label": "OMPL RRT-Connect",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -35597,7 +35597,7 @@
      "spearman_time_vs_obstacles": -0.054554472558998104,
      "t_ready_s": 0.061026645998936146
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -35610,7 +35610,7 @@
      "spearman_time_vs_obstacles": 0.47280542884465027,
      "t_ready_s": 0.07133383800101001
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -35619,7 +35619,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.036099760996876284
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -35637,7 +35637,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.031946672999765724
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 6,
      "obstacle_counts": [
@@ -35663,7 +35663,7 @@
   "ompl-rrtconnect-fine": {
    "label": "OMPL RRT-Connect, fine edge check",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -35676,7 +35676,7 @@
      "spearman_time_vs_obstacles": -0.21821789023599242,
      "t_ready_s": 0.20386876600059622
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -35689,7 +35689,7 @@
      "spearman_time_vs_obstacles": 0.40006613209931946,
      "t_ready_s": 0.23347120600010385
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -35698,7 +35698,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.11748989250918385
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -35716,7 +35716,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.10356374949333258
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 6,
      "obstacle_counts": [
@@ -35742,7 +35742,7 @@
   "ompl-prm": {
    "label": "OMPL PRM",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -35755,7 +35755,7 @@
      "spearman_time_vs_obstacles": -0.41825095628565206,
      "t_ready_s": 0.3578294154995092
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -35768,7 +35768,7 @@
      "spearman_time_vs_obstacles": 0.36369648372665403,
      "t_ready_s": 0.2612509569989925
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -35777,7 +35777,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.05900826399738435
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -35795,7 +35795,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.04537926051125396
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 5,
      "obstacle_counts": [
@@ -35820,7 +35820,7 @@
   "ompl-kpiece": {
    "label": "OMPL KPIECE",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 6,
      "obstacle_counts": [
@@ -35832,7 +35832,7 @@
      "spearman_time_vs_obstacles": 0.08827348295047496,
      "t_ready_s": 0.34148222750081914
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -35845,7 +35845,7 @@
      "spearman_time_vs_obstacles": 0.40006613209931946,
      "t_ready_s": 0.3212840345004224
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -35854,7 +35854,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.06995115549943876
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -35872,7 +35872,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.06688774850044865
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 5,
      "obstacle_counts": [
@@ -35897,7 +35897,7 @@
   "ompl-rrtstar": {
    "label": "OMPL RRT*, 1 s",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 6,
      "obstacle_counts": [
@@ -35909,7 +35909,7 @@
      "spearman_time_vs_obstacles": 0.029424494316824982,
      "t_ready_s": 1.0300457980047213
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 6,
      "obstacle_counts": [
@@ -35921,7 +35921,7 @@
      "spearman_time_vs_obstacles": 0.44136741475237473,
      "t_ready_s": 1.0411455430003116
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -35930,7 +35930,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 1.0243494669848587
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -35948,7 +35948,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 1.0214541309978813
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -35971,7 +35971,7 @@
   "ompl-bitstar": {
    "label": "OMPL BIT*, 1 s",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -35984,7 +35984,7 @@
      "spearman_time_vs_obstacles": 0.40006613209931946,
      "t_ready_s": 1.0331896959978621
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -35997,7 +35997,7 @@
      "spearman_time_vs_obstacles": 0.2909571869813232,
      "t_ready_s": 1.0373231260018656
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -36006,7 +36006,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 1.0271429374988656
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -36024,7 +36024,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 1.0261144469986903
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 5,
      "obstacle_counts": [
@@ -36049,7 +36049,7 @@
   "chomp": {
    "label": "CHOMP",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 3,
      "obstacle_counts": [
@@ -36060,7 +36060,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.44910937300301157
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 1,
      "obstacle_counts": [
@@ -36069,7 +36069,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 2.1833951610024087
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -36078,7 +36078,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.6923769119894132
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -36096,7 +36096,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.6871220240136608
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 1,
      "obstacle_counts": [
@@ -36119,7 +36119,7 @@
   "chomp-det": {
    "label": "CHOMP, deterministic",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -36132,7 +36132,7 @@
      "spearman_time_vs_obstacles": 0.43643578047198484,
      "t_ready_s": 0.6262696169997071
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 6,
      "obstacle_counts": [
@@ -36144,7 +36144,7 @@
      "spearman_time_vs_obstacles": 0.08827348295047496,
      "t_ready_s": 0.6836783739927341
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -36153,7 +36153,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.8073857684998984
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -36171,7 +36171,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.6960337215132313
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 5,
      "obstacle_counts": [
@@ -36196,7 +36196,7 @@
   "stomp": {
    "label": "STOMP (library optimiser, task re-implemented)",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -36209,7 +36209,7 @@
      "spearman_time_vs_obstacles": 0.09092412093166351,
      "t_ready_s": 0.35002523599905544
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 5,
      "obstacle_counts": [
@@ -36220,7 +36220,7 @@
      "spearman_time_vs_obstacles": 0.6324555320336759,
      "t_ready_s": 0.5235022525012027
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -36229,7 +36229,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.07192754799325485
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -36247,7 +36247,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.027514781497302465
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 3,
      "obstacle_counts": [
@@ -36271,7 +36271,7 @@
   "trajopt": {
    "label": "TrajOpt, defaults",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 3,
      "obstacle_counts": [
@@ -36282,7 +36282,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.029695665987674147
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 1,
      "obstacle_counts": [
@@ -36291,7 +36291,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.04317962299683131
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -36300,7 +36300,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.02308563048427459
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -36318,7 +36318,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.014767224987735972
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 1,
      "obstacle_counts": [
@@ -36339,7 +36339,7 @@
   "trajopt-margin": {
    "label": "TrajOpt, example settings",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 6,
      "obstacle_counts": [
@@ -36352,7 +36352,7 @@
      "spearman_time_vs_obstacles": 0.08696565534786727,
      "t_ready_s": 0.6440784535079729
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -36365,7 +36365,7 @@
      "spearman_time_vs_obstacles": 0.4546206046583175,
      "t_ready_s": 0.8818495464947773
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -36374,7 +36374,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.08801655800198205
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -36392,7 +36392,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.04181621898896992
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 5,
      "obstacle_counts": [
@@ -36417,7 +36417,7 @@
   "pyroki": {
    "label": "PyRoki",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 6,
      "obstacle_counts": [
@@ -36430,7 +36430,7 @@
      "spearman_time_vs_obstacles": -0.20291986247835694,
      "t_ready_s": 4.062793376491754
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -36440,7 +36440,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 4.405645790999188
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -36449,7 +36449,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 5.047436784487218
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -36467,7 +36467,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 2.0303894665121334
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -36491,7 +36491,7 @@
   "curobo": {
    "label": "cuRobo v0.7",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -36504,7 +36504,7 @@
      "spearman_time_vs_obstacles": 0.6910233190806426,
      "t_ready_s": 0.1890677899991715
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 6,
      "obstacle_counts": [
@@ -36516,7 +36516,7 @@
      "spearman_time_vs_obstacles": 0.44136741475237473,
      "t_ready_s": 0.23716034200060676
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -36525,7 +36525,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.20493595098378137
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -36543,7 +36543,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.21486239103251137
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 5,
      "obstacle_counts": [
@@ -36568,7 +36568,7 @@
   "curobo-patched": {
    "label": "cuRobo v0.7, patched optimiser",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -36581,7 +36581,7 @@
      "spearman_time_vs_obstacles": 0.6910233190806426,
      "t_ready_s": 0.19258032700054173
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 5,
      "obstacle_counts": [
@@ -36592,7 +36592,7 @@
      "spearman_time_vs_obstacles": 0.7378647873726218,
      "t_ready_s": 0.2263269120003315
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -36601,7 +36601,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.2024195070262067
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -36619,7 +36619,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.21586048699100502
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 5,
      "obstacle_counts": [
@@ -36644,7 +36644,7 @@
   "curobo-v2": {
    "label": "cuRobo V2",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -36657,7 +36657,7 @@
      "spearman_time_vs_obstacles": 0.2727723627949905,
      "t_ready_s": 1.479333856026642
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -36670,7 +36670,7 @@
      "spearman_time_vs_obstacles": 0.3455116595403213,
      "t_ready_s": 1.0936032630124828
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -36679,7 +36679,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.5382747339899652
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 2,
      "obstacle_counts": [
@@ -36697,7 +36697,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.5388028480083449
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 5,
      "obstacle_counts": [
@@ -36722,7 +36722,7 @@
   "curobo-default": {
    "label": "cuRobo v0.7, default LINEAR_CUDA output (diagnostic)",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 7,
      "obstacle_counts": [
@@ -36735,7 +36735,7 @@
      "spearman_time_vs_obstacles": 0.7819474400123061,
      "t_ready_s": 0.3036895879995427
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 5,
      "obstacle_counts": [
@@ -36746,7 +36746,7 @@
      "spearman_time_vs_obstacles": 0.15811388300841897,
      "t_ready_s": 0.32700598100200295
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 1,
      "obstacle_counts": [
@@ -36755,7 +36755,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": 0.2864155079878401
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 1,
      "obstacle_counts": [
@@ -36771,7 +36771,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": null
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 4,
      "obstacle_counts": [
@@ -36796,28 +36796,28 @@
   "curobo-cubic": {
    "label": "cuRobo v0.7, CUBIC output (diagnostic)",
    "sets": {
-    "mbm_panda": {
+    "panda_mbm": {
      "dof": 7,
      "scenes_solved": 0,
      "obstacle_counts": [],
      "spearman_time_vs_obstacles": null,
      "t_ready_s": null
     },
-    "mbm_ur5": {
+    "ur5_mbm": {
      "dof": 6,
      "scenes_solved": 0,
      "obstacle_counts": [],
      "spearman_time_vs_obstacles": null,
      "t_ready_s": null
     },
-    "rail_pillars": {
+    "ur5e_rail_pillars": {
      "dof": 7,
      "scenes_solved": 0,
      "obstacle_counts": [],
      "spearman_time_vs_obstacles": null,
      "t_ready_s": null
     },
-    "rail_free": {
+    "ur5e_rail_free": {
      "dof": 7,
      "scenes_solved": 0,
      "obstacle_counts": [],
@@ -36831,7 +36831,7 @@
      "spearman_time_vs_obstacles": null,
      "t_ready_s": null
     },
-    "panda_mbm": {
+    "panda_6": {
      "dof": 7,
      "scenes_solved": 0,
      "obstacle_counts": [],

@@ -1,0 +1,10 @@
+# Pick-and-place cycles built from existing queries of `ur5e_rail_pillars` (scripts/sets/make_cycle_problems.py, seed 20261124).
+# Robot, limits and budget are those of sets/ur5e_rail_pillars/setup.yaml.
+robot: {urdf: ../../../../sets/ur5e_rail_pillars/ur5e_rail_spherized.urdf, srdf: ../../../../sets/ur5e_rail_pillars/ur5e_rail.srdf, end_effector: tool0, vamp_module: ur5e_rail}
+limits:
+  velocity: [1.0, 3.14159265, 3.14159265, 3.14159265, 3.14159265, 3.14159265, 3.14159265]
+  acceleration: 5.0
+  jerk: 500.0
+  jerk_judged: false   # no published jerk limit: reported, not pass/fail (G3)
+budget_s: 30
+problems: problems.json

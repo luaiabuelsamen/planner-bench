@@ -23,7 +23,7 @@ The base against the upper arm cannot be checked with covering spheres: their me
 shoulder (results/diagnostics/ur5e_base_upper_arm_pair.json), so the two covers overlap in every configuration. That
 pair is written into the four SRDFs as not checked (docs/runs.md, S3).
 
-Writes the base spheres into the four UR5e URDFs (sets/ur5e_pillars, sets/rail_pillars, sets/rail_free,
+Writes the base spheres into the four UR5e URDFs (sets/ur5e_pillars, sets/ur5e_rail_pillars, sets/ur5e_rail_free,
 examples/ur5e_cell) under DIR (default: the repository's src/planner_bench), leaving every other sphere as it is, and the
 report results/diagnostics/ur5e_base_spheres.json (under --repo, or DIR's parent with --out).
 """
@@ -42,12 +42,12 @@ from make_ur5e_spheres import expand_xacro, gaps, git_rev  # noqa: E402
 from spherize_urdf import link_mesh  # noqa: E402
 
 ZMIN, TOL, FIT, CHECK, SEED = 0.020, 1e-3, 60_000, 200_000, 0
-SRDFS = ["sets/ur5e_pillars/ur5e.srdf", "sets/rail_pillars/ur5e_rail.srdf", "sets/rail_free/ur5e_rail.srdf", "examples/ur5e_cell/ur5e.srdf"]
+SRDFS = ["sets/ur5e_pillars/ur5e.srdf", "sets/ur5e_rail_pillars/ur5e_rail.srdf", "sets/ur5e_rail_free/ur5e_rail.srdf", "examples/ur5e_cell/ur5e.srdf"]
 PAIR = ('  <disable_collisions link1="base_link_inertia" link2="upper_arm_link" reason="Base spheres (third review, item 7c): '
         "UR's meshes come within 0.02 mm at the shoulder (dense sampling, scripts/sets/ur5e_never_pairs.py --sample-only), so covering "
         'spheres overlap in every configuration; not checked, as before the base had spheres" />\n')
-FILES = ["sets/ur5e_pillars/ur5e_spherized.urdf", "sets/rail_pillars/ur5e_rail_spherized.urdf",
-         "sets/rail_free/ur5e_rail_spherized.urdf", "examples/ur5e_cell/ur5e_spherized.urdf"]
+FILES = ["sets/ur5e_pillars/ur5e_spherized.urdf", "sets/ur5e_rail_pillars/ur5e_rail_spherized.urdf",
+         "sets/ur5e_rail_free/ur5e_rail_spherized.urdf", "examples/ur5e_cell/ur5e_spherized.urdf"]
 
 
 def ring(k, rho, zc, z0):

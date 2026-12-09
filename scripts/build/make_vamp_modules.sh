@@ -7,7 +7,7 @@
 # Configs (scripts/build/vamp_modules/*.json; CRICKET in them stands for CRICKET_DIR):
 #   ur5e.json        examples/ur5e_cell/ur5e_spherized.urdf + ur5e.srdf          -> ur5e.hh        (struct UR5e)
 #   ur5e_paper.json  sets/ur5e_pillars/ur5e_spherized.urdf + ur5e.srdf          -> ur5e_paper.hh  (struct UR5ePaper)
-#   ur5e_rail.json   sets/rail_pillars/ur5e_rail_spherized.urdf + ur5e_rail.srdf -> ur5e_rail.hh   (struct UR5eRail)
+#   ur5e_rail.json   sets/ur5e_rail_pillars/ur5e_rail_spherized.urdf + ur5e_rail.srdf -> ur5e_rail.hh   (struct UR5eRail)
 # The model files come from scripts/sets/make_ur5e_spheres.py. Then build VAMP with them: scripts/build/build_vamp.sh.
 set -euo pipefail
 CR=$(realpath "$1"); HERE=$(cd "$(dirname "$0")" && pwd); TMP=$(mktemp -d)

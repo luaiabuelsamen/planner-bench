@@ -34,7 +34,7 @@ def test_valid_problems_become_queries_with_their_own_scenes(tmp_path):
 
 
 def test_written_set_loads_as_a_setup(tmp_path):
-    panda = SETS / "mbm_panda"
+    panda = SETS / "panda_mbm"
     f, n, left = mbm.write_set(vamp_like(tmp_path), panda / "panda_spherized.urdf", tmp_path / "out", {"velocity": 2.0, "acceleration": 10.0, "jerk": 1000.0},
                                panda / "panda.srdf", {"end_effector": "panda_hand"})
     s = load_setup(f)
@@ -46,7 +46,7 @@ def test_import_reproduces_the_bundled_panda_set_when_vamps_file_is_here():
     if not pkl.exists():
         pytest.skip("VAMP's problems.pkl is not on this machine")
     queries, left = mbm.queries_from_vamp(pkl)
-    bundled = json.loads((SETS / "mbm_panda" / "problems.json").read_text())
+    bundled = json.loads((SETS / "panda_mbm" / "problems.json").read_text())
     assert left == bundled["left_out_invalid_upstream"] and [q["name"] for q in queries] == [q["name"] for q in bundled["queries"]]
     for a, b in zip(queries[::37], bundled["queries"][::37]):
         assert np.allclose(a["start"], b["start"]) and np.allclose(a["goal"], b["goal"]) and a["scene"] == b["scene"]

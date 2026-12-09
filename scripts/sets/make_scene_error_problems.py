@@ -22,7 +22,7 @@ from planner_bench.tracks.common import write_derived_set          # noqa: E402
 
 SEED = 20261124
 ERRORS_MM = (2, 5, 10, 20)
-PER_FAMILY = {"mbm_panda": 2, "mbm_ur5": 2, "ur5e_pillars": 4}
+PER_FAMILY = {"panda_mbm": 2, "ur5_mbm": 2, "ur5e_pillars": 4}
 
 
 def direction(name, k):

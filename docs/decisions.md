@@ -64,7 +64,7 @@ sphere-by-sphere comparison with cuRobo's configs (`scripts/sets/audit_spheres.p
   **Since the third review (item 7c; runs.md, S3)** the base carries 6 spheres that cover it above its 20 mm mounting
   flange and stay above the mounting plane (`scripts/sets/add_ur5e_base_spheres.py`), so the arm against its own base is
   checked, except the upper arm, whose mesh comes within 0.02 mm of the base's at the shoulder (that pair is not
-  checked). The rail has no geometry in any source and carries none. In `rail_free` (no obstacles) the arm can pass
+  checked). The rail has no geometry in any source and carries none. In `ur5e_rail_free` (no obstacles) the arm can pass
   below the mounting plane, and 91 of its 103 problems start or end there; a mounting plane was measured and not added
   (S3), which is left to the owner.
 
@@ -104,10 +104,10 @@ a fresh history; the history is not rewritten here.
 **Problems that the new model rules out.** The starts and goals of the three UR5e sets were computed with cuRobo's
 IK against the replaced model. On the new one some collide (with an obstacle, or the arm with itself); those problems
 are listed in each set's `problems.json` (`collide_on_model`) and left out of the subsample the runs use (`r11`, the
-pre-registered `r9` without them): 40 of `rail_pillars`' 103 problems (all on its floor, 4 cm below the mounting plane;
-9 of the subsample's 30), 1 of `ur5e_pillars`' (not in the subsample), none of `rail_free`'s; none in self-collision.
+pre-registered `r9` without them): 40 of `ur5e_rail_pillars`' 103 problems (all on its floor, 4 cm below the mounting plane;
+9 of the subsample's 30), 1 of `ur5e_pillars`' (not in the subsample), none of `ur5e_rail_free`'s; none in self-collision.
 On the stored trajectories of R9 and R10 the new model changes 874 of 3,891 verdicts (22%), all from pass to fail, 730
-of them on an obstacle only; on `rail_free` none (run S2).
+of them on an obstacle only; on `ur5e_rail_free` none (run S2).
 
 **Open: the Panda.** See [LICENSES.md](LICENSES.md), "Open": 51 of the 59 spheres of VAMP's Panda equal spheres of a
 cuRobo v0.7 config; replacing them the same way was tried and makes the start or goal of 687 of the 699 Panda
@@ -155,7 +155,7 @@ on rounding; 45 rad/s³ (9%, worst case) at 2 ms.
 - The torque track uses the same differenced velocity and acceleration (it used the planner's own before).
 - The jerk measure of the tables (`metrics.executed_jerk`) is unchanged: the generator's own acceleration differenced at
   1 ms where it supplies one (cuRobo V2, cuRobo v0.7's default output, the baselines and the harness's time laws).
-- Two known-answer tests changed with the rule (`tests/test_new_planners.py`): the PTP baseline's trapezoid, whose
+- Two known-answer tests changed with the rule (`tests/test_adapters.py`): the PTP baseline's trapezoid, whose
   acceleration jumps, is no longer brought within the jerk limit by one uniform slow-down (jerk from positions falls as
   1/s² there, the factor assumes 1/s³); and the LIN baseline's positions, from differential IK, imply more acceleration
   (2.3 times the limit in the test's query) than the profile it reports (0.96). The tests now check each planner's

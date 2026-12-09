@@ -36,7 +36,7 @@
    planner-bench report                    # regenerates docs/results.md and the figures
    ```
 
-A test with a two-joint robot (`tests/data/`) is enough to check an adapter end to end: see `tests/test_new_planners.py`.
+A test with a two-joint robot (`tests/data/`) is enough to check an adapter end to end: see `tests/test_adapters.py`.
 
 ## A robot
 

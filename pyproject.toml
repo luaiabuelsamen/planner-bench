@@ -29,7 +29,7 @@ license-files = ["LICENSE", "NOTICE", "licenses/*"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-planner_bench = ["examples/*/*", "sets/*/*", "dynamics_models/*", "tracks/*.json", "tracks/*/*/*"]
+planner_bench = ["examples/*/*", "sets/*/*", "dynamics_models/*", "tracks/*/*.json", "tracks/*/problems/*/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

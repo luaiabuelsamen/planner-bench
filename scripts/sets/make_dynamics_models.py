@@ -50,7 +50,7 @@ def ur(kind):
 
 def panda(inertial_yaml, limits_yaml):
     I = yaml.safe_load(Path(inertial_yaml).read_text()); L = yaml.safe_load(Path(limits_yaml).read_text())
-    root = strip(ET.fromstring((ROOT / "src/planner_bench/sets/mbm_panda/panda_spherized.urdf").read_text()))
+    root = strip(ET.fromstring((ROOT / "src/planner_bench/sets/panda_mbm/panda_spherized.urdf").read_text()))
     for link in root.findall("link"):
         for el in link.findall("inertial"):
             link.remove(el)

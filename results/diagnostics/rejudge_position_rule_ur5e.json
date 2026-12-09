@@ -1,0 +1,882 @@
+{
+ "what": "Run G2 (docs/runs.md): R10's kept Panda and UR5 trajectories judged again under the position rule (decision 2).",
+ "gate": {
+  "step_ms": 2,
+  "tol_velocity": 1.01,
+  "tol_fd": 1.05
+ },
+ "sets": {
+  "ur5e_rail_pillars": {
+   "straight-line": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ptp": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "lin": {
+    "trajectories": 10,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp-prm": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp-fcit": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp-aorrtc": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp-grrtstar": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-rrtconnect": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-rrtconnect-fine": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-prm": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-kpiece": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-rrtstar": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-bitstar": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "chomp": {
+    "trajectories": 10,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "chomp-det": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "stomp": {
+    "trajectories": 9,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "trajopt": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "trajopt-margin": {
+    "trajectories": 10,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "pyroki": {
+    "trajectories": 6,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "curobo": {
+    "trajectories": 6,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "curobo-default": {
+    "trajectories": 6,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "curobo-patched": {
+    "trajectories": 6,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "curobo-v2": {
+    "trajectories": 6,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   }
+  },
+  "ur5e_rail_free": {
+   "straight-line": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ptp": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "lin": {
+    "trajectories": 10,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp-prm": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp-fcit": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp-aorrtc": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp-grrtstar": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-rrtconnect": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-rrtconnect-fine": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-prm": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-kpiece": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-rrtstar": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-bitstar": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "chomp": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "chomp-det": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "stomp": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "trajopt": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "trajopt-margin": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "pyroki": {
+    "trajectories": 9,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "curobo": {
+    "trajectories": 9,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "curobo-default": {
+    "trajectories": 9,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "curobo-patched": {
+    "trajectories": 9,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "curobo-v2": {
+    "trajectories": 9,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   }
+  },
+  "ur5e_pillars": {
+   "straight-line": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ptp": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "lin": {
+    "trajectories": 0,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp-prm": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp-fcit": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp-aorrtc": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp-grrtstar": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-rrtconnect": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-rrtconnect-fine": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-prm": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-kpiece": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-rrtstar": {
+    "trajectories": 13,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-bitstar": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "chomp": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "chomp-det": {
+    "trajectories": 10,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "stomp": {
+    "trajectories": 0,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "trajopt": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "trajopt-margin": {
+    "trajectories": 0,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "pyroki": {
+    "trajectories": 3,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "curobo": {
+    "trajectories": 9,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "curobo-default": {
+    "trajectories": 9,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "curobo-patched": {
+    "trajectories": 9,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "curobo-v2": {
+    "trajectories": 9,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   }
+  },
+  "ur5e_cell": {
+   "straight-line": {
+    "trajectories": 5,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ptp": {
+    "trajectories": 5,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "lin": {
+    "trajectories": 5,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp": {
+    "trajectories": 5,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp-prm": {
+    "trajectories": 5,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp-fcit": {
+    "trajectories": 5,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp-aorrtc": {
+    "trajectories": 5,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp-grrtstar": {
+    "trajectories": 5,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-rrtconnect": {
+    "trajectories": 5,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-rrtconnect-fine": {
+    "trajectories": 5,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-prm": {
+    "trajectories": 5,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-kpiece": {
+    "trajectories": 5,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-rrtstar": {
+    "trajectories": 5,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-bitstar": {
+    "trajectories": 5,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "chomp": {
+    "trajectories": 0,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "chomp-det": {
+    "trajectories": 5,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "stomp": {
+    "trajectories": 5,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "trajopt": {
+    "trajectories": 5,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "trajopt-margin": {
+    "trajectories": 5,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "pyroki": {
+    "trajectories": 0,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "curobo": {
+    "trajectories": 3,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "curobo-default": {
+    "trajectories": 3,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "curobo-patched": {
+    "trajectories": 3,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "curobo-v2": {
+    "trajectories": 3,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   }
+  }
+ }
+}

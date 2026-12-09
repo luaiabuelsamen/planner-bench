@@ -23,10 +23,12 @@ from . import report, runner
 from .config import load_setup
 
 EXAMPLES = {d.name: d / "setup.yaml" for d in sorted((Path(__file__).parent / "examples").iterdir()) if (d / "setup.yaml").exists()}
-EXAMPLE = EXAMPLES["panda_mbm"]
+EXAMPLE = EXAMPLES["panda_6"]
 # the full problem sets (scripts/sets/import_vamp_bench_sets.py); the examples above are the quick demo
-SETS = {d.name: d / "setup.yaml" for d in sorted((Path(__file__).parent / "sets").iterdir()) if (d / "setup.yaml").exists()} \
-    if (Path(__file__).parent / "sets").is_dir() else {}
+SET_ORDER = ("panda_mbm", "ur5_mbm", "ur5e_rail_free", "ur5e_rail_pillars", "ur5e_pillars")    # the order of `--sets full`
+SETS = {d.name: d / "setup.yaml" for d in sorted((Path(__file__).parent / "sets").iterdir(),
+                                                 key=lambda d: (d.name not in SET_ORDER, SET_ORDER.index(d.name) if d.name in SET_ORDER else 0, d.name))
+        if (d / "setup.yaml").exists()} if (Path(__file__).parent / "sets").is_dir() else {}
 ALL_SETS = {**EXAMPLES, **SETS}
 NEEDS = {"vamp": "vamp", "pyroki": "pyroki", "curobo": "curobo", "ompl-rrtconnect": "ompl"}
 # planners the demo adds to the example's own list when they are installed (none needs a GPU or a compiled robot)
@@ -96,7 +98,8 @@ def bench(a):
     unknown = [n for n in names if n not in cfg]
     if unknown:
         raise SystemExit(f"not in {a.planners_file}: {unknown}")
-    sets = {"demo": list(EXAMPLES), "full": list(SETS), "all": list(ALL_SETS)}.get(a.sets) or [x.strip() for x in a.sets.split(",")]
+    from .paths import OLD_SET_NAMES, results_file
+    sets = {"demo": list(EXAMPLES), "full": list(SETS), "all": list(ALL_SETS)}.get(a.sets) or [OLD_SET_NAMES.get(x.strip(), x.strip()) for x in a.sets.split(",")]
     unknown = [s for s in sets if s not in ALL_SETS]
     if unknown:
         raise SystemExit(f"no such problem set: {unknown} (have: {list(ALL_SETS)})")
@@ -129,8 +132,9 @@ def bench(a):
         from .paths import relativise
         import os
         res = relativise(res, os.environ.get("PLANNER_BENCH_ROOT") or Path.cwd())   # no machine paths in a results file
-        (Path(a.results) / f"{st}.json").write_text(json.dumps(res, indent=1, default=float))
-        print(f"{st}: {len(have)} planners -> {a.results}/{st}.json")
+        f = results_file(a.results, st); f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(res, indent=1, default=float))
+        print(f"{st}: {len(have)} planners -> {f}")
     return 0
 
 
@@ -168,7 +172,9 @@ def main(argv=None):
         if name == "run":
             p.add_argument("setup")
         else:
-            p.add_argument("--example", default="panda_mbm", choices=list(EXAMPLES), help="bundled example (default: panda_mbm)")
+            from .paths import OLD_EXAMPLE_NAMES
+            p.add_argument("--example", default="panda_6", choices=list(EXAMPLES), type=lambda s: OLD_EXAMPLE_NAMES.get(s, s),
+                           help="bundled example (default: panda_6; the old name panda_mbm still works)")
         p.add_argument("--planners", help="comma-separated (default: the setup's planners; demo: those installed)")
         p.add_argument("--python", action="append", metavar="PLANNER=PYTHON", help="run that planner with this interpreter")
         p.add_argument("--out", default="planner_bench_out")
@@ -179,7 +185,8 @@ def main(argv=None):
     b = sub.add_parser("bench", help="run the benchmark: planners from a planners file, on the bundled problem sets")
     b.add_argument("--planners-file", default="benchmark/planners.yaml")
     b.add_argument("--planners", help="comma-separated (default: every planner in the file)")
-    b.add_argument("--sets", default="demo", help=f"demo (the examples: {','.join(EXAMPLES)}), full ({','.join(SETS)}), all, or a comma-separated list")
+    b.add_argument("--sets", default="demo", help=f"demo (the examples: {','.join(EXAMPLES)}), full ({','.join(SETS)}), all, or a comma-separated list "
+                                                     "(the names before 0.8.1, mbm_panda, mbm_ur5, rail_pillars and rail_free, still work)")
     b.add_argument("--subset", help="run only this pre-registered subsample (subsets.json in the set's directory)")
     b.add_argument("--setup-name", default="setup.yaml", help="the setup file in each set's directory (e.g. setup_acc12.yaml: same problems, other limits)")
     b.add_argument("--jobs", type=int, default=1, help="measure this many trajectories at once, after planning (default 1)")

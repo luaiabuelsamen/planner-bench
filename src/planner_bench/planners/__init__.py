@@ -5,7 +5,7 @@ from __future__ import annotations
 import importlib
 
 REGISTRY = {
-    "straight-line": "planner_bench.planners.line:StraightLine",
+    "straight-line": "planner_bench.planners.line_planner:StraightLine",
     "vamp": "planner_bench.planners.vamp_planner:Vamp",
     "pyroki": "planner_bench.planners.pyroki_planner:PyRoki",
     "curobo": "planner_bench.planners.curobo_planner:CuRobo",
@@ -14,8 +14,8 @@ REGISTRY = {
     "chomp": "planner_bench.planners.chomp_planner:Chomp",
     "trajopt": "planner_bench.planners.trajopt_planner:TrajOpt",
     "stomp": "planner_bench.planners.stomp_planner:Stomp",
-    "ptp": "planner_bench.planners.industrial:PTP",
-    "lin": "planner_bench.planners.industrial:LIN",
+    "ptp": "planner_bench.planners.industrial_planner:PTP",
+    "lin": "planner_bench.planners.industrial_planner:LIN",
 }
 
 

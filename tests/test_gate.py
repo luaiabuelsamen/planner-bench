@@ -206,7 +206,7 @@ UR = dict(LIM, jerk_judged=np.bool_(False))
 
 
 def _trapezoid():
-    from planner_bench.planners.industrial import trapezoid
+    from planner_bench.planners.industrial_planner import trapezoid
     s, sd, sdd = trapezoid(1.0, 1.5, 10.0)                  # one joint profile reaching 10 rad/s^2: acceleration jumps
     d = G - S
     return Trajectory(S + s[:, None] * d, sd[:, None] * d, sdd[:, None] * d)
@@ -246,7 +246,7 @@ def test_the_ur_setups_do_not_judge_jerk_and_the_panda_setups_do():
     from pathlib import Path
     from planner_bench.config import load_setup
     root = Path(gate.__file__).parent
-    for st, judged in (("mbm_panda", True), ("mbm_ur5", False), ("ur5e_pillars", False), ("rail_pillars", False), ("rail_free", False)):
+    for st, judged in (("panda_mbm", True), ("ur5_mbm", False), ("ur5e_pillars", False), ("ur5e_rail_pillars", False), ("ur5e_rail_free", False)):
         lim = load_setup(root / "sets" / st / "setup.yaml").limits
         assert gate.jerk_judged(lim) is judged, st
 
@@ -283,7 +283,7 @@ def test_padding_makes_short_but_valid_trajectories_differencable(two_link):
 def _panda():
     from pathlib import Path
     from planner_bench.config import load_setup
-    return load_setup(Path(gate.__file__).parent / "sets/mbm_panda/setup.yaml")
+    return load_setup(Path(gate.__file__).parent / "sets/panda_mbm/setup.yaml")
 
 
 def _clamped_to(frac, lim, dof):
@@ -310,7 +310,7 @@ def test_the_rest_tolerance_is_the_same_fraction_of_the_limit_on_every_robot():
     from pathlib import Path
     from planner_bench.config import load_setup
     root = Path(gate.__file__).parent
-    for st in ("mbm_panda", "mbm_ur5", "ur5e_pillars"):
+    for st in ("panda_mbm", "ur5_mbm", "ur5e_pillars"):
         lim = load_setup(root / "sets" / st / "setup.yaml").limits
         np.testing.assert_allclose(gate.rest_acceleration_tolerance(lim), gate.REST_ACC_FRAC * lim["acceleration"])
 
@@ -335,7 +335,7 @@ def test_the_pandas_jerk_is_libfrankas_1ms_difference():
 
 
 def test_a_trapezoid_fails_jerk_on_the_panda():
-    from planner_bench.planners.industrial import trapezoid
+    from planner_bench.planners.industrial_planner import trapezoid
     st = _panda(); lim = st.limits
     d = np.array([0.0, 1.0, 0, 0, 0, 0, 0]); s, sd, sdd = trapezoid(1.0, 1.5, lim["acceleration"][1])
     r = gate.limit_ratios(s[:, None] * d, lim)

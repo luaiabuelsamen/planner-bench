@@ -53,7 +53,7 @@ jobs:
           name: controller-${{ inputs.mode }}
           path: |
             results_ci/tracks/controller.json
-            runs/controller/
+            runs/tracks/controller/
       - name: Stop the simulator
         if: always()
         run: scripts/run/ursim_controller.sh stop || true

@@ -35,7 +35,7 @@ for l in R.findall("link"):
         m = trimesh.util.concatenate([link_mesh(c, Path(a.vamp_panda) / "meshes") for c in l.findall("collision")])
         C, Rr, info = M.fit_link(n, m, BRANCH[n], a.foam, 1e-3, 0)
         fits[n] = (C, Rr); links[n] = dict(info, mesh_closed=bool(m.is_watertight))
-st = load_setup(ROOT / "src/planner_bench/sets/mbm_panda/setup.yaml"); rob = st.robot
+st = load_setup(ROOT / "src/planner_bench/sets/panda_mbm/setup.yaml"); rob = st.robot
 for n, (C, Rr) in fits.items():
     li = rob.links.index(n); keep = rob.sphere_link != li
     rob.sphere_center = np.vstack([rob.sphere_center[keep], C]); rob.sphere_radius = np.concatenate([rob.sphere_radius[keep], Rr])

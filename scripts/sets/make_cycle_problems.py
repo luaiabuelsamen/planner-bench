@@ -26,7 +26,7 @@ from planner_bench.config import load_setup, load_subsets          # noqa: E402
 from planner_bench.tracks.common import write_derived_set          # noqa: E402
 
 SEED = 20261124
-SETS = ("mbm_panda", "ur5e_pillars", "rail_pillars")
+SETS = ("panda_mbm", "ur5e_pillars", "ur5e_rail_pillars")
 CYCLES = 6
 CLEAR_M = 0.005
 LEGS = ("approach", "pick", "transfer", "place", "return")

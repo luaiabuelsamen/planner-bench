@@ -2,7 +2,7 @@
  "source": "Universal Robots ur_description 2.5.0 (BSD-3-Clause), UR5e collision meshes",
  "margin_m": 0.03,
  "seed": 0,
- "method": "scripts/spherize_urdf.py: greedy cover of the mesh surface by spheres centred inside the mesh",
+ "method": "scripts/sets/spherize_urdf.py: greedy cover of the mesh surface by spheres centred inside the mesh",
  "links": {
   "shoulder_link": {
    "spheres": 3,

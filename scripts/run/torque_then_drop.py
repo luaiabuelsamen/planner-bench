@@ -13,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from planner_bench.config import load_setup  # noqa: E402
+from planner_bench.paths import results_file  # noqa: E402
 
 st, planner, runs, results, subset, keep = sys.argv[1:7]
 keep = int(keep)
@@ -22,7 +23,7 @@ if not setup_path.exists():
     setup_path = root / "examples" / st / "setup.yaml"
 setup = load_setup(setup_path, subset if subset != "-" else None)
 pdir = Path(runs) / st / planner
-res = json.loads((Path(results) / f"{st}.json").read_text())["planners"][planner]
+res = json.loads(results_file(results, st).read_text())["planners"][planner]
 n_torque = None
 try:
     from planner_bench.tracks import torque

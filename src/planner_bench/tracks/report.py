@@ -5,8 +5,8 @@ import numpy as np
 
 from . import load
 
-SET_TITLES = {"mbm_panda": "Panda, MotionBenchMaker", "mbm_ur5": "UR5, MotionBenchMaker", "rail_pillars": "UR5e on a rail, two pillars",
-              "rail_free": "UR5e on a rail, no obstacles", "ur5e_pillars": "UR5e, two pillars"}
+SET_TITLES = {"panda_mbm": "Panda, MotionBenchMaker", "ur5_mbm": "UR5, MotionBenchMaker", "ur5e_rail_pillars": "UR5e on a rail, two pillars",
+              "ur5e_rail_free": "UR5e on a rail, no obstacles", "ur5e_pillars": "UR5e, two pillars"}
 
 
 def md(head, rows):

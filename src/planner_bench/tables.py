@@ -9,14 +9,15 @@ from pathlib import Path
 
 import numpy as np
 
+from .paths import EXAMPLE_NAMES
 from .report import RECHECK_TYPES, measures
 
 # the five full problem sets first, then the two six-query examples (the quick demo)
-SET_TITLES = {"mbm_panda": "Panda, MotionBenchMaker", "mbm_ur5": "UR5, MotionBenchMaker", "rail_pillars": "UR5e on a rail, two pillars",
-              "rail_free": "UR5e on a rail, no obstacles", "ur5e_pillars": "UR5e, two pillars",
-              "panda_mbm": "Panda example, six MotionBenchMaker queries", "ur5e_cell": "UR5e example, three cells"}
-SET_SHORT = {"mbm_panda": "Panda MBM", "mbm_ur5": "UR5 MBM", "rail_pillars": "Rail, pillars", "rail_free": "Rail, free",
-             "ur5e_pillars": "UR5e, pillars", "panda_mbm": "Panda example", "ur5e_cell": "UR5e example"}
+SET_TITLES = {"panda_mbm": "Panda, MotionBenchMaker", "ur5_mbm": "UR5, MotionBenchMaker", "ur5e_rail_pillars": "UR5e on a rail, two pillars",
+              "ur5e_rail_free": "UR5e on a rail, no obstacles", "ur5e_pillars": "UR5e, two pillars",
+              "panda_6": "Panda example, six MotionBenchMaker queries", "ur5e_cell": "UR5e example, three cells"}
+SET_SHORT = {"panda_mbm": "Panda MBM", "ur5_mbm": "UR5 MBM", "ur5e_rail_pillars": "Rail, pillars", "ur5e_rail_free": "Rail, free",
+             "ur5e_pillars": "UR5e, pillars", "panda_6": "Panda example", "ur5e_cell": "UR5e example"}
 
 
 # The main run (docs/runs.md, R10) measured every trajectory and then deleted it, keeping those of every KEEP_EVERY-th
@@ -58,9 +59,9 @@ class Results(dict):
 
 
 def load_results(results_dir="results"):
-    """{set name: results dict} for every results/<set>.json, in SET_TITLES order."""
+    """{set name: results dict} for every results/<set>.json and results/examples/<example>.json, in SET_TITLES order."""
     out = Results(); out.dir = Path(results_dir)
-    files = sorted(Path(results_dir).glob("*.json"), key=lambda p: (p.stem not in SET_TITLES, list(SET_TITLES).index(p.stem) if p.stem in SET_TITLES else 0, p.stem))
+    files = sorted([*Path(results_dir).glob("*.json"), *Path(results_dir).glob("examples/*.json")], key=lambda p: (p.stem not in SET_TITLES, list(SET_TITLES).index(p.stem) if p.stem in SET_TITLES else 0, p.stem))
     for f in files:
         d = json.loads(f.read_text())
         if isinstance(d, dict) and "planners" in d:
@@ -198,17 +199,17 @@ def jerk_table(rows):
 
 def carried_note(rows, st=None, results_dir="results"):
     """Entries whose records were judged under an earlier gate rule and carried (docs/runs.md, G3 re-judge and R12),
-    with what G3 did to their stored trajectories (results/diagnostics/g3_rejudge.json). Third review, item 7e."""
+    with what G3 did to their stored trajectories (results/diagnostics/rejudge_rest_to_rest_rule.json). Third review, item 7e."""
     c = [r for r in rows if (r.get("gate_rule") or "").startswith(("carried", "R10"))]
     if not c:
         return ""
-    f = Path(results_dir) / "diagnostics" / "g3_rejudge.json"
+    f = Path(results_dir) / "diagnostics" / "rejudge_rest_to_rest_rule.json"
     G = [x for x in json.loads(f.read_text())["rows"] if x["set"] == st] if f.exists() else []
     names = {r["planner"] for r in c}
     n = sum(x["files"] for x in G if x["entry"] in names); ch = sum(x["pass_to_fail"] + x["fail_to_pass"] for x in G if x["entry"] in names)
     src = sorted({x["source"] for x in G if x["entry"] in names})
     test = (f" G3 applied to every stored trajectory of these entries on this set ({n:,} runs: {', '.join(src)}) changes "
-            f"{ch} verdict{'s' if ch != 1 else ''} (`results/diagnostics/g3_rejudge.json`)." if G else "")
+            f"{ch} verdict{'s' if ch != 1 else ''} (`results/diagnostics/rejudge_rest_to_rest_rule.json`)." if G else "")
     return ("\n**Carried, judged under an earlier rule:** " + ", ".join(r["label"] for r in c) + ". These entries were not planned "
             "again under G3 (docs/runs.md, R12): their records are R10's, judged before decision 2, and R10 deleted their trajectories "
             "after measuring them except every tenth problem's, so most of their runs cannot be judged again. Their time law (Ruckig) "
@@ -389,7 +390,7 @@ def results_md(results):
              "What each measure means is in [measures.md](measures.md); what was run, and when, is in [runs.md](runs.md).\n",
              "\n## Problem sets\n",
              md(["Set", "Robot joints", "Queries run", "Scene families", "Results file"],
-                [[f"{SET_TITLES.get(st, st)} (`{st}`)", str(r["dof"]), sample_note(r), ", ".join(r["scenes"]), f"`results/{st}.json`"] for st, r in results.items()]),
+                [[f"{SET_TITLES.get(st, st)} (`{st}`)", str(r["dof"]), sample_note(r), ", ".join(r["scenes"]), f"`results/{'examples/' if st in EXAMPLE_NAMES else ''}{st}.json`"] for st, r in results.items()]),
              kept_note(results),
              "\n## Figures\n",
              "All drawn by the same command from the same files (`src/planner_bench/plots.py`)" +

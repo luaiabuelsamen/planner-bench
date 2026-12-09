@@ -1,4 +1,4 @@
-"""Write the Cartesian track's problems (src/planner_bench/tracks/cartesian_problems.json), from a fixed seed.
+"""Write the Cartesian track's problems (src/planner_bench/tracks/cartesian/problems.json), from a fixed seed.
 
     python scripts/sets/make_cartesian_problems.py            (about a minute; the output is committed)
 
@@ -25,10 +25,10 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 from planner_bench.config import load_setup                                   # noqa: E402
-from planner_bench.planners.industrial import _rot                           # noqa: E402
+from planner_bench.planners.industrial_planner import _rot                           # noqa: E402
 from planner_bench.scene import Box, Scene                                    # noqa: E402
 from planner_bench.tracks.cartesian import PROBLEMS, TOOL_ACC, Task, quat_xyzw          # noqa: E402
-from planner_bench.tracks.cartesian_planners import Follower, exact_joint_path  # noqa: E402
+from planner_bench.tracks.cartesian.planners import Follower, exact_joint_path  # noqa: E402
 
 SEED = 20261124
 HOME = np.array([0.0, -1.5708, 1.5708, -1.5708, -1.5708, 0.0])
@@ -62,7 +62,7 @@ def start_config(far=False):
         r = rng.uniform(0.55, 0.75) if far else rng.uniform(0.30, 0.60); th = rng.uniform(-0.9, 0.9)
         p = np.array([r * np.cos(th), r * np.sin(th), rng.uniform(0.15, 0.50)])
         R = _rot(rng.uniform(-np.pi, np.pi) * np.array([0, 0, 1.0])) @ _rot(np.deg2rad(rng.uniform(0, 20)) * unit(np.append(rng.normal(size=2), 0.0))) @ T0[:3, :3]
-        from planner_bench.planners.industrial import _rotvec
+        from planner_bench.planners.industrial_planner import _rotvec
         w = _rotvec(R @ T0[:3, :3].T); n = 60
         P = [T0[:3, 3] + k / n * (p - T0[:3, 3]) for k in range(n + 1)]; Rs = [_rot(k / n * w) @ T0[:3, :3] for k in range(n + 1)]
         Q, why = fol.follow(HOME, P, Rs)

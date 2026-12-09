@@ -1,10 +1,10 @@
-"""Fourth review, item A (docs/runs.md, "Fourth review"): the mounting plane in `rail_free`, and new starts and goals by
+"""Fourth review, item A (docs/runs.md, "Fourth review"): the mounting plane in `ur5e_rail_free`, and new starts and goals by
 IK for the problems it puts in collision.
 
     python scripts/sets/add_rail_free_plane.py [--jobs 6] [--write]
 
-The obstacle is `rail_pillars`' floor, the same box in the same place (top 40 mm below the arm's mounting plane; S3
-measured it there), added to the scene of every `rail_free` problem. For every problem whose start or goal then
+The obstacle is `ur5e_rail_pillars`' floor, the same box in the same place (top 40 mm below the arm's mounting plane; S3
+measured it there), added to the scene of every `ur5e_rail_free` problem. For every problem whose start or goal then
 collides (obstacles or checked sphere pairs, zero tolerance), each colliding end is recomputed by the procedure of item
 7d (scripts/sets/recover_rail_pillars_ik.py: the tool0 pose of the original configuration; damped least squares on all 7
 joints within their limits from the original and 60 random configurations, seed 0; a solution must reach the pose
@@ -14,7 +14,7 @@ The random generator is seeded per problem (seed 0 plus the problem's index in t
 depend on the order the problems are solved in.
 
 Without --write: prints and writes results/diagnostics/rail_free_plane_ik.json only. With --write: also writes the
-plane into every scene of sets/rail_free/problems.json, the recovered problems' new ends (originals kept as
+plane into every scene of sets/ur5e_rail_free/problems.json, the recovered problems' new ends (originals kept as
 `original_start` / `original_goal`, `recomputed_by_ik`), and the problems not recovered into `collide_on_model`.
 """
 import argparse
@@ -29,7 +29,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT / "src"))
 from planner_bench.config import load_setup  # noqa: E402
 
-SET = ROOT / "src/planner_bench/sets/rail_free"; PILLARS = ROOT / "src/planner_bench/sets/rail_pillars"
+SET = ROOT / "src/planner_bench/sets/ur5e_rail_free"; PILLARS = ROOT / "src/planner_bench/sets/ur5e_rail_pillars"
 _spec = importlib.util.spec_from_file_location("recover_ik", ROOT / "scripts/sets/recover_rail_pillars_ik.py")
 IK = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(IK)
 
@@ -52,14 +52,14 @@ def with_plane(P, box):
 def candidate_setup(P, tmp):
     """The set's setup with the plane, from a scratch copy of the set's folder (nothing in the package is changed)."""
     import shutil
-    d = Path(tmp) / "rail_free"; shutil.copytree(SET, d, dirs_exist_ok=True)
+    d = Path(tmp) / "ur5e_rail_free"; shutil.copytree(SET, d, dirs_exist_ok=True)
     (d / "problems.json").write_text(json.dumps(P))
     return load_setup(d / "setup.yaml")
 
 
 def work(args):
     tmp, name, idx = args
-    setup = load_setup(Path(tmp) / "rail_free/setup.yaml"); rob = setup.robot
+    setup = load_setup(Path(tmp) / "ur5e_rail_free/setup.yaml"); rob = setup.robot
     q = {x.name: x for x in setup.queries}[name]; rng = np.random.default_rng(IK.SEED + idx); rec = {}
     for end, x in (("start", q.start), ("goal", q.goal)):
         if IK.free(rob, q.scene, x):
@@ -105,14 +105,14 @@ def main():
             r = raw[n]; r["recomputed_by_ik"] = [e for e in ("start", "goal") if e in res[n]]
             for e in r["recomputed_by_ik"]:
                 r[f"original_{e}"] = r[e]; r[e] = res[n][e]["q"]
-        P["mounting_plane"] = {"obstacle": "mounting_plane", "as": "rail_pillars' floor (fourth review, item A; docs/runs.md)"}
+        P["mounting_plane"] = {"obstacle": "mounting_plane", "as": "ur5e_rail_pillars' floor (fourth review, item A; docs/runs.md)"}
         P["collide_on_model"] = {"model": "UR5e model of the third review, with the mounting plane (fourth review, item A)",
                                  "rule": "start or goal enters an obstacle or a checked sphere pair at all (zero tolerance), after the IK recovery",
                                  "queries": {n: "mounting plane; no collision-free IK solution for the same tool pose" for n in out["not_recovered"]},
                                  "recovered_by_ik": out["recovered"]}
         (SET / "problems.json").write_text(json.dumps(P))
         drop = set(out["not_recovered"])
-        subs["r13"] = {"rule": "every problem of rail_free left with the mounting plane (fourth review, item A; docs/runs.md, R13): problems "
+        subs["r13"] = {"rule": "every problem of ur5e_rail_free left with the mounting plane (fourth review, item A; docs/runs.md, R13): problems "
                                "whose start or goal collides with it take ends recomputed by IK for the same tool poses; those with no "
                                "collision-free IK solution are dropped. The set keeps too few problems for a subsample, so all are run; "
                                "r9's that remain are among them", "queries": [q["name"] for q in P["queries"] if q["name"] not in drop],

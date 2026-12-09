@@ -13,7 +13,7 @@ from planner_bench.robot import load_robot
 ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / "src/planner_bench"
 FIXED = [PKG / "sets/ur5e_pillars/ur5e_spherized.urdf", PKG / "examples/ur5e_cell/ur5e_spherized.urdf"]
-RAIL = [PKG / "sets/rail_pillars/ur5e_rail_spherized.urdf", PKG / "sets/rail_free/ur5e_rail_spherized.urdf"]
+RAIL = [PKG / "sets/ur5e_rail_pillars/ur5e_rail_spherized.urdf", PKG / "sets/ur5e_rail_free/ur5e_rail_spherized.urdf"]
 ARM = ["shoulder_link", "upper_arm_link", "forearm_link", "wrist_1_link", "wrist_2_link", "wrist_3_link"]
 
 # Joint configurations (shoulder_pan, shoulder_lift, elbow, wrist_1, wrist_2, wrist_3; rad) named in Universal Robots'

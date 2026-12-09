@@ -32,10 +32,10 @@ Method, per moving link (shoulder, upper arm, forearm, three wrist links)
   The base (base_link_inertia) gets no spheres, as in the model replaced: in every scene that uses these files it
   stands on a table, floor or mounting box that is itself an obstacle 2 mm to 100 mm below it, so a cover of the base
   would touch the support. The linear rail of the rail variants is not modelled either: it is fixed, below the
-  mounting plane, and in `rail_pillars` under the floor obstacle (docs/decisions.md).
+  mounting plane, and in `ur5e_rail_pillars` under the floor obstacle (docs/decisions.md).
 
 Outputs (in the repository)
-  sets/ur5e_pillars/ur5e_spherized.urdf, ur5e.srdf; sets/rail_pillars and sets/rail_free: ur5e_rail_spherized.urdf,
+  sets/ur5e_pillars/ur5e_spherized.urdf, ur5e.srdf; sets/ur5e_rail_pillars and sets/ur5e_rail_free: ur5e_rail_spherized.urdf,
   ur5e_rail.srdf (the same arm on a prismatic joint `base_x` along x, -1 m to 1 m, as before);
   examples/ur5e_cell/ur5e_spherized.urdf, ur5e.srdf; scripts/build/vamp_modules/*.json (Cricket configs, built by
   scripts/build/build_vamp.sh); results/diagnostics/ur5e_spheres_foam.json (the fit report).
@@ -231,7 +231,7 @@ def main():
     srdf, pairs = srdf_xml(a.srdf, snote, never); report["disabled_pairs"] = [list(p) for p in pairs]
     fixed, rail = robot_xml(mesh_urdf, spheres, note, False), robot_xml(mesh_urdf, spheres, note, True)
     for d, fn, txt in [("sets/ur5e_pillars", "ur5e_spherized.urdf", fixed), ("examples/ur5e_cell", "ur5e_spherized.urdf", fixed),
-                       ("sets/rail_pillars", "ur5e_rail_spherized.urdf", rail), ("sets/rail_free", "ur5e_rail_spherized.urdf", rail)]:
+                       ("sets/ur5e_rail_pillars", "ur5e_rail_spherized.urdf", rail), ("sets/ur5e_rail_free", "ur5e_rail_spherized.urdf", rail)]:
         (pkg / d / fn).write_text(txt)
         (pkg / d / ("ur5e_rail.srdf" if "rail" in fn else "ur5e.srdf")).write_text(srdf)
     out = repo / "results/diagnostics/ur5e_spheres_foam.json"; out.parent.mkdir(parents=True, exist_ok=True)

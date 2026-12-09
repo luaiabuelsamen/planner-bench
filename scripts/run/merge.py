@@ -9,7 +9,7 @@ For every results file (the five sets and the two examples):
     or "carried: ..." as before when it was already carried (its earlier rule is kept in the text);
   - on the Panda every other row is carried: "carried: <earlier rule>; G4 changes no verdict of this entry's stored
     trajectories (G4 re-judge)".
-A set R13 planned in full (rail_free) is R13's file as it is. Best known lengths are computed again over the merged
+A set R13 planned in full (ur5e_rail_free) is R13's file as it is. Best known lengths are computed again over the merged
 file. The file's `gate` block is G4's (gate.rule_summary), with the carried and identical rows listed.
 """
 import argparse
@@ -19,9 +19,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT / "src"))
 from planner_bench import gate, runner  # noqa: E402
+from planner_bench.paths import results_file  # noqa: E402
 
-FILES = ("mbm_panda", "mbm_ur5", "rail_pillars", "rail_free", "ur5e_pillars", "panda_mbm", "ur5e_cell")
-PANDA = {"mbm_panda", "panda_mbm"}
+FILES = ("panda_mbm", "ur5_mbm", "ur5e_rail_pillars", "ur5e_rail_free", "ur5e_pillars", "panda_6", "ur5e_cell")
+PANDA = {"panda_mbm", "panda_6"}
 IDENT = ("G3, identical under G4: a UR robot, where G4 differs from G3 only for knot-timed runs that failed on joint limits, "
          "and this entry has none on this set or was not knot-timed (docs/runs.md, fourth review)")
 
@@ -41,15 +42,15 @@ def main():
     ap.add_argument("--r13", default=str(ROOT / "runs/planning/2026-12-06/results")); ap.add_argument("--results", default=str(ROOT / "results"))
     a = ap.parse_args()
     for st in FILES:
-        f = Path(a.results) / f"{st}.json"; old = json.loads(f.read_text())
-        f13 = Path(a.r13) / f"{st}.json"; new = json.loads(f13.read_text()) if f13.exists() else None
+        f = results_file(a.results, st); old = json.loads(f.read_text())
+        f13 = results_file(a.r13, st); new = json.loads(f13.read_text()) if f13.exists() else None
         planners, carried, ident = {}, [], []
         src = new if new is not None else old
         order = list(old["planners"]) + [k for k in (new or {}).get("planners", {}) if k not in old["planners"]]
         for k in order:
             if new is not None and k in new["planners"]:
                 p = dict(new["planners"][k]); p["gate_rule"] = gate.RULE
-            elif k in old["planners"] and not (st == "rail_free"):
+            elif k in old["planners"] and not (st == "ur5e_rail_free"):
                 p = dict(old["planners"][k]); p["gate_rule"] = note(p, st)
                 (ident if p["gate_rule"].startswith("G3, identical") or "identical under G4" in p["gate_rule"] else carried).append(k)
             else:

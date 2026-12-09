@@ -6,7 +6,7 @@
   "s": 1e-06
  },
  "sets": {
-  "mbm_panda": {
+  "panda_mbm": {
    "cycles": 6,
    "legs": 30,
    "cycles_blocked": [],
@@ -46747,7 +46747,7 @@
    },
    "legs_no_motion": []
   },
-  "rail_pillars": {
+  "ur5e_rail_pillars": {
    "cycles": 6,
    "legs": 30,
    "cycles_blocked": [

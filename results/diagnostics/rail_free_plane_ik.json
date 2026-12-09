@@ -1,5 +1,5 @@
 {
- "rule": "    python scripts/add_rail_free_plane.py [--jobs 6] [--write]",
+ "rule": "    python scripts/sets/add_rail_free_plane.py [--jobs 6] [--write]",
  "plane": {
   "name": "floor",
   "position": [

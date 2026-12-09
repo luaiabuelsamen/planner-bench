@@ -1,7 +1,7 @@
 """G4 re-judge (docs/runs.md, "Fourth review"): every stored trajectory of the current results, under G3 as recorded
 and under G4. No planning.
 
-    python scripts/rejudge/rejudge.py [--jobs 6] [--out results/diagnostics/g4_rejudge.json]
+    python scripts/rejudge/rejudge.py [--jobs 6] [--out results/diagnostics/rejudge_current_rule.json]
 
 G4 differs from G3 in two places (fourth review, items B and C):
   B  the harness spline: a joint whose quintic leaves its limits while its knots do not is interpolated by a bounded
@@ -17,7 +17,7 @@ as scripts/history/regate_g3.py counts it. Counted per source, set and entry; ch
 
 Sources: R12's kept tenth (every set and example), R10's kept tenth (the Panda and UR5 entries carried from R10), R9's
 stored trajectories of the Panda and UR5 sets (the torque track's carried rows) and the Panda example's carried entries
-(runs/planning/2026-11-23_panda_6/panda_mbm, every trajectory kept).
+(runs/planning/2026-11-23_panda_6/panda_6, every trajectory kept).
 """
 import argparse
 import importlib.util
@@ -34,6 +34,7 @@ import numpy as np  # noqa: E402
 
 from planner_bench import gate  # noqa: E402
 from planner_bench.config import load_setup  # noqa: E402
+from planner_bench.paths import results_file  # noqa: E402
 from planner_bench.planners.chomp_planner import spline_timed  # noqa: E402
 from planner_bench.runner import load_traj  # noqa: E402
 from planner_bench.traj import Trajectory, spline_through  # noqa: E402
@@ -43,13 +44,13 @@ SETS = ROOT / "src/planner_bench/sets"; EX = ROOT / "src/planner_bench/examples"
 EVEN = {"chomp", "chomp-det", "stomp", "trajopt", "trajopt-margin"}          # evenly timed points -> spline_timed
 TIMED = {"pyroki", "curobo", "curobo-patched"}                               # timed knots -> spline_through
 SOURCES = [  # (label, runs directory, set, setup file, subset, results file to compare with or None)
-    *[("R12 kept tenth", ROOT / "runs/planning/2026-12-02" / s, s, SETS / s / "setup.yaml", "r9", s) for s in ("mbm_panda", "mbm_ur5")],
-    ("R12 kept tenth", ROOT / "runs/planning/2026-12-02/panda_mbm", "panda_mbm", EX / "panda_mbm/setup.yaml", None, "panda_mbm"),
-    *[("R12 kept tenth", ROOT / "runs/planning/2026-12-02" / s, s, SETS / s / "setup.yaml", "r12", s) for s in ("rail_pillars", "rail_free", "ur5e_pillars")],
+    *[("R12 kept tenth", ROOT / "runs/planning/2026-12-02" / s, s, SETS / s / "setup.yaml", "r9", s) for s in ("panda_mbm", "ur5_mbm")],
+    ("R12 kept tenth", ROOT / "runs/planning/2026-12-02/panda_6", "panda_6", EX / "panda_6/setup.yaml", None, "panda_6"),
+    *[("R12 kept tenth", ROOT / "runs/planning/2026-12-02" / s, s, SETS / s / "setup.yaml", "r12", s) for s in ("ur5e_rail_pillars", "ur5e_rail_free", "ur5e_pillars")],
     ("R12 kept tenth", ROOT / "runs/planning/2026-12-02/ur5e_cell", "ur5e_cell", EX / "ur5e_cell/setup.yaml", None, "ur5e_cell"),
-    *[("R10 kept tenth", ROOT / "runs/planning/2026-11-25" / s, s, SETS / s / "setup.yaml", "r9", s) for s in ("mbm_panda", "mbm_ur5")],
-    *[("R9", ROOT / "runs/planning/2026-11-24" / s, s, SETS / s / "setup.yaml", "r9", None) for s in ("mbm_panda", "mbm_ur5")],
-    ("Panda example", ROOT / "runs/planning/2026-11-23_panda_6/panda_mbm", "panda_mbm", EX / "panda_mbm/setup.yaml", None, "panda_mbm"),
+    *[("R10 kept tenth", ROOT / "runs/planning/2026-11-25" / s, s, SETS / s / "setup.yaml", "r9", s) for s in ("panda_mbm", "ur5_mbm")],
+    *[("R9", ROOT / "runs/planning/2026-11-24" / s, s, SETS / s / "setup.yaml", "r9", None) for s in ("panda_mbm", "ur5_mbm")],
+    ("Panda example", ROOT / "runs/planning/2026-11-23_panda_6/panda_6", "panda_6", EX / "panda_6/setup.yaml", None, "panda_6"),
 ]
 _S = {}
 _G3 = None
@@ -98,7 +99,7 @@ def job(args):
     meta = json.loads((pdir / "timings.json").read_text())
     recorded = {}
     if resname:
-        p = json.loads((ROOT / "results" / f"{resname}.json").read_text())["planners"].get(pdir.name)
+        p = json.loads(results_file(ROOT / "results", resname).read_text())["planners"].get(pdir.name)
         if p and (label.startswith("R12") or "carried" in str(p.get("gate_rule", ""))):
             recorded = {(r["query"], r.get("seed", 0)): bool(r.get("solved_r2")) for r in p.get("records", [])}
     G3 = g3()
@@ -129,7 +130,7 @@ def job(args):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--jobs", type=int, default=6); ap.add_argument("--out", default=str(ROOT / "results/diagnostics/g4_rejudge.json"))
+    ap.add_argument("--jobs", type=int, default=6); ap.add_argument("--out", default=str(ROOT / "results/diagnostics/rejudge_current_rule.json"))
     a = ap.parse_args()
     jobs = [(label, str(p.parent), st, str(sp), sub, res) for label, d, st, sp, sub, res in SOURCES
             for p in sorted(d.glob("*/timings.json")) if any(p.parent.glob("*.npz"))]

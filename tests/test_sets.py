@@ -7,13 +7,13 @@ import pytest
 from planner_bench.cli import EXAMPLES, SETS
 from planner_bench.config import load_setup, load_subsets
 
-COUNTS = {"mbm_panda": 699, "mbm_ur5": 689, "rail_pillars": 103, "rail_free": 103, "ur5e_pillars": 103}
+COUNTS = {"panda_mbm": 699, "ur5_mbm": 689, "ur5e_rail_pillars": 103, "ur5e_rail_free": 103, "ur5e_pillars": 103}
 
 
 def test_the_five_sets_are_there_and_the_examples_are_unchanged():
     assert set(SETS) == set(COUNTS)
-    assert set(EXAMPLES) == {"panda_mbm", "ur5e_cell"}
-    assert len(load_setup(EXAMPLES["panda_mbm"]).queries) == 6 and len(load_setup(EXAMPLES["ur5e_cell"]).queries) == 6
+    assert set(EXAMPLES) == {"panda_6", "ur5e_cell"}
+    assert len(load_setup(EXAMPLES["panda_6"]).queries) == 6 and len(load_setup(EXAMPLES["ur5e_cell"]).queries) == 6
 
 
 @pytest.mark.parametrize("name", sorted(COUNTS))
@@ -22,7 +22,7 @@ def test_set_loads_whole_with_no_start_or_goal_in_collision(name):
     assert len(s.queries) == s.queries_in_set == COUNTS[name]
     assert len({q.name for q in s.queries}) == COUNTS[name]
     fam = {q.scene_name for q in s.queries}
-    assert fam == ({"exact", "random"} if name in ("rail_pillars", "rail_free", "ur5e_pillars") else
+    assert fam == ({"exact", "random"} if name in ("ur5e_rail_pillars", "ur5e_rail_free", "ur5e_pillars") else
                    {"bookshelf_small", "bookshelf_tall", "bookshelf_thin", "box", "cage", "table_pick", "table_under_pick"})
     # Since the UR5e model of 2026-11-26 (docs/decisions.md, 1), the UR5e sets list the problems whose start or goal
     # collides on it (problems.json, collide_on_model). The list must be exact: every listed problem collides, every
@@ -40,7 +40,7 @@ def test_set_loads_whole_with_no_start_or_goal_in_collision(name):
 
 
 def test_mbm_box_scene_has_the_cylinder_as_its_bounding_box():
-    s = load_setup(SETS["mbm_panda"])
+    s = load_setup(SETS["panda_mbm"])
     assert all(not q.scene.cylinders for q in s.queries if q.scene_name == "box")
     assert any(q.scene.cylinders for q in s.queries if q.scene_name != "box")
 
@@ -57,4 +57,4 @@ def test_subsamples_name_real_queries_and_cover_every_family(name):
 
 def test_unknown_subsample_is_an_error():
     with pytest.raises(ValueError):
-        load_setup(SETS["rail_free"], "no-such-subsample")
+        load_setup(SETS["ur5e_rail_free"], "no-such-subsample")

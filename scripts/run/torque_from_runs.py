@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT / "src")
 from planner_bench import gate  # noqa: E402
 from planner_bench.tracks import torque  # noqa: E402
 
-UR5E, MBM = ("rail_pillars", "rail_free", "ur5e_pillars"), ("mbm_panda", "mbm_ur5")
+UR5E, MBM = ("ur5e_rail_pillars", "ur5e_rail_free", "ur5e_pillars"), ("panda_mbm", "ur5_mbm")
 IDENT = "G3, identical under G4: a UR robot, where G4 differs from G3 only for a knot-timed run that failed on joint limits (docs/runs.md, fourth review)"
 
 
@@ -43,7 +43,7 @@ def main():
     sets = UR5E + MBM
     r13sets = [st for st in sets if (Path(a.r13) / "results" / f"{st}.json").exists()]
     T13 = compute(Path(a.r13) / "results", a.r13, r13sets, "R13 (G4)", a.jobs)
-    T12 = compute(Path(a.r12) / "results", a.r12, [st for st in sets if st != "rail_free"], "R12 (G3)", a.jobs)
+    T12 = compute(Path(a.r12) / "results", a.r12, [st for st in sets if st != "ur5e_rail_free"], "R12 (G3)", a.jobs)
     T9 = compute(Path(a.r9) / "results", a.r9, MBM, "R9's stored trajectories, judged under G4", a.jobs)
     out = dict(T12, gate=gate.rule_summary(), sets={})
     for st in sets:
@@ -52,10 +52,10 @@ def main():
         merged = {}
         for k in res["planners"]:
             for src, T, rule in (("R13", T13, gate.RULE),
-                                 ("R12", T12, IDENT if st != "mbm_panda" else "carried: G3; G4 changes no verdict of this entry's stored trajectories (G4 re-judge)"),
+                                 ("R12", T12, IDENT if st != "panda_mbm" else "carried: G3; G4 changes no verdict of this entry's stored trajectories (G4 re-judge)"),
                                  ("R9's stored trajectories, judged under G4", T9, gate.RULE)):
                 p = (T["sets"].get(st) or {}).get("planners", {}).get(k)
-                if p is None or (src == "R12" and st == "rail_free"):
+                if p is None or (src == "R12" and st == "ur5e_rail_free"):
                     continue
                 p = dict(p, rests_on=src)
                 for r in p.get("records") or []:

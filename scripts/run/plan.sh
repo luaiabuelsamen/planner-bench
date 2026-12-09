@@ -38,7 +38,7 @@ PB="$MAIN/.venv/bin/python -m planner_bench.cli"; PY=$MAIN/.venv/bin/python
 RUNS=${RUNS:-$MAIN/runs/planning/$(date +%F)}; RES=$RUNS/results; LOG=$RUNS/log/$TAG.log
 MIN_FREE_GB=${MIN_FREE_GB:-8}; MIN_MEM_GB=${MIN_MEM_GB:-10}; MEM_WAIT_MIN=${MEM_WAIT_MIN:-60}; GPU_WAIT_H=${GPU_WAIT_H:-6}
 JOBS=${JOBS:-6}; KEEP=${KEEP:-10}
-SETS=${SETS:-"rail_pillars rail_free ur5e_pillars ur5e_cell"}
+SETS=${SETS:-"ur5e_rail_pillars ur5e_rail_free ur5e_pillars ur5e_cell"}
 CPU=${CPU-"straight-line ptp lin vamp vamp-prm vamp-fcit vamp-aorrtc vamp-grrtstar ompl-rrtconnect ompl-rrtconnect-fine ompl-prm ompl-kpiece ompl-rrtstar ompl-bitstar chomp chomp-det stomp trajopt trajopt-margin"}
 GPU=${GPU-"curobo curobo-default curobo-patched curobo-v2 pyroki"}
 mkdir -p "$RUNS" "$RES" "$RUNS/log"
@@ -83,7 +83,7 @@ pause() {
 }
 plan() {   # plan SET PLANNER
   local st=$1 p=$2 sub=$SUB
-  case "$st" in ur5e_cell|panda_mbm) sub=- ;; esac
+  case "$st" in ur5e_cell|panda_6) sub=- ;; esac
   if [ -f "$RUNS/$st/$p/gated.json" ] && grep -q '"durable": true' "$RUNS/$st/$p/gated.json"; then say "already measured: $st $p"; return 0; fi
   pause
   for attempt in 1 2; do

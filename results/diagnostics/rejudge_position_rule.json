@@ -1,0 +1,436 @@
+{
+ "what": "Run G2 (docs/runs.md): R10's kept Panda and UR5 trajectories judged again under the position rule (decision 2).",
+ "gate": {
+  "step_ms": 2,
+  "tol_velocity": 1.01,
+  "tol_fd": 1.05
+ },
+ "sets": {
+  "panda_mbm": {
+   "straight-line": {
+    "trajectories": 35,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ptp": {
+    "trajectories": 35,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "lin": {
+    "trajectories": 20,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp": {
+    "trajectories": 35,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp-prm": {
+    "trajectories": 28,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp-fcit": {
+    "trajectories": 35,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp-aorrtc": {
+    "trajectories": 35,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp-grrtstar": {
+    "trajectories": 35,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-rrtconnect": {
+    "trajectories": 35,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-rrtconnect-fine": {
+    "trajectories": 35,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-prm": {
+    "trajectories": 29,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-kpiece": {
+    "trajectories": 21,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-rrtstar": {
+    "trajectories": 4,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-bitstar": {
+    "trajectories": 21,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "chomp": {
+    "trajectories": 25,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "chomp-det": {
+    "trajectories": 30,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "stomp": {
+    "trajectories": 11,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "trajopt": {
+    "trajectories": 30,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "trajopt-margin": {
+    "trajectories": 30,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "pyroki": {
+    "trajectories": 5,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "curobo": {
+    "trajectories": 20,
+    "changed": 20,
+    "changed_zero": 20,
+    "pass_to_fail": 20,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {
+     "acceleration,jerk": 20
+    }
+   },
+   "curobo-patched": {
+    "trajectories": 20,
+    "changed": 20,
+    "changed_zero": 20,
+    "pass_to_fail": 20,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {
+     "acceleration,jerk": 20
+    }
+   },
+   "curobo-v2": {
+    "trajectories": 21,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   }
+  },
+  "ur5_mbm": {
+   "straight-line": {
+    "trajectories": 35,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ptp": {
+    "trajectories": 35,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "lin": {
+    "trajectories": 5,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp": {
+    "trajectories": 35,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp-prm": {
+    "trajectories": 32,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp-fcit": {
+    "trajectories": 35,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp-aorrtc": {
+    "trajectories": 34,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "vamp-grrtstar": {
+    "trajectories": 34,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-rrtconnect": {
+    "trajectories": 35,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-rrtconnect-fine": {
+    "trajectories": 35,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-prm": {
+    "trajectories": 33,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-kpiece": {
+    "trajectories": 26,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-rrtstar": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "ompl-bitstar": {
+    "trajectories": 28,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "chomp": {
+    "trajectories": 15,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "chomp-det": {
+    "trajectories": 25,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "stomp": {
+    "trajectories": 20,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "trajopt": {
+    "trajectories": 30,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "trajopt-margin": {
+    "trajectories": 30,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "pyroki": {
+    "trajectories": 8,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   },
+   "curobo": {
+    "trajectories": 4,
+    "changed": 4,
+    "changed_zero": 4,
+    "pass_to_fail": 4,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {
+     "acceleration,jerk": 4
+    }
+   },
+   "curobo-patched": {
+    "trajectories": 4,
+    "changed": 4,
+    "changed_zero": 4,
+    "pass_to_fail": 4,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {
+     "acceleration,jerk": 4
+    }
+   },
+   "curobo-v2": {
+    "trajectories": 9,
+    "changed": 0,
+    "changed_zero": 0,
+    "pass_to_fail": 0,
+    "fail_to_pass": 0,
+    "duration_changed_over_0_5pct": 0,
+    "new_failures": {}
+   }
+  }
+ }
+}

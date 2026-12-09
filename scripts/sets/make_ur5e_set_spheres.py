@@ -34,8 +34,8 @@ from spherize_urdf import fit, link_mesh  # noqa: E402
 
 LINKS = ["shoulder_link", "upper_arm_link", "forearm_link", "wrist_1_link", "wrist_2_link", "wrist_3_link"]
 SETS = {"ur5e_pillars": ("ur5e_spherized.urdf", "ur5e_spherized_ur.urdf", "ur5e_ur.srdf"),
-        "rail_pillars": ("ur5e_rail_spherized.urdf", "ur5e_rail_spherized_ur.urdf", "ur5e_rail_ur.srdf"),
-        "rail_free": ("ur5e_rail_spherized.urdf", "ur5e_rail_spherized_ur.urdf", "ur5e_rail_ur.srdf")}
+        "ur5e_rail_pillars": ("ur5e_rail_spherized.urdf", "ur5e_rail_spherized_ur.urdf", "ur5e_rail_ur.srdf"),
+        "ur5e_rail_free": ("ur5e_rail_spherized.urdf", "ur5e_rail_spherized_ur.urdf", "ur5e_rail_ur.srdf")}
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("--margin", type=float, default=0.03); ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--description", default="/opt/ros/humble/share/ur_description"); ap.add_argument("--out", default="src/planner_bench/sets")

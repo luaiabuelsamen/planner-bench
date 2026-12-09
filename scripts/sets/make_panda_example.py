@@ -1,4 +1,4 @@
-"""Build src/planner_bench/examples/panda_mbm/ from VAMP's Panda resources (Apache 2.0).
+"""Build src/planner_bench/examples/panda_6/ from VAMP's Panda resources (Apache 2.0).
 
     python scripts/sets/make_panda_example.py /path/to/vamp/resources/panda
 
@@ -12,7 +12,7 @@ from pathlib import Path
 
 import yaml
 
-src = Path(sys.argv[1]); dst = Path(__file__).resolve().parents[2] / "src/planner_bench/examples/panda_mbm"
+src = Path(sys.argv[1]); dst = Path(__file__).resolve().parents[2] / "src/planner_bench/examples/panda_6"
 dst.mkdir(parents=True, exist_ok=True)
 shutil.copy(src / "panda_spherized.urdf", dst); shutil.copy(src / "panda.srdf", dst)
 probs = pickle.load(open(src / "problems.pkl", "rb"))["problems"]

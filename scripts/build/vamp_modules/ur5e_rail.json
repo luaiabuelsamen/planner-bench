@@ -1,7 +1,7 @@
 {
   "name": "UR5eRail",
-  "urdf": "../../src/planner_bench/sets/rail_pillars/ur5e_rail_spherized.urdf",
-  "srdf": "../../src/planner_bench/sets/rail_pillars/ur5e_rail.srdf",
+  "urdf": "../../src/planner_bench/sets/ur5e_rail_pillars/ur5e_rail_spherized.urdf",
+  "srdf": "../../src/planner_bench/sets/ur5e_rail_pillars/ur5e_rail.srdf",
   "end_effector": "tool0",
   "resolution": 32,
   "template": "CRICKET/resources/templates/fk_template.hh",

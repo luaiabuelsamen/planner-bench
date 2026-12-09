@@ -27,7 +27,7 @@ def test_cycles_are_closed_loops_of_five_legs_with_free_endpoints(st):
             assert (clear < 0.005) == (q.name in low), q.name
         # the pick and place legs are existing queries of the bundled set, as they were when the cycles were made: where
         # item 7d of the third review recomputed a query's start or goal by IK, the bundled set keeps the original beside it
-        src = raw[5 * k]["from"]; bdir = setup.path.parents[3] / "sets" / st
+        src = raw[5 * k]["from"]; bdir = setup.path.parents[4] / "sets" / st
         orig = {r["name"]: r for r in json.loads((bdir / "problems.json").read_text())["queries"]}
         base = {q.name: q for q in load_setup(bdir / "setup.yaml").queries}
         end = lambda n, e: np.asarray(orig[n].get(f"original_{e}", getattr(base[n], e)), float)
@@ -76,8 +76,8 @@ def test_a_zero_length_leg_the_planner_failed_with_its_own_error_counts_as_faile
 
 
 def test_the_panda_cycle_approach_legs_are_the_only_legs_without_motion():
-    assert cycle.no_motion_legs("mbm_panda") == [f"c{i}_1_approach" for i in range(6)]
-    assert cycle.no_motion_legs("ur5e_pillars") == [] and cycle.no_motion_legs("rail_pillars") == []
+    assert cycle.no_motion_legs("panda_mbm") == [f"c{i}_1_approach" for i in range(6)]
+    assert cycle.no_motion_legs("ur5e_pillars") == [] and cycle.no_motion_legs("ur5e_rail_pillars") == []
 
 
 def test_path_difference_of_a_shifted_path():

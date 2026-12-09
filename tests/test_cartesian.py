@@ -37,7 +37,7 @@ def test_a_two_millimetre_sine_off_the_line_reads_two_millimetres():
 
 
 def test_orientation_deviation_is_the_angle_to_the_commanded_orientation():
-    from planner_bench.planners.industrial import _rot
+    from planner_bench.planners.industrial_planner import _rot
     R_end = _rot(np.deg2rad(30) * np.array([0, 0, 1.0]))
     ref = C.Reference("line", [0, 0, 0], I3, [[0.4, 0, 0]], R_end)
     P, s = at_speed(ref, 0.1)
@@ -113,7 +113,7 @@ def test_overshoot_past_a_right_angle_corner():
 def test_stopping_at_a_corner_shows_as_corner_speed_zero_and_fluctuation():
     A, Cn, B = np.array([-0.2, 0, 0.0]), np.zeros(3), np.array([0, 0.2, 0.0])
     ref = C.Reference("sequence", A, I3, [Cn, B], blend_radius=0.02)
-    from planner_bench.planners.industrial import trapezoid
+    from planner_bench.planners.industrial_planner import trapezoid
     s, _, _ = trapezoid(0.2, 0.1, 1.0)
     P = np.concatenate([A + np.outer(s, [1, 0, 0]), Cn + np.outer(s, [0, 1, 0])])
     m = C.path_measures(ref, P, rots(len(P)), 0.1)
@@ -154,7 +154,7 @@ def test_problems_file_has_the_registered_mix(track):
 
 
 def test_baseline_holds_a_free_line_and_warns_when_it_slows(track):
-    from planner_bench.tracks.cartesian_planners import Baseline
+    from planner_bench.tracks.cartesian.planners import Baseline
     meta, tasks, setup = track; B = Baseline(setup)
     t = next(t for t in tasks if t.kind == "line" and t.family == "free")
     tr, info = B.plan(t); j = C.judge(t, setup.robot, meta["tool_link"], setup.limits, tr, info)
@@ -174,7 +174,7 @@ def test_baseline_holds_a_free_line_and_warns_when_it_slows(track):
 
 
 def test_baseline_refuses_an_unreachable_path_and_runs_into_a_blocking_box(track):
-    from planner_bench.tracks.cartesian_planners import Baseline
+    from planner_bench.tracks.cartesian.planners import Baseline
     meta, tasks, setup = track; B = Baseline(setup)
     t = next(t for t in tasks if t.expect == "unreachable")
     tr, info = B.plan(t)
@@ -185,7 +185,7 @@ def test_baseline_refuses_an_unreachable_path_and_runs_into_a_blocking_box(track
 
 
 def test_a_warning_only_excuses_the_fault_it_names(track):
-    from planner_bench.tracks.cartesian_planners import Baseline
+    from planner_bench.tracks.cartesian.planners import Baseline
     meta, tasks, setup = track; B = Baseline(setup)
     t = next(t for t in tasks if t.name == "sequence_blocked_0")
     tr, info = B.plan(t); j = C.judge(t, setup.robot, meta["tool_link"], setup.limits, tr, info)
@@ -194,7 +194,7 @@ def test_a_warning_only_excuses_the_fault_it_names(track):
 
 def test_the_withdrawn_problems_are_the_too_fast_ones_whose_fast_section_is_outside_the_middle_half(track):
     from scipy.interpolate import CubicSpline
-    from planner_bench.tracks.cartesian_planners import exact_joint_path
+    from planner_bench.tracks.cartesian.planners import exact_joint_path
     meta, tasks, setup = track
     for t in tasks:
         if t.expect != "too_fast":

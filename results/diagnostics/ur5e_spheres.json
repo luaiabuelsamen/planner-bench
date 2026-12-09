@@ -13,7 +13,7 @@
    "pass_to_fail": 427,
    "fail_to_pass": 0
   },
-  "rail_pillars": {
+  "ur5e_rail_pillars": {
    "problems": 30,
    "start_or_goal_collides_on_new": 8,
    "spheres_old": 27,
@@ -24,7 +24,7 @@
    "pass_to_fail": 541,
    "fail_to_pass": 0
   },
-  "rail_free": {
+  "ur5e_rail_free": {
    "problems": 30,
    "start_or_goal_collides_on_new": 3,
    "spheres_old": 27,

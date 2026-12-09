@@ -18,7 +18,7 @@
  },
  "library": "Pinocchio 4.1.0, recursive Newton-Euler",
  "sets": {
-  "rail_pillars": {
+  "ur5e_rail_pillars": {
    "robot": "ur5e",
    "gripper_kg": 0.0,
    "set_file_inertia_links": [],
@@ -41851,7 +41851,7 @@
    },
    "rests_on": "R13, R12 and R9 (per planner: rests_on)"
   },
-  "rail_free": {
+  "ur5e_rail_free": {
    "robot": "ur5e",
    "gripper_kg": 0.0,
    "set_file_inertia_links": [],
@@ -115311,7 +115311,7 @@
    },
    "rests_on": "R13, R12 and R9 (per planner: rests_on)"
   },
-  "mbm_panda": {
+  "panda_mbm": {
    "robot": "panda",
    "gripper_kg": 0.76,
    "set_file_inertia_links": [],
@@ -164535,7 +164535,7 @@
    },
    "rests_on": "R13, R12 and R9 (per planner: rests_on)"
   },
-  "mbm_ur5": {
+  "ur5_mbm": {
    "robot": "ur5",
    "gripper_kg": 1.0641368518050422,
    "set_file_inertia_links": [

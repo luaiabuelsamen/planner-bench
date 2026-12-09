@@ -1,5 +1,5 @@
 """Item 7d of the third review (docs/runs.md, R12): new start and goal configurations, by IK on the current UR5e model,
-for the `rail_pillars` problems whose start or goal collides on it, for the same tool poses.
+for the `ur5e_rail_pillars` problems whose start or goal collides on it, for the same tool poses.
 
     python scripts/sets/recover_rail_pillars_ik.py [--write]
 
@@ -14,7 +14,7 @@ rule every start and goal must meet. Of those, the one closest to the original c
 is taken. An end that does not collide is left as it is. A problem is recovered if every colliding end is.
 
 Without --write: prints and writes results/diagnostics/rail_pillars_ik.json only. With --write: also replaces the
-recovered problems' start and goal in sets/rail_pillars/problems.json, keeping the originals beside them
+recovered problems' start and goal in sets/ur5e_rail_pillars/problems.json, keeping the originals beside them
 (`original_start`, `original_goal`, `recomputed_by_ik`), and lists them in `collide_on_model.recovered_by_ik`.
 """
 import argparse
@@ -29,7 +29,7 @@ from scipy.spatial.transform import Rotation
 ROOT = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT / "src"))
 from planner_bench.config import load_setup  # noqa: E402
 
-SET = ROOT / "src/planner_bench/sets/rail_pillars"
+SET = ROOT / "src/planner_bench/sets/ur5e_rail_pillars"
 LINK, POS_TOL, ORI_TOL, RESTARTS, SEED = "tool0", 1e-5, 1e-4, 60, 0
 
 
