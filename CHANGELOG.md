@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.8.1 (unreleased, local): layout only, no number changed
+## 0.8.1 (2026-12-09): layout and README, no number changed
+
+- **README:** opens with a findings paragraph; every number in it is quoted from a committed table and linked to it. "Solved" now states the gate's uniform slow-down and its effect on cuRobo v0.7 and PyRoki; process history moved to the docs.
+- **Pooled values:** `scripts/figures/figs.py` writes the Solved shares and planning times the quality figure plots into a table in docs/figs/README.md (tested against the figure).
+- **System figure:** the gate states the rest-to-rest rule.
+- **Version:** pyproject.toml, CITATION.cff and the package agree on 0.8.1.
 
 The repository is reorganised so that a reader can find their way without the history. Every table, figure and
 results file was regenerated after each step and compared with the previous release: identical, except for file paths
