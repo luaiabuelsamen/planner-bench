@@ -2,8 +2,8 @@
 
 Scripts that reproduce one past step only. No current result needs them; they are kept as the record of what was run.
 Paths inside them name the runs/ layout of their time (`runs/r12`, `runs/logs/…`); the map from those names to today's
-folders is at the top of [docs/runs.md](../../docs/runs.md) and in `runs/MANIFEST.json`. Run codes (R9, G2, T7, …) are
-entries of docs/runs.md.
+folders is at the top of [docs/record/runs.md](../../docs/record/runs.md) and in `runs/MANIFEST.json`. Run codes (R9, G2, T7, …) are
+entries of docs/record/runs.md.
 
 | script | the step it reproduces | what it needs |
 |---|---|---|

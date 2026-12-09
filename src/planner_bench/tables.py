@@ -823,6 +823,7 @@ def d4_sentence(d, short=False):
 
 
 READER_PAGES = ("README.md", "docs/figs/README.md")     # pages a reader starts from: run codes in words (glossary.plain)
+UNPOOLED = ("ur5e_rail_free",)     # never pooled in a figure (scripts/figures/figs.py, FREE; fourth review, item A)
 
 
 def update_documents(results, root="."):
@@ -833,7 +834,11 @@ def update_documents(results, root="."):
         changed.append("docs/method/planners.md (entries)")
     if main_sets(results):
         for doc in ("README.md",):
+            # the quality and cost figures pool only the sets with obstacles (scripts/figures/figs.py, POOLED): their captions
+            # carry the pooled sample (sample-pooled), the per-set figures the whole one (sample)
+            pooled = {st: r for st, r in results.items() if st not in UNPOOLED}
             if update_inline(root / doc, "<!-- sample:start -->", "<!-- sample:end -->", plain(sample_phrase(results))) | \
+               update_inline(root / doc, "<!-- sample-pooled:start -->", "<!-- sample-pooled:end -->", plain(sample_phrase(pooled))) | \
                update_inline(root / doc, "<!-- counts:start -->", "<!-- counts:end -->", plain(counts_phrase())):
                 changed.append(f"{doc} (sample, counts)")
     f = Path(getattr(results, "dir", None) or root / "results") / "diagnostics" / "curobo_interpolation.json"

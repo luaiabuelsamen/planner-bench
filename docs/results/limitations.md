@@ -41,6 +41,12 @@ What the results do not show, what could not be measured, and the decisions that
 - **Collision models.** VAMP checks cylinders as capsules (stricter than the gate); cuRobo receives cylinders and spheres as their bounding boxes; CHOMP plans on MoveIt's 2 cm distance field. The gate judges every trajectory on the same sphere model.
 - **Not included:** planners that need Drake (no Linux aarch64 wheel). STOMP's task (noise, cost, filter) is a re-implementation of MoveIt's stomp_moveit, which does not exist for ROS 2 Humble.
 
+## Reproducing
+
+- **Most rows rest on records that cannot be judged again from outside.** On the Panda set most rows are carried from earlier runs, and of the main run only every tenth problem's trajectories were kept (above); `runs/`, which holds the kept trajectories (about 7 GB), is archived beside the repository and not published, so the re-judges that found no verdict changed can be checked only on this machine ([running.md](../method/running.md), "What needs runs/").
+- **Planner versions are not pinned.** The `vamp` and `ompl` extras of `pyproject.toml` name no version (pip gave `ompl` 2.0.1 on 2026-12-08), so a later install may differ from the versions recorded in each entry's `version` field; and the README's `pip install -e ".[vamp]"` and [running.md](../method/running.md)'s `scripts/build/build_vamp.sh` are two ways to install VAMP: the script pins a VAMP commit and builds the modules of every bundled robot, the pip line does neither, and the VAMP entries' `version` field records no version.
+- **Regenerating the figures is not byte-stable.** `python scripts/figures/figs.py` rewrites every SVG and PDF in `docs/figs/` with a new timestamp and new clip-path identifiers (the PNGs are identical), so each regeneration shows as a change in git, and it prints a font-fallback warning per text element that can hide a real error.
+
 ## Open decisions
 
 - **`ur5e_rail_free` and the mounting plane** (decided after the fourth review): the set now has the mounting

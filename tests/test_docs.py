@@ -26,6 +26,18 @@ def results_text():
     return "\n".join((d / f).read_text() for f in ["index.md", *(f for f, _, _ in tables.PAGES)] if (d / f).exists())
 
 
+def test_readme_sample_phrases_are_the_ones_each_figure_uses():
+    """The quality and cost figures pool the sets with obstacles; their README captions give that sample, not the whole one."""
+    results = tables.load_results(ROOT / "results")
+    if not tables.main_sets(results):
+        pytest.skip("no results files")
+    s = (ROOT / "README.md").read_text()
+    pooled = {k: v for k, v in results.items() if k not in tables.UNPOOLED}
+    for marker, phrase, n in (("sample-pooled", tables.sample_phrase(pooled), 2), ("sample", tables.sample_phrase(results), 2)):
+        found = s.split(f"<!-- {marker}:start -->")[1:]
+        assert len(found) == n and all(f.split(f"<!-- {marker}:end -->")[0] == plain(phrase) for f in found), marker
+
+
 def test_results_doc_is_generated_from_the_results_files():
     results = tables.load_results(ROOT / "results")
     if not results:
