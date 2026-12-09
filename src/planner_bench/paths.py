@@ -2,7 +2,7 @@
 repository root (an interpreter in another checkout becomes ../other/venv/bin/python).
 
     relativise(obj, root)        the same JSON-like object with such paths rewritten in every string
-    python scripts/relative_paths.py [results]      rewrites the result files in place
+    python scripts/run/relative_paths.py [results]      rewrites the result files in place
 """
 from __future__ import annotations
 

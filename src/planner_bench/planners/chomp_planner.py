@@ -1,7 +1,7 @@
 """CHOMP, as shipped in MoveIt 2 (the chomp_motion_planner library), through a small C++ driver.
 
-The driver (scripts/chomp_driver) links MoveIt's libraries from a ROS 2 install but runs no ROS node. Build it with
-scripts/build_chomp.sh and name it in the entry:  chomp: {driver: .chomp_build/chomp_driver, ros_setup: /opt/ros/humble/setup.bash}
+The driver (scripts/build/chomp_driver) links MoveIt's libraries from a ROS 2 install but runs no ROS node. Build it with
+scripts/build/build_chomp.sh and name it in the entry:  chomp: {driver: .chomp_build/chomp_driver, ros_setup: /opt/ros/humble/setup.bash}
 
 The robot is the shared spherized URDF; the SRDF given to MoveIt disables exactly the link pairs the shared model
 does not check. Obstacles go in with their exact shapes. CHOMP optimises against MoveIt's distance field (2 cm
@@ -84,7 +84,7 @@ class Chomp(Planner):
         super().__init__(setup, options)
         driver = self.options.get("driver") or os.environ.get("CHOMP_DRIVER")
         if not driver or not os.path.exists(driver):
-            raise RuntimeError("CHOMP needs its driver: build it with scripts/build_chomp.sh and set `driver:`")
+            raise RuntimeError("CHOMP needs its driver: build it with scripts/build/build_chomp.sh and set `driver:`")
         d = tempfile.mkdtemp(prefix="pb_chomp_")
         urdf, srdf = os.path.join(d, "robot.urdf"), os.path.join(d, "robot.srdf")
         open(urdf, "w").write(moveit_urdf(setup)); open(srdf, "w").write(moveit_srdf(setup))

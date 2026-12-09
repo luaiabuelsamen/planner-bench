@@ -28,7 +28,7 @@ def text_files():
 
 def test_no_tracked_file_contains_an_absolute_home_path():
     bad = [str(f.relative_to(ROOT)) for f, s in text_files() if "/home/" in s]
-    assert not bad, f"absolute paths under /home in: {bad} (results: python scripts/relative_paths.py)"
+    assert not bad, f"absolute paths under /home in: {bad} (results: python scripts/run/relative_paths.py)"
 
 
 # where the author's name is authorship, not working-log wording: the copyright line, the citation and the package metadata

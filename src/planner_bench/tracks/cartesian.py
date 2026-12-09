@@ -400,7 +400,7 @@ def main(a):
             env = os.environ.copy(); env.update({k: str(v) for k, v in (opts.pop("env", None) or {}).items()})
             env["PYTHONPATH"] = PKG_PARENT + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
             if opts.pop("gpu", False):
-                idle = subprocess.run([sys.executable, "scripts/gpu_idle.py", "--seconds", "30"], capture_output=True, text=True)
+                idle = subprocess.run([sys.executable, "scripts/run/gpu_idle.py", "--seconds", "30"], capture_output=True, text=True)
                 print(idle.stdout.strip().splitlines()[0] if idle.stdout.strip() else idle.stderr.strip())
                 if idle.returncode:
                     print(f"--- {n}: skipped, the GPU is busy"); continue

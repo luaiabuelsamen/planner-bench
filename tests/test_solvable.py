@@ -31,7 +31,7 @@ def test_query_is_solvable(example, query):
     s = load_setup(EXAMPLES[example]); q = next(x for x in s.queries if x.name == query)
     module = (s.planners.get("vamp") or {}).get("module") or s.robot_cfg.get("vamp_module")
     if not hasattr(vamp, module):
-        pytest.skip(f"VAMP built without {module} (scripts/build_vamp.sh)")
+        pytest.skip(f"VAMP built without {module} (scripts/build/build_vamp.sh)")
     assert solvable(module, q), f"{example}:{query}: no path found in {OFFSETS} x {ITERATIONS} RRT-Connect iterations"
 
 

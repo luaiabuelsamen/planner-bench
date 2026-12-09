@@ -1,5 +1,5 @@
 """Whole-cycle measures: pick-and-place cycles of five point-to-point legs (approach, pick, transfer, place, return)
-built from existing queries (scripts/make_cycle_problems.py), each leg planned on its own by every planner.
+built from existing queries (scripts/sets/make_cycle_problems.py), each leg planned on its own by every planner.
 
   cycle completed   all five legs passed the gate within the budget
   cycle time        planning plus motion, summed over the five legs: time to an executable trajectory + its duration

@@ -315,7 +315,7 @@ def main(a):
         print(collect(a.results, a.runs)); return 0
     host = os.environ.get("URSIM_HOST")
     if not host:
-        raise SystemExit("set URSIM_HOST to the controller's address (scripts/ursim_controller.sh start prints it)")
+        raise SystemExit("set URSIM_HOST to the controller's address (scripts/run/ursim_controller.sh start prints it)")
     try:
         print(run(host, a.results, a.runs, mode=os.environ.get("CONTROLLER_MODE", "stream")))
     except Stuck:

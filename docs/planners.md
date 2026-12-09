@@ -87,7 +87,7 @@ These three are baselines, not planners: they show what the gate rejects when no
 
 ## CHOMP (CPU, MoveIt 2)
 
-`chomp` ("CHOMP") runs MoveIt's `chomp_motion_planner` library with the parameters of MoveIt's CHOMP tutorial, which are MoveIt's defaults for it; `chomp-det` ("CHOMP, deterministic") is the same with stochastic descent off. A small C++ driver (`scripts/chomp_driver`) links MoveIt's libraries; no ROS node runs.
+`chomp` ("CHOMP") runs MoveIt's `chomp_motion_planner` library with the parameters of MoveIt's CHOMP tutorial, which are MoveIt's defaults for it; `chomp-det` ("CHOMP, deterministic") is the same with stochastic descent off. A small C++ driver (`scripts/build/chomp_driver`) links MoveIt's libraries; no ROS node runs.
 
 - **Model:** the shared spheres and the exact obstacle shapes go in, but CHOMP optimises against MoveIt's 2 cm distance field with a clearance cost, so its own collision model is coarser than the shared one.
 - **Needs ROS.** This is the one entry that does. CHOMP has no standalone package for aarch64.
@@ -96,9 +96,9 @@ These three are baselines, not planners: they show what the gate rejects when no
 
 **Not stomp_moveit.** Only the optimiser is the published library; the task it optimises (noise, cost, update filter) is this benchmark's re-implementation of MoveIt's, with two stated departures. The figures mark the entry "STOMP\*" for that reason, and its results say what this combination does, not what MoveIt's STOMP planner does.
 
-`stomp` runs the ros-industrial `stomp` library (0.1.2, `d6d2ed8`), built from source in a Docker image (`scripts/build_stomp.sh`; nothing is installed on the host). The library is only the optimiser. Its task (noise, cost, update filter) follows MoveIt 2's stomp_moveit (main, `8c99e52`) with that package's default parameters: 40 timesteps, 15 rollouts, at most 1000 iterations, noise 0.1 rad, stop at the first valid trajectory, and a 10 s limit.
+`stomp` runs the ros-industrial `stomp` library (0.1.2, `d6d2ed8`), built from source in a Docker image (`scripts/build/build_stomp.sh`; nothing is installed on the host). The library is only the optimiser. Its task (noise, cost, update filter) follows MoveIt 2's stomp_moveit (main, `8c99e52`) with that package's default parameters: 40 timesteps, 15 rollouts, at most 1000 iterations, noise 0.1 rad, stop at the first valid trajectory, and a 10 s limit.
 
-- **Why not stomp_moveit itself:** it does not exist for ROS 2 Humble (apt has it for Iron and Rolling only), and MoveIt 2 main from source does not fit this board's disk. So `scripts/stomp_driver` re-implements its task; `stomp_planner.py` lists every difference.
+- **Why not stomp_moveit itself:** it does not exist for ROS 2 Humble (apt has it for Iron and Rolling only), and MoveIt 2 main from source does not fit this board's disk. So `scripts/build/stomp_driver` re-implements its task; `stomp_planner.py` lists every difference.
 - **Model: the shared one, exactly.** A state collides if a robot sphere penetrates an obstacle (exact distance to boxes, spheres and cylinders) or a checked sphere pair overlaps: the gate's rule. The driver agreed with the shared model on all 4,524 configurations compared. STOMP checks its 40 waypoints and every 0.05 rad on the straight segments between them, not the spline.
 - **Two departures from stomp_moveit as written,** both needed for a usable result: the start and goal stay fixed (its smoothed update moves them), and joint limits are applied to the positions (its filter applies them to the update). `params: {literal_update_filter: 1}` restores its behaviour.
 - **Seeds:** each run's noise is seeded with its seed index. A run ended by the time limit returns nothing.
@@ -106,7 +106,7 @@ These three are baselines, not planners: they show what the gate rejects when no
 
 ## TrajOpt (CPU, in Docker)
 
-`trajopt` runs tesseract-robotics/trajopt 0.35.0 (trust-region sequential convex optimisation with the OSQP solver), built from source with tesseract's core libraries in a Docker image (`scripts/build_trajopt.sh`). A small C++ driver (`scripts/trajopt_driver`) builds the problem the way tesseract_planning's TrajOpt planner does for one joint-to-joint move with its default profiles: 11 states on the straight joint-space line, a collision cost and constraint, and velocity, acceleration and jerk costs. tesseract_planning itself is not built.
+`trajopt` runs tesseract-robotics/trajopt 0.35.0 (trust-region sequential convex optimisation with the OSQP solver), built from source with tesseract's core libraries in a Docker image (`scripts/build/build_trajopt.sh`). A small C++ driver (`scripts/build/trajopt_driver`) builds the problem the way tesseract_planning's TrajOpt planner does for one joint-to-joint move with its default profiles: 11 states on the straight joint-space line, a collision cost and constraint, and velocity, acceleration and jerk costs. tesseract_planning itself is not built.
 
 - **Model: the shared one.** The same spheres, self-collision pairs and exact obstacle shapes, checked by Bullet. Its verdicts agreed with the shared model on all 2,700 random configurations compared, and its smallest distances differed by at most 3 µm.
 - **The defaults have no safety margin and check only the 11 states,** not the motion between them. A converged result can therefore pass through an obstacle between two states; the gate catches that, and `info` records TrajOpt's own between-states check.

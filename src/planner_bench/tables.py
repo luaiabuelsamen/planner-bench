@@ -20,7 +20,7 @@ SET_SHORT = {"mbm_panda": "Panda MBM", "mbm_ur5": "UR5 MBM", "rail_pillars": "Ra
 
 
 # The main run (docs/runs.md, R10) measured every trajectory and then deleted it, keeping those of every KEEP_EVERY-th
-# problem of each set's subsample (scripts/run_r10.sh, KEEP=10; `bench --drop-trajectories --keep-every 10`).
+# problem of each set's subsample (scripts/history/run_r10.sh, KEEP=10; `bench --drop-trajectories --keep-every 10`).
 KEEP_EVERY = 10
 
 

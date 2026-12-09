@@ -1,4 +1,4 @@
-"""The UR5e robot files (scripts/make_ur5e_spheres.py; docs/decisions.md, decision 1): made from Universal Robots'
+"""The UR5e robot files (scripts/sets/make_ur5e_spheres.py; docs/decisions.md, decision 1): made from Universal Robots'
 own files only, covering UR's collision meshes, with UR's own self-collision pairs, and self-collision-free in the
 joint configurations Universal Robots' own files name."""
 import json

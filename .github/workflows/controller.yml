@@ -32,7 +32,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e ".[ompl,torque]"
           python -m pip install git+https://github.com/UniversalRobots/RTDE_Python_Client_Library.git
-          scripts/build_vamp.sh "$VAMP_BUILD"
+          scripts/build/build_vamp.sh "$VAMP_BUILD"
       - name: Plan the UR5e set with pillars (the run's subsample, one run per problem)
         run: |
           planner-bench bench --sets ur5e_pillars --subset r11 --planners vamp,ompl-rrtconnect --seeds 1 --runs runs --results results_ci
@@ -40,13 +40,13 @@ jobs:
       - name: Start the controller simulator (pulled now, not stored)
         run: |
           docker pull "$URSIM_IMAGE"
-          scripts/ursim_controller.sh start UR5e | tee ursim.txt
+          scripts/run/ursim_controller.sh start UR5e | tee ursim.txt
           echo "URSIM_HOST=$(grep -o 'URSIM_HOST=[0-9.]*' ursim.txt | cut -d= -f2)" >> "$GITHUB_ENV"
       - name: Controller track
         run: CONTROLLER_MODE=${{ inputs.mode }} planner-bench track controller --results results_ci --runs runs
       - name: Controller log
         if: always()
-        run: scripts/ursim_controller.sh log > runs/controller/controller_${{ inputs.mode }}.log || true
+        run: scripts/run/ursim_controller.sh log > runs/tracks/controller/controller_${{ inputs.mode }}.log || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -56,4 +56,4 @@ jobs:
             runs/controller/
       - name: Stop the simulator
         if: always()
-        run: scripts/ursim_controller.sh stop || true
+        run: scripts/run/ursim_controller.sh stop || true

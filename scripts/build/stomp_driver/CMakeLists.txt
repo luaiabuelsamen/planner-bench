@@ -1,0 +1,16 @@
+# The STOMP driver: the ros-industrial `stomp` library behind a line protocol, with planner-bench's shared collision
+# model as its task. Built inside the Docker image (scripts/build/build_stomp.sh); needs stomp, Eigen 3.4 and console_bridge.
+cmake_minimum_required(VERSION 3.16)
+project(stomp_driver CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+find_package(Eigen3 3.4 REQUIRED)
+find_package(console_bridge REQUIRED)
+find_package(stomp REQUIRED)
+find_package(Threads REQUIRED)
+add_executable(stomp_driver main.cpp)
+target_link_libraries(stomp_driver stomp::stomp Eigen3::Eigen Threads::Threads)
+install(TARGETS stomp_driver RUNTIME DESTINATION bin)

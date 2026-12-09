@@ -1,4 +1,4 @@
-"""The five full problem sets (src/planner_bench/sets/, built by scripts/import_vamp_bench_sets.py)."""
+"""The five full problem sets (src/planner_bench/sets/, built by scripts/sets/import_vamp_bench_sets.py)."""
 import json
 
 import numpy as np

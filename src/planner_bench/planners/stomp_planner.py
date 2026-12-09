@@ -1,8 +1,8 @@
 """STOMP: the ros-industrial `stomp` library, with a task modelled on MoveIt 2's stomp_moveit, in a Docker container.
 
-Build the image with scripts/build_stomp.sh (nothing is installed on the host) and add the entry:  stomp: {seeds: 3}
+Build the image with scripts/build/build_stomp.sh (nothing is installed on the host) and add the entry:  stomp: {seeds: 3}
 The adapter starts one container per planner instance (`docker run --rm -i IMAGE`) and talks to the driver in it
-(scripts/stomp_driver/main.cpp) over stdin/stdout; closing stdin ends the driver and removes the container.
+(scripts/build/stomp_driver/main.cpp) over stdin/stdout; closing stdin ends the driver and removes the container.
 
 What is the stomp library (github.com/ros-industrial/stomp 0.1.2, commit d6d2ed8, built from source, unmodified):
   the optimiser `stomp::Stomp`: the straight joint-space line as the initial trajectory, the rollout bookkeeping
@@ -10,7 +10,7 @@ What is the stomp library (github.com/ros-industrial/stomp 0.1.2, commit d6d2ed8
   iteration cap and the stop at the first valid trajectory; and `stomp::generateSmoothingMatrix`, used by the filter.
 
 What re-implements stomp_moveit's task (MoveIt 2 main at 8c99e52, moveit_planners/stomp; it is not built here, see
-below), written in scripts/stomp_driver/main.cpp as one `stomp::Task`:
+below), written in scripts/build/stomp_driver/main.cpp as one `stomp::Task`:
   - noise (noise_generators.hpp): per joint, a Gaussian with covariance (A^T A)^-1 of the five-point acceleration
     stencil scaled to a largest entry of 1, times the joint's stddev, zero at the first and last timestep;
   - cost (cost_functions.hpp): penalty 1.0 at a colliding waypoint; a valid waypoint's straight segment to the next
@@ -56,7 +56,7 @@ import numpy as np
 from . import Planner
 from .chomp_planner import scene_lines, spline_timed
 
-STOMP_COMMIT = "d6d2ed866d34f173017d775e523d9b289d80f843"    # ros-industrial/stomp tag 0.1.2 (scripts/stomp_driver/Dockerfile)
+STOMP_COMMIT = "d6d2ed866d34f173017d775e523d9b289d80f843"    # ros-industrial/stomp tag 0.1.2 (scripts/build/stomp_driver/Dockerfile)
 
 # moveit2 main (8c99e52), moveit_planners/stomp/res/stomp_moveit.yaml: the default_value of each parameter
 DEFAULT_PARAMS = {"num_iterations": 1000, "num_iterations_after_valid": 0, "num_rollouts": 15, "max_rollouts": 25,
@@ -108,7 +108,7 @@ class Stomp(Planner):
         super().__init__(setup, options)
         self.image = self.options.get("image", "planner-bench/stomp:latest")
         if not image_present(self.image):
-            raise RuntimeError(f"STOMP needs the Docker image {self.image}: build it with scripts/build_stomp.sh")
+            raise RuntimeError(f"STOMP needs the Docker image {self.image}: build it with scripts/build/build_stomp.sh")
         self.proc = subprocess.Popen(["docker", "run", "--rm", "-i", "--network", "none", self.image],
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
         first = self._read_reply()

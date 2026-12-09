@@ -1,4 +1,4 @@
-"""scripts/spherize_urdf.py: the spheres cover the mesh (skipped without trimesh)."""
+"""scripts/sets/spherize_urdf.py: the spheres cover the mesh (skipped without trimesh)."""
 import sys
 from pathlib import Path
 
@@ -7,7 +7,7 @@ import pytest
 
 trimesh = pytest.importorskip("trimesh")
 pytest.importorskip("rtree")
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "sets"))
 from spherize_urdf import fit  # noqa: E402
 
 

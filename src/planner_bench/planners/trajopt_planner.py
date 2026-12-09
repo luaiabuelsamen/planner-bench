@@ -1,8 +1,8 @@
 """TrajOpt (tesseract-robotics/trajopt: sequential convex optimisation, trajopt_sco's trust-region SQP with OSQP),
 through a small C++ driver that runs in a Docker image.
 
-The image (scripts/build_trajopt.sh -> planner-bench/trajopt:latest) holds tesseract's core libraries and trajopt,
-built from source, and the driver (scripts/trajopt_driver). One container is started per planner instance, in the
+The image (scripts/build/build_trajopt.sh -> planner-bench/trajopt:latest) holds tesseract's core libraries and trajopt,
+built from source, and the driver (scripts/build/trajopt_driver). One container is started per planner instance, in the
 constructor, and spoken to over stdin/stdout; it ends when its stdin closes. No ROS node runs and tesseract_planning
 is not built: the driver builds the problem the way tesseract_planning's TrajOptMotionPlanner does for one
 joint-to-joint freespace move with its default profiles. Entry:  trajopt: {}   (options: image, params, model_check_samples)
@@ -159,7 +159,7 @@ class TrajOpt(Planner):
         self.proc, self.dir, self._finalizer = None, None, None
         image = self.options.get("image", IMAGE)
         if not image_present(image):
-            raise RuntimeError(f"TrajOpt needs the Docker image {image}: build it with scripts/build_trajopt.sh")
+            raise RuntimeError(f"TrajOpt needs the Docker image {image}: build it with scripts/build/build_trajopt.sh")
         self.dir = tempfile.mkdtemp(prefix="pb_trajopt_")
         os.chmod(self.dir, 0o755)
         open(os.path.join(self.dir, "robot.urdf"), "w").write(tesseract_urdf(setup))

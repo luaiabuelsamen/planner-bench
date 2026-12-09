@@ -42,12 +42,12 @@ A test with a two-joint robot (`tests/data/`) is enough to check an adapter end 
 
 A robot is a URDF whose collision geometry is spheres, an optional SRDF, and limits.
 
-1. **Spheres.** If your URDF has meshes, `scripts/spherize_urdf.py` fits spheres that cover each link's collision mesh. [foam](https://github.com/CoMMALab/foam) and cuRobo's sphere-fitting tools are alternatives.
+1. **Spheres.** If your URDF has meshes, `scripts/sets/spherize_urdf.py` fits spheres that cover each link's collision mesh. [foam](https://github.com/CoMMALab/foam) and cuRobo's sphere-fitting tools are alternatives.
 2. **A setup file**: robot, limits, scenes, queries, planners. `src/planner_bench/examples/ur5e_cell/setup.yaml` is a complete example, and `src/planner_bench/config.py` documents the format. Check it with `planner-bench check my_setup.yaml`.
 
    ```yaml
    robot:
-     urdf: my_robot_spherized.urdf     # collision geometry as <sphere> elements (scripts/spherize_urdf.py makes them)
+     urdf: my_robot_spherized.urdf     # collision geometry as <sphere> elements (scripts/sets/spherize_urdf.py makes them)
      srdf: my_robot.srdf               # optional: <disable_collisions> pairs are not checked
    limits: {velocity: 3.14, acceleration: 12.0, jerk: 500.0}   # per joint, or one value for all
    budget_s: 30
@@ -61,7 +61,7 @@ A robot is a URDF whose collision geometry is spheres, an optional SRDF, and lim
      curobo: {python: /path/to/curobo/env/bin/python}
    ```
 3. **Per-planner needs.**
-   - **VAMP** compiles each robot into the planner. Generate a module with [Cricket](https://github.com/CoMMALab/cricket) from the same URDF and SRDF and build VAMP with it: `scripts/build_vamp.sh DIR path/to/robot.hh` (about 2 minutes on the Jetson). The OMPL entries use the same module as their collision checker when it exists, and the slower NumPy model when it does not.
+   - **VAMP** compiles each robot into the planner. Generate a module with [Cricket](https://github.com/CoMMALab/cricket) from the same URDF and SRDF and build VAMP with it: `scripts/build/build_vamp.sh DIR path/to/robot.hh` (about 2 minutes on the Jetson). The OMPL entries use the same module as their collision checker when it exists, and the slower NumPy model when it does not.
    - **cuRobo, PyRoki, CHOMP, PTP, LIN** build their models from the setup at run time.
 4. **Run it:** `planner-bench run my_setup.yaml --seeds 5`.
 
@@ -70,8 +70,8 @@ A robot is a URDF whose collision geometry is spheres, an optional SRDF, and lim
 A problem set is a directory with a `setup.yaml`. `planner-bench bench --sets <name>` then writes `results/<name>.json`.
 
 - **Two tiers.** `src/planner_bench/examples/<name>/` holds the six-query examples behind `planner-bench demo` (`--sets demo`). `src/planner_bench/sets/<name>/` holds the full sets (`--sets full`), which the README table and the figures are about.
-- **Many queries, each with its own scene:** put them in a JSON file next to the setup and name it with `problems: problems.json`. Each query has `name`, `start`, `goal`, an inline `scene`, and a `family`: the scene family it is reported under. `scripts/import_vamp_bench_sets.py` writes this format.
-- **A subsample** of a set is a named list of query names in `subsets.json` next to the setup, drawn by `scripts/make_subsample.py` (stratified by family, seeded, never overwritten) and run with `--subset NAME`. Results record the subsample and the size of the whole set.
+- **Many queries, each with its own scene:** put them in a JSON file next to the setup and name it with `problems: problems.json`. Each query has `name`, `start`, `goal`, an inline `scene`, and a `family`: the scene family it is reported under. `scripts/sets/import_vamp_bench_sets.py` writes this format.
+- **A subsample** of a set is a named list of query names in `subsets.json` next to the setup, drawn by `scripts/sets/make_subsample.py` (stratified by family, seeded, never overwritten) and run with `--subset NAME`. Results record the subsample and the size of the whole set.
 
-- **Generate queries by rule, not by hand,** and commit the generator (`scripts/make_ur5e_example.py`). Do not pick queries by any planner's result.
+- **Generate queries by rule, not by hand,** and commit the generator (`scripts/sets/make_ur5e_example.py`). Do not pick queries by any planner's result.
 - **Check that every query has a solution** (`tests/test_solvable.py` does this with a long VAMP run), and say so if that check favours a planner.

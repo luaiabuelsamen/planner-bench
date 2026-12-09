@@ -19,12 +19,12 @@ derived from NVIDIA-licensed cuRobo v0.7 files the same way.
 - foam (github.com/CoMMALab/foam, MIT) makes sphere models from a URDF or meshes.
 
 **Audit.** Every robot, sphere and scene file is in [LICENSES.md](LICENSES.md) with its source and licence. A
-sphere-by-sphere comparison with cuRobo's configs (`scripts/audit_spheres.py`,
+sphere-by-sphere comparison with cuRobo's configs (`scripts/sets/audit_spheres.py`,
 `results/diagnostics/sphere_provenance.json`) found the replaced UR5e model equal to cuRobo v0.7's `ur5e.yml` in all
 27 spheres, no match for VAMP's UR5, and 51 of 59 of VAMP's Panda spheres equal to cuRobo v0.7's
 `spheres/franka_mesh_inside.yml`; the Panda is the open question below.
 
-**The new UR5e model** (`scripts/make_ur5e_spheres.py`; report `results/diagnostics/ur5e_spheres_foam.json`).
+**The new UR5e model** (`scripts/sets/make_ur5e_spheres.py`; report `results/diagnostics/ur5e_spheres_foam.json`).
 - Everything but the spheres is Universal Robots' own: `urdf/ur.urdf.xacro` of Universal_Robots_ROS2_Description
   (cloned, commit in each file's header) expanded with `ur_type:=ur5e`. Its kinematics equal the replaced files' at
   1,000 random configurations; its inertials are the UR5e's (the replaced files carried the UR5's).
@@ -62,7 +62,7 @@ sphere-by-sphere comparison with cuRobo's configs (`scripts/audit_spheres.py`,
 - The base (`base_link_inertia`) and the rail carried no spheres until the third review: in every scene that uses these
   files the base stands on a table, floor or mounting box 2 to 100 mm below it, which a cover of the base would touch.
   **Since the third review (item 7c; runs.md, S3)** the base carries 6 spheres that cover it above its 20 mm mounting
-  flange and stay above the mounting plane (`scripts/add_ur5e_base_spheres.py`), so the arm against its own base is
+  flange and stay above the mounting plane (`scripts/sets/add_ur5e_base_spheres.py`), so the arm against its own base is
   checked, except the upper arm, whose mesh comes within 0.02 mm of the base's at the shoulder (that pair is not
   checked). The rail has no geometry in any source and carries none. In `rail_free` (no obstacles) the arm can pass
   below the mounting plane, and 91 of its 103 problems start or end there; a mounting plane was measured and not added
@@ -78,7 +78,7 @@ the forearm against both outer wrist links.
   `pos1` (below) self-collides by 7.6 mm (run S2). This is what
   turned the obstacle-free set's verdicts in run S1.
 - The forearm and wrist 2 are three links apart; their relative pose depends only on the wrist 1 and wrist 2 joints.
-  `scripts/ur5e_never_pairs.py` sampled those two joints densely over their whole range on surface samples of UR's
+  `scripts/sets/ur5e_never_pairs.py` sampled those two joints densely over their whole range on surface samples of UR's
   meshes (a 2° grid, then 0.25° wherever a smaller distance could hide). **What it showed: the closest approach found
   is 8.2 mm** (at wrist 1 89°, wrist 2 145°). An estimate of the smallest distance anywhere, after subtracting a sampled
   estimate of the mesh sample spacing and the grid error, stayed above zero, by 1 µm at its smallest
@@ -91,7 +91,7 @@ the forearm against both outer wrist links.
   `pos4` of `ur_robot_driver`'s `test_goal_publishers_config.yaml`, and the all-zero configuration.
 
 **Every planner plans with it.** VAMP's compiled UR5e modules are regenerated from the new files with Cricket, VAMP's
-path for adding a robot (`scripts/make_vamp_modules.sh`), and VAMP is rebuilt with them (`scripts/build_vamp.sh`); the
+path for adding a robot (`scripts/build/make_vamp_modules.sh`), and VAMP is rebuilt with them (`scripts/build/build_vamp.sh`); the
 OMPL entries use those modules as their checker. cuRobo v0.7 and V2, PyRoki, CHOMP, STOMP and TrajOpt build their
 robot from the setup's URDF and SRDF through their adapters, as before, so they get the same spheres and pairs.
 
@@ -111,7 +111,7 @@ of them on an obstacle only; on `rail_free` none (run S2).
 
 **Open: the Panda.** See [LICENSES.md](LICENSES.md), "Open": 51 of the 59 spheres of VAMP's Panda equal spheres of a
 cuRobo v0.7 config; replacing them the same way was tried and makes the start or goal of 687 of the 699 Panda
-problems collide, 685 of them in self-collision (`scripts/panda_foam_trial.py`,
+problems collide, 685 of them in self-collision (`scripts/diagnostics/panda_foam_trial.py`,
 `results/diagnostics/panda_foam_trial.json`). Left for a decision.
 
 ## 2. Every planner is judged on its positions

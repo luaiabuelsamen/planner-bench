@@ -11,7 +11,7 @@ from planner_bench.planners.vamp_planner import Vamp, to_vamp_env
 UR5E = EXAMPLE.parents[1] / "ur5e_cell/setup.yaml"
 CASES = [pytest.param(EXAMPLE, "panda", id="panda"),
          pytest.param(UR5E, "ur5e", id="ur5e", marks=pytest.mark.skipif(not hasattr(vamp, "ur5e"),
-                                                                        reason="VAMP built without ur5e (scripts/build_vamp.sh)"))]
+                                                                        reason="VAMP built without ur5e (scripts/build/build_vamp.sh)"))]
 
 
 @pytest.mark.parametrize("setup,module", CASES)

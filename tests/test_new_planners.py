@@ -154,7 +154,7 @@ def test_chomp_srdf_disables_exactly_the_unchecked_pairs(setup):
 def test_chomp_plans_when_its_driver_is_built(setup):
     driver = os.environ.get("CHOMP_DRIVER")
     if not driver or not os.path.exists(driver):
-        pytest.skip("CHOMP driver not built (scripts/build_chomp.sh)")
+        pytest.skip("CHOMP driver not built (scripts/build/build_chomp.sh)")
     P = get("chomp")(setup, {"driver": driver, "params": {"use_stochastic_descent": 0}})
     q = setup.queries[0]
     tr, info = P.plan(q)

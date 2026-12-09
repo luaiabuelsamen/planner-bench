@@ -31,9 +31,9 @@ planners:
   # CHOMP from MoveIt 2, as documented and with stochastic descent off
   chomp: {seeds: 3, driver: "${CHOMP_DRIVER}", by_set: *five}
   chomp-det: {planner: chomp, label: "CHOMP (MoveIt, deterministic)", seeds: 3, driver: "${CHOMP_DRIVER}", params: {use_stochastic_descent: 0}, by_set: *five}
-  # STOMP (ros-industrial stomp 0.1.2) with stomp_moveit's task on the shared model, in Docker: scripts/build_stomp.sh
+  # STOMP (ros-industrial stomp 0.1.2) with stomp_moveit's task on the shared model, in Docker: scripts/build/build_stomp.sh
   stomp: {seeds: 3, by_set: *five}
-  # TrajOpt (tesseract-robotics/trajopt 0.35.0) in Docker: scripts/build_trajopt.sh
+  # TrajOpt (tesseract-robotics/trajopt 0.35.0) in Docker: scripts/build/build_trajopt.sh
   trajopt: {seeds: 3, by_set: *five}                    # tesseract_planning's default profiles: no safety margin, 11 states
   # the same with the collision and solver settings of tesseract_planning's car seat example (docs/planners.md)
   trajopt-margin: {planner: trajopt, label: "TrajOpt (car-seat example settings)", seeds: 3, by_set: *five, params: {collision_evaluator: LVS_CONTINUOUS, longest_valid_segment_length: 0.1, collision_cost_margin: 0.005, collision_cost_coeff: 50, collision_cost_margin_buffer: 0.01, collision_constraint_margin: 0.0, collision_constraint_coeff: 10, collision_constraint_margin_buffer: 0.005, max_iter: 200, min_approx_improve: 1.0e-3, min_trust_box_size: 1.0e-3}}

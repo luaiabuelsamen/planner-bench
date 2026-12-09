@@ -10,7 +10,7 @@ planner-bench report                          # docs/results.md and results/figu
 ```
 
 - `planner-bench demo` and `planner-bench run SETUP.yaml` plan, gate and write `table.md`, `figure.png` and `results.json` into `planner_bench_out/`.
-- `planner-bench bench` runs the planners of `benchmark/planners.yaml` on the two six-query examples (`--sets demo`, the default), on the five full problem sets (`--sets full`), or on the sets you name. `--subset r9` runs the pre-registered stratified subsample of each full set; the whole of them is about 1,700 problems and days of board time. `scripts/run_full.sh` is the full run as it was done here (one planner at a time, GPU idle checks, disk checks). Worker output (the 1 kHz trajectories) goes to `runs/<set>/<planner>/`; every measure goes to `results/<set>.json`. Planners that already ran are kept, so you can add one at a time. `--collect-only` recomputes the measures from the stored trajectories without planning.
+- `planner-bench bench` runs the planners of `benchmark/planners.yaml` on the two six-query examples (`--sets demo`, the default), on the five full problem sets (`--sets full`), or on the sets you name. `--subset r9` runs the pre-registered stratified subsample of each full set; the whole of them is about 1,700 problems and days of board time. `scripts/history/run_full.sh` is the full run as it was done here (one planner at a time, GPU idle checks, disk checks). Worker output (the 1 kHz trajectories) goes to `runs/<set>/<planner>/`; every measure goes to `results/<set>.json`. Planners that already ran are kept, so you can add one at a time. `--collect-only` recomputes the measures from the stored trajectories without planning.
 - `planner-bench report` writes every table and figure from `results/*.json`.
 
 Each planner runs in its own process, with the interpreter and environment its entry names, so cuRobo can stay in its own CUDA environment.
@@ -20,13 +20,13 @@ Each planner runs in its own process, with the interpreter and environment its e
 | Planner entries | Needs | On the Jetson Orin NX (aarch64) |
 |---|---|---|
 | `straight-line`, `ptp`, `lin` | nothing | – |
-| `vamp`, `vamp-prm`, `vamp-fcit`, `vamp-aorrtc`, `vamp-grrtstar` | `vamp-planner`, and a module for the robot | no wheel: `scripts/build_vamp.sh .vamp_build` compiles it with the modules of every bundled robot in about 3.5 minutes |
+| `vamp`, `vamp-prm`, `vamp-fcit`, `vamp-aorrtc`, `vamp-grrtstar` | `vamp-planner`, and a module for the robot | no wheel: `scripts/build/build_vamp.sh .vamp_build` compiles it with the modules of every bundled robot in about 3.5 minutes |
 | `ompl-*` | `ompl` (PyPI) | wheel, installs in seconds |
-| `chomp`, `chomp-det` | a ROS 2 install with MoveIt's CHOMP, and the driver: `scripts/build_chomp.sh` | Humble packages; the driver builds in about a minute |
-| Cartesian track: `pilz`, `moveit-cartesian` | a ROS 2 install with MoveIt's Pilz planner and KDL kinematics plugin, and the driver: `scripts/build_cartesian.sh` | Humble packages (`ros-humble-pilz-industrial-motion-planner`); the driver builds in about two minutes |
-| `stomp` | Docker; `scripts/build_stomp.sh` builds the image from source | under a minute on top of `ros:humble-ros-base` |
-| `trajopt`, `trajopt-margin` | Docker; `scripts/build_trajopt.sh` builds tesseract's core and trajopt from source | about 8 minutes with three compile jobs; the image adds 21 MB to the base |
-| Cartesian track: `descartes-trajopt` | Docker; `scripts/build_descartes.sh` adds descartes_light and a driver to the TrajOpt image | about 3 minutes; 0.4 MB on top of the TrajOpt image |
+| `chomp`, `chomp-det` | a ROS 2 install with MoveIt's CHOMP, and the driver: `scripts/build/build_chomp.sh` | Humble packages; the driver builds in about a minute |
+| Cartesian track: `pilz`, `moveit-cartesian` | a ROS 2 install with MoveIt's Pilz planner and KDL kinematics plugin, and the driver: `scripts/build/build_cartesian.sh` | Humble packages (`ros-humble-pilz-industrial-motion-planner`); the driver builds in about two minutes |
+| `stomp` | Docker; `scripts/build/build_stomp.sh` builds the image from source | under a minute on top of `ros:humble-ros-base` |
+| `trajopt`, `trajopt-margin` | Docker; `scripts/build/build_trajopt.sh` builds tesseract's core and trajopt from source | about 8 minutes with three compile jobs; the image adds 21 MB to the base |
+| Cartesian track: `descartes-trajopt` | Docker; `scripts/build/build_descartes.sh` adds descartes_light and a driver to the TrajOpt image | about 3 minutes; 0.4 MB on top of the TrajOpt image |
 | Cartesian track: `curobo` | the cuRobo v0.7 environment above | lines with a fixed orientation only |
 | `pyroki` | `pyroki`, JAX, a GPU for useful speed | three fixes, below |
 | `curobo`, `curobo-patched` | `nvidia-curobo` v0.7 and CUDA | its own venv with NVIDIA's Jetson PyTorch |
@@ -49,7 +49,7 @@ export CUROBO_V2_PYTHON=/path/to/curobo-v2-venv/bin/python  # cuRoboV2 (v0.8), i
 
 ## GPU planners on a Jetson
 
-**Check the GPU is idle first:** `python scripts/gpu_idle.py` watches the GPU load for a minute and exits non-zero if anything is using it.
+**Check the GPU is idle first:** `python scripts/run/gpu_idle.py` watches the GPU load for a minute and exits non-zero if anything is using it.
 
 **PyRoki needs three Jetson-specific fixes.** The PyPI JAX CUDA plugin ships no sm_87 (Orin) kernels for a few hand-written ops, and JetPack 6.2's cuDNN is older than the plugin requires.
 - `pyroki_site/sitecustomize.py` routes LU and the batched triangular solves to JAX's pure-XLA lowerings. It is in [vamp-bench](https://github.com/luaiabuelsamen/vamp-bench/tree/master/bench/pyroki_site).
@@ -68,20 +68,20 @@ pytest -q        # CPU only; the VAMP, OMPL and CHOMP tests run when those are i
 
 ## Tracks
 
-Each track writes `results/tracks/NAME.json`; `planner-bench report` then adds its tables to `docs/results.md`, and `python scripts/figs.py` draws its figure. What each measures: [measures.md](measures.md). What was run: [runs.md](runs.md), T1 to T5.
+Each track writes `results/tracks/NAME.json`; `planner-bench report` then adds its tables to `docs/results.md`, and `python scripts/figures/figs.py` draws its figure. What each measures: [measures.md](measures.md). What was run: [runs.md](runs.md), T1 to T5.
 
 | Track | Command | Needs | Time on the Jetson |
 |---|---|---|---|
 | Payload and torque | `planner-bench track torque --jobs 4` | `pip install pin` (Pinocchio; aarch64 wheel), and the stored trajectories of a `bench` run in `runs/` | under a minute |
-| Cartesian tool paths | `planner-bench track cartesian` | per entry of `benchmark/cartesian.yaml`: the MoveIt driver (`scripts/build_cartesian.sh`), the Descartes image (`scripts/build_descartes.sh`, after `scripts/build_trajopt.sh`), cuRobo's environment | about 5 minutes |
-| Controller in the loop | `scripts/ursim_controller.sh start`, then `URSIM_HOST=... planner-bench track controller` | Docker, the image `universalrobots/ursim_polyscopex`, QEMU for amd64 on an arm64 host, about 3 GB of free memory, and Universal Robots' RTDE client: `pip install git+https://github.com/UniversalRobots/RTDE_Python_Client_Library.git` | about 30 minutes per mode (`CONTROLLER_MODE=stream` or `program`) |
+| Cartesian tool paths | `planner-bench track cartesian` | per entry of `benchmark/cartesian.yaml`: the MoveIt driver (`scripts/build/build_cartesian.sh`), the Descartes image (`scripts/build/build_descartes.sh`, after `scripts/build/build_trajopt.sh`), cuRobo's environment | about 5 minutes |
+| Controller in the loop | `scripts/run/ursim_controller.sh start`, then `URSIM_HOST=... planner-bench track controller` | Docker, the image `universalrobots/ursim_polyscopex`, QEMU for amd64 on an arm64 host, about 3 GB of free memory, and Universal Robots' RTDE client: `pip install git+https://github.com/UniversalRobots/RTDE_Python_Client_Library.git` | about 30 minutes per mode (`CONTROLLER_MODE=stream` or `program`) |
 | Whole cycles | `planner-bench track cycle` | the planners of `benchmark/planners.yaml`, as for `bench` | hours: every planner, 90 legs, twice |
 | Scene-error sweep | `planner-bench track scene-error` | the same | hours: every planner, 140 problems |
 
 - `--planners a,b` runs some entries only; `--collect-only` rebuilds the results file from what is in `runs/`.
-- The cycle and scene-error tracks delete each planner's trajectories once they are measured and keep one record file per planner (`runs/cycle/records/`, `runs/scene_error/records/`).
-- The problems of the Cartesian, cycle and scene-error tracks are generated once, from fixed seeds, by `scripts/make_cartesian_problems.py`, `scripts/make_cycle_problems.py` and `scripts/make_scene_error_problems.py`; they are committed, so there is no need to run these.
-- The controller simulator here runs only the controller container, under emulation, with its images in memory: `scripts/ursim_controller.sh` says why and what that leaves out.
+- The cycle and scene-error tracks delete each planner's trajectories once they are measured and keep one record file per planner (`runs/tracks/cycle/records/`, `runs/tracks/scene_error/records/`).
+- The problems of the Cartesian, cycle and scene-error tracks are generated once, from fixed seeds, by `scripts/sets/make_cartesian_problems.py`, `scripts/sets/make_cycle_problems.py` and `scripts/sets/make_scene_error_problems.py`; they are committed, so there is no need to run these.
+- The controller simulator here runs only the controller container, under emulation, with its images in memory: `scripts/run/ursim_controller.sh` says why and what that leaves out.
 
 ### Controller track on an x86 machine
 
@@ -94,21 +94,21 @@ GitHub's `ubuntu-24.04` runners. Pull the image when you run the track; do not s
 ```bash
 pip install -e ".[ompl,torque]"
 pip install git+https://github.com/UniversalRobots/RTDE_Python_Client_Library.git
-scripts/build_vamp.sh .vamp_build && export VAMP_BUILD=$PWD/.vamp_build          # VAMP with the UR5e modules
+scripts/build/build_vamp.sh .vamp_build && export VAMP_BUILD=$PWD/.vamp_build          # VAMP with the UR5e modules
 # 1. trajectories to send: the UR5e set with pillars (add the GPU, ROS and Docker entries you have installed)
 planner-bench bench --sets ur5e_pillars --subset r11 --planners vamp,ompl-rrtconnect --seeds 1
 planner-bench track cartesian --planners lin
 # 2. the simulator, pulled now
 docker pull universalrobots/ursim_polyscopex:10.14.0
-scripts/ursim_controller.sh start UR5e                  # prints URSIM_HOST=...
+scripts/run/ursim_controller.sh start UR5e                  # prints URSIM_HOST=...
 # 3. both modes, then the controller's own log, then stop it
 URSIM_HOST=<address> CONTROLLER_MODE=stream planner-bench track controller
 URSIM_HOST=<address> CONTROLLER_MODE=program planner-bench track controller
-scripts/ursim_controller.sh log > runs/controller/controller.log
-scripts/ursim_controller.sh stop
+scripts/run/ursim_controller.sh log > runs/tracks/controller/controller.log
+scripts/run/ursim_controller.sh stop
 ```
 
-On an x86 host the inner images run natively, so the emulation and memory warnings in `scripts/ursim_controller.sh`
+On an x86 host the inner images run natively, so the emulation and memory warnings in `scripts/run/ursim_controller.sh`
 do not apply; its other settings were written for the Jetson's kernel and have not been tried on x86. The same steps
 run on GitHub's runner with `.github/workflows/controller.yml`, which starts only when someone starts it by hand
 (workflow_dispatch), so it uses no minutes otherwise; its results come back as an artifact. Planners that a CPU-only

@@ -1,4 +1,4 @@
-"""TrajOpt through its Docker image (skipped when planner-bench/trajopt:latest is not built: scripts/build_trajopt.sh)."""
+"""TrajOpt through its Docker image (skipped when planner-bench/trajopt:latest is not built: scripts/build/build_trajopt.sh)."""
 import numpy as np
 import pytest
 
@@ -8,7 +8,7 @@ from planner_bench.planners import get
 from planner_bench.planners.trajopt_planner import IMAGE, image_present
 from planner_bench.scene import Scene
 
-pytestmark = pytest.mark.skipif(not image_present(), reason=f"Docker image {IMAGE} not built (scripts/build_trajopt.sh)")
+pytestmark = pytest.mark.skipif(not image_present(), reason=f"Docker image {IMAGE} not built (scripts/build/build_trajopt.sh)")
 
 
 @pytest.fixture(scope="module")

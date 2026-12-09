@@ -6,7 +6,7 @@ two libraries (tesseract_planning, which normally joins them, is not in the imag
      and picks the chain of solutions with the least joint motion, starting from the task's start configuration.
   2. TrajOpt: that chain is the seed of an optimisation with a tool-pose constraint at every sample, the collision
      terms of the benchmark's `trajopt-margin` entry, and joint smoothing costs.
-The driver (scripts/descartes_driver, image built by scripts/build_descartes.sh on top of the TrajOpt image) refuses
+The driver (scripts/build/descartes_driver, image built by scripts/build/build_descartes.sh on top of the TrajOpt image) refuses
 when no collision-free solution chain exists, when TrajOpt does not converge, or when the result collides or misses
 the path.
 
@@ -43,7 +43,7 @@ class DescartesTrajOpt(Entry):
         super().__init__(setup, options)
         image = self.options.get("image", IMAGE)
         if not image_present(image):
-            raise RuntimeError(f"needs the Docker image {image}: build it with scripts/build_descartes.sh")
+            raise RuntimeError(f"needs the Docker image {image}: build it with scripts/build/build_descartes.sh")
         self.dir = tempfile.mkdtemp(prefix="pb_descartes_"); os.chmod(self.dir, 0o755)
         open(os.path.join(self.dir, "robot.urdf"), "w").write(tesseract_urdf(setup))
         open(os.path.join(self.dir, "robot.srdf"), "w").write(tesseract_srdf(setup))

@@ -1,7 +1,7 @@
 """planner-bench: a motion-planning benchmark. Many planners, one robot model, one 1 kHz gate, measures beyond time.
 
     planner-bench demo                       Panda, six MotionBenchMaker scenes, every planner installed here
-    planner-bench demo --example ur5e_cell   UR5e in three cells (VAMP needs a build with ur5e: scripts/build_vamp.sh)
+    planner-bench demo --example ur5e_cell   UR5e in three cells (VAMP needs a build with ur5e: scripts/build/build_vamp.sh)
     planner-bench run setup.yaml             your robot (spherized URDF + SRDF), limits, scenes, queries
     planner-bench check setup.yaml           load the setup and report the shared model, without planning
     planner-bench bench                      the benchmark: benchmark/planners.yaml on the two example sets (--sets demo),
@@ -24,7 +24,7 @@ from .config import load_setup
 
 EXAMPLES = {d.name: d / "setup.yaml" for d in sorted((Path(__file__).parent / "examples").iterdir()) if (d / "setup.yaml").exists()}
 EXAMPLE = EXAMPLES["panda_mbm"]
-# the full problem sets (scripts/import_vamp_bench_sets.py); the examples above are the quick demo
+# the full problem sets (scripts/sets/import_vamp_bench_sets.py); the examples above are the quick demo
 SETS = {d.name: d / "setup.yaml" for d in sorted((Path(__file__).parent / "sets").iterdir()) if (d / "setup.yaml").exists()} \
     if (Path(__file__).parent / "sets").is_dir() else {}
 ALL_SETS = {**EXAMPLES, **SETS}
@@ -65,7 +65,7 @@ def _demo_reason(name, python, setup=None):
     if name == "vamp":
         r = subprocess.run([py, "-c", f"import vamp; print(hasattr(vamp, {module!r}))"], capture_output=True, text=True)
         if r.stdout.strip() != "True":
-            return f"this VAMP has no {module} module (build one with scripts/build_vamp.sh)"
+            return f"this VAMP has no {module} module (build one with scripts/build/build_vamp.sh)"
     if name in GPU_PROBE:
         r = subprocess.run([py, "-c", GPU_PROBE[name]], capture_output=True, text=True)
         if r.returncode:

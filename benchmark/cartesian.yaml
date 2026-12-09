@@ -3,7 +3,7 @@
 # `gpu: true` asks for an idle GPU first. ${NAME} is an environment variable (docs/running.md).
 planners:
   lin: {}                                              # the trapezoidal LIN baseline, extended to arcs and sequences
-  pilz: {driver: "${CARTESIAN_DRIVER}"}                # MoveIt's Pilz planner: LIN, CIRC, blended sequence (scripts/build_cartesian.sh)
+  pilz: {driver: "${CARTESIAN_DRIVER}"}                # MoveIt's Pilz planner: LIN, CIRC, blended sequence (scripts/build/build_cartesian.sh)
   moveit-cartesian: {driver: "${CARTESIAN_DRIVER}"}    # MoveIt's computeCartesianPath, timed as move_group times it
   curobo: {gpu: true, python: "${CUROBO_PYTHON}", env: {PYTHONPATH: "${CUROBO_PATCHED_SRC}"}}   # cuRobo v0.7 with a line constraint (lines only)
-  descartes-trajopt: {}                                # descartes_light + TrajOpt in Docker (scripts/build_descartes.sh); its joint path is timed like the baseline's
+  descartes-trajopt: {}                                # descartes_light + TrajOpt in Docker (scripts/build/build_descartes.sh); its joint path is timed like the baseline's

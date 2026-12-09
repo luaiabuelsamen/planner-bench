@@ -6,7 +6,7 @@ refuses with a reason, the way that planner's own pipeline does.
                     per leg at the commanded speed and the track's tool acceleration (gentler if a joint needs it). Like a bare controller it checks no collisions and stops at every
                     corner (no blending). Like the existing baseline it slows the profile when a joint limit is in the
                     way; it says so in what it returns ("warning"), which the results count separately from silence.
-  pilz              MoveIt's Pilz industrial motion planner through scripts/cartesian_driver: LIN, CIRC, and a
+  pilz              MoveIt's Pilz industrial motion planner through scripts/build/cartesian_driver: LIN, CIRC, and a
                     MotionSequenceRequest of LIN items with blend radii. The commanded speed is given the only way
                     Pilz takes one: the velocity scaling factor = speed / max_trans_vel.
   moveit-cartesian  MoveIt's computeCartesianPath through the same driver, timed the way this MoveIt version's
@@ -154,14 +154,14 @@ class Baseline(Entry):
 
 # ------------------------------------------------------------------------------------------- Pilz and MoveIt
 class Driver:
-    """scripts/cartesian_driver as a child process (see its header for the protocol)."""
+    """scripts/build/cartesian_driver as a child process (see its header for the protocol)."""
 
     def __init__(self, setup, link, options):
         from ..planners.chomp_planner import moveit_srdf, moveit_urdf, scene_lines
         self.scene_lines = scene_lines
         driver = options.get("driver") or os.environ.get("CARTESIAN_DRIVER")
         if not driver or not os.path.exists(driver):
-            raise RuntimeError("needs scripts/cartesian_driver: build it with scripts/build_cartesian.sh and set `driver:`")
+            raise RuntimeError("needs scripts/build/cartesian_driver: build it with scripts/build/build_cartesian.sh and set `driver:`")
         d = tempfile.mkdtemp(prefix="pb_cart_")
         urdf, srdf, lim = (os.path.join(d, n) for n in ("robot.urdf", "robot.srdf", "limits.txt"))
         open(urdf, "w").write(moveit_urdf(setup)); open(srdf, "w").write(moveit_srdf(setup))

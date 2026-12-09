@@ -75,7 +75,7 @@ def run_planner(setup_path, name, cfg, out, log, gpu_wait_s=3600):
         return False
     if name in GPU_PLANNERS:
         t0 = time.time()
-        while subprocess.run([sys.executable, "scripts/gpu_idle.py", "--seconds", "30"], capture_output=True).returncode:
+        while subprocess.run([sys.executable, "scripts/run/gpu_idle.py", "--seconds", "30"], capture_output=True).returncode:
             if time.time() - t0 > gpu_wait_s:
                 log(f"SKIPPED {name}: the GPU was busy for {gpu_wait_s} s"); return False
             log(f"{name}: GPU busy, waiting"); time.sleep(300)

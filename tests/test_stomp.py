@@ -1,4 +1,4 @@
-"""STOMP in its Docker image (scripts/build_stomp.sh): skipped when the image is absent."""
+"""STOMP in its Docker image (scripts/build/build_stomp.sh): skipped when the image is absent."""
 import numpy as np
 import pytest
 
@@ -9,7 +9,7 @@ from planner_bench.planners import get
 from planner_bench.planners.stomp_planner import DEFAULT_PARAMS, image_present, model_lines
 
 IMAGE = "planner-bench/stomp:latest"
-pytestmark = pytest.mark.skipif(not image_present(IMAGE), reason=f"Docker image {IMAGE} not built (scripts/build_stomp.sh)")
+pytestmark = pytest.mark.skipif(not image_present(IMAGE), reason=f"Docker image {IMAGE} not built (scripts/build/build_stomp.sh)")
 
 
 def shared_verdict(setup, scene, Q):

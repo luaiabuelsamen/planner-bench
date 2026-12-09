@@ -6,7 +6,7 @@ origin of the setup's end-effector link, and the peak of |torque| / limit over j
 
 What the model is, and is not:
   - Link masses, centres of mass, inertia tensors and torque limits come from the manufacturers' description files
-    (dynamics_models/, written by scripts/make_dynamics_models.py, which names the source of each). They were not
+    (dynamics_models/, written by scripts/sets/make_dynamics_models.py, which names the source of each). They were not
     identified on a robot here. The Panda's are the identification of Gaz et al. that Franka's own file ships and
     calls "not official".
   - The benchmark's own URDFs are used for kinematics only. Their inertials are not used for the arm (the UR5e sets'
@@ -220,7 +220,7 @@ def _job(args):
 
 def store(setup_path, subset, pdir, result_planner):
     """Torque records of one planner on one set, written next to its trajectories (pdir/torque.json) so that a run that
-    deletes its trajectories after measuring can compute them first (scripts/run_r11.sh). run() uses them."""
+    deletes its trajectories after measuring can compute them first (scripts/run/plan.sh). run() uses them."""
     recs = _job((str(setup_path), subset, str(pdir), result_planner))
     (Path(pdir) / "torque.json").write_text(json.dumps({"records": recs}))
     return recs

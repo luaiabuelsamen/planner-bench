@@ -1,7 +1,7 @@
 """Scene-error sweep: what happens when the scene the planner is given is not quite the true one.
 
 For each chosen query the planner gets a scene in which every obstacle is moved by 2, 5, 10 or 20 mm along a
-direction fixed per obstacle (scripts/make_scene_error_problems.py). Its trajectory is gated against the scene it was
+direction fixed per obstacle (scripts/sets/make_scene_error_problems.py). Its trajectory is gated against the scene it was
 given, as always; a trajectory that passes is then checked at every 1 ms sample against the true scene.
 
   solved             passed the gate in the scene the planner was given (the shifted one)
