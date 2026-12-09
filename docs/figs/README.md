@@ -18,6 +18,30 @@ Drawn by `scripts/figures/figs.py` and `scripts/figures/fig_system.py` from `res
 
 ## Quality
 200 of 1,594 problems, pre-registered subsample; 5 runs per problem for CPU entries, 3 runs per problem for GPU entries. Every column but the second is pooled over the four problem sets with obstacles (200 problems). The second is `ur5e_rail_free` alone (18 problems), whose only obstacle is the arm's mounting plane: the straight line, which plans around nothing, solves 89% of its runs, so pooled it would lift the optimisers' Solved share (by up to 6.4 percentage points, TrajOpt, defaults) and narrow the gap to the sampling planners. It is shown on its own here, last in the scene-family and time figures, and is in no pooled column of any figure. Solved share with its 95% interval (the small tick is the share as returned, before the gate's uniform slow-down, where it differs), the planner's own planning time, the time to a 1 kHz trajectory (planning plus the harness's time-parameterisation), path length, closest approach to an obstacle, and the seconds of motion of the trajectory that passed the gate, as executed: timed by the planner where it times its own trajectory (cuRobo, PyRoki), otherwise by the harness, whose time law stops at every waypoint of the sampling planners' paths and puts its spline (a quintic that starts and ends at rest) through the optimisers' positions and through PyRoki's and cuRobo v0.7's timed knots ([docs/method/measures.md](../method/measures.md)); this column has no ring, because who timed it differs. OMPL's planning times include a Python call per collision check: about 3.4 times a compiled OMPL's with the same collision checker (2.7 to 6.0 over the five sets; measured for RRT-Connect, inferred for the other OMPL entries) ([measured in docs/method/planners.md](../method/planners.md#ompl-cpu-through-its-python-bindings)). Rows carried on the Panda set from an earlier run (most of their trajectories were deleted after measuring, so most runs cannot be judged again): VAMP RRT-Connect; VAMP PRM; VAMP FCIT*; VAMP AORRTC; VAMP RRT*; OMPL RRT-Connect; OMPL PRM; OMPL KPIECE; OMPL RRT*, 1 s; OMPL BIT*, 1 s; CHOMP; TrajOpt, defaults; TrajOpt, example settings; PyRoki; cuRobo V2. The current rule applied to every stored trajectory of the run each of these rows rests on (1,607: the planning run of 2026-12-02's kept tenth for the rows carried from the rest-to-rest rule, the five-repeat run of 2026-11-25's kept tenth and the full run of 2026-11-24's for the others) changes 0 verdicts; the full run of 2026-11-24's and the five-repeat run of 2026-11-25's clamped-cubic trajectories of the spline-timed entries, which no row rests on, do change ([docs/record/runs.md](../record/runs.md), the current-rule re-judge). On the UR5 and UR5e sets the rows not planned again are judged identically by the current rule: there the current rule differs from the rest-to-rest rule only for a run of a knot-timed entry that failed on joint limits, and the entries with such runs were planned again. They are records judged under the rest-to-rest rule, except on UR5, MotionBenchMaker: VAMP RRT-Connect, VAMP PRM, VAMP FCIT*, VAMP AORRTC, VAMP RRT*, OMPL RRT-Connect, OMPL PRM, OMPL KPIECE, OMPL RRT*, 1 s, OMPL BIT*, 1 s, cuRobo V2, whose records are the five-repeat run of 2026-11-25's, carried under the rest-to-rest rule (the rest-to-rest re-judge: no verdict changed).
+
+### Pooled values (four sets with obstacles)
+
+| Entry | Solved % (after the gate's slow-down) | Solved % as returned | Median planning time |
+|---|---|---|---|
+| VAMP RRT-Connect | 96.3 | 96.3 | 2.26 ms |
+| VAMP PRM | 85.2 | 85.2 | 3.96 ms |
+| VAMP FCIT\* | 93.9 | 93.9 | 45.2 ms |
+| VAMP AORRTC | 90.3 | 90.3 | 35.9 ms |
+| VAMP RRT\* | 94.1 | 94.1 | 26.0 ms |
+| OMPL RRT-Connect | 97.3 | 97.3 | 47.6 ms |
+| OMPL PRM | 89.0 | 89.0 | 113 ms |
+| OMPL KPIECE | 77.6 | 77.6 | 146 ms |
+| OMPL RRT\*, 1 s | 39.0 | 39.0 | 1.02 s |
+| OMPL BIT\*, 1 s | 75.0 | 75.0 | 1.02 s |
+| CHOMP | 15.5 | 15.5 | 684 ms |
+| CHOMP, deterministic | 67.5 | 67.5 | 686 ms |
+| STOMP (library optimiser, task re-implemented) | 37.9 | 37.9 | 143 ms |
+| TrajOpt, defaults | 11.5 | 11.5 | 17.5 ms |
+| TrajOpt, example settings | 56.5 | 56.5 | 457 ms |
+| PyRoki | 23.2 | 2.7 | 3.15 s |
+| cuRobo v0.7 | 66.5 | 27.2 | 179 ms |
+| cuRobo V2 | 75.5 | 75.5 | 967 ms |
+
 ![Solved, planning time, time to trajectory, path length, closest approach and trajectory duration for 18 planner entries](fig_quality.png)
 
 ## Cost and repeatability

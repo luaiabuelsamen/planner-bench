@@ -147,6 +147,7 @@ def col(title, unit, get, log=False, better=None, xlim=(0, 100), ticks=(0, 50, 1
 
 
 RINGS = []          # (figure, column, minimum meaningful difference or why none, the entry ringed or None): for the gallery
+DRAWN = {}          # {figure: {column title: {key: (cell, mark value)}}}, in row order: the values each figure is drawn from
 
 
 def ring_of(vals, better, eligible, no_ring=None, mmd=None):
@@ -177,6 +178,7 @@ def rowfig(COLS, name, height=3.95, groups=None, eligible=half, axes=(0.085, 0.8
         for t in ticks:
             ax.axvline(t, color=RULE, lw=0.5, zorder=1)
         vals = {k: C["get"](k) for _, k, _, _ in rows}
+        DRAWN.setdefault(name, {})[C["title"]] = {k: (vals[k], C["mark"](k) if C["mark"] else None) for _, k, _, _ in rows}
         best = ring_of(vals, C["better"], eligible, C["no_ring"], C["mmd"])
         RINGS.append((name, C["title"], C["mmd_text"] if C["mmd"] is not None else f"none: {C['why'] or 'no ring in this column'}", best))
         cl = lambda x: min(max(x, xlim[0]), xlim[1])
@@ -669,6 +671,19 @@ def carried_caption():
     return out
 
 
+def quality_table():
+    """The pooled values the quality figure draws (DRAWN, filled by rowfig while drawing it), one row per entry in the
+    figure's row order: the Solved dot, the Solved tick (as returned) and the planning-time dot."""
+    pct = lambda x: "–" if x is None else f"{x:.1f}"
+    sig3 = lambda x: f"{x:.{max(0, 2 - int(np.floor(np.log10(x))))}f}"          # three significant figures: 26.0, 113, 1.02
+    t3 = lambda s: "–" if s is None else (f"{sig3(s * 1e3)} ms" if s < 1 else f"{sig3(s)} s")
+    Q = DRAWN["fig_quality"]; S, T = Q["Solved"], Q["Planning time"]
+    lines = ["| Entry | Solved % (after the gate's slow-down) | Solved % as returned | Median planning time |", "|---|---|---|---|"]
+    for k, (c, r1) in S.items():
+        lines.append(f"| {ABOUT[k]['name'].replace('*', chr(92) + '*')} | {pct(c and c['m'])} | {pct(r1)} | {t3((T[k][0] or {}).get('m'))} |")
+    return "### Pooled values (four sets with obstacles)\n\n" + "\n".join(lines)
+
+
 def gallery():
     c = entries.counts(); S = sample_phrase(); SP = sample_phrase(POOLED); few = sorted({f for _, f in FEW})
     TQS = "Not computed"
@@ -728,6 +743,9 @@ Drawn by `scripts/figures/figs.py` and `scripts/figures/fig_system.py` from `res
 
 ## Quality
 {SP}.{free_note()} Solved share with its 95% interval (the small tick is the share as returned, before the gate's uniform slow-down, where it differs), the planner's own planning time, the time to a 1 kHz trajectory (planning plus the harness's time-parameterisation), path length, closest approach to an obstacle, and the seconds of motion of the trajectory that passed the gate, as executed: timed by the planner where it times its own trajectory (cuRobo, PyRoki), otherwise by the harness, whose time law stops at every waypoint of the sampling planners' paths and puts its spline (a quintic that starts and ends at rest) through the optimisers' positions and through PyRoki's and cuRobo v0.7's timed knots ([docs/method/measures.md](../method/measures.md)); this column has no ring, because who timed it differs. OMPL's planning times include a Python call per collision check: OMPL_SENTENCE ([measured in docs/method/planners.md](../method/planners.md#ompl-cpu-through-its-python-bindings)).{carried_caption()}{why_zero(ROWS, lambda k: recs(k), lambda r: None if r.get("solved_r2") else (r.get("why") or "not solved"), "fig_quality")}
+
+QUALITY_TABLE
+
 ![Solved, planning time, time to trajectory, path length, closest approach and trajectory duration for {len(ROWS)} planner entries](fig_quality.png)
 
 ## Cost and repeatability
@@ -776,7 +794,7 @@ The controller-in-the-loop track (run T3) is preliminary and has no figure; its 
         figs.setdefault(f, []).append(f"  - {c}: {m}" + (f"; ringed: {ABOUT[b]['name'] if b in ABOUT else b}" if b else ""))
     rings = "\n\n## Minimum meaningful difference, per figure and column\n\nTwo values closer than this are not called different, whatever their intervals. Each line also names the entry ringed, if any.\n\n" + "\n".join(
         f"- `{f}`\n" + "\n".join(v) for f, v in figs.items()) + "\n"
-    Path("docs/figs/README.md").write_text(plain(t.replace("RECHECK_SENTENCE", sent).replace("OMPL_SENTENCE", ompl).replace("SAME_PATH_LIST", names(SAME_PATH)).replace("FIXED_LIST", names([k for k in ROWS if (EFFORT.get(k) or {}).get("mostly_at_cap")])) + rings))
+    Path("docs/figs/README.md").write_text(plain(t.replace("RECHECK_SENTENCE", sent).replace("OMPL_SENTENCE", ompl).replace("QUALITY_TABLE", quality_table()).replace("SAME_PATH_LIST", names(SAME_PATH)).replace("FIXED_LIST", names([k for k in ROWS if (EFFORT.get(k) or {}).get("mostly_at_cap")])) + rings))
 
 
 gallery()
